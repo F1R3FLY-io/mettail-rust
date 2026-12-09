@@ -1,0 +1,2 @@
+From PrattailWpdaRuntime Require Import GeneratedCollectionSourceBinding.
+Print Assumptions GeneratedCollectionSourceBinding.generated_collection_binding_is_complete.

@@ -109,9 +109,11 @@ RUNTIME_GRAMMAR_SECURITY_MODULES := \
 	RuntimeGrammar.RegexGsltRules \
 	RuntimeGrammar.RegexGsltOracle \
 	RuntimeGrammar.RegexGsltApplication \
+	RuntimeGrammar.HostProfileLifecycle \
 	RuntimeGrammar.TypedProjectionRelation \
 	RuntimeGrammar.CarrierProjection \
 	RuntimeGrammar.CarrierProjectionBinding \
+	RuntimeGrammar.SameCarrierCategoryIdentity \
 	RuntimeGrammar.CarrierNativeLeafBounds \
 	RuntimeGrammar.PredicateReceiptGroups \
 	RuntimeGrammar.CarrierRelationWire

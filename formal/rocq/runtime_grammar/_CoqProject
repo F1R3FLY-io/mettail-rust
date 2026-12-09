@@ -161,6 +161,7 @@ theories/NativeBooleanPredicate.v
 theories/TypedProjectionRelation.v
 theories/CarrierProjection.v
 theories/CarrierProjectionBinding.v
+theories/SameCarrierCategoryIdentity.v
 theories/CarrierNativeLeafBounds.v
 theories/PredicateReceiptGroups.v
 theories/CarrierRelationWire.v

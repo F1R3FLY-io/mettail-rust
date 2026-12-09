@@ -1,0 +1,157 @@
+{
+  "task_id": 14804,
+  "public_id": "mettail-m1-generated-collection-source-binding",
+  "status": "implemented-in-scratch-tests-pending",
+  "proof": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/proof-before-rust.json",
+    "sha256": "f5d23145e125bd4325f5a34994176e2793993157948ad1b43088378e6bbf30af",
+    "model": "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v",
+    "model_sha256": "e24fa6891419af29913445c761c3efe092372983810fceb8fd51be185b43d069",
+    "claim": "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete",
+    "closed_claims": 1,
+    "checked_before_rust": true
+  },
+  "prior_reuse": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/reuse-before-rust.json",
+    "sha256": "7e789c3e71c7a82710d419e7e9a7f44f2fc5525a18fc0eb047ea6bb77a62a278",
+    "policy": "The pinned prior input files remain unchanged. This result map supplements them."
+  },
+  "branches": [
+    {
+      "model": "Authority/admitted_row",
+      "source": "provider.rs::prepare_synthetic/action_signature",
+      "correspondence": "Exact generated role, home, selected field shape, Core kind and K/V, and one ANY_CAT input. For Map, the existing reader value_cat must equal carrier.value. Original role/field readers remain authoritative.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "collection_argument/drain",
+      "source": "provider.rs::execute_synthetic",
+      "correspondence": "One existing CollectionId drain. Missing or wrong arguments do not drain or publish.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "valid_positions/grouped",
+      "source": "provider.rs::collection",
+      "correspondence": "Check every alternating Core K/V position and reject odd keyed input. Preserve non-keyed order and adjacent pairs.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "finalize/syntax_input/value_input",
+      "source": "DynamicValue::collection_with_order",
+      "correspondence": "Call the unchanged syntax normalizer before the value normalizer. Retain both exact order vectors and typed faults.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "source_of/retain_sources/source_input",
+      "source": "provider.rs::source_of/collection",
+      "correspondence": "Retain each original source handle in order. Pair leaves contain two shared Source edges. A foreign owner error returns no parent.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "complete/PublishComplete",
+      "source": "RuntimeSourceHead::Collection/execute_synthetic",
+      "correspondence": "One complete Collection field, exact source coordinates, no fabricated production or reduction, final publication only.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "published_authority",
+      "source": "semantic_keys.rs::OwnedSemanticKeys::new/closed_frame",
+      "correspondence": "Use original local Literal tag and collection key worker. Native Map authority obtains K/V directly from Core. Preserve ordinary homogeneous fields.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "published_fields",
+      "source": "source_publication.rs::source_layout",
+      "correspondence": "Resolve the existing checked Generated Literal row with one complete field. Preserve the existing nominal Product checks and accounted fold.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "old-byte stability",
+      "source": "dynamic.rs::SemanticFlatNodeV1",
+      "correspondence": "Append CollectionLiteral after all old variants. Existing variants and encoding branches are unchanged. No display or pointer key.",
+      "properties": [
+        "legacy_semantic_bytes_stay_exact_with_source_wrappers"
+      ],
+      "validation": "pending"
+    }
+  ],
+  "properties": [
+    {
+      "name": "generated_collection_source_binding_preserves_admitted_row",
+      "cases": 64,
+      "status": "implemented-pending-run"
+    },
+    {
+      "name": "generated_collection_source_binding_refuses_incomplete_action",
+      "cases": 64,
+      "status": "implemented-pending-run"
+    }
+  ],
+  "retained_controls": [
+    {
+      "name": "generated_owned_closed_collection_normalization",
+      "status": "pending-batch"
+    },
+    {
+      "name": "legacy_semantic_bytes_stay_exact_with_source_wrappers",
+      "status": "pending-batch"
+    },
+    {
+      "name": "generated_owned_synthesized_role_authority",
+      "status": "pending-batch"
+    },
+    {
+      "name": "generated_owned_synthesized_first_refusal",
+      "status": "pending-batch"
+    }
+  ],
+  "combined_parent_control": {
+    "name": "generated_installed_source_publication_preserves_complete_fields",
+    "status": "pending-A-and-B",
+    "scope": "The unchanged Table=Map(Name,Expr) parse requires 14805 routing. Direct provider evidence does not establish that parser route."
+  },
+  "tests": {
+    "source": "rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs",
+    "success": "Actual homogeneous public parses and direct original provider/SemanticBuilder calls with distinct K/V. Exact selected head, source identity, normalized vectors, semantic keys and checked Literal output. Repeated unary entries use the existing normalizer.",
+    "refusal": "Missing/wrong argument, missing/wrong source role, odd pairs, wrong key/value category, duplicate key, syntax/value view fault, wrong source owner and wrong payload type. No partial term. Exact normalizer and source faults retained."
+  },
+  "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/implementation-source-hashes.json",
+  "limits": [
+    "No Rust tests have run for this draft.",
+    "PathMap Unset and key availability remain unchanged.",
+    "Macro HashMap replacement and owned duplicate-key refusal remain distinct policies.",
+    "Native Map field metadata observes V after 14805. A obtains both categories from the admitted Core carrier.",
+    "The existing DDL stored-layout producer independently retains K in the physical Literal field and K/V in its nominal Product.",
+    "The local proof does not prove the parser, normalizer, key codec, allocator or publisher foundations."
+  ]
+}

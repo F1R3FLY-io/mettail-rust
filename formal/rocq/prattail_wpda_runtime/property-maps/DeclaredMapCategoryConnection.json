@@ -1,0 +1,225 @@
+{
+  "task": 14805,
+  "status": "formal-passed-rust-pending",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v",
+  "new_claims": [
+    {
+      "declaration": "DeclaredMapCategoryConnection.declared_pair_category_connection",
+      "status": "passed-before-rust",
+      "property_components": [
+        {
+          "name": "generated_declared_map_original_parse",
+          "status": "draft-tests-pending",
+          "cases": 64,
+          "location": "macros/tests/support/declared_map_categories.rs",
+          "covers": [
+            "exact_source_adapters",
+            "complete_map_coordinates",
+            "ordered_pair_positions",
+            "original_consumer_body",
+            "successful_positions_keep_complete_input"
+          ],
+          "oracle": "The original generated parser constructs native Map<Key,Value> and an authored Map field in a noncollection result category. Independent HashMapLit insertion checks the complete result and original replacement. Exact descriptors retain both categories. Both lexical alternatives select only the value category.",
+          "selector": "declared_map_categories::generated_declared_map_original_parse"
+        },
+        {
+          "name": "generated_declared_map_category_positions",
+          "status": "draft-tests-pending",
+          "cases": 64,
+          "location": "prattail/src/wpda_walker/borrowed_descriptor_tests.rs",
+          "covers": [
+            "ordered_pair_positions",
+            "homogeneous_or_nonkeyed_outcome",
+            "wrong_position_refuses",
+            "original_refusal_is_preserved"
+          ],
+          "oracle": "Use actual shared phase-2 transition and close classifier. Vary K,V, wrong key/value categories, odd drains and homogeneous/non-keyed controls. Preserve original phase/arity/Unset errors and exact complete actions.",
+          "selector": "wpda_walker::borrowed_descriptor_tests::generated_declared_map_category_positions"
+        },
+        {
+          "name": "declared_map_descriptor_requires_both_original_categories",
+          "selector": "wpda_rule_analysis::collection::assembly::tests::declared_map_descriptor_requires_both_original_categories",
+          "status": "draft-tests-pending",
+          "location": "prattail/src/wpda_rule_analysis/collection/assembly.rs",
+          "covers": [
+            "failed_key_lookup_refuses",
+            "failed_value_lookup_refuses"
+          ],
+          "oracle": "The actual descriptor assembly retains independent key/value indices. Each absent required factor rejects the complete result."
+        }
+      ]
+    }
+  ],
+  "reused_models": [
+    {
+      "model": "CollectionAssemblyProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionAssemblyProjection.v",
+      "current_sha256": "4e68d67478c509600ee96ec3a20956bece1ca0d133e39279275f5b131e687e5a",
+      "checked_inventory_sha256": "4e68d67478c509600ee96ec3a20956bece1ca0d133e39279275f5b131e687e5a",
+      "matches_checked_inventory": true,
+      "laws": [
+        "checked_index_preserves_exact_representable_coordinate",
+        "checked_index_refuses_unrepresentable_coordinate",
+        "missing_element_category_is_not_category_zero",
+        "recorded_conflict_cannot_publish_partial_table"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionReaderProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionReaderProjection.v",
+      "current_sha256": "e6a92e14e297e5e5bed6238674835b64b0578649502abff436e4087e94085d70",
+      "checked_inventory_sha256": "e6a92e14e297e5e5bed6238674835b64b0578649502abff436e4087e94085d70",
+      "matches_checked_inventory": true,
+      "laws": [
+        "existing_classifier_reused",
+        "sequence_slot_does_not_inherit_result_map"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionClassifierProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionClassifierProjection.v",
+      "current_sha256": "8eb3653b6f98502b508c79f3b96cb4ccf140d6c85203a15fb3bff933950677aa",
+      "checked_inventory_sha256": "8eb3653b6f98502b508c79f3b96cb4ccf140d6c85203a15fb3bff933950677aa",
+      "matches_checked_inventory": true,
+      "laws": [
+        "parameter_positions_preserved",
+        "syntax_gate_order_correspondence",
+        "classifier_projection_preserves_result_state_and_trace"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionForkEvidence",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionForkEvidence.v",
+      "current_sha256": "ff889df63df548957ebba6a97a9b912fb3b25366cc71eeb85a387616d20cf466",
+      "checked_inventory_sha256": "ff889df63df548957ebba6a97a9b912fb3b25366cc71eeb85a387616d20cf466",
+      "matches_checked_inventory": true,
+      "laws": [
+        "gated_run_iff_loop_lang",
+        "coverage_gate_no_loss",
+        "gate_admits_all_faithful"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionElementLexForkCategory",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionElementLexForkCategory.v",
+      "current_sha256": "468e834f35ef5475fe6cfee7ee9564226d8e1f3d357fd03ae11e82d288b51640",
+      "checked_inventory_sha256": "468e834f35ef5475fe6cfee7ee9564226d8e1f3d357fd03ae11e82d288b51640",
+      "matches_checked_inventory": true,
+      "laws": [
+        "non_marker_selector_unchanged",
+        "crosscat_selector_is_element_category"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionElementInfixCategory",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionElementInfixCategory.v",
+      "current_sha256": "337989feede0d23baed64a6a6f2f498329301e7c8c0e00c82b15de72e8ccf8a3",
+      "checked_inventory_sha256": "337989feede0d23baed64a6a6f2f498329301e7c8c0e00c82b15de72e8ccf8a3",
+      "matches_checked_inventory": true,
+      "laws": [
+        "non_marker_selector_unchanged",
+        "crosscat_selector_is_element_category"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "TransitionBodyRelocation",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "current_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "checked_inventory_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "matches_checked_inventory": true,
+      "laws": [
+        "original_body_is_called_unchanged",
+        "equal_observations_preserve_complete_output"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "ActionDispatchAdapter",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ActionDispatchAdapter.v",
+      "current_sha256": "4389dd25e87930ded054e4d047fe7ade1b7be19d08bc94bb178f8b4b1df0edf0",
+      "checked_inventory_sha256": "4389dd25e87930ded054e4d047fe7ade1b7be19d08bc94bb178f8b4b1df0edf0",
+      "matches_checked_inventory": true,
+      "laws": [
+        "signature_preserves_each_input_position",
+        "callback_receives_same_ordered_arguments_once",
+        "successful_result_requires_completed_clean_frame"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "OwnedCollectionAction",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedCollectionAction.v",
+      "current_sha256": "b19d58fb668c2af70f7f48118cacf0bf79ad25a7d8312795f0caa433d2bb896e",
+      "checked_inventory_sha256": "b19d58fb668c2af70f7f48118cacf0bf79ad25a7d8312795f0caa433d2bb896e",
+      "matches_checked_inventory": true,
+      "laws": [
+        "both_projections_use_the_same_ordered_items",
+        "rejection_stops_before_earlier_source_drains"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    }
+  ],
+  "unchanged_controls": [
+    "wpda_rule_analysis::collection::assembly::tests::original_table_fields_and_optional_empty_rows",
+    "wpda_rule_analysis::collection::assembly::tests::first_element_lookup_preserves_absence_duplicates_and_width",
+    "wpda_rule_analysis::collection::tests::collection_pair_resolver_runs_once_after_clone_and_none_is_success"
+  ],
+  "combined_acceptance": {
+    "task": 14792,
+    "selector": "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+    "status": "pending-A-and-B",
+    "limit": "The unchanged Table=Map(Name,Expr) public case requires both components. It is not B-only evidence."
+  },
+  "limits": [
+    "Category lookup remains an existing checked callback. The local theorem does not prove a new name resolver or integer encoder.",
+    "Original syntax/collection classification remains its checked worker. Transported Map value data requires a source correspondence at the exact generated occurrence.",
+    "The model preserves ordered role observations. Existing phase/parity logic must supply those roles; the local theorem does not establish arbitrary parser reachability.",
+    "Non-keyed and PathMap Unset/key-availability policy remain unchanged. Heterogeneous PathMap support is not introduced.",
+    "Original macro Map replacement and owned duplicate refusal remain distinct.",
+    "No parser, normalizer, hash, budget, scope, or publication-fold proof is added."
+  ],
+  "exact_selectors": [
+    "declared_map_categories::generated_declared_map_original_parse",
+    "wpda_walker::borrowed_descriptor_tests::generated_declared_map_category_positions",
+    "wpda_rule_analysis::collection::assembly::tests::declared_map_descriptor_requires_both_original_categories"
+  ],
+  "proof_receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-before-rust.json",
+    "sha256": "777c73c7eb41141116f4f02ce31d1efa51fb995957aa11de7df4d7ae1536489a",
+    "attempt": 2,
+    "closed_claims": 1,
+    "record_components": 10,
+    "elapsed_seconds": 0.561
+  },
+  "native_factor_controls": {
+    "status": "draft-tests-pending",
+    "covers": [
+      "exact_source_adapters",
+      "failed_key_lookup_refuses",
+      "failed_value_lookup_refuses"
+    ],
+    "selectors": [
+      "original_collection_observation_native_first_argument_is_shallow",
+      "declared_collection_kind_and_all_delimiter_fields_remain_separate_from_native_type",
+      "expansion_boundary::declared_map_factors_refuse_before_generation"
+    ],
+    "correspondence": "The parser copies explicit generic arguments unchanged onto the original wrapper. Bare HashMap alone keeps Proc/Proc defaults. Missing key/value observations return the existing expansion compile_error before generators. AST metadata parsing remains unchanged."
+  },
+  "rust_validation": {
+    "status": "pending",
+    "checks": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/rust-checks.json",
+    "expected_tests": 22
+  },
+  "implementation_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/implementation-manifest.json",
+  "proof_input_archive": {
+    "formal/rocq/prattail_wpda_runtime/property-maps/DeclaredMapCategoryConnection.json": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-inputs/DeclaredMapCategoryConnection.json",
+    "docs/work-logs/2026-12-04-declared-map-value-category.md": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-inputs/2026-12-04-declared-map-value-category.md",
+    "limit": "The original proof input manifest and source correspondence remain unchanged. The implementation manifest separately records Rust base and draft hashes."
+  }
+}

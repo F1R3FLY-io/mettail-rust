@@ -1,0 +1,2 @@
+From PrattailWpdaRuntime Require Import DeclaredMapCategoryConnection.
+Print Assumptions DeclaredMapCategoryConnection.declared_pair_category_connection.

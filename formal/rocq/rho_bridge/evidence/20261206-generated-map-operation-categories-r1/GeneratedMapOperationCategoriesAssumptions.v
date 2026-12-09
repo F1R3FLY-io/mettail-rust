@@ -1,0 +1,2 @@
+From RhoBridge Require Import GeneratedMapOperationCategories.
+Print Assumptions GeneratedMapOperationCategories.declared_map_operation_categories.

@@ -489,3 +489,4 @@ theories/CaptureTokenSamplingAdapter.v
 theories/FiniteConstructorWitnessAdapter.v
 theories/MonikerScopeInstantiation.v
 theories/CommContinuationReadiness.v
+theories/GeneratedMapOperationCategories.v

@@ -12,6 +12,29 @@
     payload equality from equal digests. Seals have an abstract type. Their
     secrecy/unforgeability and atomic registry snapshot access are external
     implementation obligations, not consequences of this model.
+
+    Trusted premises. This file declares three hypotheses. All three are in
+    Section [Admission]:
+
+    - [generated_check_sound]: a definition and a layout that
+      [generated_check] accepts have generated provenance.
+    - [authenticate_sound]: an origin, a payload and a codec identity that
+      [authenticate] accepts form an authenticated origin.
+    - [codec_check_sound]: a provider that [codec_check] accepts decodes
+      the encoding of every value back to that value ([codec_correct]).
+
+    Each premise states the behavior of a Rust check. This theory proves the
+    semantics of the language model. It does not model or prove Rust code, so
+    the premises stay explicit and unproved here. When Section [Admission]
+    closes, all three premises become premises of
+    [checked_admission_has_generated_provenance], which uses each of them, and
+    of the three theorems that use it:
+    [admission_pins_every_identity_dimension],
+    [changed_payload_is_refused_even_with_a_recomputed_digest] and
+    [admitted_codec_preserves_withheld_receiver_and_argument_order]. No other
+    theorem of this file depends on a premise. Leaf
+    mettail-gslt-host-profile-audit (work item 8719) maps each premise to its
+    Rust check and to the test of that check.
 *)
 
 From Stdlib Require Import Lists.List Bool.Bool Arith.PeanoNat Lia.

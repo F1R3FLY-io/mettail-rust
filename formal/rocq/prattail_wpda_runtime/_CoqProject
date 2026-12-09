@@ -210,3 +210,5 @@ theories/LexicalInfixReturn.v
 theories/TypedUnaryPublication.v
 theories/IndependentGrammarPublication.v
 theories/CanonicalCollectionObservation.v
+theories/GeneratedCollectionSourceBinding.v
+theories/DeclaredMapCategoryConnection.v

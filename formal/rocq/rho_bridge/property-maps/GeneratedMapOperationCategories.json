@@ -1,0 +1,250 @@
+{
+  "task_id": 14809,
+  "public_id": "mettail-m1-generated-map-operation-categories",
+  "status": "Prior formal gate passed. The Rust and property drafts are ready for review. The shared Cargo batch remains pending.",
+  "model": {
+    "path": "formal/rocq/rho_bridge/theories/GeneratedMapOperationCategories.v",
+    "sha256": "23612adbe380aad780774ec1e6cfd9004c387d18e77d62d05d07c48e0c596c93",
+    "claim": "GeneratedMapOperationCategories.declared_map_operation_categories"
+  },
+  "reuse": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/reuse-before-rust.json",
+  "source_correspondence": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/source-correspondence.json",
+  "conclusion_mapping": [
+    {
+      "conclusion": "original_pair_slots",
+      "invariants": [
+        "two exact typed slots per original pair",
+        "original indexed role and occurrence order",
+        "typed reconstruction through original child operations",
+        "Permutation_rev retains occurrences; source review preserves the original scheduling order"
+      ],
+      "properties": [
+        "generated_declared_map_term_operations_use_exact_factors",
+        "generated_declared_map_checked_operations_preserve_refusal"
+      ]
+    },
+    {
+      "conclusion": "original_request_and_homogeneous_erasure",
+      "invariants": [
+        "Primary restores K",
+        "Secondary restores V",
+        "both directed operands and callback outcome remain exact",
+        "homogeneous slot erasure remains unchanged"
+      ],
+      "properties": [
+        "generated_declared_map_term_operations_use_exact_factors",
+        "generated_declared_map_keys_preserve_pair_roles",
+        "generated_declared_map_checked_operations_preserve_refusal"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "generated_declared_map_term_operations_use_exact_factors",
+      "cases": 64,
+      "new": true,
+      "invariants": [
+        "native and authored producers retain exact declared K and V",
+        "every original pair position uses its matching category",
+        "reverse scheduling and typed slot extraction retain pair order and width",
+        "Optional shape and homogeneous behavior stay unchanged",
+        "clone/normalize/substitution/debug/ground/depth/inference and drop reach both factors"
+      ],
+      "oracle": "Existing direct category operations and native HashMapLit construction. Use distinct K/V constructors and a nested category case. Preserve source pair occurrence order and existing replacement policy.",
+      "laws": [
+        "DeclaredMapCategoryConnection.declared_pair_category_connection",
+        "RewriteVariantFieldLayout.complete_metadata_projection_retains_each_exact_slot",
+        "GeneratedMapOperationCategories.declared_map_operation_categories",
+        "SourceMapEntryVisit.successful_visitation_keeps_every_pair_and_terminal_next"
+      ],
+      "status": "implemented in scratch; not run"
+    },
+    {
+      "name": "generated_declared_map_keys_preserve_pair_roles",
+      "cases": 64,
+      "new": true,
+      "invariants": [
+        "comparison Primary reaches K and Secondary reaches V",
+        "key callbacks restore the original category for both erased pointers",
+        "Eq/Ord and structural Hash retain native pair policy",
+        "semantic keys retain exact pair boundaries and legacy homogeneous bytes"
+      ],
+      "oracle": "Existing HashMapLit comparison/hash and exact collection semantic-key worker with separately obtained K/V keys. Reverse insertion order and change only V under the same K. Do not use digest equality as an exact-key oracle.",
+      "laws": [
+        "GeneratedMapOperationCategories.declared_map_operation_categories",
+        "GeneratedMapCoreErasure.actual_payload_resume_erasure",
+        "GeneratedMapCoreErasure.actual_payload_dialogue_erasure",
+        "existing ExactCollectionSemanticKey pair normalization"
+      ],
+      "status": "implemented in scratch; not run"
+    },
+    {
+      "name": "generated_declared_map_checked_operations_preserve_refusal",
+      "cases": 64,
+      "new": true,
+      "invariants": [
+        "source visitation retains original immutable pair identity",
+        "checked binding reconstructs K/V through original K key admission",
+        "checked comparison/hash inspection uses separate category contributions",
+        "every additional role observation is admitted before use",
+        "first refusal stops completion and preserves its original error",
+        "homogeneous controls retain existing policy"
+      ],
+      "oracle": "Existing checked category entry points and meters. Successful reference run followed by every reachable callback refusal. Compare the completed result with ordinary operations, not inspection traces alone.",
+      "laws": [
+        "GeneratedMapOperationCategories.declared_map_operation_categories",
+        "SourceMapEntryVisit.visits_are_an_exact_original_prefix",
+        "SourceMapEntryVisit.visitor_refusal_cannot_visit_the_suffix",
+        "NativeMapRebuildCapacity.complete_roster_fits_initial_capacities",
+        "GeneratedComparisonRequestCover.directed_product_covers_both_callback_roles",
+        "GeneratedCollectionContinuationCover.each_step_callbacks_and_delivery_are_original"
+      ],
+      "status": "implemented in scratch; not run"
+    },
+    {
+      "name": "declared_map_categories::generated_declared_map_original_parse",
+      "cases": 64,
+      "new": false,
+      "invariants": [
+        "unchanged full fixture compiles and both original parser routes preserve declared factors",
+        "primary/secondary lexical variants preserve values and duplicate policy"
+      ],
+      "oracle": "Current unchanged property and original generated parsers.",
+      "laws": [
+        "DeclaredMapCategoryConnection.declared_pair_category_connection"
+      ],
+      "status": "existing property retained; not rerun"
+    }
+  ],
+  "support_controls": [
+    "original_collection_observation_native_first_argument_is_shallow"
+  ],
+  "completion": [
+    "The checked local claim precedes every affected Rust edit.",
+    "Every listed generated consumer and metadata constructor uses the exact factors or has a recorded unchanged mechanical case.",
+    "The unchanged combined fixture compiles with all emitted operations after the separate sampler prerequisite is present.",
+    "The three 64-case operation properties and applicable existing controls pass.",
+    "Typed request restoration, actual contributions, first refusal, cleanup and unchanged native duplicate policy match the pinned source premises.",
+    "The completion evidence records exact sources and does not close 14805 or the parent publication task."
+  ],
+  "failure_history": [
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r11-check-1.json",
+      "sha256": "01eecf2cee22ff3ecc31a4b5c0618f79215d9cfef627381fb46e0692ea4f76f7"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r11-check-1.log",
+      "sha256": "fd048d8b0e250f9457ea5dd82a0a2c50202aee032996233b20bbabd322b22985"
+    }
+  ],
+  "prior_gate": {
+    "path": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/proof-before-rust.json",
+    "sha256": "de3c4d43dae36bba18e88795d5f144470b479adce5666c93f5da8f08d68cc4e4",
+    "status": "passed before Rust",
+    "claims": 1,
+    "memory_bytes": 536870912,
+    "swap_bytes": 0,
+    "property_map_snapshot": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/property-map-before-implementation.json",
+    "property_map_snapshot_sha256": "a134e6d434059b83e7c75935e468279909783ccebf319170b92e1a87b413168b"
+  },
+  "implementation_correspondence": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/implementation-source-correspondence.json",
+  "implemented_property_checks": [
+    {
+      "name": "generated_declared_map_term_operations_use_exact_factors",
+      "home": "integration fixture macros/tests/support/declared_map_categories.rs (module of macros/tests/owned_engine_parity.rs)",
+      "conclusions": [
+        "original_pair_slots",
+        "original_request_and_homogeneous_erasure"
+      ],
+      "checks": [
+        "Native and authored exact factors with nested Value-home Map fields",
+        "Original direct child normalize, depth, ground, substitution, binding-shift and inference observations",
+        "Exact Debug stream from the original HashMapLit Debug",
+        "Optional whole-value clone policy and homogeneous control",
+        "Arc ownership returns to its original count after clone/drop"
+      ],
+      "oracles": [
+        "Direct Key/Value category operations",
+        "Original HashMapLit insertion and iteration",
+        "Existing noadmit self-substitution and native inference policy"
+      ]
+    },
+    {
+      "name": "generated_declared_map_keys_preserve_pair_roles",
+      "home": "integration fixture macros/tests/support/declared_map_categories.rs (module of macros/tests/owned_engine_parity.rs)",
+      "conclusions": [
+        "original_request_and_homogeneous_erasure"
+      ],
+      "checks": [
+        "Native and authored Eq/Ord against original HashMapLit operations",
+        "Exact structural Hash bytes with the original category tag",
+        "Exact collection-key stream from the existing pair worker and direct K/V callbacks",
+        "Primary/Secondary source pointers and pair order",
+        "Reordered entries, changed value under fixed key, homogeneous bytes, cache capacities"
+      ],
+      "oracles": [
+        "HashMapLit Eq/Ord/Hash",
+        "CollectionSemanticHashPda::map",
+        "Direct Key::semantic_hash and Value::semantic_hash",
+        "Original category order: MapLit=1, Authored=0, Homogeneous=2"
+      ]
+    },
+    {
+      "name": "generated_declared_map_checked_operations_preserve_refusal",
+      "home": "integration fixture macros/tests/support/declared_map_categories.rs (module of macros/tests/owned_engine_parity.rs)",
+      "conclusions": [
+        "original_pair_slots",
+        "original_request_and_homogeneous_erasure"
+      ],
+      "checks": [
+        "Original borrowed pair pointer identity and every reachable visitation refusal",
+        "Checked Clone/Close/Open results against original operations",
+        "Every reachable reservation failure preserves its exact error and charge prefix",
+        "Optional checked binding refusal and homogeneous checked Clone"
+      ],
+      "oracles": [
+        "HashMapLit::try_for_each_entry",
+        "moniker::BoundTerm::close_term on exact K/V factors",
+        "CheckedIterativeBinding with original reserve callback",
+        "BindingFailure::Reservation exact marker"
+      ]
+    },
+    {
+      "name": "declared_map_consumers_emit_executable_fixture",
+      "home": "library module macros/tests/support/declared_map_consumers.rs (gen::term_ops::declared_map_consumers in the macros crate)",
+      "execution": "The test emits one Rust file when METTAIL_DECLARED_MAP_CONSUMERS_FIXTURE names a destination. The runner compiles that file in a scratch crate and runs the listed properties.",
+      "runner": "scripts/verify-declared-map-consumers.sh",
+      "behavior": "macros/tests/fixtures/declared_map_checked_operations.rs",
+      "properties": [
+        "declared_map_checked_comparison_and_hash_preserve_refusal",
+        "declared_map_free_and_closed_variables_checked_comparison_and_hash_preserve_refusal",
+        "homogeneous_declared_map_checked_comparison_and_hash_preserve_refusal"
+      ],
+      "conclusions": [
+        "original_pair_slots",
+        "original_request_and_homogeneous_erasure"
+      ],
+      "checks": [
+        "Checked Eq/Ord/Hash results against original operations for native and authored exact factors and a changed copy",
+        "Checked Eq/Ord/Hash of the free and closed variable operands of the checked Close/Open copies",
+        "Every reachable reservation failure preserves its exact error and charge prefix",
+        "Homogeneous checked Eq/Ord/Hash"
+      ],
+      "oracles": [
+        "Ordinary generated Eq/Ord, and ordinary generated Hash through CheckedFxHasher",
+        "CheckedIterativeComparison/Hash with original reserve callback",
+        "BindingFailure::Reservation exact marker"
+      ]
+    }
+  ],
+  "implementation_sources": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/implementation-source-hashes.json",
+  "implementation_limits": [
+    "FieldInfo.category remains V. map_key_category records K. Existing homogeneous metadata still resolves to the original category.",
+    "Native collection inference keeps its original None result. Authored Map inference visits each matching factor.",
+    "Optional substitution and normalization keep the original whole-carrier clone policy. Checked Optional collection refusal stays unchanged.",
+    "This repair changes category connections in existing regular and native Map workers. It does not change native duplicate replacement or owned duplicate refusal.",
+    "Pre-scope non-Optional Map reconstruction remains the earlier collection-shape limitation. No claim covers that separate HashBag reconstruction branch.",
+    "The full semantic artifact lowering policy remains unchanged.",
+    "No Cargo results are claimed by this implementation draft."
+  ]
+}

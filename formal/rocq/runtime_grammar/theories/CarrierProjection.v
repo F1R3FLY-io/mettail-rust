@@ -367,12 +367,14 @@ Section CompleteCarrierFamily.
 Variables Candidate Value : Type.
 Variable source_receipts : Candidate -> list nat.
 Variable projection_receipt : Candidate -> ProjectionEvidence.
-Variable admit : Candidate -> option Value.
+(* Named admit_candidate, not admit: the zero-admission scanner of formal/Makefile
+   reads a term `admit` before a full stop as the admit tactic. *)
+Variable admit_candidate : Candidate -> option Value.
 
 Definition receipt_pair candidate := (source_receipts candidate, projection_receipt candidate).
 
 Definition admit_carrier_family := A.admit_kernel_family Candidate Value
-  (list nat * ProjectionEvidence) receipt_pair admit.
+  (list nat * ProjectionEvidence) receipt_pair admit_candidate.
 
 Theorem complete_carrier_family_preserves_both_receipt_rosters : forall candidates outputs,
   admit_carrier_family (A.CompleteFamily Candidate candidates) = Some outputs ->
@@ -388,7 +390,7 @@ Theorem incomplete_carrier_family_returns_no_prefix :
 Proof. reflexivity. Qed.
 
 Theorem invalid_carrier_member_refuses_whole_family : forall candidates failed,
-  In failed candidates -> admit failed = None ->
+  In failed candidates -> admit_candidate failed = None ->
   admit_carrier_family (A.CompleteFamily Candidate candidates) = None.
 Proof. intros; eapply A.any_failed_occurrence_refuses_the_whole_family; eassumption. Qed.
 

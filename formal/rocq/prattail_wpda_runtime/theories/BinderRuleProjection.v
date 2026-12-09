@@ -354,7 +354,7 @@ Definition class5_excluded r tc sp :=
     match T.param_at (terms r) tc 0 with
     | Some handle => match T.param (terms r) handle with
       | T.Simple _ ty => match type_at r ty with
-        | CollectionType _ _ =>
+        | CollectionType _ _ | MapType _ _ =>
           let shape3 := Nat.eqb (syntax_len r sp) 3 && literal_at r sp 0 &&
             plain_sep_at r sp 1 && literal_at r sp 2 in
           let shape4 := Nat.eqb (syntax_len r sp) 4 && literal_at r sp 0 &&

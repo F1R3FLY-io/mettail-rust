@@ -1,0 +1,136 @@
+{
+  "task": 14810,
+  "public_id": "mettail-m1-selected-map-sampling-admission",
+  "status": "implementation and property drafted; Rust validation pending",
+  "prior_gate": [
+    {
+      "path": "formal/rocq/rho_bridge/evidence/20261206-selected-map-sampling-r1/reuse-before-rust.json",
+      "sha256": "afd032a0839588b2219724200d94dd6c8924386448850964bb4a2896b1478655"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/evidence/20261206-selected-map-sampling-r1/root-review.json",
+      "sha256": "4d74fbc3753f3161540e0a046da39e420b8edfe2d342ccd3a75c520b45ffcf26"
+    }
+  ],
+  "proof_reuse": [
+    {
+      "model": "formal/rocq/rewrite_extension/theories/SoleMapPairDispatch.v",
+      "source_sha256": "4d4d5be16ed4b95a254423d35930e8f457c17f2da53b12c3805713d18ac24be9",
+      "premise": "The existing classifier supplies the exact selected field kind, order, and Optional flag. The new admission connection consumes those fields without changing them.",
+      "limit": "The proof establishes local dispatch and unavailable Map sampling. It does not prove a Map sampler or heterogeneous term operations."
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "premise": "Use the existing field_layout and variant_kind_from_term_context projection. Do not reconstruct fields from spelling or assume that GrammarItem::Authored is nullary.",
+      "limit": "The result references historical scratch assumptions and kernel logs that are absent. This record relies on the retained checked inventory and P06 result. It does not claim retained log bytes or completed integrated acceptance."
+    }
+  ],
+  "implementation": {
+    "path": "macros/src/gen/generatability.rs",
+    "base_sha256": "001fedc32bba99d569b165d21401cc0333876c004fff27883d1f4ffa4cd19f64",
+    "draft_sha256": "b7fcab082274b550db61036739d896f37d26155d73229c1f3f58f99ffd3c430b",
+    "functions": [
+      "has_collection_item",
+      "term_multi_binder_gap",
+      "term_collection_arity_gap",
+      "term_rule_gap"
+    ],
+    "connection": "The legacy collection test remains first. When it is absent, the original selected FieldInfo classifier identifies only HashMap fields. Existing callers apply their original refusal order before either depth-zero emitter.",
+    "source_representation": "The AST context-items adapter emits a legacy Map Collection only for equal category names. Distinct Map factors remain in term_context and syntax_pattern. The selected classifier retains the exact Map field.",
+    "precedence": [
+      "ClosedDataCategory",
+      "ClosedDataField",
+      "DeclaredTokenKindCapture",
+      "MultiBinderWithCollection",
+      "Class2CollectionArity",
+      "OptionalCollectionArity",
+      "CollectionPairSampling or CollectionFieldArity",
+      "depth-zero and mandatory guard dispatch"
+    ],
+    "unchanged_callers": [
+      {
+        "path": "macros/src/gen/term_gen/random.rs",
+        "sha256": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6",
+        "function": "generate_random_for_category",
+        "line": 44,
+        "source_reason": "The existing rule filter calls term_rule_gap before generate_random_depth_0 and generate_random_depth_d. A refused Map cannot reach either emitter.",
+        "change": "None. Keep public generation methods and all supported emitters."
+      },
+      {
+        "path": "macros/src/gen/term_gen/exhaustive.rs",
+        "sha256": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab",
+        "function": "generate_category_generation_method",
+        "line": 149,
+        "source_reason": "The existing rule filter calls term_rule_gap before generate_depth_0_cases and generate_depth_d_cases. A refused Map cannot become a nullary constructor.",
+        "change": "None. Keep public generation methods and all supported emitters."
+      }
+    ]
+  },
+  "invariants": [
+    {
+      "laws": [
+        "pair_sampling_remains_unavailable",
+        "dispatch_retains_exact_metadata",
+        "map_dispatch_uses_the_original_regular_field",
+        "regular_dispatch_preserves_order_and_repetitions",
+        "reuse_preserves_each_original_field_position",
+        "existing_field_worker_receives_identical_metadata"
+      ],
+      "observation": "The original selected fields retain exact categories, kind, order, and Optional flags. Required sole Maps receive CollectionPairSampling. Neither generator emits a refused Map constructor.",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "cases": 64,
+      "result": "pending"
+    },
+    {
+      "laws": [
+        "non_map_dispatch_is_unchanged",
+        "flatten_helper_requires_same_category_and_bag",
+        "existing_bag_helper_is_unchanged",
+        "maps_never_reach_the_bag_flatten_helper"
+      ],
+      "observation": "The existing Map worker checks remain. Vec, HashBag, and HashSet keep their original generator routes and flatten-helper policy.",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "cases": 64,
+      "result": "pending"
+    },
+    {
+      "laws": [
+        "complete_metadata_projection_retains_each_exact_slot",
+        "metadata_projection_cannot_reorder_or_deduplicate_sources",
+        "optionality_updates_preserve_all_other_field_flags",
+        "classification_retains_the_complete_original_metadata"
+      ],
+      "observation": "The selected field roster keeps its exact width, order, category, collection kind, and Optional flags. Mixed and Optional cases retain their earlier refusal.",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "cases": 64,
+      "result": "pending"
+    }
+  ],
+  "validation": {
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--lib",
+      "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "generated_cases": 64,
+    "result": "pending",
+    "formatting": "passed on NODE draft",
+    "patch_applicability": "passed against reviewed MTL base"
+  },
+  "limits": [
+    "This connection preserves the existing refusal of pair sampling. It adds no Map sampler.",
+    "Task 14809 owns heterogeneous term-operation metadata. This file uses existing fields and open enum patterns.",
+    "The original prior record remains unchanged. Its GrammarItem::Authored wording names the selected representation concept. The AST enum has no variant with that name.",
+    "The retained P06 inventory and result record passed checks. The referenced historical scratch logs are absent.",
+    "No proof rerun, Cargo command, MTL source write, or completion claim accompanies this draft."
+  ]
+}
