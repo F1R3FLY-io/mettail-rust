@@ -2,7 +2,7 @@
   "task": 14682,
   "public_id": "mettail-m1-owned-synthesized-actions",
   "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
-  "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+  "model_sha256": "8faf0ab9c35ceeb4a39569fde981a758c83706f4ff857a040f737df3287c1d8a",
   "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
   "status": "proof-passed-role-metadata-staged",
   "property_cases_per_test": 64,
@@ -157,7 +157,7 @@
   "reuse": [
     {
       "model": "MonikerLeafOperations",
-      "source": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/MonikerLeafOperations.v",
       "source_sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
       "laws": [
         "checked_close_success_matches_reference",
@@ -170,7 +170,7 @@
     {
       "model": "OwnedActionSourceRetention",
       "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
-      "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "source_sha256": "0f6893e9dc069fe6fd273db8b90e68e68fd3c795565e7e248bddf342eb28ae47",
       "laws": [
         "complete_retention_erases_to_the_original_assembly",
         "native_result_cannot_replace_the_retained_syntax_or_source",
@@ -311,5 +311,14 @@
     "Task 14584 must pass its actual returned-source parser tests after both prerequisites are complete.",
     "Task 14586 consumes the same source graph for complete stored Scope/Bound transport and the C(f) -> D(f) integration property.",
     "This task adds no beta evaluator, readback, witness protocol, public remap, or generated semantic artifact bridge."
-  ]
+  ],
+  "load_path_correction": {
+    "date": "2026-12-09",
+    "cause": "The model imported MonikerLeafOperations from IntegratedRewrite, a namespace that only the rewrite_extension staged build provides, so the prattail package could not build it.",
+    "correction": "MonikerLeafOperations.v moved byte-identical from rho_bridge/theories to prattail_wpda_runtime/theories, and the import prefix became PrattailWpdaRuntime. Statements, definitions and proofs are unchanged.",
+    "previous_model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+    "model_sha256": "8faf0ab9c35ceeb4a39569fde981a758c83706f4ff857a040f737df3287c1d8a",
+    "moved_source_sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261209-moniker-leaf-load-path-r1/receipt.json"
+  }
 }

@@ -3,7 +3,7 @@
   "public_id": "mettail-m1-owned-source-value-carrier",
   "implementation_status": "validation-passed-ready-for-scoped-commit",
   "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
-  "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+  "model_sha256": "8faf0ab9c35ceeb4a39569fde981a758c83706f4ff857a040f737df3287c1d8a",
   "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
   "proof_receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
   "pre_edit_progress": 31390,

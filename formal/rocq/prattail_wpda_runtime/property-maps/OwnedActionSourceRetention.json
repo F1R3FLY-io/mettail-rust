@@ -1,7 +1,7 @@
 {
   "task": 14584,
   "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
-  "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+  "model_sha256": "0f6893e9dc069fe6fd273db8b90e68e68fd3c795565e7e248bddf342eb28ae47",
   "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
   "proof_receipt_sha256": "1f0b2e313b17d15dcfa21f7ce319e90030bb764b3b7ae13f6524523121d8ac82",
   "status": "proof-and-scoped-tests-passed",
@@ -395,5 +395,14 @@
       "commit": "eb90688d",
       "scope": "Use original synthesized role authority and atomic provider publication without fabricated Core productions."
     }
-  ]
+  ],
+  "load_path_correction": {
+    "date": "2026-12-09",
+    "cause": "The model imported RewriteScopeActionAssociation from IndexedScope, a namespace that only evidence runners provide, and the source lived in rewrite_extension, which depends on this package.",
+    "correction": "RewriteScopeActionAssociation.v moved byte-identical from rewrite_extension/theories to prattail_wpda_runtime/theories, and the import prefix became PrattailWpdaRuntime. Statements, definitions and proofs are unchanged.",
+    "previous_model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+    "model_sha256": "0f6893e9dc069fe6fd273db8b90e68e68fd3c795565e7e248bddf342eb28ae47",
+    "moved_source_sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261209-prattail-load-path-r1/receipt.json"
+  }
 }

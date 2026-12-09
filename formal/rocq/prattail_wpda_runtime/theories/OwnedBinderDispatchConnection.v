@@ -1,5 +1,5 @@
 From Stdlib Require Import List Bool Arith Lia.
-From OwnedBinderDispatch Require Import BinderTraversalFrames TransitionBodyRelocation.
+From PrattailWpdaRuntime Require Import BinderTraversalFrames TransitionBodyRelocation.
 Import ListNotations.
 Module B := BinderTraversalFrames.
 

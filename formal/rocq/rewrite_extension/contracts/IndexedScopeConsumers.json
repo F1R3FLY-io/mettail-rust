@@ -326,7 +326,7 @@
     },
     {
       "task": "14212",
-      "model": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "model": "formal/rocq/prattail_wpda_runtime/theories/RewriteScopeActionAssociation.v",
       "laws": [
         "a_selected_action_retains_its_exact_source_name_and_path",
         "ambiguous_source_actions_are_refused",

@@ -54,9 +54,10 @@
     {
       "model": "CollectionAssemblyProjection",
       "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionAssemblyProjection.v",
-      "current_sha256": "4e68d67478c509600ee96ec3a20956bece1ca0d133e39279275f5b131e687e5a",
+      "current_sha256": "3934a5578d369f2920a93807d9f80fcc898f5e8a6726708b7e53c92a0cc231ae",
       "checked_inventory_sha256": "4e68d67478c509600ee96ec3a20956bece1ca0d133e39279275f5b131e687e5a",
-      "matches_checked_inventory": true,
+      "matches_checked_inventory": false,
+      "load_path_correction": "2026-12-09: line 27 imports CanonicalDispatchTable from PrattailWpdaRuntime, after that Stdlib-only file moved byte-identical out of runtime_grammar, which imports this package. Statements, definitions and proofs are unchanged. rocq-prattail-wpda compiles this source.",
       "laws": [
         "checked_index_preserves_exact_representable_coordinate",
         "checked_index_refuses_unrepresentable_coordinate",

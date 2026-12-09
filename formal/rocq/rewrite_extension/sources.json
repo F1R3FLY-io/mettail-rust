@@ -210,7 +210,7 @@
     "stage_path": "proof/MonikerLeafOperations.v",
     "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
     "storage": "repository",
-    "path": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+    "path": "formal/rocq/prattail_wpda_runtime/theories/MonikerLeafOperations.v",
     "role": "existing_exact_source"
   },
   {
@@ -982,17 +982,17 @@
     "role": "existing_exact_source"
   },
   {
-    "module": "RhoBridge.MonikerLeafOperations",
-    "stage_path": "deps/RhoBridge/MonikerLeafOperations.v",
+    "module": "PrattailWpdaRuntime.MonikerLeafOperations",
+    "stage_path": "deps/PrattailWpdaRuntime/MonikerLeafOperations.v",
     "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
     "storage": "repository",
-    "path": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+    "path": "formal/rocq/prattail_wpda_runtime/theories/MonikerLeafOperations.v",
     "role": "existing_exact_source"
   },
   {
     "module": "RhoBridge.FltSelectorBinding",
     "stage_path": "deps/RhoBridge/FltSelectorBinding.v",
-    "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9",
+    "sha256": "de647cdf9e1d2690ed7b1701def43fa31375f444a98b3e1269eec2b3850396b3",
     "storage": "repository",
     "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
     "role": "existing_exact_source"

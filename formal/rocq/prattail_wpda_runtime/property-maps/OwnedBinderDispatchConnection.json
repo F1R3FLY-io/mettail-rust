@@ -1,7 +1,7 @@
 {
   "task": 14681,
   "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v",
-  "model_sha256": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3",
+  "model_sha256": "7dc7c6b1efd95c4eeeeab1655d35e9aafa02fa48a4f78feba59b53e959b35e0a",
   "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json",
   "proof_receipt_sha256": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
   "proof_log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/attempt-2.log",
@@ -248,7 +248,7 @@
     "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r5-source-hashes.sha256"
   },
   "source_inputs": {
-    "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3",
+    "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v": "7dc7c6b1efd95c4eeeeab1655d35e9aafa02fa48a4f78feba59b53e959b35e0a",
     "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
     "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/attempt-2.log": "3ecd7ef1303836a7b12067ee7bf010ae8161e2022823069c88e62afb146112b1",
     "formal/rocq/prattail_wpda_runtime/theories/BinderTraversalFrames.v": "eebb7e2ba2ab65e259b4fc4a62467f847d3793039722cf4d056aebbe2a04b7b8",
@@ -409,5 +409,13 @@
       45
     ],
     "limit": "No census expectation changed. Exact before/after classified rule evidence is required before any correction."
+  },
+  "load_path_correction": {
+    "date": "2026-12-09",
+    "cause": "The model imported BinderTraversalFrames and TransitionBodyRelocation from OwnedBinderDispatch, a namespace that only the evidence runner provides, so the prattail package could not build it.",
+    "correction": "The import prefix became PrattailWpdaRuntime, where both files are registered. Statements, definitions and proofs are unchanged.",
+    "previous_model_sha256": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3",
+    "model_sha256": "7dc7c6b1efd95c4eeeeab1655d35e9aafa02fa48a4f78feba59b53e959b35e0a",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261209-prattail-load-path-r1/receipt.json"
   }
 }

@@ -1,0 +1,186 @@
+{
+  "receipt": "20261209-prattail-load-path-r1",
+  "change": "Three load-path defects of prattail_wpda_runtime are repaired. RewriteScopeActionAssociation.v (from rewrite_extension) and CanonicalDispatchTable.v (from runtime_grammar) move into prattail_wpda_runtime. OwnedBinderDispatchConnection.v, OwnedActionSourceRetention.v and CollectionAssemblyProjection.v import them from PrattailWpdaRuntime. No statement changes. The prattail CoqMakefile no longer names RuntimeGrammar.",
+  "modules": [
+    {
+      "module": "OwnedBinderDispatchConnection",
+      "declarations": 14
+    },
+    {
+      "module": "RewriteScopeActionAssociation",
+      "declarations": 11
+    },
+    {
+      "module": "OwnedActionSourceRetention",
+      "declarations": 15
+    },
+    {
+      "module": "CanonicalDispatchTable",
+      "declarations": 8
+    },
+    {
+      "module": "CollectionAssemblyProjection",
+      "declarations": 16
+    }
+  ],
+  "moves": [
+    {
+      "from": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "to": "formal/rocq/prattail_wpda_runtime/theories/RewriteScopeActionAssociation.v"
+    },
+    {
+      "from": "formal/rocq/runtime_grammar/theories/CanonicalDispatchTable.v",
+      "to": "formal/rocq/prattail_wpda_runtime/theories/CanonicalDispatchTable.v"
+    }
+  ],
+  "files": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/_CoqProject",
+      "sha256": "533ba60ddc8a43518c42a7792d3f6f51dfcac334be96f02ddf6d90c5edd8d2b3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/DeclaredMapCategoryConnection.json",
+      "sha256": "68938fbf071ec0f2877fe987360cecb9414cae455e5ee7606ca32971f398d993"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedActionSourceRetention.json",
+      "sha256": "fa4bee0131ed466840caf850f352c3b02d6cc15cf8cad811561b50d4d6e63169"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedBinderDispatchConnection.json",
+      "sha256": "6c26e122ba381194b2545f384f2ca41dcc9e0bb920c316ffdeb5ecf35a2a2626"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedClosedSourceView.json",
+      "sha256": "e907d8e10aa712194f8e49ee754c77326cf0aba8129df8e0bf4520b637b08237"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedReductionSourceProjection.json",
+      "sha256": "52dac1821b596f5d2396062ed2089ceea5382fef65e7194ff30a64d095d7b8b1"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedSynthesizedActions.json",
+      "sha256": "13dc67424cff65466481eeb97a901cd6605c313a5601aa24f193ccb1bff6c076"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CanonicalDispatchTable.v",
+      "sha256": "f4c0d3e53604203a3fa18a380594919957659f8c2f16e4b871d0756b95eb753f"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionAssemblyProjection.v",
+      "sha256": "3934a5578d369f2920a93807d9f80fcc898f5e8a6726708b7e53c92a0cc231ae"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+      "sha256": "0f6893e9dc069fe6fd273db8b90e68e68fd3c795565e7e248bddf342eb28ae47"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v",
+      "sha256": "7dc7c6b1efd95c4eeeeab1655d35e9aafa02fa48a4f78feba59b53e959b35e0a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/RewriteScopeActionAssociation.v",
+      "sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/contracts/IndexedScopeConsumers.json",
+      "sha256": "a0cf33250c1293e6328db06ee374d79e0729645d7b3319792b19784f99886aec"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/_CoqProject",
+      "sha256": "17c506fd282c041af851f0a14b9c9b0e995f724492ba2c78af34098e35df0486"
+    },
+    {
+      "path": "scripts/verify-scope-field-batch.py",
+      "sha256": "b6a8099ffa7f311e8d8f6872de89d60b112d99cb3165a838b778f7afdf4b702f"
+    }
+  ],
+  "epic": 5996,
+  "milestone": 7397,
+  "base_commit": "6856724aaebe2d049dbd5e09a7bf5634a8a752d2",
+  "run": {
+    "started_at": "2026-12-09T11:47:17Z",
+    "commands": [
+      "make -C formal check-capped FORMAL_CAPPED_TARGET=rocq-prattail-wpda",
+      "make -C formal check-capped FORMAL_CAPPED_TARGET=rocq-runtime-grammar",
+      "make -C formal check-capped FORMAL_CAPPED_TARGET=rocq-rho-bridge",
+      "make -C formal check-capped FORMAL_CAPPED_TARGET=rocq-critical-zero-admission"
+    ],
+    "results": [
+      {
+        "check": "coqdep prattail_wpda_runtime",
+        "exit": 0,
+        "finished_at": null
+      },
+      {
+        "check": "coqdep runtime_grammar",
+        "exit": 0,
+        "finished_at": null
+      },
+      {
+        "check": "coqdep rho_bridge",
+        "exit": 0,
+        "finished_at": null
+      },
+      {
+        "check": "rocq-prattail-wpda",
+        "exit": 0,
+        "finished_at": "2026-12-09T11:47:22Z"
+      },
+      {
+        "check": "rocq-runtime-grammar",
+        "exit": 0,
+        "finished_at": "2026-12-09T11:47:51Z"
+      },
+      {
+        "check": "rocq-rho-bridge",
+        "exit": 0,
+        "finished_at": "2026-12-09T11:47:51Z"
+      },
+      {
+        "check": "rocq-critical-zero-admission",
+        "exit": 0,
+        "finished_at": "2026-12-09T11:47:53Z"
+      },
+      {
+        "check": "rocqchk prattail",
+        "exit": 0,
+        "finished_at": "2026-12-09T11:48:20Z"
+      },
+      {
+        "check": "rocqchk rho_bridge",
+        "exit": 0,
+        "finished_at": "2026-12-09T11:48:35Z"
+      },
+      {
+        "check": "assumptions driver generated",
+        "exit": 0,
+        "finished_at": null
+      },
+      {
+        "check": "assumptions compile",
+        "exit": 0,
+        "finished_at": "2026-12-09T11:48:36Z"
+      }
+    ],
+    "rocqchk": "Axioms: <none> for the prattail_wpda_runtime and rho_bridge modules.",
+    "assumption_driver": {
+      "declarations": 126,
+      "closed_under_global_context": 126,
+      "axiom_lines": 0
+    }
+  },
+  "pre_existing_defects": [
+    {
+      "defect": "formal/rocq/rewrite_extension/verify.py stops with KeyError 'proof_source'.",
+      "cause": "Twelve committed contracts in formal/rocq/rewrite_extension/contracts have no 'proof_source' key (for example CanonicalGraphAliases.json, last changed in 50927c11). formal/Makefile never runs verify.py.",
+      "effect_on_this_receipt": "None. The capped targets, rocqchk and the assumption driver are the checks."
+    },
+    {
+      "defect": "coqdep of rho_bridge reports 24 module-not-found warnings.",
+      "cause": "theories/NativePrefixCut.v (committed in 411aed8e) requires CostAccountedRho modules of the old node base. They are not on this load path.",
+      "effect_on_this_receipt": "None. The capped rocq-rho-bridge target builds with exit 0."
+    }
+  ],
+  "report": "[WORKSPACE_ROOT]/f1r3node-rust-f1r3lang/docs/work-logs/f1r3lang-m1-takeover-20261209-21-prattail-load-path-repairs.md"
+}

@@ -4,7 +4,7 @@
   "parent": 14682,
   "status": "validation-passed-ready-for-scoped-commit",
   "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
-  "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+  "model_sha256": "8faf0ab9c35ceeb4a39569fde981a758c83706f4ff857a040f737df3287c1d8a",
   "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
   "proof_receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
   "proof_status": "31 closed laws checked before Rust. The view uses laws 7–22. Existing storage uses the source-only instances of laws 23–28.",
@@ -134,7 +134,7 @@
     },
     {
       "model": "OwnedActionSourceRetention",
-      "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "source_sha256": "0f6893e9dc069fe6fd273db8b90e68e68fd3c795565e7e248bddf342eb28ae47",
       "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
       "premise": "Original source retention supplies local arguments and distinct syntax/value leaves."
     },

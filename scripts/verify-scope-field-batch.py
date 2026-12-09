@@ -25,7 +25,9 @@ for name in ['indexed-scope-binding', 'indexed-scope-lifecycle', 'optional-scope
     receipt = root / f'formal/rocq/rewrite_extension/evidence/20261111-{name}-r1/proof-before-rust.json'
     proof = json.loads(receipt.read_text())
     assert proof['result'] == 'pass'
-    assert digest(root / proof['source']) == proof['source_sha256']
+    # RewriteScopeActionAssociation.v moved byte-identical to prattail_wpda_runtime on 2026-12-09.
+    source = proof['source'].replace('rewrite_extension/theories/RewriteScopeActionAssociation.v', 'prattail_wpda_runtime/theories/RewriteScopeActionAssociation.v')
+    assert digest(root / source) == proof['source_sha256']
 
 env = dict(os.environ, CARGO_BUILD_JOBS='1', TMPDIR=str(root / 'target/tmp'),
     CARGO_TARGET_DIR=str(root / 'target'),

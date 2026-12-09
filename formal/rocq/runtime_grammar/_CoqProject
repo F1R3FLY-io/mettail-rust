@@ -62,7 +62,6 @@ theories/TypeCarrierProjection.v
 theories/TermAttributeProjection.v
 theories/OptionsLimitsProjection.v
 theories/AuthoredRegexBoundary.v
-theories/CanonicalDispatchTable.v
 theories/BackendModuleEncapsulation.v
 theories/ExhaustiveGeneratedMatch.v
 theories/CompactDovetailOperator.v

@@ -136,7 +136,7 @@ Native process-memory caps remain necessary when executing validation tools.
 | Obligation | Existing model or focused check |
 |---|---|
 | Fresh roster order, names, positions, and elimination of pure copies | [BinderPatternCopy.v](../../formal/rocq/rho_bridge/theories/BinderPatternCopy.v) |
-| Exact depth-zero variable opening | [MonikerLeafOperations.v](../../formal/rocq/rho_bridge/theories/MonikerLeafOperations.v) |
+| Exact depth-zero variable opening | [MonikerLeafOperations.v](../../formal/rocq/prattail_wpda_runtime/theories/MonikerLeafOperations.v) |
 | Nested inherited depth and body traversal | [RholangInheritedBindingFold.v](../../formal/rocq/rho_bridge/theories/RholangInheritedBindingFold.v) |
 | Exact task and constructor dispatch, paid allowance and error-state preservation | [CheckedBindingTaskDispatch.v](../../formal/rocq/rho_bridge/theories/CheckedBindingTaskDispatch.v) |
 | Stable whole-entry sort and native buffer lifecycle | [MergeSortPdaNativeOuter.v](../../formal/rocq/rho_bridge/theories/MergeSortPdaNativeOuter.v) and [AdmittedCollectionSortOwnership.v](../../formal/rocq/rho_bridge/theories/AdmittedCollectionSortOwnership.v) |

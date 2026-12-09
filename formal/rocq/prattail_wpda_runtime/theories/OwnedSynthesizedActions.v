@@ -1,5 +1,5 @@
 From Stdlib Require Import List Arith Bool Lia.
-From IntegratedRewrite Require Import MonikerLeafOperations.
+From PrattailWpdaRuntime Require Import MonikerLeafOperations.
 Import ListNotations.
 Set Implicit Arguments.
 

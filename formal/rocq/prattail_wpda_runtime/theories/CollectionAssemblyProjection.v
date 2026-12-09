@@ -24,7 +24,7 @@
     are outside this narrow proof.
 *)
 From Stdlib Require Import List Bool Arith Lia.
-From RuntimeGrammar Require Import CanonicalDispatchTable.
+From PrattailWpdaRuntime Require Import CanonicalDispatchTable.
 From PrattailWpdaRuntime Require Import PrefixCallbackFailure
   CollectionReaderProjection.
 Import ListNotations.

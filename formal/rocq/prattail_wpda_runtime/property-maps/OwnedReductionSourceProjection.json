@@ -98,7 +98,7 @@
   "reuse": [
     {
       "model": "OwnedSynthesizedActions",
-      "source_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+      "source_sha256": "8faf0ab9c35ceeb4a39569fde981a758c83706f4ff857a040f737df3287c1d8a",
       "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
       "laws": [
         "physical_fields_keep_the_exact_plan_positions",
@@ -123,7 +123,7 @@
     },
     {
       "model": "OwnedActionSourceRetention",
-      "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "source_sha256": "0f6893e9dc069fe6fd273db8b90e68e68fd3c795565e7e248bddf342eb28ae47",
       "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
       "laws": [
         "complete_retention_erases_to_the_original_assembly",
@@ -204,7 +204,7 @@
   "rust_result": "All three generated component properties passed: native projection in R7 and two raw/selected projection properties in R8. R7 also passed13 runtime_source tests and7 DynamicValue tests. Prior failures remain in history.",
   "lifecycle_extension": {
     "model": "OwnedSynthesizedActions",
-    "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+    "model_sha256": "8faf0ab9c35ceeb4a39569fde981a758c83706f4ff857a040f737df3287c1d8a",
     "test_source_sha256": "d6f5a9556170e30a7fe8546651b6268101fafbf51d9f45e63b092e6fbc43f572",
     "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
     "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",

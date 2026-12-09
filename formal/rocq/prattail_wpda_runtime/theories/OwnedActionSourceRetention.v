@@ -1,5 +1,5 @@
 From Stdlib Require Import List Arith.
-From IndexedScope Require Import RewriteScopeActionAssociation.
+From PrattailWpdaRuntime Require Import RewriteScopeActionAssociation.
 From PrattailWpdaRuntime Require Import OwnedActionAdapter.
 Import ListNotations.
 Set Implicit Arguments.

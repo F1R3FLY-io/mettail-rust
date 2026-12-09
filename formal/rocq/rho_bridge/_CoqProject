@@ -25,6 +25,7 @@
 -Q ../prattail_wpda_runtime/theories PrattailWpdaRuntime
 ../prattail_wpda_runtime/theories/ReconstructionWorkBudget.v
 ../prattail_wpda_runtime/theories/KeywordReservation.v
+../prattail_wpda_runtime/theories/MonikerLeafOperations.v
 # Reuse the structural fold machine for operation-specific binding state.
 -Q ../trampoline/theories Trampoline
 ../trampoline/theories/WorklistFoldEquivalence.v
@@ -81,7 +82,6 @@ theories/OrderedBindingReconstruction.v
 theories/NativeMapRebuildCapacity.v
 theories/GeneratedDummyCleanupReservation.v
 theories/GeneratedBindingOutputReservation.v
-theories/MonikerLeafOperations.v
 theories/FltSelectorBinding.v
 theories/FlatBindingLeafReservation.v
 theories/ScalarArcBindingReservation.v

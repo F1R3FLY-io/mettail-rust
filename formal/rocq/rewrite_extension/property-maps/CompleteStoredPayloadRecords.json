@@ -45,7 +45,7 @@
     {
       "model": "FltSelectorBinding",
       "source": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
-      "source_sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9",
+      "source_sha256": "de647cdf9e1d2690ed7b1701def43fa31375f444a98b3e1269eec2b3850396b3",
       "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
       "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
       "laws": [
@@ -153,7 +153,7 @@
     },
     {
       "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
-      "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9"
+      "sha256": "de647cdf9e1d2690ed7b1701def43fa31375f444a98b3e1269eec2b3850396b3"
     },
     {
       "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",

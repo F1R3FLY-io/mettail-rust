@@ -1118,7 +1118,7 @@ resident memory, or elapsed time. Refusal leaves the source unchanged, but
 already admitted work is not refunded. Cancellation is checked during ordered
 lookup rather than only at entry.
 
-The [leaf model](../../formal/rocq/rho_bridge/theories/MonikerLeafOperations.v)
+The [leaf model](../../formal/rocq/prattail_wpda_runtime/theories/MonikerLeafOperations.v)
 proves first-identity selection, name provenance, index bounds, and opening
 behavior. Concrete closing correspondence is restricted to representable
 indices and depths: legacy Moniker casts the index, whereas this API rejects

@@ -11,7 +11,7 @@
     This proves structural composition, not parsing, freshening, validation,
     a complete reservation schedule, or whole-graph correctness. *)
 From Stdlib Require Import List String Arith.
-From RhoBridge Require Import MonikerLeafOperations.
+From PrattailWpdaRuntime Require Import MonikerLeafOperations.
 Import ListNotations KnownRosterLeaves.
 
 Module SelectorPayloadComposition.
