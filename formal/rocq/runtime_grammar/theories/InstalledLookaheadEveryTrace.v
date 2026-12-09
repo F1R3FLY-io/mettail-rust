@@ -7,16 +7,22 @@
     occurrences were found. This file proves consequences of that claim, not
     completeness of RSpace matching, receipt generation, or Rust enumeration.
 
-    Production correspondence: search.rs enumerates RSpace rendezvous in
-    SpeculativeSandbox::enabled, fires each selected rendezvous, appends its
-    successor to ReductionTrace, and classifies the boundary frontier by
-    enabled-edge emptiness. The host-only refinement below applies to that
-    search only when host_checked agrees with enabled/fire, enumeration is
-    complete and stable, and TraceMode::EveryTrace disables pruning and
-    merging. The current Rust explorer admits a direct root or one exact
-    top-level reflected expression, not the general multi-slot state modeled
-    below. The runtime must also prove that recorded work equals actual host
-    charges, and that the complete roster contains every enabled occurrence.
+    Owner ruling Q2-FIPS (2026-12-09): bounded lookahead follows the approved
+    FIPS. The success reply of x!(P)[n] holds every branch that still runs at
+    step n and every branch that finished earlier. The last state of each
+    trace is its continuation. publish_success therefore publishes a
+    StepTruncated decision after the same live recheck as a StepComplete
+    decision. StepRefused and StepIncomplete still publish nothing. The
+    internal classification of at_zero and expand_one does not change. By
+    ruling ZERO-BOUND, x!(P)[0] publishes its one root trace for each
+    complete roster (zero_step_publishes_its_root_trace). LookaheadBoundedTraces
+    states the multi-step semantics and the continuation law.
+
+    This file states F1R3Lang semantics only and makes no claim about the Rust
+    runtime (owner ruling D9). The property map
+    docs/design/audits/installed-lookahead-demo-proof-property-map.md records
+    the generated properties and examples that carry each theorem to the
+    implementation.
 
     LookaheadTraceDelivery (RhoBridge) supplies the corresponding process-path
     wire shape. Importing RhoBridge here would invert the project dependency,
@@ -1028,13 +1034,16 @@ Definition at_zero (authorized : Configuration -> bool)
     end
   else StepRefused.
 
+(** By ruling Q2-FIPS a truncated roster is a success: its traces still run
+    at the bound, and each last state is a continuation. Both rosters take
+    the same live recheck. *)
 Definition publish_success (live : Configuration -> bool)
     (decision : StepDecision) : option (list Trace) :=
   match decision with
-  | StepComplete traces =>
+  | StepComplete traces | StepTruncated traces =>
       if forallb (fun trace => live (trace_current trace)) traces
       then Some traces else None
-  | StepTruncated _ | StepRefused | StepIncomplete _ => None
+  | StepRefused | StepIncomplete _ => None
   end.
 
 (** The table argument is read again at publication, after exploration.  The
@@ -1266,23 +1275,66 @@ Theorem published_traces_rechecked_live :
     publish_success live decision = Some traces ->
     Forall (fun trace => live (trace_current trace) = true) traces.
 Proof.
-  intros live [completed | truncated | | reason] traces Hpublished;
-    simpl in Hpublished; try discriminate.
-  destruct (forallb (fun trace => live (trace_current trace)) completed)
-    eqn:Hall; [|discriminate].
-  inversion Hpublished; subst.
-  apply Forall_forall. intros trace Hin.
-  exact (proj1 (forallb_forall
-    (fun candidate => live (trace_current candidate)) traces)
-    Hall trace Hin).
+  intros live decision traces Hpublished.
+  (* StepComplete and StepTruncated publish through one live recheck. *)
+  assert (Hrecheck : forall candidates,
+    (if forallb (fun trace => live (trace_current trace)) candidates
+     then Some candidates else None) = Some traces ->
+    Forall (fun trace => live (trace_current trace) = true) traces).
+  { intros candidates Hcandidates.
+    destruct (forallb (fun trace => live (trace_current trace)) candidates)
+      eqn:Hall; rewrite ?Hall in Hcandidates; simpl in Hcandidates;
+      [|discriminate].
+    injection Hcandidates as Hsame. subst candidates.
+    apply Forall_forall. intros trace Hin.
+    exact (proj1 (forallb_forall
+      (fun candidate => live (trace_current candidate)) traces)
+      Hall trace Hin). }
+  destruct decision as [candidates | candidates | | reason];
+    simpl in Hpublished; try discriminate;
+    exact (Hrecheck candidates Hpublished).
 Qed.
 
-Theorem refusal_and_truncation_never_publish_success :
-  forall live traces reason,
+Theorem refusal_and_incomplete_never_publish_success :
+  forall live reason,
     publish_success live StepRefused = None /\
-    publish_success live (StepTruncated traces) = None /\
     publish_success live (StepIncomplete reason) = None.
-Proof. intros. repeat split; reflexivity. Qed.
+Proof. intros. split; reflexivity. Qed.
+
+(** Ruling Q2-FIPS: a truncated roster publishes exactly as a complete
+    roster does, after the same live recheck. *)
+Theorem truncated_traces_publish_as_success :
+  forall live traces,
+    publish_success live (StepTruncated traces) =
+      publish_success live (StepComplete traces) /\
+    (forallb (fun trace => live (trace_current trace)) traces = true ->
+     publish_success live (StepTruncated traces) = Some traces).
+Proof.
+  intros live traces. split; [reflexivity|].
+  intros Hall. unfold publish_success. rewrite Hall. reflexivity.
+Qed.
+
+(** Ruling ZERO-BOUND: the zero bound publishes its one root trace, whether
+    the complete roster is empty (classified complete) or not (classified
+    truncated). *)
+Theorem zero_step_publishes_its_root_trace :
+  forall authorized live trace roster,
+    authorized (trace_current trace) = true ->
+    live (trace_current trace) = true ->
+    publish_success live (at_zero authorized trace (CompleteRoster roster)) =
+      Some [trace].
+Proof.
+  intros authorized live trace roster Hauthorized Hlive.
+  assert (Hall : forallb (fun candidate => live (trace_current candidate))
+                   [trace] = true).
+  { simpl. rewrite Hlive. reflexivity. }
+  destruct roster as [|head tail].
+  - rewrite (zero_step_empty_roster_succeeds authorized trace Hauthorized).
+    unfold publish_success. rewrite Hall. reflexivity.
+  - rewrite (zero_step_enabled_roster_is_truncated authorized trace head tail
+      Hauthorized).
+    unfold publish_success. rewrite Hall. reflexivity.
+Qed.
 
 Theorem revoked_at_publication_discards_complete_traces :
   forall live traces trace,
@@ -1402,7 +1454,9 @@ Print Assumptions zero_step_revoked_is_refused.
 Print Assumptions incomplete_roster_cannot_certify_success_or_no_successor.
 Print Assumptions failed_roster_never_publishes_a_partial_prefix.
 Print Assumptions published_traces_rechecked_live.
-Print Assumptions refusal_and_truncation_never_publish_success.
+Print Assumptions refusal_and_incomplete_never_publish_success.
+Print Assumptions truncated_traces_publish_as_success.
+Print Assumptions zero_step_publishes_its_root_trace.
 Print Assumptions revoked_at_publication_discards_complete_traces.
 Print Assumptions process_path_retains_every_successor.
 Print Assumptions equal_target_different_rule_counterexample.

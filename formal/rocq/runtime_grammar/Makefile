@@ -94,6 +94,7 @@ RUNTIME_GRAMMAR_SECURITY_MODULES := \
 	RuntimeGrammar.SemanticNormalization \
 	RuntimeGrammar.DataFreeObservationPolicy \
 	RuntimeGrammar.DataFreeWhereConsensus \
+	RuntimeGrammar.LookaheadBoundedTraces \
 	RuntimeGrammar.InstalledLookaheadEveryTrace \
 	RuntimeGrammar.RegexGsltSyntax \
 	RuntimeGrammar.RegexGsltMatch \

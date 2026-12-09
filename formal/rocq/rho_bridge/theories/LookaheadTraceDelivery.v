@@ -8,13 +8,17 @@
  * Success reports retain the complete path positionally, while the aggregate
  * delivery places that same path in a set-valued PathMap carrier.
  *
- * Production correspondence:
+ * Owner ruling Q2-FIPS (2026-12-09): the success name of the reply holds the
+ * branches that finished before the bound and the branches that still run at
+ * the bound.  The last node of each trace is its continuation.  The
+ * version-tagged truncation report is retired.  LookaheadBoundedTraces
+ * (RuntimeGrammar) states the bounded semantics and the continuation law.
  *
- *   ReductionTrace::processes       rholang-runtime/src/speculation.rs
- *   service::trace_list             rholang-runtime/src/speculation/service.rs
- *   delivery::success_entry         rholang-runtime/src/speculation/delivery.rs
- *   delivery::trace_pathmap         rholang-runtime/src/speculation/delivery.rs
- *   service::truncated_datum        rholang-runtime/src/speculation/service.rs
+ * This file states F1R3Lang semantics only and makes no claim about the Rust
+ * runtime (owner ruling D9).  The property map
+ * docs/design/audits/installed-lookahead-demo-proof-property-map.md records
+ * the generated properties and examples that carry each theorem to the
+ * implementation.
  *
  * The model is constructive and finite.  It has no axioms, admitted results,
  * classical choice, or recursive native-stack assumption.
@@ -153,10 +157,12 @@ Section CompleteProcessTrace.
   Qed.
 End CompleteProcessTrace.
 
-(** The v2 reply is one RSpace datum with exactly two payloads.  Rendering
-    every branch is a prerequisite for constructing either PathMap; a failed
-    render or a failed publication guard leaves the reply channel untouched.
-    The separate, version-tagged truncation report never changes this arity. *)
+(** The v2 reply is one RSpace datum with exactly two payloads: the success
+    name and the failure name.  By ruling Q2-FIPS the success name holds the
+    rendered finished branches and the rendered running branches; there is
+    no third public collection.  Rendering every branch is a prerequisite
+    for constructing either PathMap; a failed render or a failed publication
+    guard leaves the reply channel untouched. *)
 Section CompletePathMapReply.
   Context {Entry : Type}.
 
@@ -176,37 +182,31 @@ Section CompletePathMapReply.
   Definition pathmap_name (entries : list Entry) : PathMapName :=
     fun candidate => In candidate entries.
 
+  (** [finished] holds the branches that stopped before the bound, [running]
+      the branches that still run at the bound, and [failure] the aborted
+      branches.  The success name is the union of the first two. *)
   Definition prepare_reply
-      (success failure : list (option Entry))
+      (finished running failure : list (option Entry))
       : option (PathMapName * PathMapName) :=
-    match render_all success, render_all failure with
-    | Some successes, Some failures =>
-        Some (pathmap_name successes, pathmap_name failures)
-    | _, _ => None
+    match render_all finished, render_all running, render_all failure with
+    | Some finished_entries, Some running_entries, Some failures =>
+        Some (pathmap_name (finished_entries ++ running_entries),
+              pathmap_name failures)
+    | _, _, _ => None
     end.
 
   (** A single produce receives the whole payload vector.  This is the public
       reply's atomic unit, not two independent one-payload sends. *)
   Definition publish_reply
-      (guard_admits : bool) (success failure : list (option Entry))
+      (guard_admits : bool) (finished running failure : list (option Entry))
       : option (list PathMapName) :=
     if guard_admits then
-      match prepare_reply success failure with
+      match prepare_reply finished running failure with
       | Some (success_name, failure_name) =>
           Some [success_name; failure_name]
       | None => None
       end
     else None.
-
-  Record VersionedTruncation : Type := {
-    truncation_version : nat;
-    truncated_name : PathMapName
-  }.
-
-  Definition internal_truncation_v2 (entries : list Entry)
-      : VersionedTruncation :=
-    {| truncation_version := 2;
-       truncated_name := pathmap_name entries |}.
 
   Lemma render_all_preserves_branch_count :
     forall leaves entries,
@@ -221,68 +221,64 @@ Section CompletePathMapReply.
   Qed.
 
   Theorem published_reply_has_exactly_two_pathmap_names :
-    forall guard success failure payloads,
-      publish_reply guard success failure = Some payloads ->
+    forall guard finished running failure payloads,
+      publish_reply guard finished running failure = Some payloads ->
       length payloads = 2.
   Proof.
-    intros guard success failure payloads Hpublished.
+    intros guard finished running failure payloads Hpublished.
     unfold publish_reply in Hpublished.
     destruct guard; try discriminate.
-    destruct (prepare_reply success failure) as [[success_name failure_name]|];
-      try discriminate.
+    destruct (prepare_reply finished running failure)
+      as [[success_name failure_name]|]; try discriminate.
     inversion Hpublished. reflexivity.
   Qed.
 
   Theorem failed_render_publishes_no_reply :
-    forall guard success failure,
-      render_all success = None \/ render_all failure = None ->
-      publish_reply guard success failure = None.
+    forall guard finished running failure,
+      render_all finished = None \/ render_all running = None \/
+        render_all failure = None ->
+      publish_reply guard finished running failure = None.
   Proof.
-    intros guard success failure [Hfailed|Hfailed];
-      unfold publish_reply, prepare_reply;
-      destruct guard; try reflexivity;
-      rewrite Hfailed;
-      destruct (render_all success);
-      destruct (render_all failure); reflexivity.
+    intros guard finished running failure Hfailed.
+    unfold publish_reply, prepare_reply.
+    destruct guard; [|reflexivity].
+    destruct (render_all finished) as [finished_entries|] eqn:Hfinished;
+      destruct (render_all running) as [running_entries|] eqn:Hrunning;
+      destruct (render_all failure) as [failures|] eqn:Hfailure;
+      try reflexivity.
+    destruct Hfailed as [Hfailed|[Hfailed|Hfailed]]; congruence.
   Qed.
 
   Theorem refused_guard_publishes_no_reply :
-    forall success failure,
-      publish_reply false success failure = None.
+    forall finished running failure,
+      publish_reply false finished running failure = None.
   Proof. reflexivity. Qed.
 
   Theorem published_reply_contains_every_prepared_branch :
-    forall success failure successes failures payloads,
-      render_all success = Some successes ->
+    forall finished running failure finished_entries running_entries failures
+        payloads,
+      render_all finished = Some finished_entries ->
+      render_all running = Some running_entries ->
       render_all failure = Some failures ->
-      publish_reply true success failure = Some payloads ->
+      publish_reply true finished running failure = Some payloads ->
       exists success_name failure_name,
         payloads = [success_name; failure_name] /\
-        (forall entry, success_name entry <-> In entry successes) /\
+        (forall entry, success_name entry <->
+           In entry finished_entries \/ In entry running_entries) /\
         (forall entry, failure_name entry <-> In entry failures).
   Proof.
-    intros success failure successes failures payloads Hsuccess Hfailure Hpublished.
+    intros finished running failure finished_entries running_entries failures
+      payloads Hfinished Hrunning Hfailure Hpublished.
     unfold publish_reply, prepare_reply in Hpublished.
-    rewrite Hsuccess, Hfailure in Hpublished.
+    rewrite Hfinished, Hrunning, Hfailure in Hpublished.
     inversion Hpublished; subst.
-    exists (pathmap_name successes), (pathmap_name failures).
+    exists (pathmap_name (finished_entries ++ running_entries)),
+      (pathmap_name failures).
     split; [reflexivity|].
-    split; intros entry; split; intro Hmember; exact Hmember.
+    split; intros entry.
+    - unfold pathmap_name. apply in_app_iff.
+    - split; intro Hmember; exact Hmember.
   Qed.
-
-  Definition publish_with_internal_truncation
-      (guard : bool) (success failure : list (option Entry))
-      (truncated : list Entry)
-      : option (list PathMapName) * VersionedTruncation :=
-    (publish_reply guard success failure, internal_truncation_v2 truncated).
-
-  Theorem internal_truncation_does_not_change_public_reply :
-    forall guard success failure truncated,
-      fst (publish_with_internal_truncation guard success failure truncated) =
-        publish_reply guard success failure /\
-      truncation_version
-        (snd (publish_with_internal_truncation guard success failure truncated)) = 2.
-  Proof. intros. split; reflexivity. Qed.
 End CompletePathMapReply.
 
 Print Assumptions published_trace_starts_with_submitted_input.
@@ -298,4 +294,3 @@ Print Assumptions published_reply_has_exactly_two_pathmap_names.
 Print Assumptions failed_render_publishes_no_reply.
 Print Assumptions refused_guard_publishes_no_reply.
 Print Assumptions published_reply_contains_every_prepared_branch.
-Print Assumptions internal_truncation_does_not_change_public_reply.

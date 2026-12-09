@@ -139,6 +139,7 @@ theories/AuthoredRegexRewrites.v
 theories/SemanticNormalization.v
 theories/DataFreeObservationPolicy.v
 theories/DataFreeWhereConsensus.v
+theories/LookaheadBoundedTraces.v
 theories/InstalledLookaheadEveryTrace.v
 theories/RegexGsltSyntax.v
 theories/RegexGsltMatch.v

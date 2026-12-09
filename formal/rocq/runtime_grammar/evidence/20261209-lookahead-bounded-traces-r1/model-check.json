@@ -1,0 +1,769 @@
+{
+  "receipt": "model-check",
+  "task_id": 12029,
+  "public_id": "mettail-m1-component-9002-1",
+  "agent_id": "claude-proof-lane-fips",
+  "epic_id": 5996,
+  "milestone_id": 7397,
+  "design": "[WORKSPACE_ROOT]/f1r3node-rust-f1r3lang/docs/work-logs/f1r3lang-m1-takeover-20261209-23-fips-bounded-lookahead-design.md",
+  "design_scope": "Sections 2.1, 2.2 and 2.3, and the build-target and model-receipt parts of section 2.4.",
+  "rulings": {
+    "Q2-FIPS": "x!(P)[n] returns on x, in success, every branch still running at step n and the branches that finished earlier. The last state of a trace is the continuation. Failure is unchanged.",
+    "ZERO-BOUND": "x!(P)[0] returns the single trace [P, S]. S is P after administrative reduction, and S is the continuation.",
+    "D9": "Rocq states F1R3Lang semantics only. Rust behavior is not modeled or proved."
+  },
+  "status": "passed",
+  "head": "b31cd564933387abb30bf203c1c004bb691aff57",
+  "working_tree": "The checked sources are uncommitted. Their sha256 values identify them.",
+  "sources": {
+    "formal/rocq/runtime_grammar/theories/LookaheadBoundedTraces.v": "240fdff76441686e624ea086465719556653c829e8eb185eddbef4ac7c54a50a",
+    "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v": "b6c8a0a70513589b1dd6b68a9e3ab11f0a656417560a14143f4719da7b5c2572",
+    "formal/rocq/rho_bridge/theories/LookaheadTraceDelivery.v": "bfe87394627ab82d352787757f0babcc2f1d69bf2db5a1ea2894fa5dfcbea129"
+  },
+  "source_unchanged": true,
+  "toolchain": {
+    "rocq": "The Rocq Prover, version 9.1.1 (OCaml 5.4.1)",
+    "rocqchk": "The Rocq Proof Checker, version 9.1.1"
+  },
+  "resource_policy": {
+    "runner": "systemd-run --user --pipe --wait --collect",
+    "memory.accounting": "yes",
+    "memory.max": "17179869184",
+    "memory.high": "15032385536",
+    "memory.swap.max": "0",
+    "tasks.max": "128"
+  },
+  "path_placeholders": {
+    "[WORKSPACE_ROOT]": "The directory that holds the campaign checkouts.",
+    "[HOME]": "The home directory of the user who ran the checks."
+  },
+  "log_directory": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips",
+  "generator": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/make_receipts.py",
+  "generator_sha256": "99aef1cf54667acc27f1bd4bcdfce7564eeab1e18a165cf9421e310b595f1e1a",
+  "declarations": [
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.flat_map_flat_map",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.map_flat_map",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.flat_map_ext_on_members",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.steps_cases",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_succ_quiescent",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_succ_enabled",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.quiescent_state_is_fixed",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_saturated",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.zero_bound_is_one_saturated_trace",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.zero_bound_first_node_is_the_subject",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.unsaturable_subject_is_one_failure",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.path_run_zero_inv",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.path_run_succ_inv",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.success_is_running_or_quiescent",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.success_traces_are_running_or_quiescent",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.failure_is_one_aborted_edge",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.failure_entries_are_aborted_edges",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_compose",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_relabel",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.leaf_trace_extends_start",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.reached_trace_ends_in_view",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.reached_trace_last_is_view",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explored_success_ends_in_view",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.splice_relabel",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_from_root_pair",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.continuation_law",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_stable",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_stable",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_all_is_functional",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_all_is_each_settled_bound",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.settles_successor",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.settles_zero_is_quiescent",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.settles_along_run",
+    "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_all_success_is_quiescent",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.publish_success",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.published_traces_rechecked_live",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.refusal_and_incomplete_never_publish_success",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.truncated_traces_publish_as_success",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.zero_step_publishes_its_root_trace",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.zero_step_enabled_roster_is_truncated",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.published_complete_roster_has_no_partial_prefix",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.incomplete_roster_cannot_certify_success_or_no_successor",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.failed_roster_never_publishes_a_partial_prefix",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.revoked_at_publication_discards_complete_traces",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.rejected_current_authority_cannot_publish",
+    "RhoBridge.LookaheadTraceDelivery.prepare_reply",
+    "RhoBridge.LookaheadTraceDelivery.publish_reply",
+    "RhoBridge.LookaheadTraceDelivery.published_reply_has_exactly_two_pathmap_names",
+    "RhoBridge.LookaheadTraceDelivery.failed_render_publishes_no_reply",
+    "RhoBridge.LookaheadTraceDelivery.refused_guard_publishes_no_reply",
+    "RhoBridge.LookaheadTraceDelivery.published_reply_contains_every_prepared_branch",
+    "RhoBridge.LookaheadTraceDelivery.render_all_preserves_branch_count",
+    "RhoBridge.LookaheadTraceDelivery.truncated_handle_is_a_name_not_a_trace_node"
+  ],
+  "closed_assumptions": 53,
+  "closed_assumptions_scope": "The separate Print Assumptions runs final-05 and final-06, one command for each declaration.",
+  "print_assumptions": [
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.flat_map_flat_map",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.map_flat_map",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.flat_map_ext_on_members",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.steps_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_succ_quiescent",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_succ_enabled",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.quiescent_state_is_fixed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_saturated",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.zero_bound_is_one_saturated_trace",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.zero_bound_first_node_is_the_subject",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.unsaturable_subject_is_one_failure",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.path_run_zero_inv",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.path_run_succ_inv",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.success_is_running_or_quiescent",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.success_traces_are_running_or_quiescent",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.failure_is_one_aborted_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.failure_entries_are_aborted_edges",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_compose",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_relabel",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.leaf_trace_extends_start",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.reached_trace_ends_in_view",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.reached_trace_last_is_view",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explored_success_ends_in_view",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.splice_relabel",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_from_root_pair",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.continuation_law",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.grow_stable",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_stable",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_all_is_functional",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_all_is_each_settled_bound",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.settles_successor",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.settles_zero_is_quiescent",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.settles_along_run",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadBoundedTraces.LookaheadBoundedTraces.explore_all_success_is_quiescent",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.publish_success",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.published_traces_rechecked_live",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.refusal_and_incomplete_never_publish_success",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.truncated_traces_publish_as_success",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.zero_step_publishes_its_root_trace",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.zero_step_enabled_roster_is_truncated",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.published_complete_roster_has_no_partial_prefix",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.incomplete_roster_cannot_certify_success_or_no_successor",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.failed_roster_never_publishes_a_partial_prefix",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.revoked_at_publication_discards_complete_traces",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.rejected_current_authority_cannot_publish",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RhoBridge.LookaheadTraceDelivery.prepare_reply",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RhoBridge.LookaheadTraceDelivery.publish_reply",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RhoBridge.LookaheadTraceDelivery.published_reply_has_exactly_two_pathmap_names",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RhoBridge.LookaheadTraceDelivery.failed_render_publishes_no_reply",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RhoBridge.LookaheadTraceDelivery.refused_guard_publishes_no_reply",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RhoBridge.LookaheadTraceDelivery.published_reply_contains_every_prepared_branch",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RhoBridge.LookaheadTraceDelivery.render_all_preserves_branch_count",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RhoBridge.LookaheadTraceDelivery.truncated_handle_is_a_name_not_a_trace_node",
+      "print_assumptions": "Closed under the global context"
+    }
+  ],
+  "local_axioms": [],
+  "stdlib_axioms": [],
+  "checked_at": "2026-12-09T21:02:51Z",
+  "build_wiring": {
+    "formal/Makefile": "b9b20fa7727467cb16cba43c591cd8a0cff3a1d4d23c6ae421285de4065ee2b2",
+    "formal/rocq/runtime_grammar/_CoqProject": "3ce73ce91a39ec0925d4c5e189639379f0fcc36bdbedb204bf7f664923aeba79",
+    "formal/rocq/runtime_grammar/Makefile": "50eae0709c73015b52f9870f8d252565004e7d05d0186fe619d551401246d15a"
+  },
+  "build_wiring_changes": [
+    "formal/rocq/runtime_grammar/_CoqProject lists theories/LookaheadBoundedTraces.v before theories/InstalledLookaheadEveryTrace.v.",
+    "formal/rocq/runtime_grammar/Makefile lists RuntimeGrammar.LookaheadBoundedTraces in RUNTIME_GRAMMAR_SECURITY_MODULES.",
+    "formal/Makefile has the targets rocq-runtime-installed-lookahead and rocq-rho-bridge-lookahead-delivery."
+  ],
+  "commands": [
+    {
+      "step": "final-01-installed-lookahead",
+      "role": "narrow-model-build",
+      "purpose": "Narrow target rocq-runtime-installed-lookahead. Both .v files were touched first, so both recompiled.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-runtime-installed-lookahead",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-09T21:01:22Z",
+      "finished_at": "2026-12-09T21:01:26Z",
+      "seconds": 4,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-01-installed-lookahead.log",
+      "log_sha256": "91731d7f6a2effc2306a7d01e5ab7594bcc99e9198eec13faa0f7000e83752e4",
+      "compiled": [
+        "theories/LookaheadBoundedTraces.v",
+        "theories/InstalledLookaheadEveryTrace.v"
+      ],
+      "print_assumptions_closed_per_file": {
+        "theories/LookaheadBoundedTraces.v": 23,
+        "theories/InstalledLookaheadEveryTrace.v": 48
+      },
+      "print_assumptions_closed": 71,
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "4.115s",
+      "memory_peak": "421.1M"
+    },
+    {
+      "step": "final-02-rho-bridge-lookahead-delivery",
+      "role": "narrow-model-build",
+      "purpose": "Narrow target rocq-rho-bridge-lookahead-delivery. The .v file was touched first, so it recompiled.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-rho-bridge-lookahead-delivery",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-09T21:01:26Z",
+      "finished_at": "2026-12-09T21:01:28Z",
+      "seconds": 2,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-02-rho-bridge-lookahead-delivery.log",
+      "log_sha256": "13e2f9d35e2a51d8d2240c95db8aeaa00c2df77505f292c0687f4af218e230b5",
+      "compiled": [
+        "theories/LookaheadTraceDelivery.v"
+      ],
+      "print_assumptions_closed_per_file": {
+        "theories/LookaheadTraceDelivery.v": 13
+      },
+      "print_assumptions_closed": 13,
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "1.171s",
+      "memory_peak": "395M"
+    },
+    {
+      "step": "final-03-runtime-grammar-full",
+      "role": "release-gate-and-kernel",
+      "purpose": "Release gate rocq-runtime-grammar. Its all target runs rocqchk -silent over RUNTIME_GRAMMAR_SECURITY_MODULES, which now lists RuntimeGrammar.LookaheadBoundedTraces.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-runtime-grammar",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-09T21:01:28Z",
+      "finished_at": "2026-12-09T21:02:01Z",
+      "seconds": 33,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-03-runtime-grammar-full.log",
+      "log_sha256": "bf2d130fc34217ea213b4952c61c458b336e78303e5b63c52ade7c44c36ba97e",
+      "axiom_mentions": 0,
+      "rocqchk_module_count": 109,
+      "rocqchk_includes": [
+        "RuntimeGrammar.LookaheadBoundedTraces",
+        "RuntimeGrammar.InstalledLookaheadEveryTrace"
+      ],
+      "systemd_result": "success",
+      "service_runtime": "32.877s",
+      "memory_peak": "714.3M"
+    },
+    {
+      "step": "final-04-rho-bridge-full",
+      "role": "release-gate",
+      "purpose": "Release gate rocq-rho-bridge over the complete rho_bridge _CoqProject. The log shows nothing to do, because step final-02 rebuilt the only changed file.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-rho-bridge",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-09T21:02:01Z",
+      "finished_at": "2026-12-09T21:02:02Z",
+      "seconds": 1,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-04-rho-bridge-full.log",
+      "log_sha256": "96bbb48d00d192c86b7daee74fe94c616f8ccf03ca1fa3f43cbc84cfa75f227d",
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "1.301s",
+      "memory_peak": "18.7M"
+    },
+    {
+      "step": "final-05-runtime-grammar-assumptions",
+      "role": "assumptions",
+      "purpose": "Separate Print Assumptions run for each new or changed RuntimeGrammar declaration. The script is in the log directory.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--pipe",
+        "--wait",
+        "--collect",
+        "-p",
+        "MemoryAccounting=yes",
+        "-p",
+        "MemoryMax=17179869184",
+        "-p",
+        "MemoryHigh=15032385536",
+        "-p",
+        "MemorySwapMax=0",
+        "-p",
+        "TasksMax=128",
+        "--working-directory=[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar",
+        "env",
+        "PATH=[HOME]/.opam/default/bin:$PATH",
+        "sh",
+        "-c",
+        "rocq c -Q theories RuntimeGrammar -Q ../../../dovetail/formal/rocq/theories Dovetail -Q ../prattail_wpda_runtime/theories PrattailWpdaRuntime -Q ../egraph/theories EGraph -R '[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips' ProofLaneFips '[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/RuntimeGrammarLookaheadAssumptions.v'"
+      ],
+      "started_at": "2026-12-09T21:02:26Z",
+      "finished_at": "2026-12-09T21:02:29Z",
+      "seconds": 3,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-05-runtime-grammar-assumptions.log",
+      "log_sha256": "e950b219c065e15c8aae354b4aca2e09b2d4dfbb103d8c7513d68ce108092165",
+      "print_assumptions_closed": 45,
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "2.812s",
+      "memory_peak": "405.1M"
+    },
+    {
+      "step": "final-06-rho-bridge-assumptions",
+      "role": "assumptions",
+      "purpose": "Separate Print Assumptions run for each LookaheadTraceDelivery declaration. The script is in the log directory.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--pipe",
+        "--wait",
+        "--collect",
+        "-p",
+        "MemoryAccounting=yes",
+        "-p",
+        "MemoryMax=17179869184",
+        "-p",
+        "MemoryHigh=15032385536",
+        "-p",
+        "MemorySwapMax=0",
+        "-p",
+        "TasksMax=128",
+        "--working-directory=[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge",
+        "env",
+        "PATH=[HOME]/.opam/default/bin:$PATH",
+        "sh",
+        "-c",
+        "rocq c -Q theories RhoBridge -Q ../advanced_automata/theories AdvancedAutomata -Q ../prattail_wpda_runtime/theories PrattailWpdaRuntime -Q ../trampoline/theories Trampoline -Q ../runtime_grammar/theories RuntimeGrammar -Q [WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/target/formal/rho_bridge-native/8a42b0093afef09de767b5da566bfbe539ea34f29de0b28ad364eb2dd425ec92 CostAccountedRho -R '[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips' ProofLaneFips '[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/RhoBridgeLookaheadAssumptions.v'"
+      ],
+      "started_at": "2026-12-09T21:02:29Z",
+      "finished_at": "2026-12-09T21:02:30Z",
+      "seconds": 1,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-06-rho-bridge-assumptions.log",
+      "log_sha256": "900c73c00ae058fb6f4892b3665954b0b377d5e6621578cdd399452ab91440e7",
+      "print_assumptions_closed": 8,
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "629ms",
+      "memory_peak": "213.5M"
+    },
+    {
+      "step": "final-07-rocqchk-lookahead-trace-delivery",
+      "role": "kernel",
+      "purpose": "Kernel check of RhoBridge.LookaheadTraceDelivery. The rho_bridge Makefile runs no rocqchk, so this step runs it directly.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--pipe",
+        "--wait",
+        "--collect",
+        "-p",
+        "MemoryAccounting=yes",
+        "-p",
+        "MemoryMax=17179869184",
+        "-p",
+        "MemoryHigh=15032385536",
+        "-p",
+        "MemorySwapMax=0",
+        "-p",
+        "TasksMax=128",
+        "--working-directory=[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge",
+        "env",
+        "PATH=[HOME]/.opam/default/bin:$PATH",
+        "sh",
+        "-c",
+        "rocqchk -silent -Q theories RhoBridge -Q ../advanced_automata/theories AdvancedAutomata -Q ../prattail_wpda_runtime/theories PrattailWpdaRuntime -Q ../trampoline/theories Trampoline -Q ../runtime_grammar/theories RuntimeGrammar -Q [WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/target/formal/rho_bridge-native/8a42b0093afef09de767b5da566bfbe539ea34f29de0b28ad364eb2dd425ec92 CostAccountedRho RhoBridge.LookaheadTraceDelivery"
+      ],
+      "started_at": "2026-12-09T21:02:30Z",
+      "finished_at": "2026-12-09T21:02:51Z",
+      "seconds": 21,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-07-rocqchk-lookahead-trace-delivery.log",
+      "log_sha256": "f4757edb8e872854127b85d50fbb5fc44272017f57bbd494da45ea066a6c2836",
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "20.702s",
+      "memory_peak": "269.6M"
+    }
+  ],
+  "inline_print_assumptions": {
+    "formal/rocq/runtime_grammar/theories/LookaheadBoundedTraces.v": {
+      "print_assumptions_commands": 23,
+      "closed_in_final-01-installed-lookahead": 23
+    },
+    "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v": {
+      "print_assumptions_commands": 48,
+      "closed_in_final-01-installed-lookahead": 48
+    },
+    "formal/rocq/rho_bridge/theories/LookaheadTraceDelivery.v": {
+      "print_assumptions_commands": 13,
+      "closed_in_final-02-rho-bridge-lookahead-delivery": 13
+    }
+  },
+  "design_theorem_map": {
+    "2.1 theorem 1": [
+      "zero_bound_is_one_saturated_trace",
+      "zero_bound_first_node_is_the_subject"
+    ],
+    "2.1 theorem 2": [
+      "unsaturable_subject_is_one_failure"
+    ],
+    "2.1 theorem 3": [
+      "success_is_running_or_quiescent",
+      "success_traces_are_running_or_quiescent"
+    ],
+    "2.1 theorem 4": [
+      "failure_is_one_aborted_edge",
+      "failure_entries_are_aborted_edges"
+    ],
+    "2.1 theorem 5": [
+      "grow_compose"
+    ],
+    "2.1 theorem 6": [
+      "grow_relabel",
+      "leaf_trace_extends_start",
+      "reached_trace_ends_in_view",
+      "reached_trace_last_is_view",
+      "explored_success_ends_in_view"
+    ],
+    "2.1 theorem 7": [
+      "continuation_law"
+    ],
+    "2.1 theorem 8": [
+      "grow_stable",
+      "explore_stable",
+      "explore_all_is_functional",
+      "explore_all_is_each_settled_bound",
+      "explore_all_success_is_quiescent"
+    ],
+    "2.2": [
+      "publish_success",
+      "published_traces_rechecked_live",
+      "refusal_and_incomplete_never_publish_success",
+      "truncated_traces_publish_as_success",
+      "zero_step_publishes_its_root_trace",
+      "zero_step_enabled_roster_is_truncated"
+    ],
+    "2.3": [
+      "prepare_reply",
+      "publish_reply",
+      "published_reply_has_exactly_two_pathmap_names",
+      "failed_render_publishes_no_reply",
+      "refused_guard_publishes_no_reply",
+      "published_reply_contains_every_prepared_branch",
+      "truncated_handle_is_a_name_not_a_trace_node"
+    ]
+  },
+  "restatements": [
+    {
+      "design_text": "Section 2.1 theorem 6 asks for a lemma that the last node of each Reached t f is view f.",
+      "finding": "The lemma is false for an arbitrary start path of grow. Counterexample: grow 0 [] s = [Reached [] s], and the empty trace has no last node.",
+      "restatement": "reached_trace_ends_in_view adds the premise that the start path has the form prefix ++ [view state]. Each start path of explore is [input; view initial], so explored_success_ends_in_view needs no extra premise."
+    },
+    {
+      "design_text": "Section 2.1 theorem 8 says that every Fired successor settles in bound - 1.",
+      "finding": "With truncated subtraction, settles 0 s would hold for a step s -> s' with s' quiescent. Then grow_stable is false, because grow 0 p s = [Reached p s] but grow 1 p s = [Reached (p ++ [view s']) s'] for a host COMM label [].",
+      "restatement": "settles_after_successors concludes settles (S bound) state when every Fired successor settles in bound."
+    }
+  ],
+  "renamed_variables": [
+    {
+      "design_names": "done and live (section 2.3)",
+      "model_names": "finished_entries and running_entries",
+      "meaning": "Unchanged. They are the rendered finished and running branches of the success name."
+    }
+  ],
+  "deleted_declarations": [
+    "RhoBridge.LookaheadTraceDelivery: Record VersionedTruncation",
+    "RhoBridge.LookaheadTraceDelivery: Definition internal_truncation_v2",
+    "RhoBridge.LookaheadTraceDelivery: Definition publish_with_internal_truncation",
+    "RhoBridge.LookaheadTraceDelivery: Theorem internal_truncation_does_not_change_public_reply and its Print Assumptions line",
+    "RuntimeGrammar.InstalledLookaheadEveryTrace: Theorem refusal_and_truncation_never_publish_success and its Print Assumptions line, replaced by refusal_and_incomplete_never_publish_success, truncated_traces_publish_as_success and zero_step_publishes_its_root_trace"
+  ],
+  "dependent_proofs_changed": [],
+  "superseded_attempts": [
+    {
+      "step": "final-05-runtime-grammar-assumptions.attempt1-zsh-word-split",
+      "started_at": "2026-12-09T21:02:02Z",
+      "finished_at": "2026-12-09T21:02:02Z",
+      "seconds": 0,
+      "exit_code": 1,
+      "reason": "Invocation error. zsh passed the unquoted property list to systemd-run as one argument, and systemd-run refused it with Unknown assignment. No Rocq command ran. The step ran again with the properties as separate arguments.",
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-05-runtime-grammar-assumptions.attempt1-zsh-word-split.log",
+      "log_sha256": "56959bc78e2034643bebb94767e1223968616579e572fddabe994d3f249b23f3"
+    },
+    {
+      "step": "final-06-rho-bridge-assumptions.attempt1-zsh-word-split",
+      "started_at": "2026-12-09T21:02:02Z",
+      "finished_at": "2026-12-09T21:02:02Z",
+      "seconds": 0,
+      "exit_code": 1,
+      "reason": "Invocation error. zsh passed the unquoted property list to systemd-run as one argument, and systemd-run refused it with Unknown assignment. No Rocq command ran. The step ran again with the properties as separate arguments.",
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-06-rho-bridge-assumptions.attempt1-zsh-word-split.log",
+      "log_sha256": "56959bc78e2034643bebb94767e1223968616579e572fddabe994d3f249b23f3"
+    },
+    {
+      "step": "final-07-rocqchk-lookahead-trace-delivery.attempt1-zsh-word-split",
+      "started_at": "2026-12-09T21:02:02Z",
+      "finished_at": "2026-12-09T21:02:02Z",
+      "seconds": 0,
+      "exit_code": 1,
+      "reason": "Invocation error. zsh passed the unquoted property list to systemd-run as one argument, and systemd-run refused it with Unknown assignment. No Rocq command ran. The step ran again with the properties as separate arguments.",
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/final-07-rocqchk-lookahead-trace-delivery.attempt1-zsh-word-split.log",
+      "log_sha256": "56959bc78e2034643bebb94767e1223968616579e572fddabe994d3f249b23f3"
+    }
+  ],
+  "development_attempts": [
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/build-01-installed-lookahead.log",
+      "target": "rocq-runtime-installed-lookahead",
+      "started_at": "2026-12-09T20:52:48Z",
+      "finished_at": "2026-12-09T20:52:48Z",
+      "exit_code": 2,
+      "time_source": "date -u",
+      "note": "Proof failure. destruct (steps state) eqn: also rewrote the hypothesis Henabled. The case lemma steps_cases fixed it. See NOTES.md item 1.",
+      "log_sha256": "bea1a3554c7318adf3fdcbee7575969d3972fa671e365908c8268f02c34f309e"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/build-02-installed-lookahead.log",
+      "target": "rocq-runtime-installed-lookahead",
+      "started_at": "2026-12-09T20:54:03Z",
+      "finished_at": "2026-12-09T20:54:04Z",
+      "exit_code": 2,
+      "time_source": "date -u",
+      "note": "Proof failure in explore_stable. destruct (saturate input) eqn: also rewrote Hsettles. The term Hsettles initial eq_refl fixed it. See NOTES.md item 2.",
+      "log_sha256": "dcfccadebda04a02460614f885f3345a0aa173bdb2d2ab9c8b85a581ed635aa2"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/build-03-installed-lookahead.log",
+      "target": "rocq-runtime-installed-lookahead",
+      "started_at": "2026-12-09T20:54:22Z",
+      "finished_at": "2026-12-09T20:54:24Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "LookaheadBoundedTraces.v compiled.",
+      "log_sha256": "b5cee5cdb3cc0be7134642e0fe1e30d9e50ae2c60b11d596e2ce75e837b6aaf5"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/build-04-installed-lookahead.log",
+      "target": "rocq-runtime-installed-lookahead",
+      "started_at": "2026-12-09T20:56:44Z",
+      "finished_at": "2026-12-09T20:56:46Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "InstalledLookaheadEveryTrace.v compiled after the section 2.2 changes.",
+      "log_sha256": "1b53ad7d2ed9fa0b07c9debca1f0600bc35b55f8f00744d99f624c55a4e205c3"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/build-05-rho-bridge-lookahead-delivery.log",
+      "target": "rocq-rho-bridge-lookahead-delivery",
+      "started_at": "2026-12-09T20:57:59Z",
+      "finished_at": "2026-12-09T20:58:00Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "LookaheadTraceDelivery.v compiled after the section 2.3 changes.",
+      "log_sha256": "4e771b007ccf08cbe4700bb6f5572aa2a72d05fbac93af1b6a76a0eed1bbb3cd"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/build-06-runtime-grammar-full.log",
+      "target": "rocq-runtime-grammar",
+      "started_at": "2026-12-09T20:58:59Z",
+      "finished_at": "2026-12-09T20:59:29Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Release gate passed. The header wording of LookaheadBoundedTraces.v was final at this run.",
+      "log_sha256": "b2199d37039764fbad4f7a21208691942254ec7384543f7c596728f44311bb07"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/build-07-rho-bridge-full.log",
+      "target": "rocq-rho-bridge",
+      "started_at": "2026-12-09T21:00:15Z",
+      "finished_at": "2026-12-09T21:00:16Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Release gate passed.",
+      "log_sha256": "dae7a45753519beaaf21ef396b98832fb48cbc6fbd1ec01961bf6d4efad174f8"
+    }
+  ],
+  "failed_strategies": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-fips/NOTES.md"
+}
