@@ -1,0 +1,48 @@
+[
+  {
+    "task": 14792,
+    "name": "existing-public-source-publication",
+    "expected_tests": 1,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "--",
+      "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+      "--exact",
+      "--test-threads=1"
+    ]
+  },
+  {
+    "task": 14792,
+    "name": "source-publication-properties-and-controls",
+    "expected_tests": 11,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "--",
+      "language_install::tests::source_publication::",
+      "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+      "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+      "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication",
+      "language_install::tests::construction_rechecks_construct_authority",
+      "language_install::tests::installed_language_constructs_a_structural_hole_without_source_interpolation",
+      "language_install::tests::construction_rejects_ambiguous_structural_meanings",
+      "language_install::tests::construction_and_pattern_preparation_require_an_explicit_root_category",
+      "--test-threads=1"
+    ]
+  }
+]

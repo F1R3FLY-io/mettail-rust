@@ -1,0 +1,128 @@
+{
+  "task": 14805,
+  "status": "draft-review-tests-pending",
+  "patch_sha256": "fcbe2a29778a07ecc42a60878c4b3fc5e721b55756340b142d6b3bf480f3773d",
+  "sources": [
+    {
+      "path": "ast/src/language/parse.rs",
+      "base_sha256": "fd402e9d40d5e722d9f4d2b9f6840a6edc32749d739be83b48ade1a436e69710",
+      "output_sha256": "789097877f13718c8990c99d24e131db3c68ae13251f846876eaacc122acee7f"
+    },
+    {
+      "path": "ast/tests/collection_category_observations.rs",
+      "base_sha256": "74a31ea1215d4f562e7bbd9c09af3d84ac4d763daea419e534e4b011c8d44742",
+      "output_sha256": "04535f891154034f2fa5cbb71fd5ef357d5a97ad78270c19cc11ec6862d2b154"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/collection.rs",
+      "base_sha256": "32cf0e5a60ca2f9cd5aa4e9a9b94e28a7e1a5c21556f3a584286d5993280f462",
+      "output_sha256": "25cb276ce81957bbd1e9887f9a9b03a160c80d8315bdd96d9f5f40efab377995"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs",
+      "base_sha256": "10513827dcd1b1853293a4a022adaaf6b66b76b9f6722b7e2c6bd3cb2c62d9df",
+      "output_sha256": "736ca90bf234b2f564cd7e38e9a53998ef693497630e8d30583cf6596a6eac8b"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/synthetic.rs",
+      "base_sha256": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4",
+      "output_sha256": "8f9f1b2042ad599b0b32d6d87e2fc333f6e1392ee8b5bc553b50ad43754cee6e"
+    },
+    {
+      "path": "macros/src/gen/syntax/display.rs",
+      "base_sha256": "e18f3e32ee815bacd4b84f9fc805e6c692c86c6d83fd22c3a5c712eec3d62811",
+      "output_sha256": "f14b9249d8e6a95ce46ed352df651b7feffe60c679d25129ebe54fa18a76bf48"
+    },
+    {
+      "path": "macros/src/lib.rs",
+      "base_sha256": "35476fe7d27c06611f8183036b8926ec6e2348699dc4b10e3c256069652b82c7",
+      "output_sha256": "260782feed24ecee27beceae790d6901e6e844cd1ebb2021accf435805b99342"
+    },
+    {
+      "path": "macros/tests/owned_engine_parity.rs",
+      "base_sha256": "4c2b866c7572512034989f6b6fce872164715ebe9425789fa003488b2453b68d",
+      "output_sha256": "624393937209a6836a6afe1daf7b1aeb7a7e0ddde5a2d35c8c2e9a64f548a2cf"
+    },
+    {
+      "path": "macros/tests/support/declared_map_categories.rs",
+      "base_sha256": null,
+      "output_sha256": "b6ea54aafb87f9ab6641ba7d6c88cf3b6fa42841e37312edaeffd1420a43c2ac"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "base_sha256": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3",
+      "output_sha256": "30207151bf24349a16cbb0fb915e64a5735e13d994fefe9628dcc36c14034dd8"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_normalization.rs",
+      "base_sha256": "6deaad10312a0f9d6024bb021bd5cb7902bb54901ba2cf7a14b6762869c0eb33",
+      "output_sha256": "c3c1b46ef0be8e84ce9823393ccc0126cde92b33102a9d7f2235b5aae3662ffc"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_normalization/synthetic_tests.rs",
+      "base_sha256": "6cc0e5694ea72b89f56bd448a7f30d7c7217279a8962c0154671aacdda89ac44",
+      "output_sha256": "e77f3076e116fa596ce9a7c79914f254eb255adb547701d4d3d4dd70f74a22f0"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_synthesis.rs",
+      "base_sha256": "2b49173f322c3dabb84c541b105cd90da6511c8ab0fafb3a1358cd7a3043a8fd",
+      "output_sha256": "3dab9b721c681c218aa4d8540663a657a43f6b605ad30bb27c315ea4b87b654b"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection.rs",
+      "base_sha256": "3c76aa409dbf160bd1380a838d7583ef50437ad5570e5e221a20fb8b2f1dcc14",
+      "output_sha256": "f01ba92e0bdeee2134833da9944ddc83760f1bbd9360ecb65d0a697c88fbf68a"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection/assembly.rs",
+      "base_sha256": "684933a25828be5063532debf01eb3f7353c341c8b5794ede6292f973439abcf",
+      "output_sha256": "20672a9cb93fcddc20be36c0fc42749c262ef838e8cfd001d08a232847a375ef"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection_projection.rs",
+      "base_sha256": "d191d87f537d580ffac5a1317072da0b82bece431690fe12e10d617533af2cf3",
+      "output_sha256": "efa69afc09e50678e0608fbf4bd0012a6601d7e24e359c953bc9c974738f9cde"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic.rs",
+      "base_sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786",
+      "output_sha256": "ee4a9226219d3cd4dd1f12f1e758df613f7527f0110d547e7b275f3d6b1e6b7d"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic/fallible_tests.rs",
+      "base_sha256": "3795d9a5f5cb22bb8f75701c0d5da223ac452847fb046109d6fa65e9ad35b2d3",
+      "output_sha256": "9de2727a0e46c49a3375159d60483e60f7b685852be6fbbecdd88d7384be3731"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "base_sha256": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e",
+      "output_sha256": "8ca1df2588817db02b29a17f6ebba7d706eaafbc9742c95351cec45ff04d6d51"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/collection_loop.rs",
+      "base_sha256": "a8f9b7ae41f0fcd199d520e673cc8d54fe55bfe111a22611695a7c1a1098f84e",
+      "output_sha256": "84d94a9233ea91ce61345e252427275c12f83972145285bb046b2d4933b20993"
+    },
+    {
+      "path": "prattail/src/wpda_walker.rs",
+      "base_sha256": "d5de3829a9ce5cea6915dac5f787cbb9ef572deff43b39d0961be5954ad5dca9",
+      "output_sha256": "252fe8f8578d826944a6372e1cdf7806d56f3247177eef9edf2c70b79c9a344f"
+    },
+    {
+      "path": "prattail/src/wpda_walker/borrowed_descriptor_tests.rs",
+      "base_sha256": "2025e7810b7615fd51888b5c362039b8dff1905904136bbafb9a9846780ce512",
+      "output_sha256": "f979c7c3aed9dc2fa5ff5cca53212386f2f1b88fc722f2f62cdca69d70715c19"
+    },
+    {
+      "path": "prattail/tests/quoted_bind_evidence.rs",
+      "base_sha256": "ad7741f614c6e89ab9cb00ba99ea3881bb8d3c63b6888af093e2cf0778e7f2d2",
+      "output_sha256": "3f38f1bf2858f9b52351fe64b10254cb82b9a857d3bc4c4b79401fc7f7f2472b"
+    }
+  ],
+  "prior_draft": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/before-native-factor-review/implementation.patch",
+    "sha256": "3882e8cedb789f99e5ca15f2206ad5af09be0366df36fc91a3a6fbcc8835c1af",
+    "limit": "This draft preceded the approved native-factor correction. It was not built or applied."
+  },
+  "native_factor_review": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/before-native-factor-review/review-before-edit.json"
+}

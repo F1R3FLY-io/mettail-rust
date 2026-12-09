@@ -1,0 +1,227 @@
+{
+  "task_id": 14809,
+  "base_commit": "d233f8184069db37597e50b24a17de62421d3553",
+  "status": "Reviewed source plan. Rust remains pending.",
+  "model_source": {
+    "path": "formal/rocq/rho_bridge/theories/GeneratedMapOperationCategories.v",
+    "sha256": "23612adbe380aad780774ec1e6cfd9004c387d18e77d62d05d07c48e0c596c93"
+  },
+  "semantic_consumers": {
+    "macros/src/gen/term_ops/subst.rs": [
+      "FieldInfo",
+      "VariantKind::CollectionLiteral",
+      "field_info_from_type_expr",
+      "collection_literal_info",
+      "generate_collection_literal_visit_arm",
+      "generate_collection_literal_assemble_arm",
+      "existing regular/Optional Map visit and reconstruction branches"
+    ],
+    "macros/src/gen/term_ops/collection_walk.rs": [
+      "for_each_subterm",
+      "for_each_owned_subterm"
+    ],
+    "macros/src/gen/term_ops/normalize.rs": [
+      "existing Optional type emission",
+      "existing regular Map child scheduling and pair-slot reconstruction",
+      "existing native collection literal reconstruction"
+    ],
+    "macros/src/gen/term_ops/iterative_clone.rs": [
+      "map_child_pushes",
+      "generate_collection_push",
+      "generate_collection_rebuild",
+      "generate_scalar_assemble",
+      "generate_structured_assemble"
+    ],
+    "macros/src/gen/term_ops/iterative_drop.rs": [
+      "generate_push_children_arm",
+      "generate_regular_push_arm",
+      "generate_collection_push_arm"
+    ],
+    "macros/src/gen/term_ops/ground.rs": [
+      "collection_element_pushes",
+      "field_ground_pushes"
+    ],
+    "macros/src/gen/term_ops/depth.rs": [
+      "collection_element_pushes",
+      "field_depth_pushes"
+    ],
+    "macros/src/gen/term_ops/checked_source.rs": [
+      "field_supported",
+      "collection_children",
+      "field_children",
+      "generate_arm"
+    ],
+    "macros/src/gen/syntax/debug.rs": [
+      "generate_debug_collection_helpers",
+      "record_debug_field_collection_uses",
+      "generate_debug_collection_helper",
+      "debug_collection_stmts"
+    ],
+    "macros/src/gen/syntax/var_inference.rs": [
+      "collect_inference_fields",
+      "inference_field_push",
+      "existing native literal inference branch"
+    ],
+    "macros/src/gen/term_ops/iterative_hash.rs": [
+      "required_map_hash_categories",
+      "generate_checked_map_hash_helpers",
+      "unordered_collection_hash_stmts",
+      "generate_hash_variant_arm"
+    ],
+    "macros/src/gen/term_ops/iterative_hash_map_inspection.rs": [
+      "generate_map_hash_contribution_inspection"
+    ],
+    "macros/src/gen/term_ops/iterative_cmp.rs": [
+      "inspect_unordered_collection_stmts",
+      "unordered_collection_cmp_push_stmts",
+      "generate_cmp_engine",
+      "existing regular and literal collection call sites"
+    ],
+    "macros/src/gen/term_ops/semantic_hash.rs": [
+      "SemanticTaskUsage::record_collection",
+      "SemanticTaskUsage::record_field",
+      "generate_semantic_engine",
+      "semantic_hash_collection",
+      "existing regular and literal collection call sites"
+    ]
+  },
+  "mechanical_fallout": "Update all existing FieldInfo initializers and exhaustive CollectionLiteral patterns for added metadata. Do not change their policies. The source census is complete only after every changed metadata constructor and pattern is accounted for.",
+  "existing_workers": [
+    "macros/src/gen/term_ops/iterative_cmp_contribution.rs",
+    "macros/src/gen/term_ops/hashbag_rebuild_admission.rs",
+    "runtime/src/hashmap_lit.rs",
+    "runtime/src/collection_cmp_pda.rs",
+    "runtime/src/collection_semantic_hash_pda.rs"
+  ],
+  "sources": [
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "f80384a4594d5d313088dc3d5763618f31c22ad68c34565d7d826ceae0373505"
+    },
+    {
+      "path": "macros/src/gen/term_ops/collection_walk.rs",
+      "sha256": "bebf7c2fae280bc14cb37f43d8a15c2af0bcf1d7c76daa3639ab6628f9fb5ba7"
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "sha256": "4780130da63cb95b6427351f8d209af542a3a6389453a50a2889329d3fe173d0"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_clone.rs",
+      "sha256": "15f37147333842d603e9b2b8fc6f4cdb2f6e1475f26cf7a3f5710e6d41d855c1"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_drop.rs",
+      "sha256": "372a170fd7b50eb521a919605c44a84897d8e71e540730fca856853580ae6357"
+    },
+    {
+      "path": "macros/src/gen/term_ops/ground.rs",
+      "sha256": "12fbadd7c5e88098a4b575a1ef7ac803e8130345cf2a236b914905b0457493e5"
+    },
+    {
+      "path": "macros/src/gen/term_ops/depth.rs",
+      "sha256": "d51030af6387d70d41abc148fd8c4769808c41fa5271da4ce0f0d1b3ba72041b"
+    },
+    {
+      "path": "macros/src/gen/term_ops/checked_source.rs",
+      "sha256": "7c9b2891ebaccaafccf45efa9d47451e6f59e8e89efb0111404eb9683fdf5442"
+    },
+    {
+      "path": "macros/src/gen/syntax/debug.rs",
+      "sha256": "3014ca319744472ad45f3441321b2fd969789ad0e8fb5a5b00e59c91b9fe1217"
+    },
+    {
+      "path": "macros/src/gen/syntax/var_inference.rs",
+      "sha256": "466549821fe9475247ffe18a2fbd94e4c1557e1b712b5e082a8767ca3fa3db35"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_hash.rs",
+      "sha256": "5b3dc1dc9b676ed0b210a2deb2d53867c9440eba510274b954542467d5a15472"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_hash_map_inspection.rs",
+      "sha256": "9fc657e774cf97a4fd0ee0d53a71c5d8e148577add4624ec0fd331de62d3a440"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_cmp.rs",
+      "sha256": "2fa0427f6de3276f80f0c23d0650173ca60f251f2aafd49490dd7ea98e820a0d"
+    },
+    {
+      "path": "macros/src/gen/term_ops/semantic_hash.rs",
+      "sha256": "b8b4b544d3c132e7af686398a5dee6d2cfd76c7815a8228c4375d46515c95341"
+    },
+    {
+      "path": "ast/src/language/parse.rs",
+      "sha256": "789097877f13718c8990c99d24e131db3c68ae13251f846876eaacc122acee7f"
+    },
+    {
+      "path": "ast/tests/collection_category_observations.rs",
+      "sha256": "04535f891154034f2fa5cbb71fd5ef357d5a97ad78270c19cc11ec6862d2b154"
+    },
+    {
+      "path": "macros/src/gen/syntax/display.rs",
+      "sha256": "f14b9249d8e6a95ce46ed352df651b7feffe60c679d25129ebe54fa18a76bf48"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_cmp_contribution.rs",
+      "sha256": "5e40bba95b5427e49fd8f3ef4cc72cf32b12541ff36f3402adaf3171e6adef95"
+    },
+    {
+      "path": "macros/src/gen/term_ops/hashbag_rebuild_admission.rs",
+      "sha256": "568ead3db7593a4aaf3c97d647de1046125a4227e89a227cad690889fe3b1d56"
+    },
+    {
+      "path": "runtime/src/hashmap_lit.rs",
+      "sha256": "d1d0660f91d1a1922bf4a5be7274a738b5291e170c11ef73b553e8c1ab8ab3cb"
+    },
+    {
+      "path": "runtime/src/collection_cmp_pda.rs",
+      "sha256": "4251cd8e6581322572957e93b97d9480e05a09270a841e5967e5ee9d2a881e78"
+    },
+    {
+      "path": "runtime/src/collection_semantic_hash_pda.rs",
+      "sha256": "e58278aab5a0635093ac98fca06223788e40de3c0ab36eb79226731a4829c38e"
+    },
+    {
+      "path": "macros/tests/support/declared_map_categories.rs",
+      "sha256": "b6ea54aafb87f9ab6641ba7d6c88cf3b6fa42841e37312edaeffd1420a43c2ac"
+    }
+  ],
+  "local_observations": {
+    "slots": "Original K then V result positions for each pair. The zero-based indices are 2*i and 2*i+1. Existing callers retain their unchanged base offset.",
+    "restore": "Existing typed slot extraction and native pair reconstruction, after original child operations. It does not execute or replace those operations.",
+    "map_slot": "The existing category-specific child operation. It may itself be an original checked outcome. The model does not assume success of the surrounding worklist.",
+    "Permutation_rev": "Stdlib law used only for the original reverse scheduling case. Indexed substitution retains its existing index assignment and execution order.",
+    "observe_request": "Proof-only category observation of the existing Primary/Secondary request and the same directed operands. No runtime discriminant or buffer is added.",
+    "generated_callback": "The category-specific request handler. None denotes an invalid typed observation, which source construction must exclude. No new production fallback is proposed.",
+    "generated_visit": "The existing single-pointer semantic-key scheduling callback uses the same role and operand. Its original target and cacheable policy remain source premises.",
+    "Outcome": "The original callback return, including its exact error payload. It is not a supplied comparator-equivalence or successful-result premise."
+  },
+  "per_branch_review": [
+    "Native collection literal and authored Map metadata must retain K and V separately through Optional wrappers.",
+    "Regular and literal scheduling must select each factor at its original position. Replacement must not alter push order, pair iteration, slot bounds or cleanup.",
+    "All typed restoration sites must use the exact factor. This includes Debug, inference, clone, normalization, substitution, ground, depth and drop.",
+    "iterative_cmp and semantic_hash must branch on their existing callback role before casting. Their currently compiling homogeneous cast is also in scope.",
+    "iterative_hash_map_inspection must provide separate primary/secondary task constructors to the existing InspectCmpPairCursor.",
+    "Contribution calculations must use each factor's actual existing worker, with the original guard order and checked arithmetic."
+  ],
+  "shared_commit_hunks": [
+    {
+      "path": "ast/src/language/parse.rs",
+      "hunk": "parse_types: preserve AngleBracketed arguments when HashMap becomes the original HashMapLit wrapper. Keep the bare HashMap fallback unchanged.",
+      "owner": "Move this existing 14805 support hunk into the earlier 14809 compiling boundary."
+    },
+    {
+      "path": "ast/tests/collection_category_observations.rs",
+      "hunk": "The seven native argument-preservation assertions in original_collection_observation_native_first_argument_is_shallow.",
+      "owner": "Move only these existing assertions with their supporting producer hunk."
+    },
+    {
+      "path": "macros/src/gen/syntax/display.rs",
+      "hunk": "Change extract_map_value_ident visibility from private to pub(crate). The body stays byte-identical.",
+      "owner": "Move only this existing visibility hunk. Reuse it from both components."
+    }
+  ],
+  "no_cycle": "14809 needs no 14805 parser phase-2 routing or declared-value descriptor change. The shared source and visibility hunks can precede those changes. The original 14805 model and evidence stay unchanged.",
+  "other_component": "Selected Map sampler admission remains separate. It reuses SoleMapPairDispatch and does not add a sampler. The full combined fixture stays unchanged."
+}

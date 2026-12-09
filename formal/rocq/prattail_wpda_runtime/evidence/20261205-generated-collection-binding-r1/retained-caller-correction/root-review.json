@@ -1,0 +1,9 @@
+{
+  "task": 14804,
+  "reviewed_at": "2026-12-05T07:32:19.116743+00:00",
+  "status": "approved-before-application",
+  "source_correspondence_sha256": "c2404e2849adbd433bb1ceacb98696998129c1f2b4cc10e6831f2d3612e56ed7",
+  "note": "Root inspected retained admission at lines455-469 and the collection helper. Only List, Bag and Set reach this caller. Passing None preserves the checked homogeneous mode, order, normalization, and refusal behavior. Reuse the checked local law and retained admission. No new theorem or API is required.",
+  "original_sha256": "1fda521bf8531236e9030c814202387bd478f5116ee30e83e134be56bf6e4f99",
+  "corrected_sha256": "599ad8143d6e615830d19e736ecbb227450337c9a81b20c0bae180f03c604f54"
+}

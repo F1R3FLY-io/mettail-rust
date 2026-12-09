@@ -1,0 +1,102 @@
+{
+  "task": 14792,
+  "pgmcp_gate": 32032,
+  "status": "applied-tests-pending",
+  "new_proof_run": false,
+  "proof_before_implementation": true,
+  "proof_reuse": [
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+      "model_sha256": "bc5692e24595911858f14c75c94c83420787664ca8c52ebdc58d24133ac25cf4",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261201-owned-reduction-source-r1/proof-before-rust.json",
+      "receipt_sha256": "59ec54e90b0915567aa38aadfa9f0d2d76af72921a61de5fc969ade68edf3706"
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+      "model_sha256": "582bc68083f1c52dd3d75ec3375077823f30dfa2de32605021f1f77ee120b23c",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/proof-before-rust.json",
+      "receipt_sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be"
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+      "model_sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/proof-before-rust.json",
+      "receipt_sha256": "48bf11ce357c48eed86fbd9189f818e350b2858839db5a7f00cf3886f5702589"
+    }
+  ],
+  "law_mapping": [
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+      "laws": [
+        "restored_field_uses_the_original_coordinate",
+        "restoring_raw_fields_equals_the_original_plan",
+        "raw_children_keep_the_requested_projection",
+        "raw_and_selected_schedules_compose_without_equal_width"
+      ],
+      "property": "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+      "oracle": "ReductionPlan::apply concrete outputs and original unbudgeted reflection. Exact hole ID/category vector. Nested raw actions, repeated/reordered inputs, captures/constants and nested Optional presence."
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+      "laws": [
+        "guarded_view_step_erases_admission",
+        "view_refusal_stops_before_later_effects",
+        "refused_initial_reservation_has_no_push",
+        "refused_view_is_terminal",
+        "complete_guarded_stream_erases_admission"
+      ],
+      "property": "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output",
+      "oracle": "Measured cumulative work/bytes with exact and one-under limits, first-poll and observed late cancellation, and complete Result refusal."
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+      "laws": [
+        "closing_keeps_the_exact_prefix_and_fields",
+        "publication_has_one_complete_original_root",
+        "first_failed_step_prevents_publication"
+      ],
+      "properties": [
+        "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+        "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output"
+      ],
+      "oracle": "Original concrete root and exact structural holes. Late invalid raw input path, root/nested selected projection, synthetic head and native identity refusal."
+    }
+  ],
+  "policy": "Only the admitted StructuralOnly profile uses charged raw reflection. Oslf retains its selected-source path and portable refusal.",
+  "source_premises": [
+    "The existing ReductionPlan and raw view preserve original field coordinates and recursive projections.",
+    "The raw view rejects root and nested selected projections before source traversal.",
+    "Shared assembly preserves exact child order and native representation.",
+    "The raw fold checks each complete child suffix and one final root.",
+    "Budget refusal returns before public construction returns a value.",
+    "These structural properties do not establish nominal admission or kernel RootPublicationAt."
+  ],
+  "worker_patch_sha256": "63c10e3118be18fda5f458e3a6ba3064a4bb0e372aaf4e9b5f3152111eef4f16",
+  "test_patch_sha256": "b75b1dd2b00f13628f2d80dd964b2da9ef15f07f77d1f4548373aaaaa179a49f",
+  "test_hook_sha256": "b099ae22baf33cb105a6d7b8a9d4003e2f67a5699c03a6212fe979394ede463c",
+  "profile_patch_sha256": "ea2ab5cb181c991d7cefa5935a94fff649002bbd98067082f21f5a74b375bda2",
+  "properties": [
+    "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+    "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output"
+  ],
+  "property_cases": 64,
+  "compatibility": "Existing unbudgeted APIs still refuse Source. Original ordinary traversal and assembly bodies remain shared.",
+  "resource_accounting": "New traversal, reservations, copied labels, frames and output slots charge the existing cumulative budget. Logical tariffs do not measure RSS.",
+  "fixture_corrections": [
+    "Install the original canonical fixture with explicit Bridge rights.",
+    "Declare the original Binder prerequisite in the live function fixture.",
+    "Construct the Regex body through the public path before existing PGroup assembly."
+  ],
+  "prior_attempts": [
+    {
+      "attempt": "rust-r1",
+      "result": "Three compiler errors. No tests ran."
+    },
+    {
+      "attempt": "rust-r2",
+      "passed": 5,
+      "failed": 7,
+      "seconds": 347.844
+    }
+  ]
+}

@@ -145,7 +145,16 @@ Guard-body parameters require the canonical guard sort name and the exact source
 
 ## Argument plan admission and checks
 
-The plan uses the existing `ReflectedCodecBudget` for cumulative work and logical payload reservations.
+The installed language retains its argument plans.
+The first operation that needs the plans builds them, and each operation borrows the retained plans.
+An operation pays the binding index schedule and no part of the plan construction.
+The charges and the cancellation polls of an operation are therefore equal for the first use and for each later use.
+Backend preparation admits the observation tariff once, at installation, so the one construction has no limit of its own.
+A resource refusal of the construction is not retained, and the next use builds again.
+Before 2026-12-09 each operation built the plans and paid the whole tariff from its own budget.
+The full Regex grammar then needed 23,566,262 logical bytes in each operation against a default allowance of 16,777,216 bytes.
+
+A direct plan construction uses the existing `ReflectedCodecBudget` for cumulative work and logical payload reservations.
 The prepared descriptor records retain the original observation tariff.
 Each flat action occurrence adds 13 logical bytes for its input, source tag, and two source coordinates.
 The selector reserves 32 logical bytes per temporary slot.

@@ -1,0 +1,115 @@
+{
+  "task": 14805,
+  "status": "review-draft-before-rust",
+  "parent_plan": 32168,
+  "root_scope_approval": 32171,
+  "parent_scope_path": "target/scratch/14792-native-collection-binding-plan/component-boundaries.md",
+  "parent_scope_sha256": "6b62f59c759b83921a550cdf3c39a3b7f5c209bfdaf83b0ee25a070d48a6b792",
+  "source_hashes": {
+    "prattail/src/wpda_rule_analysis/synthetic.rs": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786",
+    "prattail/src/wpda_rule_analysis/authored_synthesis.rs": "2b49173f322c3dabb84c541b105cd90da6511c8ab0fafb3a1358cd7a3043a8fd",
+    "prattail/src/wpda_rule_analysis/authored_normalization.rs": "6deaad10312a0f9d6024bb021bd5cb7902bb54901ba2cf7a14b6762869c0eb33",
+    "prattail/src/wpda_rule_analysis/collection.rs": "3c76aa409dbf160bd1380a838d7583ef50437ad5570e5e221a20fb8b2f1dcc14",
+    "prattail/src/wpda_rule_analysis/collection_projection.rs": "d191d87f537d580ffac5a1317072da0b82bece431690fe12e10d617533af2cf3",
+    "prattail/src/wpda_rule_analysis/authored_collection.rs": "ef85132fb51bba471782da5ebd706ec300a0770955fa232c23c624b172cb9054",
+    "prattail/src/wpda_rule_analysis/collection/assembly.rs": "684933a25828be5063532debf01eb3f7353c341c8b5794ede6292f973439abcf",
+    "prattail/src/wpda_runtime.rs": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e",
+    "prattail/src/wpda_transitions/collection_loop.rs": "a8f9b7ae41f0fcd199d520e673cc8d54fe55bfe111a22611695a7c1a1098f84e",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "e71b364b90080d564c52ba3e9465a0a8ac0b3ffbfc21761ef3841c2ecacb4584",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4",
+    "prattail/src/wpda_transitions/infix.rs": "d51820c6056f5b1641b613d3ef8ac7b45712210c7288dffae6ce7bea648ccfd5",
+    "prattail/src/wpda_transitions/unwinding.rs": "791c567a442a3ce1ed2c73fc0a6909d3789b3bbc74fdbc13b4bfb6f6284bdccb",
+    "prattail/src/wpda_walker.rs": "d5de3829a9ce5cea6915dac5f787cbb9ef572deff43b39d0961be5954ad5dca9",
+    "macros/src/gen/runtime/wpda_codegen/synthetic.rs": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4",
+    "macros/src/gen/runtime/wpda_codegen/collection.rs": "32cf0e5a60ca2f9cd5aa4e9a9b94e28a7e1a5c21556f3a584286d5993280f462",
+    "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs": "10513827dcd1b1853293a4a022adaaf6b66b76b9f6722b7e2c6bd3cb2c62d9df",
+    "macros/src/gen/syntax/display.rs": "e18f3e32ee815bacd4b84f9fc805e6c692c86c6d83fd22c3a5c712eec3d62811",
+    "macros/src/gen/types/enums.rs": "95e0803ef991d368070af7dc15a3a0b9c21c48db24081d5016a88c5eb6292dbe",
+    "grammar-core/src/core.rs": "eb57f808e5608805af01b529f0b8e601b7844b0fd26f8e13bef1946824952346"
+  },
+  "connections": [
+    {
+      "model": "Declaration / exact_source_adapters",
+      "sources": [
+        "grammar-core/src/core.rs:CollectionCarrier",
+        "macros/src/gen/syntax/display.rs:extract_map_value_ident",
+        "macros/src/gen/runtime/wpda_codegen/synthetic.rs:SynthesisAdapter::collection",
+        "prattail/src/wpda_rule_analysis/authored_synthesis.rs:OwnedSynthesisAdapter::collection"
+      ],
+      "premise": "Both adapters read the exact admitted generated collection occurrence. Core retains value directly. Macro native_type retains its second generic type. Original first-key observations remain unchanged."
+    },
+    {
+      "model": "resolve / complete_map_coordinates",
+      "sources": [
+        "prattail/src/wpda_rule_analysis/synthetic.rs:CollectionRecipe",
+        "prattail/src/wpda_rule_analysis/authored_normalization.rs:materialize_synthetic",
+        "prattail/src/wpda_rule_analysis/collection/assembly.rs:try_lookup_element_src_idx",
+        "prattail/src/wpda_rule_analysis/collection/assembly.rs:try_build_collection_specs"
+      ],
+      "premise": "Transport the value category through the generated occurrence. Reuse the existing checked first-category lookup for each declared Map factor. A missing or overflowing required factor refuses that occurrence. Do not turn absence into category zero or apply the native owner to unrelated authored fields."
+    },
+    {
+      "model": "ordered_pair_positions / original_consumer_body",
+      "sources": [
+        "prattail/src/wpda_runtime.rs:CollectionSpec",
+        "prattail/src/wpda_transitions/collection_loop.rs:collection_loop_step",
+        "prattail/src/wpda_walker.rs:classify_collection_flat",
+        "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs:emit_collection_action_entry"
+      ],
+      "premise": "Original key phases and even flat positions use K. Phase 2, odd flat positions and value downcasts use V. Preserve the same ordered drain, action frame, weights, continuation, arity and Unset checks. Only category arguments change."
+    },
+    {
+      "model": "homogeneous_or_nonkeyed_outcome",
+      "sources": [
+        "prattail/src/wpda_rule_analysis/collection.rs:classify_collection",
+        "prattail/src/wpda_rule_analysis/collection_projection.rs",
+        "prattail/src/wpda_rule_analysis/authored_collection.rs",
+        "macros/src/gen/runtime/wpda_codegen/collection.rs"
+      ],
+      "premise": "Equal K/V factors use exactly the old selector. Non-keyed descriptors retain their original category and lookup/absence behavior. The model resolve stage is instantiated for the required declared Map pair, not used to impose new non-keyed lookup admission."
+    },
+    {
+      "model": "successful_positions_keep_complete_input / wrong_position_refuses / original_refusal_is_preserved",
+      "sources": [
+        "prattail/src/wpda_walker.rs:classify_collection_flat",
+        "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs:emit_collection_action_entry"
+      ],
+      "premise": "The position roster comes from the existing pair phase and ordered drain. The original gate includes odd-drain, Unset and action-frame rejection. The local check retains every item on success and refuses the complete result on a wrong category. This does not identify macro replacement with owned duplicate refusal."
+    }
+  ],
+  "phase_specific_consumers": [
+    {
+      "source": "prattail/src/wpda_transitions/collection_loop.rs",
+      "unchanged": "Phase 0 key/element selection and phase 1 delimiter handling.",
+      "changed": "Phase 2 pushes the declared value category with the existing category_entry_goal worker."
+    },
+    {
+      "source": "prattail/src/wpda_transitions/prefix_dispatch.rs",
+      "unchanged": "A CollectionMarker starts the next key/element with the existing key category. A phase-2 value uses its pushed category-entry frame."
+    },
+    {
+      "source": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "unchanged": "The CollectionMarker redirect remains key selection. Both lexical alternatives inside the value subparse read its category-entry frame."
+    },
+    {
+      "source": "prattail/src/wpda_transitions/infix.rs",
+      "unchanged": "A value subparse carries V in its category-entry frame. Preserve the original marker redirect and delimiter checks."
+    },
+    {
+      "source": "prattail/src/wpda_transitions/unwinding.rs",
+      "unchanged": "The loop record retains key category. Existing accumulator parity determines phase; phase 2 alone selects V."
+    },
+    {
+      "source": "prattail/src/wpda_walker.rs:structural_hole_edge call near 19400",
+      "unchanged": "Marker entry requests K. A value category-entry requests V. Do not replace marker category with V globally."
+    }
+  ],
+  "limits": [
+    "Category lookup remains an existing checked callback. The local theorem does not prove a new name resolver or integer encoder.",
+    "Original syntax/collection classification remains its checked worker. Transported Map value data requires a source correspondence at the exact generated occurrence.",
+    "The model preserves ordered role observations. Existing phase/parity logic must supply those roles; the local theorem does not establish arbitrary parser reachability.",
+    "Non-keyed and PathMap Unset/key-availability policy remain unchanged. Heterogeneous PathMap support is not introduced.",
+    "Original macro Map replacement and owned duplicate refusal remain distinct.",
+    "No parser, normalizer, hash, budget, scope, or publication-fold proof is added."
+  ]
+}

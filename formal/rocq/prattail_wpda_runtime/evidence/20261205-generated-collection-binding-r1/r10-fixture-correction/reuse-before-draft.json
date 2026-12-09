@@ -1,0 +1,60 @@
+{
+  "task_id": 14804,
+  "status": "source-review-before-test-only-draft",
+  "pins": {
+    "rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs": "f49af218f9c0b53bdcbd781221dbd79e057bf3d85df0ee895cc5c8a56a02e3e5",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/proof-before-rust.json": "f5d23145e125bd4325f5a34994176e2793993157948ad1b43088378e6bbf30af",
+    "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v": "e24fa6891419af29913445c761c3efe092372983810fceb8fd51be185b43d069",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r10-check-1.json": "8255dde8cf0a73e75a3983ef55e8d3f6f04e6cd06a3d487cbd5712a6c42c4448",
+    "rholang-runtime/src/language_install.rs": "5695bcdfa1207b9ea8f3afd69d2f1e367a7857b0ffe31ee0424525a08ec7ef08",
+    "rholang-runtime/src/language_install/tests/source_publication.rs": "3344d471b7a5cdbc09623de4dc050203c814655efe3efc93ccb301d6ad983388",
+    "prattail/src/wpda_owned/actions/provider.rs": "116abe14f44137c3169110fbe0e22ed0713ec939c175c3f0cb408d8369679b6d",
+    "grammar-core/src/runtime_source.rs": "70ca28da4d19c93d9bef0b8483bdf7a9ca062e0eacf687a0376ab21e050a5c30",
+    "grammar-core/src/runtime_source/carrier_tests.rs": "d6f5a9556170e30a7fe8546651b6268101fafbf51d9f45e63b092e6fbc43f572",
+    "prattail/src/wpda_owned/actions.rs": "ff4d770f0b091aba82a982a50390d9cf763a476e046c521dbf5b2f9812434d82",
+    "prattail/src/wpda_owned/semantic_keys.rs": "bcdb0ac16040f0af141d5e5225eecb5dfd94ff952b45573929e37cf408963723",
+    "prattail/src/wpda_runtime.rs": "8ca1df2588817db02b29a17f6ebba7d706eaafbc9742c95351cec45ff04d6d51"
+  },
+  "observed_failure": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r10-check-1.json",
+    "tests": 0,
+    "seconds": 427.591,
+    "source_unchanged": true,
+    "errors": {
+      "unresolved_tagged": 8,
+      "RuntimeSourceKind_not_Clone": 1
+    }
+  },
+  "corrections": [
+    {
+      "site": "fixture_value: eight canonical tagged lists",
+      "cause": "tagged is a closure local to the parent payload_value function. It is not an imported function.",
+      "reuse": "Use the already imported language_install::tests::l and s functions. Each list keeps the same tag and ordered values. No helper or visibility change is needed."
+    },
+    {
+      "site": "fault 8 foreign source owner",
+      "cause": "RuntimeSourceKind deliberately has no Clone implementation. RuntimeSource clones only its shared handle.",
+      "reuse": "Use the existing RuntimeSourceNode plus Leaf pattern from provider::source_of and attach_leaf. Retain the original syntax/value and all origin fields except the existing fingerprint bit flip.",
+      "refusal_premise": "provider::source_of compares grammar_fingerprint before inspecting source kind. Normalization uses unchanged OwnedTerm syntax/value first. The expected InvalidActionContext and absence of output remain exact."
+    }
+  ],
+  "formal_correspondence": {
+    "law": "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete",
+    "needed_branches": [
+      "admitted_row exact authority",
+      "source_of/retain_sources first failure",
+      "RejectSources has no published parent"
+    ],
+    "change": "The test construction now uses the existing APIs for the same canonical values and foreign-owner failure. The model, assumptions, production behavior and property obligations do not change."
+  },
+  "adjacent_api_review": [
+    "RuntimeSourceKind variants are GuestBody, Predicate, Leaf, Action and Collection. No full-kind clone is required.",
+    "RuntimeSourceOrigin is Clone. DynamicValue::clone retains Source handles through the existing worker.",
+    "OwnedTerm is Clone. ActionArg::Term keeps the existing Any payload and type name.",
+    "SemanticBuilder exposes adopt_collection_stack, collection_stack_len and take_result with the used signatures.",
+    "OwnedSemanticKeys::new and content_key keep their current borrowed descriptor and ContentKeyCache APIs.",
+    "Fixture source, text and key methods remain accessible through the parent module.",
+    "Both generated domains, assertion bodies, call order, duplicate-key policy and refusal variants remain unchanged."
+  ],
+  "validation": "Read-only source review. No test, build, proof, or MTL mutation."
+}

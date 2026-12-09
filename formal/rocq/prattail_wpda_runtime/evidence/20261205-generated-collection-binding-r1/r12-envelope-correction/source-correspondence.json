@@ -1,0 +1,36 @@
+{
+  "task_id": 14804,
+  "status": "prior-test-fixture-correction-ready-for-root-review-no-rust-draft",
+  "source": {
+    "path": "rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs",
+    "sha256": "4d65f16c1f6c88399e2732abc03eb689df33fb685f55b10b14cea67b27f0aa37"
+  },
+  "decoder": {
+    "path": "mettail-elab/src/schema.rs",
+    "sha256": "3de1dd4b822d5dbffb7c33a33cc4142d597a7c4f338b0c3e7008cd4d37f5b594"
+  },
+  "caller": {
+    "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+    "sha256": "3344d471b7a5cdbc09623de4dc050203c814655efe3efc93ccb301d6ad983388"
+  },
+  "failure_evidence": [
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-check-2.json",
+      "sha256": "d1a330e60a535e3965dcc3b39c06ddf1aded5347efae68d4e4bebd7a0e57c526"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-check-2.log",
+      "sha256": "659977f39e8de3c8c4ce3bb79c58150575370a6aa510b74ce35f747844d29bd7"
+    }
+  ],
+  "cause": "fixture_value omits the mandatory mettail field. Fixture::from_value adds rights only. schema::lower_language requires $.mettail before runtime installation.",
+  "correction": "Add exactly (\"mettail\", s(\"language/3\")) to the existing fixture envelope.",
+  "preserve": [
+    "Every property case and assertion",
+    "All carrier types and K/V categories",
+    "Original schema version refusal",
+    "Existing production and proof files"
+  ],
+  "proof_reuse": "Restore the existing input premise. This changes no modeled behavior and requires no new theorem or proof run.",
+  "rust_draft_created": false
+}

@@ -1,0 +1,320 @@
+{
+  "task_id": 14809,
+  "status": "Scratch implementation and three property drafts follow the passed prior gate. The shared Cargo batch remains pending.",
+  "prior_gate": {
+    "path": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/proof-before-rust.json",
+    "sha256": "de3c4d43dae36bba18e88795d5f144470b479adce5666c93f5da8f08d68cc4e4",
+    "model_sha256": "23612adbe380aad780774ec1e6cfd9004c387d18e77d62d05d07c48e0c596c93"
+  },
+  "metadata": {
+    "FieldInfo": "category remains V. map_key_category holds K for TypeExpr::Map. key_category() preserves the original category for homogeneous fields.",
+    "CollectionLiteral": "element_cat remains K. value_cat records the existing second native type argument. Other collection kinds retain their original category.",
+    "walk": "The original walk supplies Element, Key or Value to its callback. Container loops and iteration order stay unchanged.",
+    "callback_roster": "The generator retains existing homogeneous callback rows. It adds each declared category pair once for role-specific continuations."
+  },
+  "source_checks": [
+    {
+      "workers": [
+        "subst::generate_collection_literal_visit_arm",
+        "subst::generate_collection_literal_assemble_arm",
+        "subst::generate_regular_visit_arm",
+        "subst::emit_field_extract",
+        "normalize::emit_collection_field_alloc",
+        "normalize::emit_reg_field_extract",
+        "reconstruct::structural_collection_literal_assemble_arm"
+      ],
+      "connection": "The existing even key slot uses K. The existing odd value slot uses V. Result indices, width checks, iteration order and native insertion policy stay unchanged."
+    },
+    {
+      "workers": [
+        "iterative_clone::map_child_pushes",
+        "iterative_clone::generate_scalar_assemble"
+      ],
+      "connection": "The same paid pair scan schedules K then V, with the original per-child reservation and slot checks. The existing batch reversal remains. Typed extraction restores K and V, then calls K::try_rebuild_map_entries with generic V. The existing first-refusal and cleanup workers remain unchanged."
+    },
+    {
+      "workers": [
+        "ground",
+        "depth",
+        "checked_source",
+        "syntax/debug",
+        "syntax/var_inference",
+        "iterative_drop"
+      ],
+      "connection": "Existing visits select the matching factor. Ground/depth retain forward order. Checked source retains key-before-value paid observations. Debug retains punctuation. Authored inference retains reverse order. Native inference still returns its existing fallback. Drop uses the original owned collection walk."
+    },
+    {
+      "workers": [
+        "iterative_cmp::inspect_unordered_collection_stmts",
+        "iterative_cmp::generate_cmp_engine",
+        "semantic_hash::generate_semantic_engine"
+      ],
+      "connection": "Primary restores K and Secondary restores V from the existing original borrowed pair. Both directed operands and the original callback outcome stay unchanged. Existing collection machines and scheduling order remain unchanged."
+    },
+    {
+      "workers": [
+        "iterative_hash::generate_checked_map_hash_helpers",
+        "iterative_hash_map_inspection::generate_map_hash_contribution_inspection"
+      ],
+      "connection": "The existing sort compares keys through K and values through V. The inspector supplies separate existing pair constructors and charges both original roles. The ordinary Hash stream remains length/key/value in the native order."
+    },
+    {
+      "workers": [
+        "parse_alt_filter::collection_pushes",
+        "parse_alt_filter::existing Optional and regular collection branches"
+      ],
+      "connection": "The original uniform visitor skips foreign-category descendants. The existing Key/Value role now selects its declared factor before the same home-category check and pointer scheduling. Every original loop, order and flag fold remains unchanged.",
+      "homogeneous": "Both factors equal the original category, so the emitted task bodies retain the original schedule.",
+      "reviewed_delta_sha256": "552de046eeba0067272bbc2967f854800863f569deb64734c25c7132a41e8a85"
+    },
+    {
+      "workers": [
+        "private distinct-pair callback identifiers"
+      ],
+      "connection": "Homogeneous helper names stay unchanged. Distinct pairs use a separate uppercase marker and factor lengths. This prevents collisions with legacy homogeneous names and does not change any value or key encoding."
+    }
+  ],
+  "limits": [
+    "Permutation_rev proves occurrence preservation only. Source comparison establishes that each original loop and push order remains unchanged.",
+    "Optional substitution and normalization still clone the complete Optional collection. Existing checked Optional refusal remains unchanged.",
+    "The full semantic artifact path is outside this repair. Its metadata patterns accept the new field without changing policy.",
+    "No native Map algorithm, parser, sampler or duplicate policy changes.",
+    "No Cargo validation has run for this draft."
+  ],
+  "sources": [
+    {
+      "path": "macros/src/gen/generatability.rs",
+      "base_sha256": "b7fcab082274b550db61036739d896f37d26155d73229c1f3f58f99ffd3c430b",
+      "draft_sha256": "09f3762342e7498fe6da55cb367a965bb939b1b0aabf7cd1e9319a5919b32f39"
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/reconstruct.rs",
+      "base_sha256": "8f06ce4c19ff81651416d5a9b96ecbef40a497a78d773509c18da060ad8cd217",
+      "draft_sha256": "2f7632cf0340dde9f0811b2f0ec7d1df7455742be1c718c800e417c9be1d7390"
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/typed_lowering.rs",
+      "base_sha256": "ad6bd501100419d52ac153127a9b4d0581606a67de91fc826d420bdaa2ec547a",
+      "draft_sha256": "1e7ce6dc229abba3845c3e0d4a961416a319522e33bfaa7fbf881a46d2f98540"
+    },
+    {
+      "path": "macros/src/gen/runtime/language.rs",
+      "base_sha256": "d9f3c6f97f3f6a81011e9ff5aaeb8851555d411ecda84200f9a61959bb658d34",
+      "draft_sha256": "4ea6473042ddcbc60b9dd1be5ced05ff36bba3d2b5b4ac51392cce7c21fe72c1"
+    },
+    {
+      "path": "macros/src/gen/syntax/debug.rs",
+      "base_sha256": "3014ca319744472ad45f3441321b2fd969789ad0e8fb5a5b00e59c91b9fe1217",
+      "draft_sha256": "af6bee9660ca8558491e44f5d640198dd4046d21f5547623b474b5f7dc08ad09"
+    },
+    {
+      "path": "macros/src/gen/syntax/rust_ctor.rs",
+      "base_sha256": "bbc861b7677213b0d8859685a9799ffaa2809ff3689f43ed80fa1e511bf1167e",
+      "draft_sha256": "eeef2a0b670d40a05f391319d40d513300eea85bc8b07dba185b05b073da5206"
+    },
+    {
+      "path": "macros/src/gen/syntax/var_inference.rs",
+      "base_sha256": "466549821fe9475247ffe18a2fbd94e4c1557e1b712b5e082a8767ca3fa3db35",
+      "draft_sha256": "0d937aeb78a546726cf65b91efc7c90869431ad6f063c0d7a24f182271edfe91"
+    },
+    {
+      "path": "macros/src/gen/term_ops/checked_source.rs",
+      "base_sha256": "7c9b2891ebaccaafccf45efa9d47451e6f59e8e89efb0111404eb9683fdf5442",
+      "draft_sha256": "2b8693fdf21e245687558f1c465b2c1ebcd3d8c1cd91b3ee0ba6f64d98361187"
+    },
+    {
+      "path": "macros/src/gen/term_ops/collection_walk.rs",
+      "base_sha256": "bebf7c2fae280bc14cb37f43d8a15c2af0bcf1d7c76daa3639ab6628f9fb5ba7",
+      "draft_sha256": "513b8f27c303d76e476cbaad301d1966668d74a5e38ff6a4232f904bef5bf1fd"
+    },
+    {
+      "path": "macros/src/gen/term_ops/depth.rs",
+      "base_sha256": "d51030af6387d70d41abc148fd8c4769808c41fa5271da4ce0f0d1b3ba72041b",
+      "draft_sha256": "ee753ffe0729b115fba88d9c2e830761e489d42cfba71d1dde3e0c3c2a464202"
+    },
+    {
+      "path": "macros/src/gen/term_ops/dummy_receipts.rs",
+      "base_sha256": "d4ee59a169e976527448ed7e266a3e5cb5346bb3005ee0353fea73f46bddde6a",
+      "draft_sha256": "84d745011e20ad80f57e745b97265da005245884fc5bf265a14d22b89170ac91"
+    },
+    {
+      "path": "macros/src/gen/term_ops/ground.rs",
+      "base_sha256": "12fbadd7c5e88098a4b575a1ef7ac803e8130345cf2a236b914905b0457493e5",
+      "draft_sha256": "02bb3d308c605282ec4193352058089689c39cbce9c3bb74edf97245a2a983d8"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_clone.rs",
+      "base_sha256": "15f37147333842d603e9b2b8fc6f4cdb2f6e1475f26cf7a3f5710e6d41d855c1",
+      "draft_sha256": "30239e3a6c3f3952703a5ea1ec3acde10575ed76d9c8adfe483f0e42be76fd33"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_clone_bag_tests.rs",
+      "base_sha256": "0e2ec67565fe5aa96c078afa5e785c811120ea13246cce241710df53ca867c40",
+      "draft_sha256": "ff5652dd2823c76d60c4156710e912e5089015bb49c18d76b0a38062ebab2fd0"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_cmp.rs",
+      "base_sha256": "2fa0427f6de3276f80f0c23d0650173ca60f251f2aafd49490dd7ea98e820a0d",
+      "draft_sha256": "ee8e64889c19e3b05d79b3a97945e527d8c4676c335223afb8d272c9ce036de4"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_drop.rs",
+      "base_sha256": "372a170fd7b50eb521a919605c44a84897d8e71e540730fca856853580ae6357",
+      "draft_sha256": "08306e250a65e3a15e5982428e6967a7da5f4ebcace517ce515e6872c14603ad"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_hash.rs",
+      "base_sha256": "5b3dc1dc9b676ed0b210a2deb2d53867c9440eba510274b954542467d5a15472",
+      "draft_sha256": "7a5326dd93379ec0b4a06977debbf5db2f9582efd69f20acf703968abc8c9539"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_hash_map_inspection.rs",
+      "base_sha256": "9fc657e774cf97a4fd0ee0d53a71c5d8e148577add4624ec0fd331de62d3a440",
+      "draft_sha256": "9beead1b1e42b12dbe2f5d1d9e6d33bf3d805c5154f4109bdc7dd8b36065bb15"
+    },
+    {
+      "path": "macros/src/gen/term_ops/match_pattern.rs",
+      "base_sha256": "3e8e879514d26ed886d9e74694555ea2b6b6347e68d99bdef43800ac5abcc77b",
+      "draft_sha256": "ea6227fa1d0ac22a1139a1fdd4ef3f27b1f0bf7368121e8871c11476218b2156"
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "base_sha256": "4780130da63cb95b6427351f8d209af542a3a6389453a50a2889329d3fe173d0",
+      "draft_sha256": "0c9b2c5f3d7ff86b0d49c838aaa5456fe5733c784461ba53cbc6362a06d9dd79"
+    },
+    {
+      "path": "macros/src/gen/term_ops/parse_alt_filter.rs",
+      "base_sha256": "28e8bc20f5cf33ae3328157cd7593e707de562605d7de2db6620e80da08dce96",
+      "draft_sha256": "8c68152ffdc82f6fafbae04a7c47fff6019ac3a41759ba82e0d8a322a6541897"
+    },
+    {
+      "path": "macros/src/gen/term_ops/semantic_hash.rs",
+      "base_sha256": "b8b4b544d3c132e7af686398a5dee6d2cfd76c7815a8228c4375d46515c95341",
+      "draft_sha256": "5f0b743f5b7689fe39d048c3d63df6da5166467945a5ec1d793a236022bc187e"
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "base_sha256": "f80384a4594d5d313088dc3d5763618f31c22ad68c34565d7d826ceae0373505",
+      "draft_sha256": "4630e7e8c1e4efb32de9a30844c390650928c14a8b6ef21b0093a69197d5fbf4"
+    },
+    {
+      "path": "macros/src/gen/test_gen/strategies/finite_witness.rs",
+      "base_sha256": "579c37e628acf08adec6704582ca2292fc1ce0341b95ef6db02e61254d5aeed5",
+      "draft_sha256": "b1babdfec7a9f16dc34b5c631bcc14bcdef4c272ac4e0d40aba95081ebf9727b"
+    },
+    {
+      "path": "macros/src/gen/test_gen/strategies.rs",
+      "base_sha256": "377929c4a7b7eb58348b9e95a338391658f664a6a13f320dcc5ef19f0d20fbc0",
+      "draft_sha256": "9a10fe7203e84aacde9dfd05214c55a3f56f5d8e16794e102532156ae74f0a89"
+    },
+    {
+      "path": "macros/src/gen/test_gen/unit_tests.rs",
+      "base_sha256": "5b77328c1382ed60269828dd4f86cd947059d3eaecbe8ce9cd48e1bcca9c83e6",
+      "draft_sha256": "249123fab0edd492b84265a02615a84171d803b92e84da2b148e8c2516077bf3"
+    },
+    {
+      "path": "macros/tests/support/declared_map_categories.rs",
+      "base_sha256": "b6ea54aafb87f9ab6641ba7d6c88cf3b6fa42841e37312edaeffd1420a43c2ac",
+      "draft_sha256": "920a69b810c44295a24944189918bd65faa47eefd45679cbe2f5f36305b6d41a"
+    }
+  ],
+  "commit_boundary_correction": {
+    "status": "Root accepted the concrete existing 14805 source dependency. This draft retains those sources without copying or replacing their hunks.",
+    "initial_support_hunks": "The earlier three AST/type-helper hunks remain necessary, but are insufficient to compile the unchanged distinct native Map fixture by themselves.",
+    "actual_dependency": [
+      "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs::emit_collection_action_entry uses CollectionShape.value_cat for the native HashMapLit<K,V> carrier and value downcast",
+      "prattail/src/wpda_rule_analysis/collection.rs::CollectionShape/value_cat and the existing 14805 producer/materializer retain that declared factor"
+    ],
+    "boundary": "The combined fixture needs the existing 14805 semantic action and declared-value descriptor/materializer support. Keep those source dependencies intact. No shim, duplicate helper, new task, or artificial independent completion boundary is introduced.",
+    "proof_limit": "The local 14809 claim still connects operation roles and typed slots. It does not prove or replace parser routing. Existing 14805 proof and evidence remain unchanged."
+  },
+  "independent_source_review": {
+    "status": "No concrete type or role mismatch found in the reviewed diff. No compilation or runtime check was run.",
+    "sources": {
+      "macros/src/gen/term_ops/iterative_clone.rs": "30239e3a6c3f3952703a5ea1ec3acde10575ed76d9c8adfe483f0e42be76fd33",
+      "macros/src/gen/term_ops/iterative_cmp.rs": "ee8e64889c19e3b05d79b3a97945e527d8c4676c335223afb8d272c9ce036de4"
+    },
+    "clone": "Existing K then V slot allocation and paid batch reversal remain unchanged. K uses CloneK and WrapK. V uses CloneV and WrapV. Rebuilding calls K::try_rebuild_map_entries<V,E>, matching its existing generic source signature.",
+    "comparison": "Existing Primary and Secondary requests retain their operands and continuation. Both ordinary and checked step enums expose role. Resume restores Primary to K and Secondary to V before typed child dispatch. InspectCmpPairCursor receives distinct typed constructors.",
+    "limits": "The review covers category and pointer-role wiring only. Existing algorithm, budget, cleanup, and admission premises remain those of the accepted gate.",
+    "record_sha256": "0a31e04f898f3d89fd5c6da0debfaecef9c3851f778d40a07696b6e6c7e32815"
+  },
+  "test_entry_review": {
+    "status": "Source review complete. The missing Ord bound was corrected before final packaging. No tests have run.",
+    "checked_interfaces": [
+      "CheckedIterativeBinding::try_copy_iterative",
+      "CheckedIterativeComparison::try_eq_iterative/try_cmp_iterative",
+      "CheckedIterativeHash::try_hash_iterative",
+      "HashMapLit::try_for_each_entry",
+      "CollectionSemanticHashPda::resume",
+      "generated semantic_content_key"
+    ],
+    "policies": [
+      "Optional checked refusal remains unchanged.",
+      "Native collection inference retains None.",
+      "The exact key oracle uses the existing complete ContentKey stream."
+    ],
+    "original_parse_property": "The original body remains byte-identical.",
+    "generatability": "The existing V assertion remains. One assertion checks key_category() == K."
+  },
+  "properties": [
+    {
+      "name": "generated_declared_map_term_operations_use_exact_factors",
+      "conclusions": [
+        "original_pair_slots",
+        "original_request_and_homogeneous_erasure"
+      ],
+      "checks": [
+        "Native and authored exact factors with nested Value-home Map fields",
+        "Original direct child normalize, depth, ground, substitution, binding-shift and inference observations",
+        "Exact Debug stream from the original HashMapLit Debug",
+        "Optional whole-value clone policy and homogeneous control",
+        "Arc ownership returns to its original count after clone/drop"
+      ],
+      "oracles": [
+        "Direct Key/Value category operations",
+        "Original HashMapLit insertion and iteration",
+        "Existing noadmit self-substitution and native inference policy"
+      ]
+    },
+    {
+      "name": "generated_declared_map_keys_preserve_pair_roles",
+      "conclusions": [
+        "original_request_and_homogeneous_erasure"
+      ],
+      "checks": [
+        "Native and authored Eq/Ord against original HashMapLit operations",
+        "Exact structural Hash bytes with the original category tag",
+        "Exact collection-key stream from the existing pair worker and direct K/V callbacks",
+        "Primary/Secondary source pointers and pair order",
+        "Reordered entries, changed value under fixed key, homogeneous bytes, cache capacities"
+      ],
+      "oracles": [
+        "HashMapLit Eq/Ord/Hash",
+        "CollectionSemanticHashPda::map",
+        "Direct Key::semantic_hash and Value::semantic_hash",
+        "Original category order: MapLit=1, Authored=0, Homogeneous=2"
+      ]
+    },
+    {
+      "name": "generated_declared_map_checked_operations_preserve_refusal",
+      "conclusions": [
+        "original_pair_slots",
+        "original_request_and_homogeneous_erasure"
+      ],
+      "checks": [
+        "Original borrowed pair pointer identity and every reachable visitation refusal",
+        "Checked Clone/Close/Open results against original operations",
+        "Checked Eq/Ord/Hash results against original operations",
+        "Every reachable reservation failure preserves its exact error and charge prefix",
+        "Optional checked binding refusal and homogeneous checked operations"
+      ],
+      "oracles": [
+        "HashMapLit::try_for_each_entry",
+        "IterativeBinding::{close_iterative,open_iterative} on exact K/V factors",
+        "CheckedIterativeBinding/Comparison/Hash with original reserve callback",
+        "BindingFailure::Reservation exact marker"
+      ]
+    }
+  ]
+}

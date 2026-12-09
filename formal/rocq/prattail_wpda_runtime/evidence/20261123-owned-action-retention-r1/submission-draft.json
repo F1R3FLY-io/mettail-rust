@@ -1,0 +1,712 @@
+{
+  "task": 14584,
+  "submission_revision": 1,
+  "verification_revision": 0,
+  "status": "draft-only-not-published",
+  "contract": {
+    "profile": "development",
+    "objective": "Retain complete selected owned action carriers",
+    "input_roots": [
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust"
+    ],
+    "obligations": [
+      {
+        "role": "formal",
+        "description": "Check only local source retention and raw binder erasure before Rust. Reuse the exact source authority, construction order, and reduction laws named in the two maps.",
+        "checks": [
+          {
+            "key": "owned_action_source_retention_proof",
+            "description": "Fifteen local laws passed compilation, closed-assumption checks, and coqchk before Rust.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "proof",
+              "checker": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json; runner /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/check.py"
+            }
+          },
+          {
+            "key": "owned_binder_pattern_erasure_proof",
+            "description": "Ten local laws passed compilation, closed-assumption checks, and coqchk before the binder Rust branch.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "proof",
+              "checker": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json; runner /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/check-binder-erasure.py"
+            }
+          }
+        ]
+      },
+      {
+        "role": "properties",
+        "description": "Five generated properties use 64 cases each. Preserve source paths, capture order, nested Optional pairing, native identities, cardinality refusal, and exact raw slot arity. The real parser control checks the actual return. Additional required sibling and repeated-source coverage remains pending.",
+        "checks": [
+          {
+            "key": "generated_owned_source_paths_and_payloads",
+            "description": "Compare both source captures and raw reduction slots against the actual ActionArg strings. Neither capture shifts binder or body coordinates. Current binder validation is pending.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "cargo test --locked -p macros --test owned_engine_parity parity::generated_owned_source_paths_and_payloads -- --exact --test-threads=1"
+            }
+          },
+          {
+            "key": "generated_owned_source_scope_pairing",
+            "description": "Compare outer absence, inner absence, and nested presence with the existing Optional wrapper on each raw binder and body slot. A multiple binder with zero names remains a present empty roster. Current binder validation is pending.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "cargo test --locked -p macros --test owned_engine_parity parity::generated_owned_source_scope_pairing -- --exact --test-threads=1"
+            }
+          },
+          {
+            "key": "generated_owned_source_constructor_projection",
+            "description": "Compare one raw Sequence slot and exact retained identities with the original native identity worker. The original reduce worker remains unchanged. Current binder validation is pending.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "cargo test --locked -p macros --test owned_engine_parity parity::generated_owned_source_constructor_projection -- --exact --test-threads=1"
+            }
+          },
+          {
+            "key": "generated_owned_source_first_refusal",
+            "description": "The first invalid single roster or mismatched Optional pair returns no source or parser result. Invalid single cardinality invokes no interner. Current binder validation is pending.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "cargo test --locked -p macros --test owned_engine_parity parity::generated_owned_source_first_refusal -- --exact --test-threads=1"
+            }
+          },
+          {
+            "key": "owned_parser_returns_nested_binder_capture_source",
+            "description": "Inspect the returned WeightedParse source root and nested source nodes. Check its admitted grammar fingerprint, original rule/production, paths, binder identities, and capture payloads. Current binder validation is pending.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "cargo test --locked -p macros --test owned_engine_parity parity::owned_parser_returns_nested_binder_capture_source -- --exact --test-threads=1"
+            }
+          },
+          {
+            "key": "generated_owned_binder_pattern_erasure",
+            "description": "Use independent ordered names and a stateful interner spy. Compare the exact original generated pattern roster with the retained variables and the one raw slot. Check repeated names and empty multiple binders. Current binder validation is pending.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "cargo test --locked -p prattail --lib wpda_owned::actions::provider::retained::tests::generated_owned_binder_pattern_erasure -- --exact --test-threads=1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "implementation",
+        "description": "Retain local source fields and child-source references through OwnedTerm and WeightedParse. Preserve the original parser, evaluator, scope-closing boundary, and semantic-key quotient.",
+        "checks": [
+          {
+            "key": "owned_source_implementation_review",
+            "description": "Review actual source selection, local ownership, iterative equality/drop/weight, original native identity ordering, raw Optional transport, and source publication. Raw observations do not establish closed scopes.",
+            "route": {
+              "kind": "independent_review",
+              "reviewer_id": "/root"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tests",
+        "description": "Use root-owned shared Cargo runs. Keep retained failures, exact capture/reduction controls, original typed unary publication, source lifecycle, and cache weight.",
+        "checks": [
+          {
+            "key": "owned_source_action_controls",
+            "description": "Run all action tests with the final source. The earlier 12-test pass predates the binder branch.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "cargo test --locked -p prattail --lib wpda_owned::actions -- --test-threads=1"
+            }
+          },
+          {
+            "key": "owned_source_core_controls",
+            "description": "Three source graph controls and one cache-weight control passed on the unchanged core files.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r1-check-1.json and /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r1-check-2.json"
+            }
+          },
+          {
+            "key": "owned_source_typed_unary_control",
+            "description": "Preserve the existing generated and owned unary action contract.",
+            "route": {
+              "kind": "planned",
+              "criterion_kind": "test",
+              "checker": "cargo test --locked -p macros --test owned_engine_parity parity::typed_unary_publication_generated_and_owned_input_contract -- --exact --test-threads=1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "documentation",
+        "description": "Preserve durable proof receipts, source manifest, complete property maps, and the bounded work log. Keep claimed_done separate from final campaign acceptance.",
+        "checks": [
+          {
+            "key": "owned_source_documentation_review",
+            "description": "Review docs/work-logs/2026-11-23-owned-action-source-retention.md and both maps against the exact current source. Check all 25 local laws and the explicit reused premises. Rust results remain pending until root receipts exist.",
+            "route": {
+              "kind": "independent_review",
+              "reviewer_id": "/root"
+            }
+          }
+        ]
+      }
+    ],
+    "invariants": [
+      {
+        "id": "reads_preserve_every_exact_source_payload",
+        "statement": "Compare each retained source path and payload with the original ActionArg input and original selected field paths.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "reads_preserve_every_exact_source_payload",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_paths_and_payloads"
+        ],
+        "property_selectors": {
+          "generated_owned_source_paths_and_payloads": [
+            "parity::generated_owned_source_paths_and_payloads"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "retained_fields_keep_exact_paths_payloads_and_construction",
+        "statement": "Compare each retained source path and payload with the original ActionArg input and original selected field paths.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "retained_fields_keep_exact_paths_payloads_and_construction",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_paths_and_payloads"
+        ],
+        "property_selectors": {
+          "generated_owned_source_paths_and_payloads": [
+            "parity::generated_owned_source_paths_and_payloads"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "complete_retention_preserves_order_and_multiplicity",
+        "statement": "Compare each retained source path and payload with the original ActionArg input and original selected field paths.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "complete_retention_preserves_order_and_multiplicity",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_paths_and_payloads"
+        ],
+        "property_selectors": {
+          "generated_owned_source_paths_and_payloads": [
+            "parity::generated_owned_source_paths_and_payloads"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "complete_retention_has_no_unobserved_field",
+        "statement": "Compare each retained source path and payload with the original ActionArg input and original selected field paths.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "complete_retention_has_no_unobserved_field",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_paths_and_payloads"
+        ],
+        "property_selectors": {
+          "generated_owned_source_paths_and_payloads": [
+            "parity::generated_owned_source_paths_and_payloads"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "present_absence_is_not_a_missing_source",
+        "statement": "Compare exact selected binder/body paths and each raw wrapper. Missing data and present absence remain distinct.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "present_absence_is_not_a_missing_source",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_scope_pairing"
+        ],
+        "property_selectors": {
+          "generated_owned_source_scope_pairing": [
+            "parity::generated_owned_source_scope_pairing"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "scope_retention_keeps_binder_and_body_separate",
+        "statement": "Compare exact selected binder/body paths and each raw wrapper. Missing data and present absence remain distinct.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "scope_retention_keeps_binder_and_body_separate",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_scope_pairing"
+        ],
+        "property_selectors": {
+          "generated_owned_source_scope_pairing": [
+            "parity::generated_owned_source_scope_pairing"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "capture_retention_keeps_the_actual_source_payload",
+        "statement": "Compare both source captures and raw reduction slots against the actual ActionArg strings. Neither capture shifts binder or body coordinates.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "capture_retention_keeps_the_actual_source_payload",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_paths_and_payloads"
+        ],
+        "property_selectors": {
+          "generated_owned_source_paths_and_payloads": [
+            "parity::generated_owned_source_paths_and_payloads"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "retention_uses_the_original_constructor_result",
+        "statement": "Compare one raw Sequence slot and exact retained identities with the original native identity worker. The original reduce worker remains unchanged.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "retention_uses_the_original_constructor_result",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_constructor_projection"
+        ],
+        "property_selectors": {
+          "generated_owned_source_constructor_projection": [
+            "parity::generated_owned_source_constructor_projection"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "complete_retention_erases_to_the_original_assembly",
+        "statement": "Compare one raw Sequence slot and exact retained identities with the original native identity worker. The original reduce worker remains unchanged.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "complete_retention_erases_to_the_original_assembly",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_constructor_projection"
+        ],
+        "property_selectors": {
+          "generated_owned_source_constructor_projection": [
+            "parity::generated_owned_source_constructor_projection"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "retention_preserves_original_fault_trace_and_state",
+        "statement": "Compare one raw Sequence slot and exact retained identities with the original native identity worker. The original reduce worker remains unchanged.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "retention_preserves_original_fault_trace_and_state",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_constructor_projection"
+        ],
+        "property_selectors": {
+          "generated_owned_source_constructor_projection": [
+            "parity::generated_owned_source_constructor_projection"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "native_result_cannot_replace_the_retained_syntax_or_source",
+        "statement": "Compare one raw Sequence slot and exact retained identities with the original native identity worker. The original reduce worker remains unchanged.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "native_result_cannot_replace_the_retained_syntax_or_source",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_constructor_projection"
+        ],
+        "property_selectors": {
+          "generated_owned_source_constructor_projection": [
+            "parity::generated_owned_source_constructor_projection"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "a_missing_selected_path_refuses_the_field",
+        "statement": "The existing action frame returns no owned result or source carrier for malformed source inputs.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "a_missing_selected_path_refuses_the_field",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_first_refusal"
+        ],
+        "property_selectors": {
+          "generated_owned_source_first_refusal": [
+            "parity::generated_owned_source_first_refusal"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "one_refused_source_field_prevents_complete_publication",
+        "statement": "The existing action frame returns no owned result or source carrier for malformed source inputs.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "one_refused_source_field_prevents_complete_publication",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_first_refusal"
+        ],
+        "property_selectors": {
+          "generated_owned_source_first_refusal": [
+            "parity::generated_owned_source_first_refusal"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "original_reduction_failure_publishes_no_source_carrier",
+        "statement": "The existing action frame returns no owned result or source carrier for malformed source inputs.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "original_reduction_failure_publishes_no_source_carrier",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_first_refusal"
+        ],
+        "property_selectors": {
+          "generated_owned_source_first_refusal": [
+            "parity::generated_owned_source_first_refusal"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "the_actual_return_preserves_the_complete_source",
+        "statement": "Inspect the returned WeightedParse source root and nested source nodes. Check its admitted grammar fingerprint, original rule/production, paths, binder identities, and capture payloads.",
+        "formal_check": "owned_action_source_retention_proof",
+        "formal_selector": "the_actual_return_preserves_the_complete_source",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "owned_parser_returns_nested_binder_capture_source"
+        ],
+        "property_selectors": {
+          "owned_parser_returns_nested_binder_capture_source": [
+            "parity::owned_parser_returns_nested_binder_capture_source"
+          ]
+        },
+        "assumptions_and_bounds": "Four unchanged core source/cache controls passed. New binder properties and the actual parser completion control remain pending. The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy. The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections. Only independent leaf or native output payloads may own complete DynamicValue values. The source owner is the existing admitted ParserImageV1 core_fingerprint. Local coordinates alone do not establish ownership. The raw source carrier does not close scopes, create Bound coordinates, or publish canonical or installed semantic terms. Unsupported opaque and guest source forms retain explicit refusal. Existing semantic-key alpha and transparent equivalence remain unchanged."
+      },
+      {
+        "id": "materialization_preserves_roster_length",
+        "statement": "Use independent ordered names and a stateful interner spy. Compare the exact original generated pattern roster with the retained variables and the one raw slot. Check repeated names and empty multiple binders.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "materialization_preserves_roster_length",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_binder_pattern_erasure"
+        ],
+        "property_selectors": {
+          "generated_owned_binder_pattern_erasure": [
+            "wpda_owned::actions::provider::retained::tests::generated_owned_binder_pattern_erasure"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "materialization_calls_each_name_once_in_order",
+        "statement": "Use independent ordered names and a stateful interner spy. Compare the exact original generated pattern roster with the retained variables and the one raw slot. Check repeated names and empty multiple binders.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "materialization_calls_each_name_once_in_order",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_binder_pattern_erasure"
+        ],
+        "property_selectors": {
+          "generated_owned_binder_pattern_erasure": [
+            "wpda_owned::actions::provider::retained::tests::generated_owned_binder_pattern_erasure"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "single_erasure_preserves_the_actual_identity",
+        "statement": "Use independent ordered names and a stateful interner spy. Compare the exact original generated pattern roster with the retained variables and the one raw slot. Check repeated names and empty multiple binders.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "single_erasure_preserves_the_actual_identity",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_binder_pattern_erasure"
+        ],
+        "property_selectors": {
+          "generated_owned_binder_pattern_erasure": [
+            "wpda_owned::actions::provider::retained::tests::generated_owned_binder_pattern_erasure"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "multiple_erasure_preserves_order_and_multiplicity",
+        "statement": "Use independent ordered names and a stateful interner spy. Compare the exact original generated pattern roster with the retained variables and the one raw slot. Check repeated names and empty multiple binders.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "multiple_erasure_preserves_order_and_multiplicity",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_binder_pattern_erasure"
+        ],
+        "property_selectors": {
+          "generated_owned_binder_pattern_erasure": [
+            "wpda_owned::actions::provider::retained::tests::generated_owned_binder_pattern_erasure"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "every_pattern_occupies_one_raw_slot",
+        "statement": "Use independent ordered names and a stateful interner spy. Compare the exact original generated pattern roster with the retained variables and the one raw slot. Check repeated names and empty multiple binders.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "every_pattern_occupies_one_raw_slot",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_binder_pattern_erasure"
+        ],
+        "property_selectors": {
+          "generated_owned_binder_pattern_erasure": [
+            "wpda_owned::actions::provider::retained::tests::generated_owned_binder_pattern_erasure"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "retention_preserves_original_state_and_interner_calls",
+        "statement": "Use independent ordered names and a stateful interner spy. Compare the exact original generated pattern roster with the retained variables and the one raw slot. Check repeated names and empty multiple binders.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "retention_preserves_original_state_and_interner_calls",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_binder_pattern_erasure"
+        ],
+        "property_selectors": {
+          "generated_owned_binder_pattern_erasure": [
+            "wpda_owned::actions::provider::retained::tests::generated_owned_binder_pattern_erasure"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "invalid_single_roster_refuses_before_interning",
+        "statement": "The first invalid single roster or mismatched Optional pair returns no source or parser result. Invalid single cardinality invokes no interner.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "invalid_single_roster_refuses_before_interning",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_first_refusal"
+        ],
+        "property_selectors": {
+          "generated_owned_source_first_refusal": [
+            "parity::generated_owned_source_first_refusal"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "mismatched_optional_presence_refuses",
+        "statement": "The first invalid single roster or mismatched Optional pair returns no source or parser result. Invalid single cardinality invokes no interner.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "mismatched_optional_presence_refuses",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_first_refusal"
+        ],
+        "property_selectors": {
+          "generated_owned_source_first_refusal": [
+            "parity::generated_owned_source_first_refusal"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "absent_optional_preserves_state_and_performs_no_interning",
+        "statement": "Compare outer absence, inner absence, and nested presence with the existing Optional wrapper on each raw binder and body slot. A multiple binder with zero names remains a present empty roster.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "absent_optional_preserves_state_and_performs_no_interning",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_scope_pairing"
+        ],
+        "property_selectors": {
+          "generated_owned_source_scope_pairing": [
+            "parity::generated_owned_source_scope_pairing"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      },
+      {
+        "id": "optional_presence_keeps_pattern_body_and_one_wrapper",
+        "statement": "Compare outer absence, inner absence, and nested presence with the existing Optional wrapper on each raw binder and body slot. A multiple binder with zero names remains a present empty roster.",
+        "formal_check": "owned_binder_pattern_erasure_proof",
+        "formal_selector": "optional_presence_keeps_pattern_body_and_one_wrapper",
+        "model_uri": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+        "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+        "implementation_anchors": [
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+          "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs"
+        ],
+        "property_checks": [
+          "generated_owned_source_scope_pairing"
+        ],
+        "property_selectors": {
+          "generated_owned_source_scope_pairing": [
+            "parity::generated_owned_source_scope_pairing"
+          ]
+        },
+        "assumptions_and_bounds": "This model proves a new explicit raw erasure contract at the original generated pattern construction point. It does not prove parity with the legacy Core parser. It does not prove scope closing, category authority, source selection, or body evaluation. The single pattern projects to one NativeVariable slot. The multiple pattern projects to one ordered Sequence slot. Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately. No BinderHandle, SPPF, parser, or evaluator change is required. Rust properties and actual nested binder/capture parser completion remain pending."
+      }
+    ]
+  }
+}

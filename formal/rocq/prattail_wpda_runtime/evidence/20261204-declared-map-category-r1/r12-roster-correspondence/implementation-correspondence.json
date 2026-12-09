@@ -1,0 +1,177 @@
+{
+  "task_id": 14805,
+  "related_tasks": [
+    14804,
+    14792
+  ],
+  "status": "scratch-draft-review-required-validation-pending",
+  "prior_correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/r12-roster-correspondence/source-correspondence.json",
+  "prior_correspondence_sha256": "d7a6a8bbf8208e75275d3931acc2d9e58c226ec29858afe3ea3fafb8cfc75cd4",
+  "root_review": {
+    "preparation_path": "target/scratch/m1-20261206-prior-review.json",
+    "sha256": "318afb3094d43c99f84c4b1aec334336407bc073b09de32c1f2f747700ffe4d1",
+    "durable_copy": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/r12-roster-correspondence/root-review.json"
+  },
+  "source_changes": [
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "symbols": [
+        "synthetic_variant",
+        "synthetic_action_fields",
+        "derive_roster_in"
+      ],
+      "change": "The exact synthetic Collection branch invokes derive_authored_collection before generic authored field classification. It checks the original declaration, carrier, selected rule, home, kind, K and Map V, then emits canonical field K. The old late V check is removed because the same shared branch now checks both factors."
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "symbols": [
+        "OwnedActionProvider::prepare_synthetic"
+      ],
+      "change": "Pass the existing grammar to the same private synthetic_action_fields call. Keep all action observation, signature, category and execution checks unchanged."
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "symbols": [
+        "synthetic_collection_roster_preserves_exact_declared_pair"
+      ],
+      "change": "Add one fixed control over original synthesis for homogeneous and unequal Map declarations. Use independent expected K/tag and preserve generic authored refusal."
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs",
+      "symbols": [
+        "fixture_value"
+      ],
+      "change": "Add only the mandatory mettail language/3 field. Keep both 64-case properties unchanged."
+    }
+  ],
+  "unchanged_workers": [
+    "derive_authored_collection",
+    "try_project_collection_rule_in",
+    "classify_collection_retaining",
+    "source_fields",
+    "declared_field_shapes_in",
+    "generated_row",
+    "validate_shape",
+    "validate_generated",
+    "source semantic keys",
+    "collection execution and normalization"
+  ],
+  "source_premises": [
+    "The existing callers retain Synthetic origin, the exact selected rule handle, engine coordinate and home check.",
+    "The shared reader receives the original selected rule. It retains original singleton, syntax and pair-separator gates.",
+    "The original Core declaration supplies kind, source K and native role. The selected reader supplies actual K/V from the normalized type.",
+    "Map requires exact source K and V and both existing category lookups. Nonkeyed absence and current PathMap source behavior remain unchanged.",
+    "The canonical field uses K. Its nominal Map(K,V) and complete generated-row comparison remain unchanged.",
+    "The existing provider Domain admission precedes the shared preparation. This draft adds no tariff, callback or fallback."
+  ],
+  "law_mapping": [
+    {
+      "claim": "DeclaredMapCategoryConnection.declared_pair_category_connection",
+      "components": [
+        "exact_source_adapters",
+        "complete_map_coordinates",
+        "homogeneous_or_nonkeyed_outcome",
+        "failed_key_lookup_refuses",
+        "failed_value_lookup_refuses",
+        "wrong_position_refuses",
+        "original_refusal_is_preserved"
+      ],
+      "implementation": "Check exact original reader/carrier equality before exposing the canonical Key field. Preserve the Value observation for original pair checks.",
+      "properties": [
+        "wpda_owned::semantic_roster::tests::synthetic_collection_roster_preserves_exact_declared_pair",
+        "wpda_owned::semantic_roster::tests::generated_source_roster_rejects_role_context_mismatch",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+      ]
+    },
+    {
+      "claim": "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete",
+      "implementation": "Reuse unchanged execution after exact shared Collection authority and canonical field admission.",
+      "properties": [
+        "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_preserves_admitted_row",
+        "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_refuses_incomplete_action",
+        "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields"
+      ]
+    }
+  ],
+  "proof_limits": "No new theorem or proof run. The prior source record preserves the limits of the historical reader model and the admitted-row premises of the two local claims.",
+  "source_hashes": [
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "base_sha256": "30207151bf24349a16cbb0fb915e64a5735e13d994fefe9628dcc36c14034dd8",
+      "output_sha256": "0defc8b3117d024cc3e258a4c0dcd8bfc79890a44afe2c8504738a545afe3514"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "base_sha256": "116abe14f44137c3169110fbe0e22ed0713ec939c175c3f0cb408d8369679b6d",
+      "output_sha256": "744dad36db9c98e6b310ddbaf9e43945ab6cb23423559a5943683e41f75c9c87"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "base_sha256": "735ec01d8c84959276081a633de99ea4ace6c71987d4f3bc8924dbb1407165eb",
+      "output_sha256": "514263ff5f7fcb58ca611025b044a771f97b4956ad681460b7720dbecf549453"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs",
+      "base_sha256": "4d65f16c1f6c88399e2732abc03eb689df33fb685f55b10b14cea67b27f0aa37",
+      "output_sha256": "af5d5530da950291fdb596dd74ba617f11de29154e18eb7534a120a24c7a719a"
+    }
+  ],
+  "validation": {
+    "status": "pending",
+    "executed": [
+      "rustfmt on draft files",
+      "read-only git apply --check after packaging"
+    ],
+    "not_executed": [
+      "Cargo",
+      "proof checks",
+      "property execution"
+    ]
+  },
+  "checks": [
+    {
+      "package": "prattail",
+      "selector": "wpda_owned::semantic_roster::tests::synthetic_collection_roster_preserves_exact_declared_pair",
+      "purpose": "One focused control uses original synthesis and independent expected K. It checks unequal/homogeneous Map, exact tag/coordinate, shared provider observation, wrong role/origin/home/K/V/kind and unchanged authored refusal.",
+      "expected_tests": 1
+    },
+    {
+      "package": "prattail",
+      "selector": "wpda_owned::semantic_roster::tests::generated_source_roster_rejects_role_context_mismatch",
+      "purpose": "Retain the existing 64-case authority and unknown source-category refusal property.",
+      "expected_tests": 1
+    },
+    {
+      "package": "mettail-elab",
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+      "purpose": "Retain the original 64-case all-kind native Literal/K and full nominal pair property.",
+      "expected_tests": 1
+    },
+    {
+      "package": "mettail-elab",
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations",
+      "purpose": "Retain the original 64-case K/V mutation and authored heterogeneous Map refusal property.",
+      "expected_tests": 1
+    },
+    {
+      "package": "rholang-runtime",
+      "selector": "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_preserves_admitted_row",
+      "purpose": "Keep the original 64-case provider/source/normalized collection assertions after restoring the version tag.",
+      "expected_tests": 1
+    },
+    {
+      "package": "rholang-runtime",
+      "selector": "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_refuses_incomplete_action",
+      "purpose": "Keep the original 64-case exact role, signature, positions and refusal assertions.",
+      "expected_tests": 1
+    },
+    {
+      "package": "rholang-runtime",
+      "selector": "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+      "purpose": "Keep the unchanged public Table=Map(Name,Expr) and complete payload assertions.",
+      "expected_tests": 1
+    }
+  ],
+  "historical_failure": "Retain R12 check2 with four passes and three setup failures. This draft claims no replacement result."
+}

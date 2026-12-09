@@ -1,0 +1,74 @@
+{
+  "task_id": 14804,
+  "public_id": "mettail-m1-generated-collection-source-binding",
+  "status": "passed",
+  "checked_at": "2026-12-05T05:16:35.587453+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v",
+  "source_sha256": "e24fa6891419af29913445c761c3efe092372983810fceb8fd51be185b43d069",
+  "input_manifest_sha256": "e92d6c3a9c25302ed3212ef318f5e9b068cbdd2862be3e1bacd22154a4fc633a",
+  "runner_sha256": "b9a01b774d2a641ab2323ad0521a56ec6003c387870fdd5f9c0ff4163940f887",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p3992396-i200912610.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystem": "ext2/ext3"
+  },
+  "reused_dependencies": [],
+  "kernel_scope": "One local module with Stdlib imports only. Existing source/receipt premises are pinned in the reuse map. No prior project module is imported or recompiled.",
+  "declarations": [
+    "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete"
+  ],
+  "closed_assumptions": 1,
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14804-collection-source-binding/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14804-collection-source-binding/proof-objects/attempt-2/PrattailWpdaRuntime/GeneratedCollectionSourceBinding.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.426,
+      "log": "attempt-2-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14804-collection-source-binding/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14804-collection-source-binding/proof-objects/attempt-2/PrattailWpdaRuntime/GeneratedCollectionSourceBindingAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.283,
+      "log": "attempt-2-command-2.log",
+      "log_sha256": "188ff29b8a0705f491438ebf47623e533fe60658944f3f1f58e1f9b5badb1bcf"
+    },
+    {
+      "role": "kernel-local",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14804-collection-source-binding/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-norec",
+        "PrattailWpdaRuntime.GeneratedCollectionSourceBinding"
+      ],
+      "exit_code": 0,
+      "seconds": 0.221,
+      "log": "attempt-2-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "error": null,
+  "elapsed_seconds": 0.932,
+  "object_sha256": "472be402a9137f5c3bdf81a5dbe8d1928ae34aaf8573cc30435eedf54fb78116"
+}

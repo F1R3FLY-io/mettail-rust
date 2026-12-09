@@ -1,0 +1,154 @@
+{
+  "task": 14805,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v",
+  "files": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/_CoqProject",
+      "sha256": "a6312d14de0bcf626519ad8d5ef87d347eff55b46dbf45356b0901e73345c726"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/DeclaredMapCategoryConnection.json",
+      "sha256": "1ffe13ec66b7dbceba56e74c769f527d9cbdbbdf0e39fbdd4d45a34bf42e234c"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v",
+      "sha256": "3c04e33a651db48d8a8c33f5378e9ecb374edf07b9ee90e0f1735b48c847e90f"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/check_proof.py",
+      "sha256": "47f4ef0fe9e0c6d9a3055c5aab5a788fe7bf6f08fcecf502d9129e399dae7a08"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/source-correspondence.json",
+      "sha256": "455734e8d01a102ba724dd260b9ecea799447a347761616b15166a8b614f4959"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/DeclaredMapCategoryConnectionAssumptions.v",
+      "sha256": "7c9250dd7c5eef19971d40d70250d66803a29482c5c9fe474d817aeecb9cd371"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/reuse-before-rust.json",
+      "sha256": "738eec82b26ea78dbdc061eb0f2087d55e1bc775013dc820b57f91f76e913aa1"
+    },
+    {
+      "path": "docs/work-logs/2026-12-04-declared-map-value-category.md",
+      "sha256": "f30ebdcb4189aa7e94da4de11932c2b1c8977bed47b0d1c45bf05966a3e80a87"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic.rs",
+      "sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_synthesis.rs",
+      "sha256": "2b49173f322c3dabb84c541b105cd90da6511c8ab0fafb3a1358cd7a3043a8fd"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_normalization.rs",
+      "sha256": "6deaad10312a0f9d6024bb021bd5cb7902bb54901ba2cf7a14b6762869c0eb33"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection.rs",
+      "sha256": "3c76aa409dbf160bd1380a838d7583ef50437ad5570e5e221a20fb8b2f1dcc14"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection_projection.rs",
+      "sha256": "d191d87f537d580ffac5a1317072da0b82bece431690fe12e10d617533af2cf3"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_collection.rs",
+      "sha256": "ef85132fb51bba471782da5ebd706ec300a0770955fa232c23c624b172cb9054"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection/assembly.rs",
+      "sha256": "684933a25828be5063532debf01eb3f7353c341c8b5794ede6292f973439abcf"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "sha256": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/collection_loop.rs",
+      "sha256": "a8f9b7ae41f0fcd199d520e673cc8d54fe55bfe111a22611695a7c1a1098f84e"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "sha256": "e71b364b90080d564c52ba3e9465a0a8ac0b3ffbfc21761ef3841c2ecacb4584"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/prefix_dispatch.rs",
+      "sha256": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/infix.rs",
+      "sha256": "d51820c6056f5b1641b613d3ef8ac7b45712210c7288dffae6ce7bea648ccfd5"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/unwinding.rs",
+      "sha256": "791c567a442a3ce1ed2c73fc0a6909d3789b3bbc74fdbc13b4bfb6f6284bdccb"
+    },
+    {
+      "path": "prattail/src/wpda_walker.rs",
+      "sha256": "d5de3829a9ce5cea6915dac5f787cbb9ef572deff43b39d0961be5954ad5dca9"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/synthetic.rs",
+      "sha256": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/collection.rs",
+      "sha256": "32cf0e5a60ca2f9cd5aa4e9a9b94e28a7e1a5c21556f3a584286d5993280f462"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs",
+      "sha256": "10513827dcd1b1853293a4a022adaaf6b66b76b9f6722b7e2c6bd3cb2c62d9df"
+    },
+    {
+      "path": "macros/src/gen/syntax/display.rs",
+      "sha256": "e18f3e32ee815bacd4b84f9fc805e6c692c86c6d83fd22c3a5c712eec3d62811"
+    },
+    {
+      "path": "macros/src/gen/types/enums.rs",
+      "sha256": "95e0803ef991d368070af7dc15a3a0b9c21c48db24081d5016a88c5eb6292dbe"
+    },
+    {
+      "path": "grammar-core/src/core.rs",
+      "sha256": "eb57f808e5608805af01b529f0b8e601b7844b0fd26f8e13bef1946824952346"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json",
+      "sha256": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "copy_as": "TransitionBodyRelocation.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.vo",
+      "sha256": "8febbbcec975720336490bc2af18d3d6d80470fef3b047a2da7abf9a223641f4",
+      "copy_as": "TransitionBodyRelocation.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.vo"
+    }
+  ],
+  "toolchain": [
+    {
+      "path": "/home/dylon/.opam/default/bin/coqc",
+      "sha256": "a2b92d0e0b632de17b5f52901644769e30a8fddcff207bf9b83de00a0062ce3f"
+    },
+    {
+      "path": "/home/dylon/.opam/default/bin/coqchk",
+      "sha256": "571eeac724a90d41736abd07cb0712cbf9ccd770a021d5e07334a6fe5ded4105"
+    }
+  ],
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=512M -p MemorySwapMax=0 -p TasksMax=32",
+  "gate_status": "not-run",
+  "new_closed_claims_expected": 1,
+  "no_dependency_recompilation": true
+}

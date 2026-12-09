@@ -1,0 +1,77 @@
+{
+  "task_id": 14804,
+  "status": "prior-source-review-complete-correction-not-run",
+  "pins": {
+    "prattail/src/wpda_owned/actions/provider/retained.rs": "1fda521bf8531236e9030c814202387bd478f5116ee30e83e134be56bf6e4f99",
+    "prattail/src/wpda_owned/actions/provider.rs": "116abe14f44137c3169110fbe0e22ed0713ec939c175c3f0cb408d8369679b6d",
+    "macros/tests/support/owned_engine_parity.rs": "95a6912e028ad6c5b1c4fa0371371448340b186b1e76db33d0793305f718c356",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/proof-before-rust.json": "f5d23145e125bd4325f5a34994176e2793993157948ad1b43088378e6bbf30af",
+    "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v": "e24fa6891419af29913445c761c3efe092372983810fceb8fd51be185b43d069",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/reuse-before-rust.json": "7e789c3e71c7a82710d419e7e9a7f44f2fc5525a18fc0eb047ea6bb77a62a278",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r9-check-1.json": "092fac2199726741f8c5f0537bc3a1657f69634410e011ce7a3c82bb58bed6e8"
+  },
+  "cause": "The retained helper call did not supply the new optional value-category argument. R9 stopped at compilation. No tests ran.",
+  "admission": [
+    "retained::prepare pairs CollectionDrain only with SyntaxItem::Collection whose key is None.",
+    "Only Vec, HashBag and HashSet are admitted. They map to List, Bag and Set.",
+    "The checked engine category must equal the original Core element category. The collection kind must also match.",
+    "SourceKind::Collection retains this one category and kind. It has no separate value category."
+  ],
+  "execution": [
+    "execute_retained obtains the existing collection ID, retains the original reverse slot order, and drains once.",
+    "Passing None selects the original homogeneous check and unchanged item order.",
+    "The syntax normalizer still runs before the value normalizer. Existing faults and source handles remain unchanged.",
+    "This change does not grant a generated Literal role to retained authored actions."
+  ],
+  "helper_call_census": [
+    {
+      "source": "prattail/src/wpda_owned/actions/provider.rs",
+      "caller": "execute_synthetic Collection",
+      "value_category": "admitted *value"
+    },
+    {
+      "source": "prattail/src/wpda_owned/actions/provider.rs",
+      "caller": "execute_synthetic MApply",
+      "value_category": "None"
+    },
+    {
+      "source": "prattail/src/wpda_owned/actions/provider.rs",
+      "caller": "ordinary authored collection",
+      "value_category": "None"
+    },
+    {
+      "source": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "caller": "execute_retained",
+      "value_category": "None",
+      "change": "missing argument only"
+    }
+  ],
+  "proof_reuse": {
+    "law": "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete",
+    "instantiation": "The existing valid_positions key None and grouped false branches cover the homogeneous helper mode. No pair operation runs.",
+    "limit": "The generated-row publication theorem does not replace retained authored-row admission. That admission is unchanged and checked directly above.",
+    "prior_laws": [
+      "OwnedCollectionAction.syntax_failure_skips_value_finalization",
+      "OwnedCollectionAction.both_projections_use_the_same_ordered_items",
+      "OwnedCollectionAction.fault_preserves_post_drain_state"
+    ],
+    "evidence_policy": "Keep the prior reuse file and its receipt limitations unchanged. No new proof is needed for this missing explicit None argument."
+  },
+  "controls": [
+    {
+      "selector": "parity::owned_binder_optional_walker_preserves_action_observations",
+      "package": "macros",
+      "target": "owned_engine_parity",
+      "scope": "The unchanged Collected(A,B;x:A) case checks the original CollectionDrain argument and binder schedule through observer actions. It does not claim direct execute_retained result coverage."
+    },
+    {
+      "selector": "wpda_owned::actions::tests::generated_owned_synthesized_role_authority",
+      "scope": "Existing shared helper None mode through MApply. Already selected in R9."
+    },
+    {
+      "selector": "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_preserves_admitted_row",
+      "scope": "New A property covers homogeneous helper results and normalizer/source order. Already selected in R9."
+    }
+  ],
+  "validation": "No Cargo, proof, MTL mutation, or tracker request. Apply checking follows the scratch draft."
+}

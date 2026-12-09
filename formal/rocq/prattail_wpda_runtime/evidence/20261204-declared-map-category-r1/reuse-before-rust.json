@@ -1,0 +1,135 @@
+{
+  "task": 14805,
+  "status": "prior-reuse-recorded-local-gate-pending",
+  "scope": "Only the declared pair-category connection is new.",
+  "models": [
+    {
+      "model": "CollectionAssemblyProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionAssemblyProjection.v",
+      "current_sha256": "4e68d67478c509600ee96ec3a20956bece1ca0d133e39279275f5b131e687e5a",
+      "checked_inventory_sha256": "4e68d67478c509600ee96ec3a20956bece1ca0d133e39279275f5b131e687e5a",
+      "matches_checked_inventory": true,
+      "laws": [
+        "checked_index_preserves_exact_representable_coordinate",
+        "checked_index_refuses_unrepresentable_coordinate",
+        "missing_element_category_is_not_category_zero",
+        "recorded_conflict_cannot_publish_partial_table"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionReaderProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionReaderProjection.v",
+      "current_sha256": "e6a92e14e297e5e5bed6238674835b64b0578649502abff436e4087e94085d70",
+      "checked_inventory_sha256": "e6a92e14e297e5e5bed6238674835b64b0578649502abff436e4087e94085d70",
+      "matches_checked_inventory": true,
+      "laws": [
+        "existing_classifier_reused",
+        "sequence_slot_does_not_inherit_result_map"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionClassifierProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionClassifierProjection.v",
+      "current_sha256": "8eb3653b6f98502b508c79f3b96cb4ccf140d6c85203a15fb3bff933950677aa",
+      "checked_inventory_sha256": "8eb3653b6f98502b508c79f3b96cb4ccf140d6c85203a15fb3bff933950677aa",
+      "matches_checked_inventory": true,
+      "laws": [
+        "parameter_positions_preserved",
+        "syntax_gate_order_correspondence",
+        "classifier_projection_preserves_result_state_and_trace"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionForkEvidence",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionForkEvidence.v",
+      "current_sha256": "ff889df63df548957ebba6a97a9b912fb3b25366cc71eeb85a387616d20cf466",
+      "checked_inventory_sha256": "ff889df63df548957ebba6a97a9b912fb3b25366cc71eeb85a387616d20cf466",
+      "matches_checked_inventory": true,
+      "laws": [
+        "gated_run_iff_loop_lang",
+        "coverage_gate_no_loss",
+        "gate_admits_all_faithful"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionElementLexForkCategory",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionElementLexForkCategory.v",
+      "current_sha256": "468e834f35ef5475fe6cfee7ee9564226d8e1f3d357fd03ae11e82d288b51640",
+      "checked_inventory_sha256": "468e834f35ef5475fe6cfee7ee9564226d8e1f3d357fd03ae11e82d288b51640",
+      "matches_checked_inventory": true,
+      "laws": [
+        "non_marker_selector_unchanged",
+        "crosscat_selector_is_element_category"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "CollectionElementInfixCategory",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionElementInfixCategory.v",
+      "current_sha256": "337989feede0d23baed64a6a6f2f498329301e7c8c0e00c82b15de72e8ccf8a3",
+      "checked_inventory_sha256": "337989feede0d23baed64a6a6f2f498329301e7c8c0e00c82b15de72e8ccf8a3",
+      "matches_checked_inventory": true,
+      "laws": [
+        "non_marker_selector_unchanged",
+        "crosscat_selector_is_element_category"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "TransitionBodyRelocation",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "current_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "checked_inventory_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "matches_checked_inventory": true,
+      "laws": [
+        "original_body_is_called_unchanged",
+        "equal_observations_preserve_complete_output"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "ActionDispatchAdapter",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ActionDispatchAdapter.v",
+      "current_sha256": "4389dd25e87930ded054e4d047fe7ade1b7be19d08bc94bb178f8b4b1df0edf0",
+      "checked_inventory_sha256": "4389dd25e87930ded054e4d047fe7ade1b7be19d08bc94bb178f8b4b1df0edf0",
+      "matches_checked_inventory": true,
+      "laws": [
+        "signature_preserves_each_input_position",
+        "callback_receives_same_ordered_arguments_once",
+        "successful_result_requires_completed_clean_frame"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    },
+    {
+      "model": "OwnedCollectionAction",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedCollectionAction.v",
+      "current_sha256": "b19d58fb668c2af70f7f48118cacf0bf79ad25a7d8312795f0caa433d2bb896e",
+      "checked_inventory_sha256": "b19d58fb668c2af70f7f48118cacf0bf79ad25a7d8312795f0caa433d2bb896e",
+      "matches_checked_inventory": true,
+      "laws": [
+        "both_projections_use_the_same_ordered_items",
+        "rejection_stops_before_earlier_source_drains"
+      ],
+      "reuse_limit": "Exact existing source correspondence and original premises remain required. No new check of this dependency."
+    }
+  ],
+  "checked_inventory": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+    "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+    "limit": "The inventory pins checked sources and objects. It is not a separate recovered kernel log for every module."
+  },
+  "transition_receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json",
+    "sha256": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4"
+  },
+  "classifier_kernel_receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/result.json",
+    "sha256": "faa39429f997fa897e5ccb12310d7ccd7a0243fff77cc8b57d8d007a11d157d6"
+  },
+  "new_claim": "DeclaredMapCategoryConnection.declared_pair_category_connection",
+  "arity_unset_limit": "The exact existing arity, Unset-placement, phase, and action-frame gates are premises. This model does not reprove them or label the whole flat classifier newly proved."
+}

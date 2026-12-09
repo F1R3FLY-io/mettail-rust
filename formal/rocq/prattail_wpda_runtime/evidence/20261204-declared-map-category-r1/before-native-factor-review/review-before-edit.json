@@ -1,0 +1,17 @@
+{
+  "key": "14805-native-factor-review",
+  "public_id": "mettail-m1-declared-map-value-category",
+  "task": 14805,
+  "status": "not-confirmed-in-pgmcp",
+  "reviewed_at": "2026-12-05T05:57:43.041075+00:00",
+  "note": "Root inspected the original AST Map wrapper and macro expansion refusal boundary. Approved bounded source delta before implementation: keep bare HashMap shorthand defaults, preserve explicit generic arguments in the existing HashMapLit wrapper, validate observable declared Map factors before generators, remove invented value-category fallback, and exercise supported HashMap<Key,Value> syntax in the property. Reuse DeclaredMapCategoryConnection exact_source_adapters/failed lookup premises with explicit source correspondence. Copying the declared argument AST preserves that premise; no new parser, source resolver or proof family. Keep AST metadata parsing tests and reject invalid expansion at the original boundary.",
+  "pins": {
+    "ast/src/language/parse.rs": "fd402e9d40d5e722d9f4d2b9f6840a6edc32749d739be83b48ade1a436e69710",
+    "ast/src/language/model.rs": "fb7d1f4bc31f7ccf17da71a32bf2f1ba5c5d0f448c52d946b9a0b9943dac6c3e",
+    "macros/src/lib.rs": "35476fe7d27c06611f8183036b8926ec6e2348699dc4b10e3c256069652b82c7",
+    "macros/src/gen/runtime/wpda_codegen/synthetic.rs": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4",
+    "macros/src/gen/syntax/display.rs": "e18f3e32ee815bacd4b84f9fc805e6c692c86c6d83fd22c3a5c712eec3d62811",
+    "formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v": "3c04e33a651db48d8a8c33f5378e9ecb374edf07b9ee90e0f1735b48c847e90f",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-before-rust.json": "777c73c7eb41141116f4f02ce31d1efa51fb995957aa11de7df4d7ae1536489a"
+  }
+}

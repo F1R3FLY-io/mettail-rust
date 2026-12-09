@@ -1,0 +1,40 @@
+{
+  "task_id": 14804,
+  "failed_attempt": "attempt-1.json",
+  "failed_receipt_sha256": "c7cf1df08957223d3de87726ebc08115c9569b9c25143678916454b1da9b547b",
+  "failed_log_sha256": "f4afa90c3cde861102bc53d9a62dcedf54528e40c58e7f0b37714f6733733c87",
+  "cause": "The unannotated Observation expression resolved + and * in nat scope. Fault is a type.",
+  "change": {
+    "old": "Definition Observation := (Fault + option Published) * (list Call * State).",
+    "new": "Definition Observation : Type := ((Fault + option Published) * (list Call * State))%type."
+  },
+  "scope": "Type annotation and notation scope only. The same sum/product type is intended. The execution definitions and theorem statement are unchanged.",
+  "old_model_sha256": "86b3081e2c9fc6ea332c752c2c54bc3eadd9d79de0bf363702f80aa3f8c04f71",
+  "new_model_sha256": "e24fa6891419af29913445c761c3efe092372983810fceb8fd51be185b43d069",
+  "archives": [
+    {
+      "original_path": "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v",
+      "archive_path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/attempt-1-model.v",
+      "sha256": "86b3081e2c9fc6ea332c752c2c54bc3eadd9d79de0bf363702f80aa3f8c04f71"
+    },
+    {
+      "original_path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/input-manifest.json",
+      "archive_path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/attempt-1-input-manifest.json",
+      "sha256": "491e527161ba58afd948080f3034499a5527bf4a552b0d75764ebb2a61837c14"
+    },
+    {
+      "original_path": "formal/rocq/prattail_wpda_runtime/property-maps/GeneratedCollectionSourceBinding.json",
+      "archive_path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/attempt-1-property-map.json",
+      "sha256": "e8cb8d73ae46e004426fe9caf6b35c583a36ca1bb5c06315f8e1c579626dae34"
+    },
+    {
+      "original_path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/reuse-before-rust.json",
+      "archive_path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/attempt-1-reuse-before-rust.json",
+      "sha256": "c0ee4c5442133bf08de050d5a012c3fe058ac6039de82faa8df16a64065cab15"
+    }
+  ],
+  "combined_registry_sha256": "a6312d14de0bcf626519ad8d5ef87d347eff55b46dbf45356b0901e73345c726",
+  "status": "correction-drafted-not-checked",
+  "rust_changes": 0,
+  "proof_runs": 0
+}

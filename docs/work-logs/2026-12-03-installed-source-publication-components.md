@@ -1,10 +1,10 @@
 # Task 14785: finite component proposal
 
 Status: tasks 14783, 14788, 14789, and 14791 are claimed_done.
-Task 14790 has the checked transport implementation and eleven passing scoped checks.
-Task 14792 retains the remaining public construction work.
+Task 14790 is claimed_done with eleven passing scoped checks.
+Task 14792 has the public construction change, four publication properties, and two structural reflection properties. R4 passed sixteen checks for this component and failed its four public properties. The publication task remains open.
 Keep existing tasks 14783 and 14788 separate.
-Use four implementation components. Do not create a task for each lemma.
+The four implementation components retain their original scope. Two discovered lexer prerequisites now have separate component tasks.
 
 ## A. Actual MLam producer
 
@@ -123,3 +123,30 @@ Batch independent edits before a shared test run. Keep separate substantive comp
 
 If the root makes 14785 an aggregate, move only the remaining fold and integration body into D.
 Retain all parent requirements and existing prerequisites. Do not add acceptance criteria beyond the required installed publication path.
+
+## Structural compatibility within component D
+
+The existing structural-hole control exposed the missing StructuralOnly profile dispatch.
+Component D now includes charged raw-source support in the existing structural reflection workers.
+The admitted profile selects this path before semantic execution.
+This change preserves the original structural language contract without inventing nominal sorts.
+The same source view rejects nested selected projections before traversal.
+The prior checked models and two mapped properties cover this bounded correction.
+The result document and result map retain the exact source correspondence and test status.
+
+## Public-path lexer prerequisites
+
+R3 exposed two primary-DDL prerequisites before the publication assertions could run.
+Task 14798 connects the original default whitespace prefix to the image lexer.
+Task 14799 connects complete terminal observations through the original DDL producers.
+Both tasks are dependencies of task 14792 with a claimed_done gate.
+Each task includes its necessary proof, properties, tests, documentation, and separate completion commit.
+The existing publication requirements remain unchanged.
+
+The two Regex controls also require the stored forwarding oracle from task 14783.
+Their corrected assertions check exact child identity, constructor metadata, nominal association, and payload.
+Both corrected Regex controls passed in R4.
+
+Task 14799 is claimed_done with commit `968acea84f0fde9d2e08985a9a9c73f5a0028998`.
+Its eight selected tests passed. Task 14798 retains one failing property after seven passing checks.
+The result document records the separate publication failures and their diagnosed causes.

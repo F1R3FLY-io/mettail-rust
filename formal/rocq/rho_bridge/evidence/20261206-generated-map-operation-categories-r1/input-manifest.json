@@ -1,0 +1,211 @@
+{
+  "task": 14809,
+  "source": "formal/rocq/rho_bridge/theories/GeneratedMapOperationCategories.v",
+  "base_commit": "d233f8184069db37597e50b24a17de62421d3553",
+  "files": [
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "f80384a4594d5d313088dc3d5763618f31c22ad68c34565d7d826ceae0373505"
+    },
+    {
+      "path": "macros/src/gen/term_ops/collection_walk.rs",
+      "sha256": "bebf7c2fae280bc14cb37f43d8a15c2af0bcf1d7c76daa3639ab6628f9fb5ba7"
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "sha256": "4780130da63cb95b6427351f8d209af542a3a6389453a50a2889329d3fe173d0"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_clone.rs",
+      "sha256": "15f37147333842d603e9b2b8fc6f4cdb2f6e1475f26cf7a3f5710e6d41d855c1"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_drop.rs",
+      "sha256": "372a170fd7b50eb521a919605c44a84897d8e71e540730fca856853580ae6357"
+    },
+    {
+      "path": "macros/src/gen/term_ops/ground.rs",
+      "sha256": "12fbadd7c5e88098a4b575a1ef7ac803e8130345cf2a236b914905b0457493e5"
+    },
+    {
+      "path": "macros/src/gen/term_ops/depth.rs",
+      "sha256": "d51030af6387d70d41abc148fd8c4769808c41fa5271da4ce0f0d1b3ba72041b"
+    },
+    {
+      "path": "macros/src/gen/term_ops/checked_source.rs",
+      "sha256": "7c9b2891ebaccaafccf45efa9d47451e6f59e8e89efb0111404eb9683fdf5442"
+    },
+    {
+      "path": "macros/src/gen/syntax/debug.rs",
+      "sha256": "3014ca319744472ad45f3441321b2fd969789ad0e8fb5a5b00e59c91b9fe1217"
+    },
+    {
+      "path": "macros/src/gen/syntax/var_inference.rs",
+      "sha256": "466549821fe9475247ffe18a2fbd94e4c1557e1b712b5e082a8767ca3fa3db35"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_hash.rs",
+      "sha256": "5b3dc1dc9b676ed0b210a2deb2d53867c9440eba510274b954542467d5a15472"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_hash_map_inspection.rs",
+      "sha256": "9fc657e774cf97a4fd0ee0d53a71c5d8e148577add4624ec0fd331de62d3a440"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_cmp.rs",
+      "sha256": "2fa0427f6de3276f80f0c23d0650173ca60f251f2aafd49490dd7ea98e820a0d"
+    },
+    {
+      "path": "macros/src/gen/term_ops/semantic_hash.rs",
+      "sha256": "b8b4b544d3c132e7af686398a5dee6d2cfd76c7815a8228c4375d46515c95341"
+    },
+    {
+      "path": "ast/src/language/parse.rs",
+      "sha256": "789097877f13718c8990c99d24e131db3c68ae13251f846876eaacc122acee7f"
+    },
+    {
+      "path": "ast/tests/collection_category_observations.rs",
+      "sha256": "04535f891154034f2fa5cbb71fd5ef357d5a97ad78270c19cc11ec6862d2b154"
+    },
+    {
+      "path": "macros/src/gen/syntax/display.rs",
+      "sha256": "f14b9249d8e6a95ce46ed352df651b7feffe60c679d25129ebe54fa18a76bf48"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_cmp_contribution.rs",
+      "sha256": "5e40bba95b5427e49fd8f3ef4cc72cf32b12541ff36f3402adaf3171e6adef95"
+    },
+    {
+      "path": "macros/src/gen/term_ops/hashbag_rebuild_admission.rs",
+      "sha256": "568ead3db7593a4aaf3c97d647de1046125a4227e89a227cad690889fe3b1d56"
+    },
+    {
+      "path": "runtime/src/hashmap_lit.rs",
+      "sha256": "d1d0660f91d1a1922bf4a5be7274a738b5291e170c11ef73b553e8c1ab8ab3cb"
+    },
+    {
+      "path": "runtime/src/collection_cmp_pda.rs",
+      "sha256": "4251cd8e6581322572957e93b97d9480e05a09270a841e5967e5ee9d2a881e78"
+    },
+    {
+      "path": "runtime/src/collection_semantic_hash_pda.rs",
+      "sha256": "e58278aab5a0635093ac98fca06223788e40de3c0ab36eb79226731a4829c38e"
+    },
+    {
+      "path": "macros/tests/support/declared_map_categories.rs",
+      "sha256": "b6ea54aafb87f9ab6641ba7d6c88cf3b6fa42841e37312edaeffd1420a43c2ac"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/SourceMapEntryVisit.v",
+      "sha256": "b63f979499ebabbe9ebc036cd41bfc0c4ef0a35ec6ccd56c7d6f139ce3e2da9a"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedMapCoreErasure.v",
+      "sha256": "b426d5205a636edd0631aed9ae9551a08c1a4e3dd40193d54ed4ac8734046944"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/NativeMapRebuildCapacity.v",
+      "sha256": "ec8fa8fad0373b28d9de31f98cfa7eedff94fc6b3e3d574bb5e1d048b98038b1"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedComparisonRequestCover.v",
+      "sha256": "8ed03d1645b4e6bf34c42ea5da4415f577d1446c9ca1107f63177408b150af10"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedCollectionContinuationCover.v",
+      "sha256": "e607f1cee2d0fbac5bb90ea4c41d137d002326d25007ea5c78e93927c3642706"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v",
+      "sha256": "3c04e33a651db48d8a8c33f5378e9ecb374edf07b9ee90e0f1735b48c847e90f"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-before-rust.json",
+      "sha256": "777c73c7eb41141116f4f02ce31d1efa51fb995957aa11de7df4d7ae1536489a"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261103-r9/checked-sources.json",
+      "sha256": "102bcd39f087d88e2cb02ad4510a9030ce512f5951af28373bc663b19bbdda4a"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/ExactCollectionSemanticKey.v",
+      "sha256": "748429e84627b74778465f2a474029bb244d320a4118e6b6b0759e1f11a0eef3"
+    },
+    {
+      "path": "docs/work-logs/2026-12-01-owned-closed-semantic-keys.md",
+      "sha256": "64dd8c29eb1dead224c49b965c19f749d6ac64c9877c3a604ee05cbef56546db"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedMapSourceOwnership.v",
+      "sha256": "0270c0fe40c2701e4c30cb8ca4ad8ebf53533f83e6807bb41bcc0f931b3e40fa"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedMapCategoryComparison.v",
+      "sha256": "eb35a5b40812a8018627e690c3c1555b57110e3f4b041c914c5e0a51c74b9602"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedConstructorComparisonClasses.v",
+      "sha256": "ff7b2d22f67f1aa7ab51bfe4cb1934cd49036110c01d5a067ea3bc7bc94a7bc7"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r11-check-1.json",
+      "sha256": "01eecf2cee22ff3ecc31a4b5c0618f79215d9cfef627381fb46e0692ea4f76f7"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r11-check-1.log",
+      "sha256": "fd048d8b0e250f9457ea5dd82a0a2c50202aee032996233b20bbabd322b22985"
+    },
+    {
+      "path": "docs/work-logs/2026-12-06-generated-map-operation-categories.md",
+      "sha256": "1fe132d09390f94685944b22af2ab6e8b5dd150b6494205e69e6b97408b5592f"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/_CoqProject",
+      "sha256": "0cc4c6110b39d30a59df5f3a949cd64ed2fd7680f398615063557b3a8127bef0"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/GeneratedMapOperationCategoriesAssumptions.v",
+      "sha256": "ffde5c0cb5c49baa6e4135a29f40fe9e80c50b4c3b165cdcf0b437145eb53cec"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/check_proof.py",
+      "sha256": "e95b3d481cfd17c1b3b1306b168b227c508a3f6a2b27cbbf810afaf5c2e9cbd7"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/historical-validation.json",
+      "sha256": "aca3bb6b393f9963c89029f1b10a4e047c9a53a7bef87530ed3145c3cc409f42"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/reuse-before-rust.json",
+      "sha256": "b7dcc678806b2649f6a7645a2d1d5a855be57cc19098502e4848713e0efddd67"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/source-correspondence.json",
+      "sha256": "91c7d90db8802ee1fec6959fee84f29717c35f7a124ddad8c932533cffd1dfd0"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/property-maps/GeneratedMapOperationCategories.json",
+      "sha256": "a134e6d434059b83e7c75935e468279909783ccebf319170b92e1a87b413168b"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedMapOperationCategories.v",
+      "sha256": "23612adbe380aad780774ec1e6cfd9004c387d18e77d62d05d07c48e0c596c93"
+    }
+  ],
+  "dependencies": [],
+  "toolchain": [
+    {
+      "path": "/home/dylon/.opam/default/bin/coqc",
+      "sha256": "a2b92d0e0b632de17b5f52901644769e30a8fddcff207bf9b83de00a0062ce3f"
+    },
+    {
+      "path": "/home/dylon/.opam/default/bin/coqchk",
+      "sha256": "571eeac724a90d41736abd07cb0712cbf9ccd770a021d5e07334a6fe5ded4105"
+    }
+  ],
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=512M -p MemorySwapMax=0 -p TasksMax=32"
+}

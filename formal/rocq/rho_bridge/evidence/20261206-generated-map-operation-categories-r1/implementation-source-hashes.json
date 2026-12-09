@@ -1,0 +1,144 @@
+{
+  "task_id": 14809,
+  "status": "Scratch draft. No Cargo run or MTL source change.",
+  "proof_receipt": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "de3c4d43dae36bba18e88795d5f144470b479adce5666c93f5da8f08d68cc4e4",
+  "patch_sha256": "6e18c7e51f1325826387faec916e54e4d48e20942e190e0874b061a051805724",
+  "sources": [
+    {
+      "path": "macros/src/gen/generatability.rs",
+      "base_sha256": "b7fcab082274b550db61036739d896f37d26155d73229c1f3f58f99ffd3c430b",
+      "draft_sha256": "09f3762342e7498fe6da55cb367a965bb939b1b0aabf7cd1e9319a5919b32f39"
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/reconstruct.rs",
+      "base_sha256": "8f06ce4c19ff81651416d5a9b96ecbef40a497a78d773509c18da060ad8cd217",
+      "draft_sha256": "2f7632cf0340dde9f0811b2f0ec7d1df7455742be1c718c800e417c9be1d7390"
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/typed_lowering.rs",
+      "base_sha256": "ad6bd501100419d52ac153127a9b4d0581606a67de91fc826d420bdaa2ec547a",
+      "draft_sha256": "1e7ce6dc229abba3845c3e0d4a961416a319522e33bfaa7fbf881a46d2f98540"
+    },
+    {
+      "path": "macros/src/gen/runtime/language.rs",
+      "base_sha256": "d9f3c6f97f3f6a81011e9ff5aaeb8851555d411ecda84200f9a61959bb658d34",
+      "draft_sha256": "4ea6473042ddcbc60b9dd1be5ced05ff36bba3d2b5b4ac51392cce7c21fe72c1"
+    },
+    {
+      "path": "macros/src/gen/syntax/debug.rs",
+      "base_sha256": "3014ca319744472ad45f3441321b2fd969789ad0e8fb5a5b00e59c91b9fe1217",
+      "draft_sha256": "af6bee9660ca8558491e44f5d640198dd4046d21f5547623b474b5f7dc08ad09"
+    },
+    {
+      "path": "macros/src/gen/syntax/rust_ctor.rs",
+      "base_sha256": "bbc861b7677213b0d8859685a9799ffaa2809ff3689f43ed80fa1e511bf1167e",
+      "draft_sha256": "eeef2a0b670d40a05f391319d40d513300eea85bc8b07dba185b05b073da5206"
+    },
+    {
+      "path": "macros/src/gen/syntax/var_inference.rs",
+      "base_sha256": "466549821fe9475247ffe18a2fbd94e4c1557e1b712b5e082a8767ca3fa3db35",
+      "draft_sha256": "0d937aeb78a546726cf65b91efc7c90869431ad6f063c0d7a24f182271edfe91"
+    },
+    {
+      "path": "macros/src/gen/term_ops/checked_source.rs",
+      "base_sha256": "7c9b2891ebaccaafccf45efa9d47451e6f59e8e89efb0111404eb9683fdf5442",
+      "draft_sha256": "2b8693fdf21e245687558f1c465b2c1ebcd3d8c1cd91b3ee0ba6f64d98361187"
+    },
+    {
+      "path": "macros/src/gen/term_ops/collection_walk.rs",
+      "base_sha256": "bebf7c2fae280bc14cb37f43d8a15c2af0bcf1d7c76daa3639ab6628f9fb5ba7",
+      "draft_sha256": "513b8f27c303d76e476cbaad301d1966668d74a5e38ff6a4232f904bef5bf1fd"
+    },
+    {
+      "path": "macros/src/gen/term_ops/depth.rs",
+      "base_sha256": "d51030af6387d70d41abc148fd8c4769808c41fa5271da4ce0f0d1b3ba72041b",
+      "draft_sha256": "ee753ffe0729b115fba88d9c2e830761e489d42cfba71d1dde3e0c3c2a464202"
+    },
+    {
+      "path": "macros/src/gen/term_ops/dummy_receipts.rs",
+      "base_sha256": "d4ee59a169e976527448ed7e266a3e5cb5346bb3005ee0353fea73f46bddde6a",
+      "draft_sha256": "84d745011e20ad80f57e745b97265da005245884fc5bf265a14d22b89170ac91"
+    },
+    {
+      "path": "macros/src/gen/term_ops/ground.rs",
+      "base_sha256": "12fbadd7c5e88098a4b575a1ef7ac803e8130345cf2a236b914905b0457493e5",
+      "draft_sha256": "02bb3d308c605282ec4193352058089689c39cbce9c3bb74edf97245a2a983d8"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_clone.rs",
+      "base_sha256": "15f37147333842d603e9b2b8fc6f4cdb2f6e1475f26cf7a3f5710e6d41d855c1",
+      "draft_sha256": "30239e3a6c3f3952703a5ea1ec3acde10575ed76d9c8adfe483f0e42be76fd33"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_clone_bag_tests.rs",
+      "base_sha256": "0e2ec67565fe5aa96c078afa5e785c811120ea13246cce241710df53ca867c40",
+      "draft_sha256": "ff5652dd2823c76d60c4156710e912e5089015bb49c18d76b0a38062ebab2fd0"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_cmp.rs",
+      "base_sha256": "2fa0427f6de3276f80f0c23d0650173ca60f251f2aafd49490dd7ea98e820a0d",
+      "draft_sha256": "ee8e64889c19e3b05d79b3a97945e527d8c4676c335223afb8d272c9ce036de4"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_drop.rs",
+      "base_sha256": "372a170fd7b50eb521a919605c44a84897d8e71e540730fca856853580ae6357",
+      "draft_sha256": "08306e250a65e3a15e5982428e6967a7da5f4ebcace517ce515e6872c14603ad"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_hash.rs",
+      "base_sha256": "5b3dc1dc9b676ed0b210a2deb2d53867c9440eba510274b954542467d5a15472",
+      "draft_sha256": "7a5326dd93379ec0b4a06977debbf5db2f9582efd69f20acf703968abc8c9539"
+    },
+    {
+      "path": "macros/src/gen/term_ops/iterative_hash_map_inspection.rs",
+      "base_sha256": "9fc657e774cf97a4fd0ee0d53a71c5d8e148577add4624ec0fd331de62d3a440",
+      "draft_sha256": "9beead1b1e42b12dbe2f5d1d9e6d33bf3d805c5154f4109bdc7dd8b36065bb15"
+    },
+    {
+      "path": "macros/src/gen/term_ops/match_pattern.rs",
+      "base_sha256": "3e8e879514d26ed886d9e74694555ea2b6b6347e68d99bdef43800ac5abcc77b",
+      "draft_sha256": "ea6227fa1d0ac22a1139a1fdd4ef3f27b1f0bf7368121e8871c11476218b2156"
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "base_sha256": "4780130da63cb95b6427351f8d209af542a3a6389453a50a2889329d3fe173d0",
+      "draft_sha256": "0c9b2c5f3d7ff86b0d49c838aaa5456fe5733c784461ba53cbc6362a06d9dd79"
+    },
+    {
+      "path": "macros/src/gen/term_ops/parse_alt_filter.rs",
+      "base_sha256": "28e8bc20f5cf33ae3328157cd7593e707de562605d7de2db6620e80da08dce96",
+      "draft_sha256": "8c68152ffdc82f6fafbae04a7c47fff6019ac3a41759ba82e0d8a322a6541897"
+    },
+    {
+      "path": "macros/src/gen/term_ops/semantic_hash.rs",
+      "base_sha256": "b8b4b544d3c132e7af686398a5dee6d2cfd76c7815a8228c4375d46515c95341",
+      "draft_sha256": "5f0b743f5b7689fe39d048c3d63df6da5166467945a5ec1d793a236022bc187e"
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "base_sha256": "f80384a4594d5d313088dc3d5763618f31c22ad68c34565d7d826ceae0373505",
+      "draft_sha256": "4630e7e8c1e4efb32de9a30844c390650928c14a8b6ef21b0093a69197d5fbf4"
+    },
+    {
+      "path": "macros/src/gen/test_gen/strategies/finite_witness.rs",
+      "base_sha256": "579c37e628acf08adec6704582ca2292fc1ce0341b95ef6db02e61254d5aeed5",
+      "draft_sha256": "b1babdfec7a9f16dc34b5c631bcc14bcdef4c272ac4e0d40aba95081ebf9727b"
+    },
+    {
+      "path": "macros/src/gen/test_gen/strategies.rs",
+      "base_sha256": "377929c4a7b7eb58348b9e95a338391658f664a6a13f320dcc5ef19f0d20fbc0",
+      "draft_sha256": "9a10fe7203e84aacde9dfd05214c55a3f56f5d8e16794e102532156ae74f0a89"
+    },
+    {
+      "path": "macros/src/gen/test_gen/unit_tests.rs",
+      "base_sha256": "5b77328c1382ed60269828dd4f86cd947059d3eaecbe8ce9cd48e1bcca9c83e6",
+      "draft_sha256": "249123fab0edd492b84265a02615a84171d803b92e84da2b148e8c2516077bf3"
+    },
+    {
+      "path": "macros/tests/support/declared_map_categories.rs",
+      "base_sha256": "b6ea54aafb87f9ab6641ba7d6c88cf3b6fa42841e37312edaeffd1420a43c2ac",
+      "draft_sha256": "920a69b810c44295a24944189918bd65faa47eefd45679cbe2f5f36305b6d41a"
+    }
+  ]
+}

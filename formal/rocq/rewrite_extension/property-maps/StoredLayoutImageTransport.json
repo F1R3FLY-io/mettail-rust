@@ -86,7 +86,7 @@
     "oracle": "Source vector positions determine expected sort/constructor IDs. Complete rows are compared without calling the production projector.",
     "refusal": "Each stored row is truncated at its start and final byte. Each row receives first-byte, last-byte and generated-offset mutations. Count u32::MAX, stale image/compiler versions, trailing suffixes and exact/one-under row/field/sort/byte limits are checked.",
     "prefix": "The real projected compiler appends host sorts/constructors while retaining guest rows and positions. The private installation control changes or removes a late row.",
-    "source_activation": "Existing source properties first require public rows, then clear only the derived table before the existing occurrence mutation. The heterogeneous authored Map diagnostic now comes from public lowering. Unequal native maps remain accepted. A direct preparation refusal still preserves its input."
+    "source_activation": "Existing source properties first require public rows, then clear only the derived table before the existing occurrence mutation. A language whose original semantic roster is unavailable (a heterogeneous authored Map parameter or a keyed PathMap parameter) lowers with an empty public table, as it did before c58d15e4. The direct preparation call keeps the diagnostic for that language and preserves its input. Unequal native maps remain accepted."
   },
   "versions": {
     "image_abi": 8,

@@ -1,0 +1,74 @@
+{
+  "task_id": 14809,
+  "public_id": "mettail-m1-generated-map-operation-categories",
+  "status": "passed",
+  "checked_at": "2026-12-06T18:09:44.792743+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rho_bridge/theories/GeneratedMapOperationCategories.v",
+  "source_sha256": "23612adbe380aad780774ec1e6cfd9004c387d18e77d62d05d07c48e0c596c93",
+  "input_manifest_sha256": "becf0514f0688fe93a26dc7f8bd66d12ab5f73a460b2a26c1b2b344738b934d0",
+  "runner_sha256": "e95b3d481cfd17c1b3b1306b168b227c508a3f6a2b27cbbf810afaf5c2e9cbd7",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p2601230-i245687225.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystem": "ext2/ext3"
+  },
+  "reused_dependencies": [],
+  "kernel_scope": "One local module with Stdlib imports only. Existing source/receipt premises are pinned in the reuse map. No prior project module is imported or recompiled.",
+  "declarations": [
+    "GeneratedMapOperationCategories.declared_map_operation_categories"
+  ],
+  "closed_assumptions": 1,
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14809-map-operation-categories/proof-objects/attempt-1/RhoBridge",
+        "RhoBridge",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14809-map-operation-categories/proof-objects/attempt-1/RhoBridge/GeneratedMapOperationCategories.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.489,
+      "log": "attempt-1-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14809-map-operation-categories/proof-objects/attempt-1/RhoBridge",
+        "RhoBridge",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14809-map-operation-categories/proof-objects/attempt-1/RhoBridge/GeneratedMapOperationCategoriesAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.682,
+      "log": "attempt-1-command-2.log",
+      "log_sha256": "188ff29b8a0705f491438ebf47623e533fe60658944f3f1f58e1f9b5badb1bcf"
+    },
+    {
+      "role": "kernel-local",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14809-map-operation-categories/proof-objects/attempt-1/RhoBridge",
+        "RhoBridge",
+        "-norec",
+        "RhoBridge.GeneratedMapOperationCategories"
+      ],
+      "exit_code": 0,
+      "seconds": 0.269,
+      "log": "attempt-1-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "error": null,
+  "elapsed_seconds": 1.443,
+  "object_sha256": "54eb58ba9615b0deabe02fb1b5d01477fb6498739796ac8090f58de95a22c333"
+}

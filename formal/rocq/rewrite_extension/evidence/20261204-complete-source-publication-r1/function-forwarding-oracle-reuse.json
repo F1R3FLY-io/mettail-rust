@@ -1,0 +1,105 @@
+{
+  "task": 14792,
+  "purpose": "Exact function-forwarding test oracle correction",
+  "recorded_before_draft": true,
+  "source_base": {
+    "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+    "sha256": "8295c0a371927516796140460cf0b7e2ff28d20459f1466c60d287d41c242075"
+  },
+  "proof_references": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+      "sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+      "sha256": "421945931f0408573fa725343e3704c551fb8bed02f8edbf2a1a1eb1ed801f69"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+      "sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+      "sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/proof-before-rust.json",
+      "sha256": "48bf11ce357c48eed86fbd9189f818e350b2858839db5a7f00cf3886f5702589"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledFltTraversal.v",
+      "sha256": "8b03e8e1888accc958f67736914b25da21a34806f4f0807955af445a73dbab86"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/reuse-before-rust.json",
+      "sha256": "dbe64e1a6b07d3040a9f7463711722d1294d544ef9b49fd6e376b02667679702"
+    }
+  ],
+  "laws": [
+    "checked_outer_selects_exact_row",
+    "every_associated_storage_occurrence_has_the_declared_argument_value",
+    "closing_keeps_the_exact_prefix_and_fields",
+    "publication_has_one_complete_original_root",
+    "resolved_schedule_retains_exact_child_occurrences"
+  ],
+  "observed_failure": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json",
+    "log": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.log",
+    "line": 440,
+    "minimal_input": {
+      "seed": 0,
+      "order": [],
+      "reverse": false
+    },
+    "regression_seed": "39757843b8edc48c821a0bf1a16837ba4183d94e5d83db3a8509c95c76b0e3e3",
+    "cause": "The assertion compared an ordinary RHS constructor key with a separately published stored Outer key. The preceding exact Lam-child key assertion passed."
+  },
+  "source_correspondence": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "workers": [
+        "stored_outer_arguments",
+        "materialize_horn_substitution"
+      ],
+      "premise": "The complete C argument projection retains the original Ground class. Materialization preserves the selected class."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "workers": [
+        "instantiate_rule_term::FinishApply"
+      ],
+      "premise": "The declared RHS D(f) uses the existing ordinary Constructor(D) operator and exact retained f class."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "workers": [
+        "reflect_roots::Visit",
+        "reflect_roots::Assemble"
+      ],
+      "premise": "The ordinary constructor uses the original label and whole argument plan. Its stored child retains the complete physical value."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/source_publication.rs",
+      "workers": [
+        "source_layout",
+        "publish_source"
+      ],
+      "premise": "Public selected source construction retains the exact authored layout and emits Outer. Physical keys retain this outer distinction."
+    }
+  ],
+  "source_sha256": {
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "9a706a2e24c34ff5e53a4f8cfe843c764b57947d94cdc9cb2281a3a5172a0285",
+    "rholang-runtime/src/installed_flt.rs": "cb351648761ceb852732edc36d8b2308bc137d4a2b059215c1ca9c6b0ba5e67e",
+    "rholang-runtime/src/installed_flt/source_publication.rs": "1531bc07932942103dce3934f75a82361b5b89411a43e7db8cc390f8b581cd01",
+    "rholang-runtime/src/language_install/tests/source_publication.rs": "8295c0a371927516796140460cf0b7e2ff28d20459f1466c60d287d41c242075"
+  },
+  "correction": "Assert ordinary D and the public stored D against their separate exact existing Record recipes. Preserve complete Lam-child bytes and exact key.",
+  "unchanged": "All Lam, MLam, Free, Apply, MApply, output-count, rights, work and limit assertions remain. No production, model or semantic equality policy changes.",
+  "status": "prior_reuse_checked_tests_pending",
+  "limits": "The existing model and receipt hashes are checked references. No new proof run is claimed. Original R4 inputs, receipts, logs and regression seed remain unchanged."
+}

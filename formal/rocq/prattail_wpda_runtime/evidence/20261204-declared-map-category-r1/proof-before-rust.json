@@ -1,0 +1,87 @@
+{
+  "task_id": 14805,
+  "public_id": "mettail-m1-declared-map-value-category",
+  "status": "passed",
+  "checked_at": "2026-12-05T05:16:35.347536+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v",
+  "source_sha256": "3c04e33a651db48d8a8c33f5378e9ecb374edf07b9ee90e0f1735b48c847e90f",
+  "input_manifest_sha256": "63fc9e7e043e0b8cd1b9861f2db4fca1cbc49b0e8ef564e8fdbf00a2e47562dd",
+  "runner_sha256": "47f4ef0fe9e0c6d9a3055c5aab5a788fe7bf6f08fcecf502d9129e399dae7a08",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p3992397-i200995270.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystem": "ext2/ext3"
+  },
+  "reused_dependencies": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "copy_as": "TransitionBodyRelocation.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.vo",
+      "sha256": "8febbbcec975720336490bc2af18d3d6d80470fef3b047a2da7abf9a223641f4",
+      "copy_as": "TransitionBodyRelocation.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.vo"
+    }
+  ],
+  "kernel_scope": "Local module only. The one imported module uses its exact retained checked source/object pins. No dependency module is recompiled.",
+  "declarations": [
+    "DeclaredMapCategoryConnection.declared_pair_category_connection"
+  ],
+  "closed_assumptions": 1,
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14805-declared-map-category/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14805-declared-map-category/proof-objects/attempt-2/PrattailWpdaRuntime/DeclaredMapCategoryConnection.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.256,
+      "log": "attempt-2-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14805-declared-map-category/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14805-declared-map-category/proof-objects/attempt-2/PrattailWpdaRuntime/DeclaredMapCategoryConnectionAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.157,
+      "log": "attempt-2-command-2.log",
+      "log_sha256": "188ff29b8a0705f491438ebf47623e533fe60658944f3f1f58e1f9b5badb1bcf"
+    },
+    {
+      "role": "kernel-local",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14805-declared-map-category/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-norec",
+        "PrattailWpdaRuntime.DeclaredMapCategoryConnection"
+      ],
+      "exit_code": 0,
+      "seconds": 0.145,
+      "log": "attempt-2-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "error": null,
+  "elapsed_seconds": 0.561,
+  "object_sha256": "10619374f206fb1e7bd34f46afff44dd4014eb6c9221947733f7aa84cb1fe556"
+}

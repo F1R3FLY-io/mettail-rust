@@ -153,6 +153,7 @@ The [component result](../../formal/rocq/runtime_grammar/evidence/20261117-optio
 records the source hashes and passing runtime checks.
 The base index reservation schedule remains unchanged.
 The [authored argument plan](authored-action-occurrences.md#installed-argument-association) charges its additional observations and retained metadata separately.
+The installed language retains the plans, so that charge occurs once for each installed language and is not part of an operation.
 
 To reproduce the local proof, copy the three model files and the assumptions file into a build directory.
 Run the commands from that directory:
@@ -559,6 +560,9 @@ perform this intersection; the service must do it. Each stage must check its
 allocation/traversal limit before incurring the bounded work, not only after
 constructing a large reply.
 
+[Effective limits and their refusals](#effective-limits-and-their-refusals)
+lists each limit with its default, its effective value and its refusal.
+
 ### Committed host ceilings and setup reservations
 
 `SemanticServiceLimits` contains the existing ten-coordinate
@@ -787,7 +791,8 @@ existing binding predicate; it does not independently prove kernel semantics,
 fresh-output provenance, a final wire encoding or physical memory bounds.
 
 The [Regex fixture](../../rholang-runtime/tests/fixtures/regex_extension.rho)
-explicitly uses the existing finite theory default of 10,000,000 work units.
+does not author `max_steps`, so it uses the finite theory default of 10,000,000 work units.
+Until 2026-12-09 it authored that default value explicitly, and leaf 9089 removed the redundant entry.
 That source policy covers whole-request processing, not just the rewrite kernel.
 Tests separately install an identical theory with a 4,096-unit source ceiling
 and require failure without outputs; larger host/request ceilings cannot amplify
@@ -1610,6 +1615,338 @@ systemd-run --user --scope -p MemoryMax=8G -p MemoryHigh=7G -p MemorySwapMax=0 \
 This establishes the in-memory runtime/library integration. It does not yet
 establish public-node activation, practical regex matching/search/replacement,
 or FLT predicates in `where` clauses; those remain explicit demo requirements.
+
+## Effective limits and their refusals
+
+[Resource accounting](#resource-accounting) gives the accounting rules. This
+section gives the values: each semantic limit, its default, the place that
+defines the default, the rule that combines an authored value with the
+default, the value that the Regex application uses, and the refusal that a
+caller receives when the limit is reached.
+
+### Terms and source keys
+
+| Term | Meaning |
+|---|---|
+| Authored limit | A field that a theory assigns in its `Options { Semantics { Limits { ... } } }` block, or in the `"limits"` map of a `Data` block. |
+| Default | The value of the same field in `TheoryLimitsV1::default()`. |
+| Installed limits | The `TheoryLimitsV1` record of an installed language. It has nine fields and is fixed when the language is installed. |
+| Execution coordinate | One of the ten fields of `SemanticTransitionLimits`. The kernel checks these fields while it executes one request. |
+| Host policy | The `SemanticServiceLimits` value in `LanguageInstallPolicy::semantic_service`. The program that hosts the runtime sets it. It has the ten execution coordinates and one more coordinate, `boundary_payload_bytes`. |
+| Request limits | The `SemanticServiceLimits` value that a caller sends in the limits field of one request. |
+| Meet | The pointwise minimum of limit values. |
+| Effective limits | The meet that applies to one request. It has eleven words: the ten execution coordinates and `boundary_payload_bytes`. |
+| Refusal | A reply that carries no result because a limit was reached. |
+| Regex application | The fixture [`regex_gslt_application.rho`](../../rholang-runtime/tests/fixtures/regex_gslt_application.rho) of the [Regex application contract](regex-gslt-application-contract.md). |
+
+A citation has the form `key:lines`. The key selects a file in the next table.
+Line numbers are those of commit `d233f818`. Each citation is given with the
+name of its item, so that the item can be found after the file changes.
+
+| Key | File |
+|---|---|
+| `core` | [`grammar-core/src/language_core.rs`](../../grammar-core/src/language_core.rs) |
+| `interp` | [`mettail-elab/src/interp.rs`](../../mettail-elab/src/interp.rs) |
+| `schema` | [`mettail-elab/src/schema.rs`](../../mettail-elab/src/schema.rs) |
+| `compile` | [`mettail-elab/src/theory_compile.rs`](../../mettail-elab/src/theory_compile.rs) |
+| `kernel` | [`dovetail-runtime/src/semantic_transition_kernel.rs`](../../dovetail-runtime/src/semantic_transition_kernel.rs) |
+| `budget` | [`rholang-codegen/src/reflected_codec.rs`](../../rholang-codegen/src/reflected_codec.rs) |
+| `service` | [`rholang-runtime/src/semantic_service.rs`](../../rholang-runtime/src/semantic_service.rs) |
+| `wire` | [`rholang-runtime/src/semantic_service/wire.rs`](../../rholang-runtime/src/semantic_service/wire.rs) |
+| `request` | [`rholang-runtime/src/semantic_wire/request.rs`](../../rholang-runtime/src/semantic_wire/request.rs) |
+| `completion` | [`rholang-runtime/src/semantic_wire/completion.rs`](../../rholang-runtime/src/semantic_wire/completion.rs) |
+| `install` | [`rholang-runtime/src/language_install.rs`](../../rholang-runtime/src/language_install.rs) |
+
+### Where each value enters
+
+The installed limits are computed one time, when the language is installed.
+The effective limits are computed again for each request.
+
+```text
+ install time                            each request
+ ────────────                            ────────────
+ ┌──────────────────────────┐
+ │ authored limits          │
+ │ Options.Semantics.Limits │
+ └─────────────┬────────────┘
+               │ fill: an omitted field
+               │ takes its default
+               ▼
+ ┌──────────────────────────┐  project   ┌───────────────────────┐
+ │ installed limits         ├───────────▶│ installed coordinates ├──┐
+ │ TheoryLimitsV1: 9 fields │            │ 10 coordinates        │  │
+ └──────────────────────────┘            └───────────────────────┘  │
+                                         ┌───────────────────────┐  │          ┌──────────────────┐
+                                         │ host policy           ├──┤          │ effective limits │
+                                         │ 10 coordinates + 1    │  ├─ meet ──▶│ 11 words         │
+                                         └───────────────────────┘  │          └──────────────────┘
+                                         ┌───────────────────────┐  │
+                                         │ request limits        ├──┘
+                                         │ 10 coordinates + 1    │
+                                         └───────────────────────┘
+```
+
+The `+ 1` is `boundary_payload_bytes`. Only the host policy and the request
+limits have it.
+
+### What the caller receives
+
+A limit can refuse a caller when a language is installed and when a request is
+executed.
+
+**At install time.** A theory that exceeds an install-time bound, or that has a
+field with the value 0, is not installed. The reply of `rho:mettail:install` is
+the map `{"error": {"code": code, "message": message}}` (`error_response`,
+`install:3924-3931`). This section calls that reply an *install error*. The
+next table gives the code. The message is the first 512 characters of the
+diagnostic text (`MAX_PUBLIC_ERROR_CHARS`, `install:88`).
+
+| Install candidate | Code | Source |
+|---|---|---|
+| `Module` or `Theory` declaration | `"InvalidSurfaceDdl"` | `install:920`, `install:944`, `install:3938` |
+| Canonical language value | `"InvalidCanonicalLanguage"` | `install:574`, `install:3971-3973` |
+
+**At request time.** The endpoint publishes one reply
+`[version, status, body, usage]` (`completion:322-328`). When a limit is
+reached, the status is 2 (Undetermined) and the body is `[domain, code]`
+(`completion:173-206`). Domain 3 is the kernel and domain 4 is the boundary
+(`completion:160-171`). `kernel_undetermined_diagnostic` (`wire:448-465`) and
+`boundary_diagnostic` (`wire:426-446`) assign the codes. The reply has no
+partial result. Its usage field is
+`[work, kernel_work_option, effective_limits_option, remaining_payload]`
+(`completion:64-72`). After the handle is authorized, the third field is
+`[1, limits]`, where `limits` is the list of the eleven effective words.
+
+**No reply.** The endpoint reserves the work and the payload of the reply
+before it executes the request (step 3 of
+[Installed semantic system processes](#installed-semantic-system-processes);
+`CompletionPermit::reserve`, `wire:92`). The endpoint publishes no reply, and
+the call stops with an interpreter error (`wire:595-599`, `wire:640-644`), in
+two cases. In the first case, the meet of the host policy and the request
+limits is too small for that reservation. In the second case, the effective
+`work` is less than the work that the request has used when the reply is
+completed (`finish_version`, `completion:289-308`).
+
+### Authored fields and installed limits
+
+Let $`f`$ be one of the nine fields. Let $`a(f)`$ be the authored value of
+$`f`$, if the theory has one, and let $`\delta(f)`$ be the default of $`f`$.
+The installed value $`T(f)`$ is:
+
+```math
+T(f)=
+\begin{cases}
+a(f) & \text{if the theory authors } f,\\
+\delta(f) & \text{otherwise.}
+\end{cases}
+```
+
+The surface block keeps only the authored assignments (`Builder::Options`,
+`interp:671-741`). `decode_theory_limits` then gives each omitted field its
+default (`schema:2513-2552`). This step takes no minimum: an authored value can
+be larger than its default. The
+[options limits model](../../formal/rocq/runtime_grammar/theories/OptionsLimitsProjection.v)
+states the same rule for one named field in its theorem
+`one_named_limit_updates_exactly_its_field`.
+
+The field table lists the nine fields in the order of the record
+(`TheoryLimitsV1`, `core:829-840`; its `Default`, `core:856-870`). The column
+*Install-time bound* gives the count that the field bounds when the language is
+validated and compiled. The column *Execution coordinates* gives the
+coordinates that the field feeds. The column *Refusal* gives what the caller
+receives when a bound of the field is reached: an install error, or a reply
+body at request time. The coordinate table in the next subsection gives the
+reason for each reply body.
+
+| Field | Default | Default defined at | Install-time bound | Execution coordinates | Regex application | Refusal |
+|---|---:|---|---|---|---:|---|
+| `max_rule_variables` | 65,536 | `core:859` | Variables of one rule (`core:1703`, `compile:873-882`) | None | 65,536 (default) | Install error |
+| `max_term_nodes` | 1,000,000 | `core:860` | Term nodes of one rule (`core:1775`, `compile:2374-2376`) | `term_nodes` | 16,384 (authored) | Install error; `[3, 5]` |
+| `max_premise_nodes` | 1,000,000 | `core:861` | Premise nodes of one rule (`core:1566-1571`, `compile:2004-2006`) | None | 1,000,000 (default) | Install error |
+| `max_proof_nodes` | 1,000,000 | `core:862` | None | `proof_nodes` | 16,384 (authored) | `[3, 10]` |
+| `max_frontier` | 100,000 | `core:863` | None | `outputs`, `frontier`, `proofs` | 256 (authored) | `[3, 6]`, `[3, 9]` or `[3, 10]` |
+| `max_steps` | 10,000,000 | `core:864` | Variable dependency references (`core:1763`, `compile:2110-2116`) and comprehension-scope term references (`core:2294-2301`) of one rule | `work`, `normalization_steps` | 10,000,000 (default) | Install error; `[3, 0]`, `[4, 7]` or `[3, 11]` |
+| `max_grade_bits` | 4,096 | `core:865` | None | None | 128 (authored) | None |
+| `max_output_nodes` | 1,000,000 | `core:866` | None | `output_nodes` | 1,000,000 (default) | `[3, 6]` |
+| `max_output_bytes` | 16,777,216 | `core:867` | None | `term_bytes`, `output_bytes` | 16,777,216 (default) | `[3, 5]` or `[3, 6]` |
+
+The Regex application authors four fields
+(`rholang-runtime/tests/fixtures/regex_gslt_application.rho:486-489`). It does
+not author `max_steps`. The fixtures `regex_gslt.rho` and
+`regex_gslt_with_actions.rho` in the same directory author the same four
+values.
+
+Four more rules apply to the installed limits:
+
+- **Zero.** A field with the value 0 is refused when the language is validated
+  (`has_zero_bound`, `core:842-853`; `TheoryValidationError::ZeroLimit`,
+  `core:162-164`). The caller receives an install error.
+- **Scope of the install-time bounds.** Each bound applies to one arena. An
+  arena holds the variables, the term nodes and the premise nodes of one rule
+  (`validate_rule_arena`, `core:1546-1571`; `validate_limit`,
+  `core:3029-3038`). The semantic image compiler also uses `max_steps`,
+  `max_output_nodes` and `max_output_bytes` to bound its check of observation
+  predicate roles (`dovetail-runtime/src/theory_image_compiler.rs:164-177`).
+- **`max_grade_bits`.** No check compares a grade with this field. The code
+  refuses the value 0 and stores the field. The stored value is part of the
+  theory fingerprint (`TheoryCoreV1::fingerprint`, `core:149-155`).
+- **Composition.** A language can extend a base language (`schema:602-609`).
+  When both have an `oslf` map, which holds the semantic data, and one or both
+  have a `limits` map, `merge_theory_limits` (`schema:1177-1223`) writes five
+  fields: `max_term_nodes`, `max_proof_nodes`, `max_frontier`, `max_steps` and
+  `max_grade_bits`. Each is the minimum of the two sides, and a side without a
+  `limits` map counts as the defaults. The function does not write
+  `max_rule_variables`, `max_premise_nodes`, `max_output_nodes` and
+  `max_output_bytes`: the merged language has their defaults.
+
+### Effective limits of one request
+
+The projection $`\pi`$ maps the installed limits to the ten execution
+coordinates (`impl From<TheoryLimitsV1> for SemanticTransitionLimits`,
+`kernel:6603-6618`). The column *Fed by* of the coordinate table below gives
+$`\pi`$. Let $`H`$ be the host policy and $`R`$ the request limits. For each
+execution coordinate $`d`$, and for the boundary coordinate $`b`$
+(`boundary_payload_bytes`):
+
+```math
+L_{\mathrm{effective}}(d)=\min\bigl(\pi_d(T),\,H(d),\,R(d)\bigr),
+\qquad
+L_{\mathrm{effective}}(b)=\min\bigl(H(b),\,R(b)\bigr).
+```
+
+`SemanticServiceLimits::effective` computes both parts (`service:88-98`;
+`meet_execution`, `service:123-139`). Each endpoint calls it one time, after it
+authorizes the handle (for example `service:463`). The wire layer takes the
+meet of $`H`$ and $`R`$ earlier (`wire:80-85`), before the handle is resolved
+and the installed limits are known. That earlier meet does not change the
+result, because a minimum can be taken in any order. The
+[service glue model](../../formal/rocq/runtime_grammar/theories/InstalledSemanticService.v)
+states in its theorem `execution_never_amplifies_a_ceiling` that the meet does
+not exceed any of its three operands.
+
+The two operands $`H`$ and $`R`$ have the same default,
+`SemanticServiceLimits::default()` (`service:77-84`): the ten coordinates
+$`\pi(\delta)`$ and a boundary allowance of 16,777,216 bytes
+(`DEFAULT_BOUNDARY_PAYLOAD_BYTES`, `service:65`).
+
+| Operand | How it gets the default | How it gets another value |
+|---|---|---|
+| Host policy $`H`$ | The constructors of `LanguageInstallPolicy` set it (`with_language_and_artifact_limits`, `install:221`). | The host calls `with_semantic_service_limits` (`install:246-250`). |
+| Request limits $`R`$ | The caller sends an empty limits list in a version-2 relation request (`request:125-129`), in a version-2 display request (`request:52-56`) or in a version-3 projection request (`rholang-runtime/src/semantic_wire/request/projection.rs:48-52`). | The caller sends the list of eleven words. A version-1 reduce or observe request must send it (`request:190`). |
+
+When $`H`$ and $`R`$ are both the default, the formula for an execution
+coordinate becomes:
+
+```math
+L_{\mathrm{effective}}(d)=\min\bigl(\pi_d(T),\,\pi_d(\delta)\bigr).
+```
+
+This is the meet of an authored value with its default. An authored value
+below the default lowers each coordinate that the field feeds. An authored
+value above the default changes no execution coordinate. The install-time
+bounds of the field table always use the installed value $`T(f)`$.
+
+The coordinate table lists the eleven words of the effective limits in their
+wire order (`Encoder::limits`, `completion:28-44`). The *exact key* of a term
+is the byte string that the kernel uses as the identity of that term. The
+column *Default* is the value when $`T`$, $`H`$ and $`R`$ are all defaults. The
+column *Regex application* is the effective value for a request of the Regex
+application to a host with the default policy. The column *Reply body* is the
+`[domain, code]` pair of the reply at request time.
+
+| # | Coordinate | Fed by | Bounds | Default | Regex application | Reason when reached | Reply body |
+|---:|---|---|---|---:|---:|---|---|
+| 1 | `work` | `max_steps` | Logical work of one request: boundary conversion and kernel execution | 10,000,000 | 10,000,000 | Kernel: `WorkBudgetExhausted` (`charge_work`, `kernel:11768-11784`). Boundary: `WorkLimit` (`ReflectedCodecBudget::charge`, `budget:58-75`) | `[3, 0]` or `[4, 7]` |
+| 2 | `normalization_steps` | `max_steps` | Transitions of one normalization | 10,000,000 | 10,000,000 | `NormalizationStepLimitExceeded` (`kernel:5706-5713`, `kernel:5753-5762`) | `[3, 11]` |
+| 3 | `outputs` | `max_frontier` | Results of one request | 100,000 | 256 | `OutputLimitExceeded` (`kernel:2545-2551`) | `[3, 6]` |
+| 4 | `frontier` | `max_frontier` | Open branches of one search | 100,000 | 256 | `FrontierLimitExceeded` (`kernel:3352-3358`) | `[3, 9]` |
+| 5 | `proofs` | `max_frontier` | Complete proofs of one judgment query | 100,000 | 256 | `ProofLimitExceeded` (`kernel:3051-3057`) | `[3, 10]` |
+| 6 | `proof_nodes` | `max_proof_nodes` | Steps of one proof | 1,000,000 | 16,384 | `ProofLimitExceeded` (`kernel:3286-3292`) | `[3, 10]` |
+| 7 | `term_nodes` | `max_term_nodes` | Nodes of one input term | 1,000,000 | 16,384 | `InputLimitExceeded` (`kernel:1020-1031`, `kernel:13861-13863`) | `[3, 5]` |
+| 8 | `term_bytes` | `max_output_bytes` | Bytes of the exact key of one input term | 16,777,216 | 16,777,216 | `InputLimitExceeded` (`kernel:1478-1480`, `kernel:13856-13858`) | `[3, 5]` |
+| 9 | `output_nodes` | `max_output_nodes` | Nodes of one output term | 1,000,000 | 1,000,000 | `OutputLimitExceeded` (`kernel:1514-1525`) | `[3, 6]` |
+| 10 | `output_bytes` | `max_output_bytes` | Bytes of the exact key of one output term | 16,777,216 | 16,777,216 | `OutputLimitExceeded` (`kernel:1481-1483`, `kernel:12389-12391`) | `[3, 6]` |
+| 11 | `boundary_payload_bytes` | No field: $`H`$ and $`R`$ only | Logical payload bytes that preparation and conversion reserve | 16,777,216 | 16,777,216 | `PayloadByteLimit` (`ReflectedCodecBudget::charge`, `budget:58-75`) | `[4, 8]` |
+
+Three notes complete the table:
+
+- The kernel checks most coordinates at more than one place. The table cites
+  one check for each coordinate. Each stage reports the reason of the bound
+  that it reached. For example, when the kernel builds a new term, it reports
+  `OutputLimitExceeded` for the byte bound and `EGraphNodeBudgetExhausted` for
+  the node bound (`kernel:13453-13465`).
+- The sum of `term_nodes` and `output_nodes` is also the budget of new e-graph
+  nodes for one execution (`kernel:3731-3748`). When that budget is used, the
+  reason is `EGraphNodeBudgetExhausted` and the reply body is `[3, 7]`.
+- Lookahead has no request limits. It uses the meet of the installed limits
+  and the host policy
+  (`rholang-runtime/src/speculation/installed_provider.rs:122-124`).
+
+### Worked example
+
+**Example 1: the Regex application.** The application authors this block
+(`rholang-runtime/tests/fixtures/regex_gslt_application.rho:483-492`):
+
+```text
+Options {
+  Semantics {
+    Limits {
+      max_term_nodes = 16384;
+      max_proof_nodes = 16384;
+      max_frontier = 256;
+      max_grade_bits = 128;
+    }
+  }
+}
+```
+
+1. **Fill.** The four authored fields keep their values. The five other fields
+   get their defaults. In the order of the field table:
+   $`T=(65536,\,16384,\,1000000,\,16384,\,256,\,10000000,\,128,\,1000000,\,16777216)`$.
+2. **Project.** In the order of the coordinate table:
+   $`\pi(T)=(10000000,\,10000000,\,256,\,256,\,256,\,16384,\,16384,\,16777216,\,1000000,\,16777216)`$.
+3. **Meet.** The application sends an empty limits list in its two request
+   forms (lines 517 and 520 of the fixture), so $`R`$ is the default. The node
+   does not call `with_semantic_service_limits`. Its policies come from
+   `LanguageInstallPolicy::new`, for example in
+   [`inline_language_install_policy`](../../../../f1r3node-rust-f1r3lang/node/src/rust/runtime/f1r3lang.rs),
+   so $`H`$ is the default. For the coordinate `frontier`:
+   $`L_{\mathrm{effective}}(\mathtt{frontier})=\min(256,\,100000,\,100000)=256`$.
+   For the coordinate `work`:
+   $`L_{\mathrm{effective}}(\mathtt{work})=\min(10000000,\,10000000,\,10000000)=10000000`$.
+
+The eleven effective words are:
+
+```text
+[10000000, 10000000, 256, 256, 256, 16384, 16384, 16777216, 1000000, 16777216, 16777216]
+```
+
+**Example 2: a limit is reached.** The test
+`semantic_service_preserves_declared_tight_limit_without_partial_outputs`
+(`install:4487-4550`) installs the language of the earlier
+[Regex fixture](../../rholang-runtime/tests/fixtures/regex_extension.rho) again
+with `max_steps` set to 4096. It sends five requests with default request
+limits to a host with the default policy. For the coordinate `work`:
+
+```math
+L_{\mathrm{effective}}(\mathtt{work})=\min(4096,\,10000000,\,10000000)=4096.
+```
+
+The test requires this value in each report. It also requires that each
+request stops with `InstalledSemanticError::Resource(WorkLimit)`, that the
+used work is not more than 4096, and that the outcome is an error, which has no
+result list. On the wire, `service_diagnostic` maps that error to
+`boundary_diagnostic` (`wire:531`), and `WorkLimit` is code 7 of the boundary
+domain (`wire:436`). A version-1 reply that carries this outcome has the form
+below, where `work`, `kernel_work_option` and `remaining_payload` are the
+measured usage:
+
+```text
+[1, 2, [4, 7], [work, kernel_work_option, [1, [4096, 4096, 256, 256, 256, 4096, 4096, 16777216, 1000000, 16777216, 16777216]], remaining_payload]]
+```
+
+The earlier fixture authors `max_term_nodes` and `max_proof_nodes` as 4096 and
+`max_frontier` as 256. These values give the words 3 to 7 of the list.
 
 ## Regex application handoff
 

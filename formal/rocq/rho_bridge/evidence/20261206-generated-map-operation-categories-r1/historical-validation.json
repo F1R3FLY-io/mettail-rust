@@ -1,0 +1,68 @@
+{
+  "status": "Historical records only. No old proof or Rust check was run for this task.",
+  "limit": "The old target/verification logs were not found in the bounded inspection. Git messages record the checks. They are not new proof receipts.",
+  "records": [
+    {
+      "path": "formal/rocq/rho_bridge/theories/SourceMapEntryVisit.v",
+      "sha256": "b63f979499ebabbe9ebc036cd41bfc0c4ef0a35ec6ccd56c7d6f139ce3e2da9a",
+      "laws": [
+        "visits_are_an_exact_original_prefix",
+        "successful_visitation_keeps_every_pair_and_terminal_next",
+        "visitor_refusal_cannot_visit_the_suffix",
+        "successful_helper_pays_setup_and_every_next"
+      ],
+      "validation_kind": "historical Git commit validation record",
+      "commit": "889094af280250faa6d8aab62d6cd19927ae310e",
+      "source_matches_commit": true,
+      "commit_message": "Share verified paid Map visitation with comparison roster construction\n\n1. Extract the existing IndexMap iterator body into a typed paid visitor and reuse it from try_comparison_roster, preserving every original reservation and key/value borrow.\n\n2. Expose try_for_each_entry for metadata inspection without sorting, hashing, cloning, or allocating a second roster. Thread the caller's meter into visitor work and preserve error payloads and prior effects on refusal.\n\n3. Prove source-prefix preservation, mutable visitor-state threading, setup and terminal-next admission, finite normal-return traversal, and permutation-invariant additive leaf contributions before implementing Rust.\n\n4. Add exact roster-trace regression, every-cut refusal tests, original-address checks, and non-clone error identity checks. Document structural non-mutation and the limits of this access boundary.\n\nValidation: SourceMapEntryVisit compiles with nine closed declarations and passes recursive kernel checking under 1 GiB; all 392 runtime library tests pass under an 8 GiB cap; independent model/source review and rustfmt/diff checks pass. Supporting checkpoint for 8468; full HashBag provider and public demo remain incomplete.\n\n"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedMapCoreErasure.v",
+      "sha256": "b426d5205a636edd0631aed9ae9551a08c1a4e3dd40193d54ed4ac8734046944",
+      "laws": [
+        "actual_payload_core_step_erasure",
+        "actual_payload_core_path_erasure",
+        "actual_payload_resume_erasure",
+        "actual_payload_dialogue_erasure"
+      ],
+      "validation_kind": "historical Git commit validation record",
+      "commit": "4c2955ea91a08b151386f911493e72105c8fd5db",
+      "source_matches_commit": true,
+      "commit_message": "Transport shared collection dialogues through count-preserving payload erasure\n\n1. Generalize the existing raw dialogue relation over stored payloads and optional secondary operands; retain Map as the original Some/unit-count specialization instead of introducing a second engine.\n2. Reuse existing merge, entry, pending-state and request mappings to prove shared step, path, resume and dialogue erasure. Preserve supplied comparison answers, exact repetition counts, optional-secondary shape, alias behavior, totals and cursor state.\n3. Keep existing Map erasure theorem contracts unchanged as specializations of the generalized proofs. Document the exact compatibility premises and the still-required Bag callback and resource-accounting correspondence.\n4. Verify all 12 dependent Rocq modules on the first attempt: 170 closed assumption reports and successful independent coqchk under 1GiB/900MiB/swap-zero limits. Kernel: 34.42s, 698732KiB RSS. Evidence: target/verification/payload-erasure-closure-{coqc-1-*,kernel-1}.log; tracker 8468 notes 13222,13225,13226.\n5. Validate the staged documentation: 32 local links, 52 table rows, closed fences, supported math notation, and clean staged whitespace. This is a verified source-model integration step, not completion of production HashBag admission or the public Regex demo.\n\n"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/NativeMapRebuildCapacity.v",
+      "sha256": "ec8fa8fad0373b28d9de31f98cfa7eedff94fc6b3e3d574bb5e1d048b98038b1",
+      "laws": [
+        "complete_roster_fits_initial_capacities"
+      ],
+      "validation_kind": "historical Git commit validation record",
+      "commit": "6e41322a6ebb7ed0540485766ce73c7c4c5b8e7e",
+      "source_matches_commit": true,
+      "commit_message": "Prove capacity and candidate projection for ordered Map rebuilding\n\n1. Reuse OrderedBindingReconstruction over the actual ordered pair roster produced by the body worklist; do not assume first-occurrence FLT replacement is a pure pointwise key transformation.\n\n2. Prove each unfinished reconstruction prefix has room in both preallocated native containers, including the reserve-before-occupancy case for duplicate keys. Cover unchanged and successor widths, growth-credit arithmetic, complete-roster capacity, and the empty case.\n\n3. Transport existing distinct/subset probe-candidate evidence through an injective slot-to-retained-entry projection using standard list lemmas. Keep native layout, probe source correspondence, checked arithmetic, precharge, and cleanup as explicit separate implementation obligations.\n\n4. Register the model without including the unrelated in-progress native small-sort proof. Nine theorems are closed under the global context; fresh dependency compilation, Rocq compilation, and separate kernel checking passed under a 1 GiB memory cap (proof compile 1.28 s / 420416 KiB; kernel 12.26 s / 278660 KiB).\n\nFormal-before-implementation checkpoint for task 8470. This does not claim the Map reconstruction adapter or complete FLT body preparation is implemented.\n\n"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedComparisonRequestCover.v",
+      "sha256": "8ed03d1645b4e6bf34c42ea5da4415f577d1446c9ca1107f63177408b150af10",
+      "laws": [
+        "directed_product_covers_both_callback_roles"
+      ],
+      "validation_kind": "historical Git commit validation record",
+      "commit": "3265bb43c473911ca9a846c9963e4357060e965a",
+      "source_matches_commit": true,
+      "commit_message": "Compose verified collection allowances in comparison inspection\n\n1. Reuse the original typed comparison handlers and pair cursor to add separate checked allowances for Map/Bag materialization, historical Bag scans, four flat buffers and owner cleanup, collection core control, and Eq/Ord continuation lifecycles.\n\n2. Preserve single-counted Bag lead comparison and child task costs. Scale each enclosing component once; retain original directed operands, aliases, compressed repetitions, modes, and all primary/secondary contributions without running another comparator.\n\n3. Prove original callback/Resume/delivery occurrence accounting and the generic request-count times original directed-product cost cover. Register both independently kernel-checked models before integrating their allowances.\n\n4. Test component arithmetic over zero through three original entries on each side, both modes, zero/unit/nested factors, every metadata refusal prefix, checked overflow and refusal precedence. Add unequal-variant exit coverage and retain actual nested collection and20,000-depth executable tests.\n\n5. Document exact component formulas and keep the interface private accounting data, not execution authority; native Hash and reconstruction provider integration remain separate.\n\nValidation: macro30/30PASS51.25s; actual emitted full-layout fixture build79.60s870072KiB and run0.05s17432KiBPASS. Ordinary full/singleton emission byte-identical; checked emissionSHA42d90c80 unchanged. Continuation compiler/kernel all10Closed; request-cover compiler/kernel all6Closed. Formal-before-Rust13522, independent source13526, gate13531. Memory caps8GiB Rust/1GiB Rocq; unrelated pending refinement preserved unstaged.\n\n"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/GeneratedCollectionContinuationCover.v",
+      "sha256": "e607f1cee2d0fbac5bb90ea4c41d137d002326d25007ea5c78e93927c3642706",
+      "laws": [
+        "each_step_callbacks_and_delivery_are_original",
+        "native_task_records_are_not_duplicated"
+      ],
+      "validation_kind": "historical Git commit validation record",
+      "commit": "3265bb43c473911ca9a846c9963e4357060e965a",
+      "source_matches_commit": true,
+      "commit_message": "Compose verified collection allowances in comparison inspection\n\n1. Reuse the original typed comparison handlers and pair cursor to add separate checked allowances for Map/Bag materialization, historical Bag scans, four flat buffers and owner cleanup, collection core control, and Eq/Ord continuation lifecycles.\n\n2. Preserve single-counted Bag lead comparison and child task costs. Scale each enclosing component once; retain original directed operands, aliases, compressed repetitions, modes, and all primary/secondary contributions without running another comparator.\n\n3. Prove original callback/Resume/delivery occurrence accounting and the generic request-count times original directed-product cost cover. Register both independently kernel-checked models before integrating their allowances.\n\n4. Test component arithmetic over zero through three original entries on each side, both modes, zero/unit/nested factors, every metadata refusal prefix, checked overflow and refusal precedence. Add unequal-variant exit coverage and retain actual nested collection and20,000-depth executable tests.\n\n5. Document exact component formulas and keep the interface private accounting data, not execution authority; native Hash and reconstruction provider integration remain separate.\n\nValidation: macro30/30PASS51.25s; actual emitted full-layout fixture build79.60s870072KiB and run0.05s17432KiBPASS. Ordinary full/singleton emission byte-identical; checked emissionSHA42d90c80 unchanged. Continuation compiler/kernel all10Closed; request-cover compiler/kernel all6Closed. Formal-before-Rust13522, independent source13526, gate13531. Memory caps8GiB Rust/1GiB Rocq; unrelated pending refinement preserved unstaged.\n\n"
+    }
+  ]
+}

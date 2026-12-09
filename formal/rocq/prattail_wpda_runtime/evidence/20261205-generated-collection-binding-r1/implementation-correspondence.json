@@ -1,0 +1,178 @@
+{
+  "task_id": 14804,
+  "status": "scratch-review-pending-tests",
+  "proof": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/proof-before-rust.json",
+    "sha256": "f5d23145e125bd4325f5a34994176e2793993157948ad1b43088378e6bbf30af",
+    "model": "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v",
+    "model_sha256": "e24fa6891419af29913445c761c3efe092372983810fceb8fd51be185b43d069",
+    "claim": "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete",
+    "closed_claims": 1,
+    "checked_before_rust": true
+  },
+  "read_before_edits": "rust-start.json",
+  "production_paths": [
+    "grammar-core/src/dynamic.rs",
+    "grammar-core/src/runtime_source.rs",
+    "prattail/src/wpda_owned/actions/provider.rs",
+    "prattail/src/wpda_owned/semantic_keys.rs",
+    "rholang-runtime/src/installed_flt/source_publication.rs"
+  ],
+  "sources": [
+    {
+      "path": "grammar-core/src/dynamic.rs",
+      "base_sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+      "draft_sha256": "9e1515ec8bb9717191421f6cb6c883135e82a8731b9e129ffd9701a3fae9fca6"
+    },
+    {
+      "path": "grammar-core/src/runtime_source.rs",
+      "base_sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+      "draft_sha256": "70ca28da4d19c93d9bef0b8483bdf7a9ca062e0eacf687a0376ab21e050a5c30"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "base_sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748",
+      "draft_sha256": "116abe14f44137c3169110fbe0e22ed0713ec939c175c3f0cb408d8369679b6d"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_keys.rs",
+      "base_sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+      "draft_sha256": "bcdb0ac16040f0af141d5e5225eecb5dfd94ff952b45573929e37cf408963723"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/source_publication.rs",
+      "base_sha256": "1531bc07932942103dce3934f75a82361b5b89411a43e7db8cc390f8b581cd01",
+      "draft_sha256": "f7b7016c5f7ea36d59a34c6af47a1d624d33448e128d0258fbc38bcfa70cfda5"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs",
+      "base_sha256": null,
+      "draft_sha256": "f49af218f9c0b53bdcbd781221dbd79e057bf3d85df0ee895cc5c8a56a02e3e5"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "base_sha256": "c6b956de697afc161694d7f064d3472ffdd22d2bd7d196499a89088120e0cba5",
+      "draft_sha256": "3344d471b7a5cdbc09623de4dc050203c814655efe3efc93ccb301d6ad983388"
+    }
+  ],
+  "branch_correspondence": [
+    {
+      "model": "Authority/admitted_row",
+      "source": "provider.rs::prepare_synthetic/action_signature",
+      "correspondence": "Exact generated role, home, selected field shape, Core kind and K/V, and one ANY_CAT input. For Map, the existing reader value_cat must equal carrier.value. Original role/field readers remain authoritative.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "collection_argument/drain",
+      "source": "provider.rs::execute_synthetic",
+      "correspondence": "One existing CollectionId drain. Missing or wrong arguments do not drain or publish.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "valid_positions/grouped",
+      "source": "provider.rs::collection",
+      "correspondence": "Check every alternating Core K/V position and reject odd keyed input. Preserve non-keyed order and adjacent pairs.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "finalize/syntax_input/value_input",
+      "source": "DynamicValue::collection_with_order",
+      "correspondence": "Call the unchanged syntax normalizer before the value normalizer. Retain both exact order vectors and typed faults.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "source_of/retain_sources/source_input",
+      "source": "provider.rs::source_of/collection",
+      "correspondence": "Retain each original source handle in order. Pair leaves contain two shared Source edges. A foreign owner error returns no parent.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "complete/PublishComplete",
+      "source": "RuntimeSourceHead::Collection/execute_synthetic",
+      "correspondence": "One complete Collection field, exact source coordinates, no fabricated production or reduction, final publication only.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row",
+        "generated_collection_source_binding_refuses_incomplete_action"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "published_authority",
+      "source": "semantic_keys.rs::OwnedSemanticKeys::new/closed_frame",
+      "correspondence": "Use original local Literal tag and collection key worker. Native Map authority obtains K/V directly from Core. Preserve ordinary homogeneous fields.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "published_fields",
+      "source": "source_publication.rs::source_layout",
+      "correspondence": "Resolve the existing checked Generated Literal row with one complete field. Preserve the existing nominal Product checks and accounted fold.",
+      "properties": [
+        "generated_collection_source_binding_preserves_admitted_row"
+      ],
+      "validation": "pending"
+    },
+    {
+      "model": "old-byte stability",
+      "source": "dynamic.rs::SemanticFlatNodeV1",
+      "correspondence": "Append CollectionLiteral after all old variants. Existing variants and encoding branches are unchanged. No display or pointer key.",
+      "properties": [
+        "legacy_semantic_bytes_stay_exact_with_source_wrappers"
+      ],
+      "validation": "pending"
+    }
+  ],
+  "B_boundary": "14805 owns synthetic Map<K,V> materialization, descriptor phase routing, macro downcasts and generated roster category check. A has no overlapping files.",
+  "preserved_files": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v",
+      "sha256": "e24fa6891419af29913445c761c3efe092372983810fceb8fd51be185b43d069"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/proof-before-rust.json",
+      "sha256": "f5d23145e125bd4325f5a34994176e2793993157948ad1b43088378e6bbf30af"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/input-manifest.json",
+      "sha256": "e92d6c3a9c25302ed3212ef318f5e9b068cbdd2862be3e1bacd22154a4fc633a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/reuse-before-rust.json",
+      "sha256": "7e789c3e71c7a82710d419e7e9a7f44f2fc5525a18fc0eb047ea6bb77a62a278"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/source-correspondence.json",
+      "sha256": "61d42d95f1e0fd860071374d00a132da3e56d45c74a720369c5a818dc83a86f5"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/GeneratedCollectionSourceBinding.json",
+      "sha256": "072d561be027302ed35e597dfc96cc5f0cda7ddf83ac388bc28bfa4cf023950c"
+    },
+    {
+      "path": "docs/work-logs/2026-12-05-generated-collection-source-binding.md",
+      "sha256": "af40cb84820cbd5c39632029ff095c9f4d6380ce25ec8b251ba5cf0e7544a716"
+    }
+  ]
+}

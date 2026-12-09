@@ -1,0 +1,16 @@
+{
+  "task_id": 14804,
+  "status": "scratch-test-fixture-draft-validation-pending",
+  "prior_correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/r12-envelope-correction/source-correspondence.json",
+  "source": {
+    "path": "rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs",
+    "base_sha256": "4d65f16c1f6c88399e2732abc03eb689df33fb685f55b10b14cea67b27f0aa37",
+    "output_sha256": "af5d5530da950291fdb596dd74ba617f11de29154e18eb7534a120a24c7a719a"
+  },
+  "change": "Restore the required language/3 envelope tag. Cases and assertions are unchanged.",
+  "properties": [
+    "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_preserves_admitted_row",
+    "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_refuses_incomplete_action"
+  ],
+  "proof_changes": false
+}

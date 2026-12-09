@@ -1,0 +1,72 @@
+{
+  "reviewed_at": "2026-12-06T18:08:40.656275+00:00",
+  "reviewer": "codex-m1-root",
+  "decision": "Accept the three bounded prior gates. The 14809 proof must pass before its Rust draft.",
+  "previous_goal_turn": "no progress: status census and report only. This turn resumes implementation prerequisites.",
+  "source_roster": {
+    "task": 14805,
+    "reviewed_patch_sha256": "5cef2b6e58654d6408737c78b3c03954e617987c9ea9ac2df8919ca128a34b0c",
+    "finding": "The generic authored field classifier rejects unequal Map factors before the synthetic Collection path. The later V field also disagrees with canonical native K.",
+    "decision": "Reuse the original collection reader for the exact synthetic role and occurrence. Validate home, kind, K and V against the admitted declaration and carrier. Keep authored refusal and complete generated-row checks.",
+    "formal_limit": "The existing pair connection and collection binding claims apply only after these source premises hold. They do not certify generic heterogeneous authored field admission."
+  },
+  "fixture": {
+    "task": 14804,
+    "decision": "Restore the required mettail language/3 marker only. Preserve every case and assertion."
+  },
+  "sampling": {
+    "task": 14810,
+    "reviewed_record_sha256": "afd032a0839588b2219724200d94dd6c8924386448850964bb4a2896b1478655",
+    "decision": "Use exact selected field metadata to reach the existing collection admission. Preserve refusal precedence and both generator bodies.",
+    "proof_reuse": "SoleMapPairDispatch and retained RewriteVariantFieldLayout results. Historical missing scratch logs remain explicitly disclosed."
+  },
+  "map_operations": {
+    "task": 14809,
+    "reviewed_patch_sha256": "90c045a676584aad616f575c031976005432e1101cdb96b6b11b4a84e3b12de5",
+    "decision": "Accept the local typed slots and role callback connection for its bounded proof run. Preserve existing traversal, scheduling, worklists, error handling and collection algorithms.",
+    "formal_limit": "Permutation of reversed slots establishes occurrence preservation only. Existing scheduling and refusal laws remain required. The Rust review must verify exact indices, order, both role casts, and unchanged original callback outcomes."
+  },
+  "checked_source_receipt_paths": [
+    "/home/dylon/.opam/default/bin/coqc",
+    "/home/dylon/.opam/default/bin/coqchk",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14809-map-operation-categories/prior-proof.patch",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/implementation-correspondence.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-before-rust.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/proof-before-rust.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261103-r9/P06-result.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261103-r9/checked-sources.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261103-r9/result.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261201-sole-map-dispatch-r1/attempt-1.log",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261201-sole-map-dispatch-r1/proof-before-rust.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-check-2.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-check-2.log",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-inputs.json",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/SoleMapPairDispatch.v",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/stored_layout.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros/src/gen/capture.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros/src/gen/generatability.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros/src/gen/term_gen/exhaustive.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros/src/gen/term_gen/random.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros/src/gen/term_ops/subst.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/mettail-elab/src/schema.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/mettail-elab/src/schema/stored_layouts.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/mettail-elab/src/schema/stored_layouts_tests.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/semantic_keys.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/semantic_roster.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/semantic_roster/tests.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_rule_analysis/authored.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_rule_analysis/authored_collection.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_rule_analysis/authored_normalization.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_rule_analysis/authored_synthesis.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_rule_analysis/binder_action_fields.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_rule_analysis/collection.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_rule_analysis/collection_projection.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime/src/language_install/tests/source_publication.rs",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs"
+  ],
+  "manifest_inputs_verified": 48
+}

@@ -95,11 +95,24 @@ lookaround, flags, lazy/possessive operators, or PCRE replacement-string parsing
 These are not silently recognized with different meanings. Unsupported syntax
 must be rejected, not routed to a native regex engine.
 
-The guest grammar declares no whitespace trivia. Write computation syntax
-without formatting spaces, for example `fullMatch(p,t)`, not `fullMatch(p, t)`.
-Rholang whitespace outside the backticks follows the host grammar. Inside them,
-guest text is preserved exactly; native `Text` and `Scalar` hole values retain
-their whitespace as data and are never lexed as guest source.
+The guest grammar declares no whitespace trivia of its own.
+The lexer of an installed language skips the default whitespace prefix before each token.
+The generated lexer does the same, so the two lexers accept the same guest text.
+The default whitespace is space, tab, line feed, carriage return, and each non-ASCII scalar
+that Unicode classifies as whitespace.
+`fullMatch(p,t)` and `fullMatch(p, t)` therefore denote the same computation.
+A whitespace scalar in guest text is trivia and is not a pattern literal, although the
+`Scalar` token class contains the non-ASCII whitespace scalars.
+Write a whitespace scalar through a typed `Scalar` hole.
+A raw lexical mode keeps all its source bytes.
+The rule is the image default whitespace prefix of 2026-12-04
+([model](../../formal/rocq/runtime_grammar/theories/DefaultWhitespacePrefix.v),
+[work log](../work-logs/2026-12-04-image-default-whitespace.md)).
+Before that date the image lexer refused a formatting space, and this document required
+computation syntax without formatting spaces.
+Rholang whitespace outside the backticks follows the host grammar.
+Native `Text` and `Scalar` hole values retain their whitespace as data and are never
+lexed as guest source.
 
 The required equations include alternative failure/idempotence, concatenation
 failure/identity, and star of failure/epsilon. Plus, optionality and

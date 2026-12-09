@@ -1121,6 +1121,25 @@ Thus, the unit-test and random-term intersection changes from 32 to 45.
 The complete measured tuple is `(79, 162, 100, 75, 20, 45)`.
 The tuple contains tape, unit-test, and random-term totals, followed by their pairwise intersections.
 
+The 2026-12-09 measurement is `(91, 183, 114, 87, 31, 58)` over 59 bundled languages.
+The generator classification rules remain the same, and no existing constructor changes its entry.
+The intersection listings of the test name each constructor in this table.
+
+| Corpus edit | Constructors | Generators that report them |
+|---|---|---|
+| `380f40cc` | `DdlRewriteContextCategory` | tape, unit-test |
+| `380f40cc` | `DdlRewriteContextArrow`, `DdlRewriteContextMulti` | unit-test, random-term |
+| `380f40cc` | `DdlRewriteContextHashBag`, `DdlRewriteContextSet`, `DdlRewriteContextList`, `DdlRewriteContextRewrite`, `DdlRewriteContextMap`, `DdlRewriteContextPathMap`, `DdlRewriteContextBinding` | tape, unit-test, random-term |
+| `d13497df` | `DdlTheoryRewritesNamed`, `DdlEquationTypedDirect`, `DdlEquationTypedConditional` | tape, unit-test, random-term |
+| `d13497df` | `DdlTheoryRewritesNamedImplicit` | tape, unit-test |
+| `d13497df` | `DdlBindingBinder`, which gains a category operand | random-term, in addition to tape and unit-test |
+| `4bb4c4cb` | `FunctionParameter::Proc::Many`, a sole `Vec` field | unit-test |
+
+The nullary `DdlCarrierStr` declaration (`2cd289f4`) and the `FunctionReadback` language (`63d5ae2a`) add no entry.
+The `FunctionParameter` and `FunctionReadback` languages increase the corpus from 57 to 59 languages.
+The tape total increases from 79 to 91, the unit-test total from 168 to 183, and the random-term total from 101 to 114.
+The three intersection counts increase from 75 to 87, from 20 to 31, and from 45 to 58.
+
 The factoring tests also use measurements from the merged Rholang grammar:
 
 | Quantity | Measured value |

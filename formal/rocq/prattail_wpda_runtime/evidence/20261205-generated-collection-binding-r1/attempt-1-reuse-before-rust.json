@@ -1,0 +1,105 @@
+{
+  "task_id": 14804,
+  "public_id": "mettail-m1-generated-collection-source-binding",
+  "approved_plan_progress": [
+    32156,
+    32168
+  ],
+  "status": "prior-local-gate-pending",
+  "new_claim_count": 1,
+  "new_claim": "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete",
+  "source_sha256": "86b3081e2c9fc6ea332c752c2c54bc3eadd9d79de0bf363702f80aa3f8c04f71",
+  "prior_pins": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedCollectionAction.v",
+      "sha256": "b19d58fb668c2af70f7f48118cacf0bf79ad25a7d8312795f0caa433d2bb896e"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ActionDispatchAdapter.v",
+      "sha256": "4389dd25e87930ded054e4d047fe7ade1b7be19d08bc94bb178f8b4b1df0edf0"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/result.json",
+      "sha256": "faa39429f997fa897e5ccb12310d7ccd7a0243fff77cc8b57d8d007a11d157d6"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+      "sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/proof-before-rust.json",
+      "sha256": "48bf11ce357c48eed86fbd9189f818e350b2858839db5a7f00cf3886f5702589"
+    }
+  ],
+  "reuse": [
+    {
+      "model": "OwnedSynthesizedActions",
+      "evidence": "20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "laws": [
+        "runtime_collection_uses_the_existing_normalized_result",
+        "equal_closed_observations_keep_collection_normalization",
+        "source_schedule_is_the_exact_selected_field_schedule",
+        "complete_source_schedule_preserves_order_and_multiplicity",
+        "source_clone_preserves_graph_and_handle",
+        "refused_action_has_no_source_publication",
+        "insufficient_admission_has_no_source_publication",
+        "successful_publication_keeps_the_complete_carrier"
+      ],
+      "premise": "Use unchanged normalizers, shared child handles, complete selected fields and the existing final publication guard.",
+      "limit": "Its old Role type does not contain Collection. Its Apply/MApply/Lam construction conclusions do not prove the new role connection."
+    },
+    {
+      "model": "OwnedCollectionAction",
+      "evidence": "20261105-inline-capture-r1/input-hashes.json",
+      "laws": [
+        "syntax_failure_skips_value_finalization",
+        "both_projections_use_the_same_ordered_items",
+        "fault_preserves_post_drain_state",
+        "standalone_has_one_ordered_input"
+      ],
+      "premise": "One original CollectionId drain and existing syntax-before-value finalization. The callback results remain opaque.",
+      "limit": "The retained inventory pins checked source/object inputs. It is not a separate recovered kernel receipt for this module."
+    },
+    {
+      "model": "ActionDispatchAdapter",
+      "evidence": "20261105-inline-capture-r1/input-hashes.json",
+      "laws": [
+        "signature_projection_preserves_all_metadata",
+        "signature_preserves_each_input_position",
+        "successful_result_requires_completed_clean_frame",
+        "callback_failure_never_publishes_a_provisional_result"
+      ],
+      "premise": "Keep SemanticBuilder invocation and its frame/error/result checks unchanged. The new theorem concerns its one generated callback.",
+      "limit": "The retained inventory pins checked source/object inputs. No new claim about the whole parser or frame implementation is made."
+    },
+    {
+      "model": "InstalledSourcePublication",
+      "evidence": "20261203-installed-source-publication-r1/proof-before-rust.json",
+      "laws": [
+        "closing_keeps_the_exact_prefix_and_fields",
+        "publication_has_one_complete_original_root",
+        "first_failed_step_prevents_publication"
+      ],
+      "premise": "Resolve the admitted generated Literal layout, retain its one complete collection field, and use the unchanged accounted publication fold.",
+      "limit": "The local binding theorem supplies field inputs. It does not prove a new Par codec or publication fold."
+    }
+  ],
+  "proof_imports": [
+    "Stdlib.List",
+    "Stdlib.Arith",
+    "Stdlib.Bool"
+  ],
+  "dependency_policy": "Reuse prior statements and pinned receipts in the source correspondence. Do not recompile any prior model or dependency closure."
+}

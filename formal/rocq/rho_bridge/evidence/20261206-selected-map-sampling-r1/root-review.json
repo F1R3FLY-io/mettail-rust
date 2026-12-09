@@ -1,0 +1,7 @@
+{
+  "reviewed_at": "2026-12-06T18:08:40.656275+00:00",
+  "task": 14810,
+  "reviewed_record_sha256": "afd032a0839588b2219724200d94dd6c8924386448850964bb4a2896b1478655",
+  "decision": "Use exact selected field metadata to reach the existing collection admission. Preserve refusal precedence and both generator bodies.",
+  "proof_reuse": "SoleMapPairDispatch and retained RewriteVariantFieldLayout results. Historical missing scratch logs remain explicitly disclosed."
+}

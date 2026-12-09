@@ -1,0 +1,238 @@
+{
+  "task_id": 14805,
+  "related_tasks": [
+    14804,
+    14792
+  ],
+  "status": "prior-source-correspondence-ready-for-root-review-no-rust-draft",
+  "prepared_against_head": "d233f8184069db37597e50b24a17de62421d3553",
+  "scope": "Connect the exact synthetic Collection row to the original collection reader and canonical native Literal field. Preserve every authored field refusal.",
+  "historical_record_preserved": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/implementation-correspondence.json",
+    "sha256": "a1414ea71a929f774b12e6f60cbeea67ed4fca3c353cb3a8c3241419e1ba64c0"
+  },
+  "corrected_historical_statement": {
+    "previous": "The normalized Map field layout observes V.",
+    "finding": "The exact normalized Map(K,V) reaches the generic authored field classifier first. That classifier returns Unmodelled when K and V differ. The later Collection check never runs.",
+    "replacement": "An exact synthetic Collection row uses the original collection reader. Its canonical native Literal field retains K. The reader and carrier must agree on both Map factors.",
+    "second_failure": "The generated_row comparison checks complete field equality. Returning V would disagree with its unchanged K field after the first refusal is removed."
+  },
+  "prior_checks": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-before-rust.json",
+      "sha256": "777c73c7eb41141116f4f02ce31d1efa51fb995957aa11de7df4d7ae1536489a",
+      "model": {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v",
+        "sha256": "3c04e33a651db48d8a8c33f5378e9ecb374edf07b9ee90e0f1735b48c847e90f"
+      },
+      "claims": [
+        "DeclaredMapCategoryConnection.declared_pair_category_connection"
+      ],
+      "closed_assumptions": 1,
+      "kernel_scope": "Local module only. The one imported module uses its exact retained checked source/object pins. No dependency module is recompiled.",
+      "checked_at": "2026-12-05T05:16:35.347536+00:00"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/proof-before-rust.json",
+      "sha256": "f5d23145e125bd4325f5a34994176e2793993157948ad1b43088378e6bbf30af",
+      "model": {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v",
+        "sha256": "e24fa6891419af29913445c761c3efe092372983810fceb8fd51be185b43d069"
+      },
+      "claims": [
+        "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete"
+      ],
+      "closed_assumptions": 1,
+      "kernel_scope": "One local module with Stdlib imports only. Existing source/receipt premises are pinned in the reuse map. No prior project module is imported or recompiled.",
+      "checked_at": "2026-12-05T05:16:35.587453+00:00"
+    }
+  ],
+  "source_correspondence": [
+    {
+      "site": "authored_normalization.rs::materialize_synthetic / materialize_param",
+      "premise": "The existing recipe creates AuthoredType::Map with exact Base(K) and Base(V). Reuse that stored rule handle. Do not infer V from K or rebuild a rule."
+    },
+    {
+      "site": "authored_collection.rs::derive_authored_collection",
+      "premise": "Use the validated reader and its original declaration header. Keep the original singleton/syntax classifier, source-free Sep, parameter identity, delimiter order and lazy pair-separator behavior."
+    },
+    {
+      "site": "collection_projection.rs::try_project_collection_rule_in / collection.rs::classify_collection_retaining",
+      "premise": "The existing SimpleMap branch retains both immediate Base factors. The classifier requires one parameter and the original three- or four-item syntax. Reuse these bodies without loosening authored FieldShapeTag::Unmodelled."
+    },
+    {
+      "site": "semantic_roster.rs::derive_roster_in / synthetic_variant / synthetic_action_fields",
+      "premise": "Use the exact selected payload.rule in the same synthesis store. Require Synthetic origin and Collection role. Retain original home binding and enclosing engine category/rule coordinate. Do not substitute a label match, fabricate a production or create another authority table."
+    },
+    {
+      "site": "actions/provider.rs::prepare_synthetic",
+      "premise": "Supply the same grammar/carrier and selected rule to the shared private path. Check the observed collection action kind, K, Map V and home. Preserve signatures and the original action invocation."
+    },
+    {
+      "site": "schema/stored_layouts.rs::generated_row / generated-row shape comparison",
+      "premise": "Return one nonoptional Collection field with category K and the existing kind. Preserve Variant::Literal and its original tag, complete nominal Map(K,V), and exact generated-row comparison."
+    },
+    {
+      "site": "stored_layout.rs::validate_shape / validate_generated",
+      "premise": "Preserve the native Literal role distinction. Its physical field is K and its nominal collection retains K/V. Authored typed Map rules remain unchanged."
+    },
+    {
+      "site": "semantic_keys.rs::SourceAuthority / ClosedFields::get",
+      "premise": "Retain the existing separate key/value authority and native collection expectation. Change no semantic bytes, normalization or child category policy."
+    },
+    {
+      "site": "actions/provider.rs::new_with_preparation",
+      "premise": "Existing Domain admission precedes preparation. The original collection observation replaces the wrong generic field traversal at the shared synthetic path. Preserve the existing whole-domain admission contract. Add no public callback, tariff or unchecked fallback."
+    }
+  ],
+  "exact_admission_checks": [
+    "Resolve home through the existing category mapping and require rule.category to denote that home.",
+    "Require exact Synthetic origin and Collection role from the selected payload.",
+    "Keep the original selected rule handle and engine coordinate supplied by each caller.",
+    "Require one original collection parameter and the existing collection syntax through the original reader/classifier.",
+    "Require declaration.collection kind, source element observation K, carrier kind and reader kind to agree.",
+    "For Map, require reader.element_cat == carrier.key and reader.value_cat == carrier.value. Resolve both Base factors through the existing category map.",
+    "For nonkeyed kinds, preserve absence of a separate value factor. Preserve current PathMap source/absence behavior without adding heterogeneous PathMap support.",
+    "Return one field Collection{category:K,kind}, optional:false.",
+    "Retain canonical row equality, exact nominal sort, original Literal tag and later provider signature/position checks."
+  ],
+  "law_instantiation": [
+    {
+      "claim": "DeclaredMapCategoryConnection.declared_pair_category_connection",
+      "components": [
+        "exact_source_adapters",
+        "complete_map_coordinates",
+        "ordered_pair_positions",
+        "homogeneous_or_nonkeyed_outcome",
+        "failed_key_lookup_refuses",
+        "failed_value_lookup_refuses",
+        "wrong_position_refuses",
+        "original_refusal_is_preserved"
+      ],
+      "source_premise": "The original reader and exact carrier supply the same declaration at the same home and occurrence. Key selects the canonical field. Value remains the Map child observation.",
+      "limit": "This theorem does not establish acceptance by the generic field classifier. This record corrects that false source premise."
+    },
+    {
+      "claim": "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete",
+      "source_premise": "The helper supplies exact admitted Collection authority, one field and original K/V positions. Execution, drain order, normalization and complete publication stay unchanged.",
+      "limit": "The theorem takes the admitted row as input. The reader-to-row connection requires these exact source checks."
+    },
+    {
+      "claim": "CollectionReaderProjection.reader_projection_is_original / existing_classifier_reused",
+      "source_premise": "Reuse unchanged declaration lookup, position, syntax and admission bodies.",
+      "limit": "The historical model has no heterogeneous SimpleMap case. Do not use its old projection laws as proof of that added case. The passed pair-connection claim and exact source checks supply this boundary."
+    }
+  ],
+  "formal_decision": {
+    "new_model": "none proposed",
+    "new_proof_run": "none",
+    "required_before_rust": "Root reviews the exact source premises and their connection to the two passed claims.",
+    "stop_condition": "Any change to authored admission, synthesis, classification policy, key normalization, resource policy or model assumptions requires another review before drafting."
+  },
+  "planned_rust_files": [
+    "prattail/src/wpda_owned/semantic_roster.rs",
+    "prattail/src/wpda_owned/actions/provider.rs"
+  ],
+  "planned_private_interface": "Retain synthetic_variant and synthetic_action_fields as the shared path. Thread the original rule handle and existing grammar/carrier needed for exact reader validation. No public adapter or duplicate classifier.",
+  "validation_mapping": [
+    {
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+      "purpose": "Keep canonical native K with full Map(K,V), homogeneous authored Map and original role census."
+    },
+    {
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations",
+      "purpose": "Keep key/value mutation refusal and authored heterogeneous Map refusal."
+    },
+    {
+      "selector": "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_preserves_admitted_row",
+      "purpose": "Exercise the actual row/provider after the separate envelope correction."
+    },
+    {
+      "selector": "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_refuses_incomplete_action",
+      "purpose": "Retain role/signature/category and first-refusal assertions."
+    },
+    {
+      "selector": "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+      "purpose": "Keep the public Table=Map(Name,Expr) path and complete payload assertions."
+    }
+  ],
+  "failed_evidence": [
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-check-2.json",
+      "sha256": "d1a330e60a535e3965dcc3b39c06ddf1aded5347efae68d4e4bebd7a0e57c526"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-check-2.log",
+      "sha256": "659977f39e8de3c8c4ce3bb79c58150575370a6aa510b74ce35f747844d29bd7"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-inputs.json",
+      "sha256": "716fa3e7085a960cb9bf33e736a220d722bad00d4fbbf0ba45015decbca27007"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "sha256": "30207151bf24349a16cbb0fb915e64a5735e13d994fefe9628dcc36c14034dd8"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "sha256": "116abe14f44137c3169110fbe0e22ed0713ec939c175c3f0cb408d8369679b6d"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_keys.rs",
+      "sha256": "bcdb0ac16040f0af141d5e5225eecb5dfd94ff952b45573929e37cf408963723"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_synthesis.rs",
+      "sha256": "3dab9b721c681c218aa4d8540663a657a43f6b605ad30bb27c315ea4b87b654b"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_normalization.rs",
+      "sha256": "c3c1b46ef0be8e84ce9823393ccc0126cde92b33102a9d7f2235b5aae3662ffc"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored.rs",
+      "sha256": "f4d379c52ad82db57c2e43a8a03e29dad6cdd4f2837da3fb4ad979a36eb9137a"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_collection.rs",
+      "sha256": "ef85132fb51bba471782da5ebd706ec300a0770955fa232c23c624b172cb9054"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection_projection.rs",
+      "sha256": "efa69afc09e50678e0608fbf4bd0012a6601d7e24e359c953bc9c974738f9cde"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection.rs",
+      "sha256": "f01ba92e0bdeee2134833da9944ddc83760f1bbd9360ecb65d0a697c88fbf68a"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder_action_fields.rs",
+      "sha256": "f778b7f5e01e6f2ad5543a0b59d3ec778ad73f1395a4b178e7278ba30b8b3de1"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts.rs",
+      "sha256": "d1b1568dc1ce579a17ff038e5bfa7a80c514f7ace043dce3b7925208b4b58371"
+    },
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "sha256": "735ec01d8c84959276081a633de99ea4ace6c71987d4f3bc8924dbb1407165eb"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "sha256": "3de25b95c63d4e620a778df31e131dd3517bd7006ad541831872eaadde991dfb"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "sha256": "3344d471b7a5cdbc09623de4dc050203c814655efe3efc93ccb301d6ad983388"
+    }
+  ],
+  "preservation": "Append this correction. Do not alter prior models, property maps, receipts, failed attempts or historical correspondence.",
+  "rust_draft_created": false,
+  "checks_run": "Source and receipt reads with SHA-256 comparison only."
+}

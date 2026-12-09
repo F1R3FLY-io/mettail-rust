@@ -1,0 +1,37 @@
+[
+  {
+    "path": "grammar-core/src/dynamic.rs",
+    "base_sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+    "draft_sha256": "9e1515ec8bb9717191421f6cb6c883135e82a8731b9e129ffd9701a3fae9fca6"
+  },
+  {
+    "path": "grammar-core/src/runtime_source.rs",
+    "base_sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+    "draft_sha256": "70ca28da4d19c93d9bef0b8483bdf7a9ca062e0eacf687a0376ab21e050a5c30"
+  },
+  {
+    "path": "prattail/src/wpda_owned/actions/provider.rs",
+    "base_sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748",
+    "draft_sha256": "116abe14f44137c3169110fbe0e22ed0713ec939c175c3f0cb408d8369679b6d"
+  },
+  {
+    "path": "prattail/src/wpda_owned/semantic_keys.rs",
+    "base_sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+    "draft_sha256": "bcdb0ac16040f0af141d5e5225eecb5dfd94ff952b45573929e37cf408963723"
+  },
+  {
+    "path": "rholang-runtime/src/installed_flt/source_publication.rs",
+    "base_sha256": "1531bc07932942103dce3934f75a82361b5b89411a43e7db8cc390f8b581cd01",
+    "draft_sha256": "f7b7016c5f7ea36d59a34c6af47a1d624d33448e128d0258fbc38bcfa70cfda5"
+  },
+  {
+    "path": "rholang-runtime/src/language_install/tests/source_publication/collection_binding.rs",
+    "base_sha256": null,
+    "draft_sha256": "f49af218f9c0b53bdcbd781221dbd79e057bf3d85df0ee895cc5c8a56a02e3e5"
+  },
+  {
+    "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+    "base_sha256": "c6b956de697afc161694d7f064d3472ffdd22d2bd7d196499a89088120e0cba5",
+    "draft_sha256": "3344d471b7a5cdbc09623de4dc050203c814655efe3efc93ccb301d6ad983388"
+  }
+]

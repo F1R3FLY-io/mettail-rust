@@ -1,0 +1,110 @@
+{
+  "task": 14810,
+  "public_id": "mettail-m1-selected-map-sampling-admission",
+  "status": "prior reuse review prepared; Rust draft awaits root review",
+  "plan": "target/scratch/14805-r11-generator-plan/plan.md, Component 2",
+  "scope": "Only macros/src/gen/generatability.rs and its existing property may change. Both term generator bodies remain unchanged.",
+  "proof_reuse": [
+    {
+      "model": "formal/rocq/rewrite_extension/theories/SoleMapPairDispatch.v",
+      "source_sha256": "4d4d5be16ed4b95a254423d35930e8f457c17f2da53b12c3805713d18ac24be9",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261201-sole-map-dispatch-r1/proof-before-rust.json",
+      "receipt_sha256": "5f59513b96a7f9922335c5bc1421a34afa595f2dc94d53c191433444610e0bbd",
+      "log": "formal/rocq/rewrite_extension/evidence/20261201-sole-map-dispatch-r1/attempt-1.log",
+      "log_sha256": "28c102df00aa69557a13268b5be4e5017940c32a1f0d95373368c37199678a22",
+      "verification": "Current source and log hashes equal the passed receipt. All three recorded commands exited zero. The log contains ten closed-assumption results.",
+      "closed_declarations": 10,
+      "direct_laws": [
+        "pair_sampling_remains_unavailable",
+        "dispatch_retains_exact_metadata",
+        "map_dispatch_uses_the_original_regular_field",
+        "regular_dispatch_preserves_order_and_repetitions",
+        "reuse_preserves_each_original_field_position",
+        "existing_field_worker_receives_identical_metadata"
+      ],
+      "retained_control_laws": [
+        "non_map_dispatch_is_unchanged",
+        "flatten_helper_requires_same_category_and_bag",
+        "existing_bag_helper_is_unchanged",
+        "maps_never_reach_the_bag_flatten_helper"
+      ],
+      "premise": "The existing classifier supplies the exact selected field kind, order, and Optional flag. The new admission connection consumes those fields without changing them.",
+      "limit": "The proof establishes local dispatch and unavailable Map sampling. It does not prove a Map sampler or heterogeneous term operations."
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "checked_inventory": "formal/rocq/rewrite_extension/evidence/20261103-r9/checked-sources.json",
+      "checked_inventory_sha256": "102bcd39f087d88e2cb02ad4510a9030ce512f5951af28373bc663b19bbdda4a",
+      "component_result": "formal/rocq/rewrite_extension/evidence/20261103-r9/P06-result.json",
+      "component_result_sha256": "d577851424b09ccc59b70b774d93b1131881ac775ccccd0ac56c8e1b01301f26",
+      "package_result": "formal/rocq/rewrite_extension/evidence/20261103-r9/result.json",
+      "package_result_sha256": "68c4f44417c5717b591c7e10f68a9414db2ee9ca1551457866fb77b63d6411a8",
+      "laws": [
+        "complete_metadata_projection_retains_each_exact_slot",
+        "metadata_projection_cannot_reorder_or_deduplicate_sources",
+        "optionality_updates_preserve_all_other_field_flags",
+        "classification_retains_the_complete_original_metadata"
+      ],
+      "verification": "The current model hash equals the checked inventory and P06 result. Each listed law records passed compilation, closed assumptions, and passed kernel checking.",
+      "premise": "Use the existing field_layout and variant_kind_from_term_context projection. Do not reconstruct fields from spelling or assume that GrammarItem::Authored is nullary.",
+      "limit": "The result references historical scratch assumptions and kernel logs that are absent. This record relies on the retained checked inventory and P06 result. It does not claim retained log bytes or completed integrated acceptance."
+    }
+  ],
+  "source_correspondence": [
+    {
+      "path": "macros/src/gen/generatability.rs",
+      "sha256": "001fedc32bba99d569b165d21401cc0333876c004fff27883d1f4ffa4cd19f64",
+      "functions": ["has_collection_item", "term_multi_binder_gap", "term_collection_arity_gap", "term_rule_gap"],
+      "observed_gap": "The legacy collection predicate misses the selected authored Map field. Both term_collection_arity_gap and term_rule_gap use that predicate before the exact field classifier can refuse Map sampling.",
+      "proposed_connection": "Recognize the exact selected Map FieldInfo through the existing classifier. Route it through the existing collection admission before depth-zero dispatch.",
+      "precedence": ["ClosedDataCategory", "ClosedDataField", "DeclaredTokenKindCapture", "MultiBinderWithCollection", "Class2CollectionArity", "OptionalCollectionArity", "CollectionPairSampling or CollectionFieldArity", "depth-zero and mandatory guard dispatch"],
+      "preservation": "Keep the existing gate order. A required sole Map receives CollectionPairSampling. Mixed and Optional forms retain their earlier applicable refusal. Non-Map and native literal behavior stays unchanged."
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "f80384a4594d5d313088dc3d5763618f31c22ad68c34565d7d826ceae0373505",
+      "functions": ["rule_to_variant_kind", "variant_kind_from_term_context", "try_variant_kind_from_term_context", "field_info_from_type_expr"],
+      "source_reason": "The original complete field_layout supplies slots. Each slot supplies one FieldInfo. TypeExpr::Map sets the HashMap kind. A sole required Map remains Regular. The admission repair needs kind and shape, not a guessed category factor.",
+      "change": "None in this component. Task 14809 owns the separate heterogeneous term-operation metadata correction."
+    },
+    {
+      "path": "macros/src/gen/capture.rs",
+      "sha256": "b7a0b70dffc12ee925b5aed2bda66339422ee38b8f103c3ab63770725aa8f770",
+      "functions": ["field_layout", "selected_scope_param"],
+      "change": "None. Preserve original selected order, repetition, Scope position, and Optional flags."
+    },
+    {
+      "path": "macros/src/gen/term_gen/random.rs",
+      "sha256": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6",
+      "function": "generate_random_for_category",
+      "line": 44,
+      "source_reason": "The existing rule filter calls term_rule_gap before generate_random_depth_0 and generate_random_depth_d. A refused Map cannot reach either emitter.",
+      "change": "None. Keep public generation methods and all supported emitters."
+    },
+    {
+      "path": "macros/src/gen/term_gen/exhaustive.rs",
+      "sha256": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab",
+      "function": "generate_category_generation_method",
+      "line": 149,
+      "source_reason": "The existing rule filter calls term_rule_gap before generate_depth_0_cases and generate_depth_d_cases. A refused Map cannot become a nullary constructor.",
+      "change": "None. Keep public generation methods and all supported emitters."
+    }
+  ],
+  "property": {
+    "selector": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+    "cases": 64,
+    "status": "extension pending root review; no test run",
+    "extension": [
+      "Vary equal and distinct declared K/V categories through original syntax parsing.",
+      "Include the selected authored Map representation that lacks a legacy Collection item.",
+      "Check required sole Map admission returns CollectionPairSampling through term_rule_gap and term_collection_arity_gap.",
+      "Check mixed field order and Optional forms preserve their exact earlier refusal.",
+      "Inspect both emitted generator outputs for absence of invalid Map constructor calls, including nullary calls.",
+      "Retain existing Vec, HashBag, and HashSet positive generator controls and original Map worker assertions."
+    ],
+    "command": "cargo test --locked -p macros --lib gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields -- --exact --test-threads=1",
+    "expected_tests": 1
+  },
+  "validation_limit": "This record verifies retained source and receipt identity only. No proof, Rust compilation, test, status transition, or commit ran."
+}

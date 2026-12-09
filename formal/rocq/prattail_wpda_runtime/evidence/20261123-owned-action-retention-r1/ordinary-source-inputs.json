@@ -1,0 +1,56 @@
+{
+  "task": 14584,
+  "scope": "Ordinary and leaf source propagation, iterative lifecycle, result publication, equality, and cache weight. Binder success is pending.",
+  "rust_status": "pending-shared-validation",
+  "files": [
+    {
+      "path": "grammar-core/src/runtime_source.rs",
+      "sha256": "8de53a0f455b60d81daab619e7b56fd43c0c2a2f735a5759bf9f9506830f084a"
+    },
+    {
+      "path": "grammar-core/src/lib.rs",
+      "sha256": "22324d74f11b30fdd1cce70ce53acf2c27ab271dbb1594baf175594653268f37"
+    },
+    {
+      "path": "grammar-core/src/runtime.rs",
+      "sha256": "5b76e790a89dc68f9da2dd1130fccfe735e9f8671b94e56739ae7d689c06acaa"
+    },
+    {
+      "path": "grammar-core/src/installed.rs",
+      "sha256": "7c18d1c2bb07afe28c9b7560093fec2699b6b6ddf8f48ae0300d401d627c6b86"
+    },
+    {
+      "path": "grammar-core/src/installed/tests/runtime_backend.rs",
+      "sha256": "4ed1e71e3f4537c0119b11a5c440839479f5bb2fb20d98e96276300dd7c7dce7"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions.rs",
+      "sha256": "5a75d7944548f8881e04eceefa5fe36f756300dda5d3f225191379db7ebd6d14"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "sha256": "1505c2d70f837a89bb27e3c69f934cc672a3249152e1929110b253b52b7da6b3"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/tests.rs",
+      "sha256": "16da1738dc9549eecf05c3b8055776f483582c11dc6174288ad6dbfc1153c934"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/tests.rs",
+      "sha256": "59a70b5b39b7ab43ee827b77d932001967c3466a4eb864dfd17d12a525cba533"
+    },
+    {
+      "path": "prattail/src/wpda_owned/backend.rs",
+      "sha256": "f22756411058b890c467320be7fe4ca88b45aae061b9ebde804dc99553350908"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_keys.rs",
+      "sha256": "998c7f709f9450b866c141cbee1c3881d2db3766c79958ef508ced9395f9c77e"
+    },
+    {
+      "path": "macros/tests/support/owned_engine_parity.rs",
+      "sha256": "fdd72162c2e76c7d46765fa328b19415349819d543ad6da4f2c7c427f438a019"
+    }
+  ]
+}
+

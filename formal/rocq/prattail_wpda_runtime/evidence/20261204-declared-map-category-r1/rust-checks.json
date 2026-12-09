@@ -1,0 +1,195 @@
+{
+  "task": 14805,
+  "ready_to_run": false,
+  "expected_tests": 22,
+  "new_properties": 2,
+  "cases_per_property": 64,
+  "new_fixed_controls": 2,
+  "retained_controls": 18,
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "--",
+        "wpda_rule_analysis::collection::assembly::tests::",
+        "--test-threads=1"
+      ],
+      "selector": "wpda_rule_analysis::collection::assembly::tests::",
+      "expected_tests": 8,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "--",
+        "wpda_walker::borrowed_descriptor_tests::",
+        "--test-threads=1"
+      ],
+      "selector": "wpda_walker::borrowed_descriptor_tests::",
+      "expected_tests": 3,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "--",
+        "wpda_rule_analysis::collection::tests::",
+        "--test-threads=1"
+      ],
+      "selector": "wpda_rule_analysis::collection::tests::",
+      "expected_tests": 3,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "--",
+        "wpda_rule_analysis::authored_collection::tests::declaration_identity_and_kind_differ_from_parameter_spelling_and_kind",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "selector": "wpda_rule_analysis::authored_collection::tests::declaration_identity_and_kind_differ_from_parameter_spelling_and_kind",
+      "expected_tests": 1,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "--",
+        "wpda_rule_analysis::authored_normalization::synthetic_tests::owned_synthetic_all_six_recipe_families_use_existing_reader_and_preserve_prefix",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "selector": "wpda_rule_analysis::authored_normalization::synthetic_tests::owned_synthetic_all_six_recipe_families_use_existing_reader_and_preserve_prefix",
+      "expected_tests": 1,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "--",
+        "wpda_rule_analysis::authored_synthesis::tests::authored_synthesis_collection_uses_original_defaults_and_known_none_fallback",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "selector": "wpda_rule_analysis::authored_synthesis::tests::authored_synthesis_collection_uses_original_defaults_and_known_none_fallback",
+      "expected_tests": 1,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--lib",
+        "--",
+        "gen::runtime::wpda_codegen::synthetic::tests::owned_synthesis_reuse::owned_synthesis_matches_original_five_collection_kinds",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "selector": "gen::runtime::wpda_codegen::synthetic::tests::owned_synthesis_reuse::owned_synthesis_matches_original_five_collection_kinds",
+      "expected_tests": 1,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test=owned_engine_parity",
+        "--",
+        "declared_map_categories::generated_declared_map_original_parse",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "selector": "declared_map_categories::generated_declared_map_original_parse",
+      "expected_tests": 1,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ast",
+        "--test=collection_category_observations",
+        "--",
+        "original_collection_observation_native_first_argument_is_shallow",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "selector": "original_collection_observation_native_first_argument_is_shallow",
+      "expected_tests": 1,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "ast",
+        "--test=authored_declaration_observations",
+        "--",
+        "declared_collection_kind_and_all_delimiter_fields_remain_separate_from_native_type",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "selector": "declared_collection_kind_and_all_delimiter_fields_remain_separate_from_native_type",
+      "expected_tests": 1,
+      "status": "pending"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--lib",
+        "--",
+        "expansion_boundary::declared_map_factors_refuse_before_generation",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "selector": "expansion_boundary::declared_map_factors_refuse_before_generation",
+      "expected_tests": 1,
+      "status": "pending"
+    }
+  ]
+}

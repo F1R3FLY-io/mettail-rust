@@ -1,0 +1,92 @@
+{
+  "task_id": 14809,
+  "public_id": "mettail-m1-generated-map-operation-categories",
+  "status": "Pending local gate. No Rust implementation or proof run.",
+  "source": "formal/rocq/rho_bridge/theories/GeneratedMapOperationCategories.v",
+  "source_sha256": "23612adbe380aad780774ec1e6cfd9004c387d18e77d62d05d07c48e0c596c93",
+  "local_claim": "GeneratedMapOperationCategories.declared_map_operation_categories",
+  "local_boundary": "One claim with two conclusions: exact indexed K/V slots and original typed reconstruction; exact Primary/Secondary operand restoration with homogeneous erasure.",
+  "dependency_strategy": "The local model imports Stdlib only. Existing generic algorithms are source premises, not imported or recompiled project modules.",
+  "direct_reuse": [
+    {
+      "source": {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/DeclaredMapCategoryConnection.v",
+        "sha256": "3c04e33a651db48d8a8c33f5378e9ecb374edf07b9ee90e0f1735b48c847e90f"
+      },
+      "validation": {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-before-rust.json",
+        "sha256": "777c73c7eb41141116f4f02ce31d1efa51fb995957aa11de7df4d7ae1536489a"
+      },
+      "laws": [
+        "declared_pair_category_connection"
+      ],
+      "scope": "Exact admitted K/V metadata and unchanged consumer invocation. This does not establish generated pointer restoration."
+    },
+    {
+      "source": {
+        "path": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+        "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340"
+      },
+      "validation": {
+        "path": "formal/rocq/rewrite_extension/evidence/20261103-r9/checked-sources.json",
+        "sha256": "102bcd39f087d88e2cb02ad4510a9030ce512f5951af28373bc663b19bbdda4a"
+      },
+      "laws": [
+        "complete_metadata_projection_retains_each_exact_slot"
+      ],
+      "scope": "Exact selected slots, source order, repetition and Optional shape. The record pins its checked source and object."
+    }
+  ],
+  "historical_generic_reuse": {
+    "path": "formal/rocq/rho_bridge/evidence/20261206-generated-map-operation-categories-r1/historical-validation.json",
+    "sha256": "aca3bb6b393f9963c89029f1b10a4e047c9a53a7bef87530ed3145c3cc409f42"
+  },
+  "exact_key_reuse": {
+    "source": {
+      "path": "formal/rocq/runtime_grammar/theories/ExactCollectionSemanticKey.v",
+      "sha256": "748429e84627b74778465f2a474029bb244d320a4118e6b6b0759e1f11a0eef3"
+    },
+    "validation_record": {
+      "path": "docs/work-logs/2026-12-01-owned-closed-semantic-keys.md",
+      "sha256": "64dd8c29eb1dead224c49b965c19f749d6ac64c9877c3a604ee05cbef56546db"
+    },
+    "laws": [
+      "map_pair_injective",
+      "encode_collection_injective"
+    ],
+    "record_scope": "The existing work log cites task 11947, progress 25092 and 25115, and commit dd9a1ab22e7ad55be83a13f846ce3228fc7a8f7d. This is provenance, not a new receipt."
+  },
+  "not_generalized": [
+    {
+      "source": {
+        "path": "formal/rocq/rho_bridge/theories/GeneratedMapSourceOwnership.v",
+        "sha256": "0270c0fe40c2701e4c30cb8ca4ad8ebf53533f83e6807bb41bcc0f931b3e40fa"
+      },
+      "limit": "The generated Map specialization uses one category. It remains valid for that case. It is not evidence for distinct generated K/V callbacks."
+    },
+    {
+      "source": {
+        "path": "formal/rocq/rho_bridge/theories/GeneratedMapCategoryComparison.v",
+        "sha256": "eb35a5b40812a8018627e690c3c1555b57110e3f4b041c914c5e0a51c74b9602"
+      },
+      "limit": "The generated Map specialization uses one category. It remains valid for that case. It is not evidence for distinct generated K/V callbacks."
+    },
+    {
+      "source": {
+        "path": "formal/rocq/rho_bridge/theories/GeneratedConstructorComparisonClasses.v",
+        "sha256": "ff7b2d22f67f1aa7ab51bfe4cb1934cd49036110c01d5a067ea3bc7bc94a7bc7"
+      },
+      "limit": "The generated Map specialization uses one category. It remains valid for that case. It is not evidence for distinct generated K/V callbacks."
+    }
+  ],
+  "source_premises": [
+    "The existing source producers supply both admitted category factors. Native explicit HashMap arguments remain exact. Authored Map retains its selected field shape.",
+    "Each original pair occurrence supplies the same key and value borrows or owned values. No new roster or traversal is introduced.",
+    "Substitution retains fixed result indices. Ordered visitors retain their original reverse-push policy. The local model does not impose one execution order.",
+    "Primary pointers originate from K and Secondary pointers originate from V. Rust borrow lifetimes, pointer construction and matching casts require direct source review.",
+    "The original raw core, reply handling, alias tests, counts, cursors and comparison answers stay unchanged.",
+    "Each role-specific inspection uses the existing constructor for that category and its original cost. Checked reservations precede metadata access and task insertion.",
+    "Outcome in the local callback law includes errors unchanged. Existing control and visitation laws supply first-refusal behavior. The new claim does not prove arbitrary callback termination.",
+    "Existing native reconstruction, sorting, duplicate-key and exact-key policies stay unchanged. The model does not assert parity with the owned duplicate-refusal policy."
+  ]
+}

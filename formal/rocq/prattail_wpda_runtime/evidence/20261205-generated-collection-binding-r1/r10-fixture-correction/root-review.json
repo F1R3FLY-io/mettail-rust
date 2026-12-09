@@ -1,0 +1,8 @@
+{
+  "task": 14804,
+  "status": "approved-before-application",
+  "reviewed_at": "2026-12-05T22:42:10.230726+00:00",
+  "note": "Root inspected the parent tagged closure, existing l/s constructors, foreign-owner assertion, and provider::source_of. The replacement canonical lists have identical tags and ordered fields. The foreign Leaf preserves syntax, value and origin except the existing fingerprint bit flip. source_of rejects that fingerprint before any source-kind access. Reuse the checked source-retention refusal law. No production behavior, assertion, or generated domain changes.",
+  "base_sha256": "f49af218f9c0b53bdcbd781221dbd79e057bf3d85df0ee895cc5c8a56a02e3e5",
+  "output_sha256": "4d65f16c1f6c88399e2732abc03eb689df33fb685f55b10b14cea67b27f0aa37"
+}

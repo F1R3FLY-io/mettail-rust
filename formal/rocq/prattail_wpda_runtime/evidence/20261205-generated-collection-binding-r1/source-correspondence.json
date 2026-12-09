@@ -1,0 +1,118 @@
+{
+  "task_id": 14804,
+  "status": "planned-before-rust",
+  "source_pins": [
+    {
+      "path": "grammar-core/src/core.rs",
+      "sha256": "eb57f808e5608805af01b529f0b8e601b7844b0fd26f8e13bef1946824952346"
+    },
+    {
+      "path": "grammar-core/src/runtime_source.rs",
+      "sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2"
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view.rs",
+      "sha256": "1b8949d55b028234e51233967dee120d73d0bd3fa3067d064239da05bdf5d21e"
+    },
+    {
+      "path": "grammar-core/src/dynamic.rs",
+      "sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b"
+    },
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/tests.rs",
+      "sha256": "d6fda38e9a0acef5645655c6a27c86e4ad9d8ba3facf6e3714acac807fc10f39"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "sha256": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_keys.rs",
+      "sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_action.rs",
+      "sha256": "b124c23a623e32c5ab305f98698b0dc126b9a084e71726209c5bd9178018ecde"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "sha256": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/source_publication.rs",
+      "sha256": "1531bc07932942103dce3934f75a82361b5b89411a43e7db8cc390f8b581cd01"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "sha256": "c6b956de697afc161694d7f064d3472ffdd22d2bd7d196499a89088120e0cba5"
+    },
+    {
+      "path": "grammar-core/src/runtime_source/carrier_tests.rs",
+      "sha256": "d6f5a9556170e30a7fe8546651b6268101fafbf51d9f45e63b092e6fbc43f572"
+    }
+  ],
+  "branches": [
+    {
+      "model": "Authority/admitted_row",
+      "source": "prattail/src/wpda_owned/actions/provider.rs::prepare_synthetic/action_signature",
+      "obligation": "Use the exact admitted source occurrence and Core carrier. Check generated Collection role, home, engine coordinates, Literal tag, kind, both declared categories and one ANY_CAT input. Reject contradictory source metadata."
+    },
+    {
+      "model": "collection_argument/drain",
+      "source": "prattail/src/wpda_owned/actions/provider.rs::execute_synthetic and SemanticBuilder collection frame",
+      "obligation": "Accept exactly one CollectionId and call the existing drain once. Preserve the returned error and post-drain state. Do not publish a term on rejection."
+    },
+    {
+      "model": "valid_positions/grouped",
+      "source": "prattail/src/wpda_owned/actions/provider.rs generated Collection branch",
+      "obligation": "Check every flat input against the admitted key/value categories. Reject odd keyed input before grouping. Pair adjacent key/value items using existing Sequence observations. Preserve non-keyed order."
+    },
+    {
+      "model": "finalize/syntax_input/value_input",
+      "source": "grammar-core/src/dynamic.rs::DynamicValue::collection_with_order",
+      "obligation": "Call the unchanged syntax normalizer first, then the value normalizer. Retain their exact payloads and order vectors. Preserve owned duplicate-key refusal."
+    },
+    {
+      "model": "source_of/retain_sources/source_input",
+      "source": "prattail/src/wpda_owned/actions/provider.rs::source_of",
+      "obligation": "Use the existing per-item shared source worker. The concrete local fold retains every ordered item or returns the first error. Use a shared Sequence node for each keyed pair, without copying descendants."
+    },
+    {
+      "model": "complete/PublishComplete",
+      "source": "grammar-core/src/runtime_source.rs::RuntimeSourceHead/RuntimeSourceKind and provider.rs::execute_synthetic",
+      "obligation": "Append a Literal/collection head. Retain home and exact source row, no authored production, and one complete Collection field. Publish only after all earlier operations succeed."
+    },
+    {
+      "model": "published_authority and complete fields",
+      "source": "prattail/src/wpda_owned/semantic_keys.rs and grammar-core/src/dynamic.rs",
+      "obligation": "Use the exact source authority and existing collection key worker. Read both native categories from Core. Append head tags without changing prior bytes. Do not hash by display or pointer."
+    },
+    {
+      "model": "published_authority/published_fields",
+      "source": "rholang-runtime/src/installed_flt/source_publication.rs::selected_layout",
+      "obligation": "Match the exact generated Literal row and complete field width. Keep existing nominal Product factor checks, cumulative accounting and atomic output publication."
+    }
+  ],
+  "opaque_worker_premises": [
+    "drain denotes the existing frame-owned CollectionId operation, including its exact returned state and fault.",
+    "finalize denotes the existing normalizer, including semantic key checks, canonical ordering, duplicate refusal and its exact order vector.",
+    "pair_payload and pair_source denote the existing two-child Sequence assembly with ordered shared children.",
+    "source_of denotes the existing per-item retained-source or ordinary Leaf worker. Its complete leaf/handle meaning is reused, not assumed for an entire output roster.",
+    "The existing action frame remains the outer publication guard. This local model neither replaces that guard nor proves allocation or work accounting."
+  ],
+  "limits": [
+    "The Call list is a proof observation. No runtime trace or journal is authorized.",
+    "The theorem does not prove Rust lifetime, allocator, parser completeness, collection normalization, semantic hashing or Par codec foundations.",
+    "The theorem does not equate macro HashMap replacement with owned duplicate-key refusal.",
+    "PathMap Unset and unsupported key availability remain unchanged. This component adds no PathMap policy.",
+    "14805 owns phase-specific category routing. Both categories are checked here even before that parser connection exists."
+  ]
+}

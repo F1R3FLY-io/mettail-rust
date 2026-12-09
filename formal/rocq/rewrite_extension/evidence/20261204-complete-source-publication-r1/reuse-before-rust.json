@@ -1,0 +1,100 @@
+{
+  "task": 14792,
+  "recorded_at": "2026-12-04T17:39:38.239186+00:00",
+  "status": "prior-proof-reviewed-before-implementation",
+  "proof_reuse": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+      "sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/proof-before-rust.json",
+      "sha256": "48bf11ce357c48eed86fbd9189f818e350b2858839db5a7f00cf3886f5702589"
+    }
+  ],
+  "production_inputs": [
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "base_sha256": "f6643f83e1a0bc93f89dd407fca80c084ff9cae557cb62567cee9ea8354a6a4c",
+      "draft_sha256": "5e022b73e930a59a58ba2fe79bd7292927828ffbb2affa859cefbbe0625b3d33"
+    },
+    {
+      "path": "rholang-runtime/src/language_install.rs",
+      "base_sha256": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a",
+      "draft_sha256": "609cc71be3b83e2fd6edac9b637f0de0290924a36b500bbcec2dd7eccccb7935"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/source_publication.rs",
+      "base_sha256": null,
+      "draft_sha256": "1531bc07932942103dce3934f75a82361b5b89411a43e7db8cc390f8b581cd01"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/source_publication/payload.rs",
+      "base_sha256": null,
+      "draft_sha256": "57eacad4919737e05018140bc063ef9499a3aded094fd8ba53d14a06b2175f92"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "grammar-core/src/runtime_source.rs",
+      "sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2"
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view.rs",
+      "sha256": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88"
+    },
+    {
+      "path": "grammar-core/src/dynamic/comparison.rs",
+      "sha256": "13051c2295fca1309695ad52f532c2758669dab708514e7e49d2c635e20445e5"
+    },
+    {
+      "path": "grammar-core/src/native_comparison.rs",
+      "sha256": "105b9c210d452584f5d0376404a11a007892bae9730d8b72ca538a36ce9e19ec"
+    },
+    {
+      "path": "grammar-core/build/native_comparison_profile.rs",
+      "sha256": "e8a8ef611ff9c2b4cbd603960eb712a0f26da24a415b37753fc6ac513e42a2ec"
+    },
+    {
+      "path": "runtime/build.rs",
+      "sha256": "4856c28fec218088192a55bf4111222c976d8b3ca192e50365a1dc1e9709ded6"
+    },
+    {
+      "path": "runtime/src/checked_cmp.rs",
+      "sha256": "0c408434022ed34dd5ed36de5f54f9c47bb7774aebab3ead95dc65603246fe12"
+    },
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "sha256": "15b43257e170f6764ca79b142ee7bf4a1b7b93c91ab5f45f1a7e7d5e21d68790"
+    },
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "9a706a2e24c34ff5e53a4f8cfe843c764b57947d94cdc9cb2281a3a5172a0285"
+    },
+    {
+      "path": "rholang-codegen/src/dynamic_admission.rs",
+      "sha256": "d74cf95326f16e3b2c93bf026ddfc5192f0473b54f529e66c8801d0c2e1dceb9"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts.rs",
+      "sha256": "d1b1568dc1ce579a17ff038e5bfa7a80c514f7ace043dce3b7925208b4b58371"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "sha256": "3de25b95c63d4e620a778df31e131dd3517bd7006ad541831872eaadde991dfb"
+    }
+  ],
+  "draft_patch_sha256": "a3afca35d5c083de216ef6e23eece730f1455062c560133fb46ea9ba4e64309b",
+  "plan_review": "Existing InstalledSourcePublication FieldAt premises require exact physical categories and nominal obligations. Native map Product factors use their checked separate categories. No new model or proof rerun.",
+  "prerequisites_claimed_done": [
+    14783,
+    14788,
+    14789,
+    14790,
+    14791
+  ]
+}

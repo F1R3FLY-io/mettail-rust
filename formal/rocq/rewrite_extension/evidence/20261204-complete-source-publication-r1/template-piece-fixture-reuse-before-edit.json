@@ -1,0 +1,73 @@
+{
+  "task": 14792,
+  "status": "before-test-only-correction",
+  "cause": "Fixture::fill always adds Text(suffix), including an empty string. RuntimeParser::lex_template refuses that noncanonical piece before source parsing.",
+  "source_pins": {
+    "grammar-core/src/runtime.rs": "16234254c83893cb918ce262dbbf01f919e771f7b700f9a77e8eb9fd69f29bb5",
+    "rholang-runtime/src/language_install/tests/source_publication.rs": "2caba4002258adfc49f3af939ad600bfd0a4cb27ac3014dcf5da44e2d0c7e3d9",
+    "rholang-runtime/src/installed_flt/complete_stored_tests.rs": "334eae1aaf687ed0ce9f967c97e7c5a50be2746e0998f7b1626f39d8d6db27a6",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r5-check-1.json": "fda86ff0cb717ef0f0a90ffe87c8a24bee22cd203992f4d384d631eb9268f9a8",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r5-check-1.log": "227e8c4ccf4b028b98759fe450e5659a0dd274df5d40d4b9f435a0d6a7497f3d"
+  },
+  "prior_model": {
+    "path": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+    "sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e"
+  },
+  "prior_receipt": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/proof-before-rust.json",
+    "sha256": "48bf11ce357c48eed86fbd9189f818e350b2858839db5a7f00cf3886f5702589",
+    "status": "passed",
+    "attempt": 3,
+    "closed_assumptions": 3,
+    "elapsed_seconds": 13.566,
+    "model_compile_exit": 0,
+    "assumptions_exit": 0,
+    "independent_kernel_exit": 0,
+    "verified_environment": {
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p540908-i168206933.scope",
+      "memory.max": "536870912",
+      "memory.swap.max": "0",
+      "scratch_filesystems": [
+        {
+          "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate",
+          "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate",
+          "type": "ext2/ext3"
+        },
+        {
+          "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+          "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+          "type": "ext2/ext3"
+        }
+      ]
+    }
+  },
+  "prior_input_manifest": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/input-manifest.json",
+    "sha256": "66709e69aaad72e649fb5533f169bb170bdff5e21bc115d447a8df666c93ff4c",
+    "unchanged": true
+  },
+  "reused_claims": [
+    "closing_keeps_the_exact_prefix_and_fields",
+    "publication_has_one_complete_original_root",
+    "first_failed_step_prevents_publication"
+  ],
+  "unchanged_premises": "The existing complete-field, one-root and late-refusal claims apply to admitted template input. This correction supplies the original nonempty-text admission premise and does not change any production worker.",
+  "existing_control": "runtime::tests::empty_text_piece_is_not_a_canonical_structural_fragment",
+  "correction": "Omit empty prefix and suffix Text pieces in Fixture::fill. Always retain Hole(0), its declaration, category and fill value. Preserve all property assertions.",
+  "callsites": {
+    "preserves_complete_fields": "One positive empty-suffix call now reaches binder fill parsing and publication.",
+    "preserves_outer_roles": "Three nonempty-suffix calls retain identical three-piece input.",
+    "accounts_all_stages": "The malformed outer and two invalid collection negative calls now reach their intended checks. Rerun this property despite its R5 pass."
+  },
+  "fixture_review": [
+    "complete_value declares Single as a Name binder with an Expr body. The prefix single x plus an Expr hole follows that source shape.",
+    "The successful named value is an Expr constructor with a Name field. No category is relabeled.",
+    "payload_value declares the Open token, guest_body raw mode, Close pop token, Hole and GuestChunk tokens. Its guest fixture has a nonempty generated capture prefix and complete source ranges.",
+    "The Guard declaration retains the original guard parameter and parenthesized condition. The generated relation and variable names use valid identifier syntax.",
+    "Table declares a native Map(Name,Expr) with explicit delimiters and key/value separator. Both Name leaves and Expr leaves are declared. The existing assertions retain both insertion orders and exact factor categories.",
+    "No additional setup defect was established by this bounded source review. No fixture declaration is changed."
+  ],
+  "results": "R5 retains 17 batch passes and four failures. Task 14792 has eleven R5 passes and one failure. No corrected result is claimed.",
+  "new_proof": false,
+  "proof_run": false
+}

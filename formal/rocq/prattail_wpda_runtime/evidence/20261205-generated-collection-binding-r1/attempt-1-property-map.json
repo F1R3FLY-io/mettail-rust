@@ -1,0 +1,57 @@
+{
+  "task_id": 14804,
+  "public_id": "mettail-m1-generated-collection-source-binding",
+  "status": "formal-review-pending-rust-not-started",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/GeneratedCollectionSourceBinding.v",
+  "model_sha256": "86b3081e2c9fc6ea332c752c2c54bc3eadd9d79de0bf363702f80aa3f8c04f71",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/proof-before-rust.json",
+  "proof_receipt_status": "not-run",
+  "claim": {
+    "name": "GeneratedCollectionSourceBinding.generated_collection_binding_is_complete",
+    "meaning": "Every execution has one exact checked stage outcome. Success keeps complete normalized results, ordered source pairs and one Literal field. Refusal contains no partial publication.",
+    "properties": [
+      "generated_collection_source_binding_preserves_admitted_row",
+      "generated_collection_source_binding_refuses_incomplete_action"
+    ]
+  },
+  "properties": [
+    {
+      "name": "generated_collection_source_binding_preserves_admitted_row",
+      "cases": 64,
+      "status": "planned",
+      "oracle": "Actual admitted homogeneous parses plus real provider/SemanticBuilder calls with distinct declared key/value terms. Read the original admitted row and compare exact Literal authority, one complete field, source order, normalizer results/order vectors, closed keys and checked stored layout.",
+      "invariants": [
+        "exact role/signature/home/coordinates",
+        "one ordered drain",
+        "all declared category positions",
+        "complete syntax/value and source fields",
+        "old head bytes unchanged",
+        "original Literal layout and exact nominal pair fields"
+      ]
+    },
+    {
+      "name": "generated_collection_source_binding_refuses_incomplete_action",
+      "cases": 64,
+      "status": "planned",
+      "oracle": "The same original action frame rejects missing/wrong argument, role/signature mismatch, odd pairs, wrong categories and existing duplicate/malformed normalization inputs. No source or term escapes. Distinguish syntax failure from value failure and retain existing typed faults.",
+      "invariants": [
+        "pre-drain refusal",
+        "first failure stops later work",
+        "no partial publication",
+        "unchanged duplicate-key refusal",
+        "source/view failure remains explicit"
+      ]
+    }
+  ],
+  "retained_controls": [
+    "generated_owned_closed_collection_normalization",
+    "legacy_semantic_bytes_stay_exact_with_source_wrappers",
+    "generated_owned_synthesized_role_authority",
+    "generated_owned_synthesized_first_refusal"
+  ],
+  "combined_parent_control": "generated_installed_source_publication_preserves_complete_fields",
+  "combined_parent_limit": "The unchanged Table=Map(Name,Expr) parse requires both 14804 and 14805. Do not claim it from a direct provider fixture.",
+  "source_correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/source-correspondence.json",
+  "reuse": "formal/rocq/prattail_wpda_runtime/evidence/20261205-generated-collection-binding-r1/reuse-before-rust.json",
+  "completion": "Check the local gate before Rust. Implement the five planned production regions. Run mapped properties and applicable controls. Keep final acceptance separate from this proof-support package."
+}

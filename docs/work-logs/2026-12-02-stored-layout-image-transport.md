@@ -71,3 +71,17 @@ R1 could not compile the activated source tests because their diagnostic asserti
 The original draft manifest and failed R1 receipt remain intact. `tested-source-results.json` records the final13 source hashes, all passed receipts, and the failed attempt. Its evidence directory is `formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1`. No proof was rerun.
 
 The model/property mapping is `formal/rocq/rewrite_extension/property-maps/StoredLayoutImageTransport.json`. The manifest is `formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/implementation-source-manifest.json`. Parent14586 and the later live publication work remain open.
+
+## Addendum of 2026-12-09
+
+The activation in `lower_language_base` had two effects that the properties of this leaf did not cover.
+A base error surfaced as a `$.oslf.stored_layouts` diagnostic instead of the `$.oslf` diagnostic.
+Public lowering also refused each language whose original semantic roster is unavailable.
+Such a language has a Map parameter with different key and value categories, or a keyed PathMap parameter.
+Four `mettail-elab` library tests failed for these two reasons.
+
+The repair keeps the producer and changes its use in `lower_language_base`.
+A refused producer leaves the base language unchanged, so the final validation reports a base error first.
+An unavailable roster now means that the language has no source table.
+The direct call `prepare_source_stored_layouts` keeps the refusal and preserves its input.
+Source publication refuses each term of such a language, because the selected source layout is absent.

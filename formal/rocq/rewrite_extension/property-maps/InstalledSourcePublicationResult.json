@@ -1,8 +1,8 @@
 {
   "task": 14785,
   "public_id": "mettail-m1-live-source-par-publication",
-  "status": "prior-proof-passed-rust-pending",
-  "commit_role": "proof-support-only",
+  "status": "implementation-applied-r4-failed-terminal-prerequisite-claimed-done",
+  "commit_role": "source-publication-component",
   "frozen_property_map": {
     "path": "formal/rocq/rewrite_extension/property-maps/InstalledSourcePublication.json",
     "sha256": "50906ea717814599721d5a6842f26b3074c6a9ee1cffd0f9c243f92344bb16a2"
@@ -55,7 +55,7 @@
       "properties": [
         "generated_installed_source_publication_preserves_complete_fields"
       ],
-      "property_status": "planned-rust-pending"
+      "property_status": "implemented-r3-failed-before-publication-at-lexical-admission"
     },
     {
       "law": "publication_has_one_complete_original_root",
@@ -64,7 +64,7 @@
         "generated_installed_source_publication_preserves_complete_fields",
         "generated_installed_function_publication_preserves_outer_roles"
       ],
-      "property_status": "planned-rust-pending"
+      "property_status": "implemented-r3-failed-before-publication-at-lexical-admission"
     },
     {
       "law": "first_failed_step_prevents_publication",
@@ -73,7 +73,7 @@
         "generated_installed_source_publication_rejects_wrong_context",
         "generated_installed_source_publication_accounts_all_stages"
       ],
-      "property_status": "planned-rust-pending"
+      "property_status": "implemented-r3-failed-before-publication-at-lexical-admission"
     }
   ],
   "preserved_attempts": [
@@ -103,10 +103,261 @@
     "No rebuilt prior proof dependency closure is needed for this Stdlib-only local gate."
   ],
   "remaining": [
-    "Concrete branch correspondence for the actual source-event assembly worker",
-    "Rust implementation and four actual installed-publication properties",
-    "Actual live MLam producer connection",
-    "Prerequisite implementation results and complete public Par adoption controls"
+    "Correct the whitespace property to distinguish raw hole extent from the existing canonical structural edge and rerun its scoped checks.",
+    "Connect the original cross-category unary path in the owned engine after the required plan and prior-proof review.",
+    "Correct the function property to assert each original outer representation and the exact retained function child, then rerun all four publication properties.",
+    "Complete the scoped completion commit and claimed_done after required checks pass."
   ],
-  "claim_limit": "This is a prior-proof result. It does not complete task14785 or report passing Rust tests."
+  "claim_limit": "The prior proof remains passed. R4 has sixteen passing task14792 checks and four failing public properties. Task14799 is claimed_done. No publication or M1 completion is claimed.",
+  "implementation_task": 14792,
+  "implementation_public_id": "mettail-m1-complete-source-publication",
+  "implementation": {
+    "sources": [
+      {
+        "path": "rholang-runtime/src/installed_flt.rs",
+        "base_sha256": "f6643f83e1a0bc93f89dd407fca80c084ff9cae557cb62567cee9ea8354a6a4c",
+        "draft_sha256": "5e022b73e930a59a58ba2fe79bd7292927828ffbb2affa859cefbbe0625b3d33"
+      },
+      {
+        "path": "rholang-runtime/src/language_install.rs",
+        "base_sha256": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a",
+        "draft_sha256": "609cc71be3b83e2fd6edac9b637f0de0290924a36b500bbcec2dd7eccccb7935"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/source_publication.rs",
+        "base_sha256": null,
+        "draft_sha256": "1531bc07932942103dce3934f75a82361b5b89411a43e7db8cc390f8b581cd01"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/source_publication/payload.rs",
+        "base_sha256": null,
+        "draft_sha256": "57eacad4919737e05018140bc063ef9499a3aded094fd8ba53d14a06b2175f92"
+      }
+    ],
+    "reuse_record": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/reuse-before-rust.json",
+    "proof_before_rust": true,
+    "new_proof_run": false,
+    "property_cases": 64,
+    "property_status": "four-publication-properties-failed-r4",
+    "prior_components_claimed_done": [
+      14783,
+      14788,
+      14789,
+      14790,
+      14791
+    ],
+    "property_module": "language_install::tests::source_publication",
+    "law_mapping": {
+      "closing_keeps_the_exact_prefix_and_fields": [
+        "generated_installed_source_publication_preserves_complete_fields"
+      ],
+      "publication_has_one_complete_original_root": [
+        "generated_installed_source_publication_preserves_complete_fields",
+        "generated_installed_function_publication_preserves_outer_roles"
+      ],
+      "first_failed_step_prevents_publication": [
+        "generated_installed_source_publication_rejects_wrong_context",
+        "generated_installed_source_publication_accounts_all_stages"
+      ]
+    },
+    "test_patches": [
+      {
+        "path": "tests.patch",
+        "sha256": "fc9d51f187e09b690c2bebd993e25693eb329d3aa0c5051dca45479cff33575a"
+      },
+      {
+        "path": "visibility.patch",
+        "sha256": "313ead1f95ec30d45d6c9ecda4cae1c965eb26306cddd0937b12365fa9f7d83d"
+      }
+    ],
+    "applied_sources": [
+      {
+        "path": "rholang-runtime/src/installed_flt.rs",
+        "sha256": "cb351648761ceb852732edc36d8b2308bc137d4a2b059215c1ca9c6b0ba5e67e"
+      },
+      {
+        "path": "rholang-runtime/src/language_install.rs",
+        "sha256": "a03abae8ee41264fff3f87a82db96cc90ad0947e93bf4b6c9ce1a8f30d81ae0c"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/source_publication.rs",
+        "sha256": "1531bc07932942103dce3934f75a82361b5b89411a43e7db8cc390f8b581cd01"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/source_publication/payload.rs",
+        "sha256": "57eacad4919737e05018140bc063ef9499a3aded094fd8ba53d14a06b2175f92"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+        "sha256": "334eae1aaf687ed0ce9f967c97e7c5a50be2746e0998f7b1626f39d8d6db27a6"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/stored_field_tests.rs",
+        "sha256": "4f5e2770f9c59b542d4c16880dcf83eb61f81de96765bc2598c69c5d6e04daff"
+      },
+      {
+        "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+        "sha256": "8295c0a371927516796140460cf0b7e2ff28d20459f1466c60d287d41c242075"
+      },
+      {
+        "path": "rholang-codegen/src/dynamic_reflection.rs",
+        "sha256": "eb53ac0ac27d414e88997fe7a2c3b97f04a113e825f0ab30e430847091949ae1"
+      },
+      {
+        "path": "rholang-codegen/src/lib.rs",
+        "sha256": "79a331d0d922d80b8392d239b2860f17f3f668b8f68603a14f2d17a15cbb52fd"
+      },
+      {
+        "path": "grammar-core/src/runtime_source/view.rs",
+        "sha256": "1b8949d55b028234e51233967dee120d73d0bd3fa3067d064239da05bdf5d21e"
+      },
+      {
+        "path": "rholang-codegen/src/dynamic_reflection/tests/source_tests.rs",
+        "sha256": "158e12df2a91859236390492d15929994a188b6b3cbd4f2132b6049ee404882b"
+      }
+    ],
+    "checks": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/checks-r4.json",
+    "source_paths": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/source-paths-r4.json",
+    "runner": "formal/rocq/rewrite_extension/evidence/20261204-nominal-free-transport-r1/check.py",
+    "compiler_correction": {
+      "prior_attempt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r1-summary.json",
+      "result": "Three compile errors. No tests ran. The dependent command stopped.",
+      "changes": [
+        "Borrow the installed language at the existing adapter constructor.",
+        "Reuse the existing test-only round_trip helper.",
+        "Reflect the proven transition bundle before consuming its parts."
+      ],
+      "plan_review": "pgmcp progress 32024 and plan-agent confirmation",
+      "proof_correspondence": "Unchanged. No new proof or production visibility change."
+    },
+    "structural_profile_repair": {
+      "gate": 32032,
+      "reuse_record": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/structural-reuse-before-rust.json",
+      "property_cases": 64,
+      "properties": [
+        "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+        "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output"
+      ],
+      "law_mapping": [
+        {
+          "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+          "laws": [
+            "restored_field_uses_the_original_coordinate",
+            "restoring_raw_fields_equals_the_original_plan",
+            "raw_children_keep_the_requested_projection",
+            "raw_and_selected_schedules_compose_without_equal_width"
+          ],
+          "property": "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+          "oracle": "ReductionPlan::apply concrete outputs and original unbudgeted reflection. Exact hole ID/category vector. Nested raw actions, repeated/reordered inputs, captures/constants and nested Optional presence."
+        },
+        {
+          "model": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+          "laws": [
+            "guarded_view_step_erases_admission",
+            "view_refusal_stops_before_later_effects",
+            "refused_initial_reservation_has_no_push",
+            "refused_view_is_terminal",
+            "complete_guarded_stream_erases_admission"
+          ],
+          "property": "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output",
+          "oracle": "Measured cumulative work/bytes with exact and one-under limits, first-poll and observed late cancellation, and complete Result refusal."
+        },
+        {
+          "model": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+          "laws": [
+            "closing_keeps_the_exact_prefix_and_fields",
+            "publication_has_one_complete_original_root",
+            "first_failed_step_prevents_publication"
+          ],
+          "properties": [
+            "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+            "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output"
+          ],
+          "oracle": "Original concrete root and exact structural holes. Late invalid raw input path, root/nested selected projection, synthetic head and native identity refusal."
+        }
+      ],
+      "status": "scoped-properties-and-original-hole-control-passed-r3"
+    },
+    "prior_rust_results": [
+      "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r1-summary.json",
+      "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r2-summary.json",
+      "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r3-summary.json"
+    ],
+    "latest_rust_result": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-summary.json",
+      "sha256": "2ccc80d542de0b41a7d9860571a443df2ce6cc0479261cbaf980dc9149e5b5ca",
+      "passed": 31,
+      "failed": 5,
+      "component_14792_passed": 16,
+      "component_14792_failed": 4,
+      "seconds": 916.648,
+      "source_unchanged": true
+    },
+    "prerequisites": [
+      {
+        "task": 14798,
+        "public_id": "mettail-m1-image-default-whitespace",
+        "purpose": "Restore original non-raw default whitespace behavior.",
+        "status": "in_progress"
+      },
+      {
+        "task": 14799,
+        "public_id": "mettail-m1-ddl-terminal-observations",
+        "purpose": "Connect original complete token observations for existing DDL forms.",
+        "status": "claimed_done",
+        "completion_commit": "968acea84f0fde9d2e08985a9a9c73f5a0028998"
+      }
+    ],
+    "regex_oracle_correction": {
+      "status": "both-affected-regex-controls-passed-r4",
+      "reuse_record": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/regex-forwarding-reuse-before-draft.json",
+      "patch_sha256": "4c162296f8a5773c38ee171a1cf8190a63435f9fcd0e0be485ba692bd7f5f5bd",
+      "source_sha256": "a03abae8ee41264fff3f87a82db96cc90ad0947e93bf4b6c9ce1a8f30d81ae0c",
+      "checks": "Exact forwarded child bytes, complete stored row, authored constructor, nominal field association and native payload. Ordinary outputs and budget/receipt checks remain."
+    }
+  },
+  "source_correspondence": {
+    "closing_keeps_the_exact_prefix_and_fields": "source_publication.rs checks each selected child obligation, consumes the exact value suffix at End, and calls ReflectedPositionalContext::assemble.",
+    "publication_has_one_complete_original_root": "publish_source requires an exhausted view, no pending frame, one value, a complete hole roster, and successful copied exact-sort admission.",
+    "first_failed_step_prevents_publication": "Every source, budget, payload, field, fill, assembly, and copied-admission error returns before construct_template_with_budget returns a Par.",
+    "FieldAt": "Retain checked physical category expectations separately from exact nominal sorts. Resolve native map Product factors from admitted key/value metadata. Check ordinary or stored fill admission at the existing Hole event.",
+    "assembly_observation": "The existing positional assembler retains its selected head, owner, hereditary marker, and complete ordered child vector."
+  },
+  "takeover_amendment_20261209": {
+    "campaign": "F1R3Lang M1 takeover, gate G1 (pgmcp epic 5996, milestone 7397)",
+    "positional_row_publication": {
+      "change": "A published source row has the ordinary constructor label when the row is exactly positional. Each other row keeps the stored head.",
+      "exactly_positional": [
+        "The row origin is an authored constructor that has a grammar pair.",
+        "The result sort of the row is the codomain of that constructor.",
+        "The constructor has no argument plan, or its plan has one whole-argument mapping.",
+        "The row has one field for each constructor argument.",
+        "Each field is required and has the kind Term, Collection or Text.",
+        "The nominal sort and the argument ordinal of each field equal those of the corresponding constructor argument."
+      ],
+      "stored_head_kept": "Rows with an optional, scope, guest-body or predicate field, rows with another argument mapping, and each generated role.",
+      "fill_admission": "The category check of a template fill also accepts an ordinary head whose constructor has the grammar category of the hole.",
+      "source": "rholang-runtime/src/installed_flt/source_publication.rs (method ordinary_label and the Term arm of the publisher)",
+      "reason": "Kernel outputs, predicate role selection and legacy admission use ordinary constructor labels. On the takeover tree a stored head on a positional row made fifteen library tests fail: where predicates and their carrier roster (4), selected projections (9), a literal fill (1) and a display projection (1).",
+      "proof": "No model changed. The change selects the label of a published row. It adds no representation equivalence to a comparison and no weaker production admission."
+    },
+    "supersedes": {
+      "implementation.regex_oracle_correction.checks": "The forwarded PLiteral child is an exactly positional row, so its head is the ordinary label PLiteral. The control keeps the exact forwarded child bytes and the native Text payload. It checks the positional facts of each authored PLiteral row in the stored layout table in place of the stored head.",
+      "remaining[2]": "The function property states its expected heads itself: the ordinary label for an exactly positional row (holder, D) and the stored head for lam and mlam. Source construction of D and the rule output agree. The four publication properties pass."
+    },
+    "results": {
+      "run": "library census g1y of 2026-12-09, 7155 tests, retained build configuration",
+      "publication_properties_passed": [
+        "language_install::tests::source_publication::generated_installed_function_publication_preserves_outer_roles",
+        "language_install::tests::source_publication::generated_installed_source_publication_accounts_all_stages",
+        "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+        "language_install::tests::source_publication::generated_installed_source_publication_rejects_wrong_context"
+      ],
+      "repaired_library_tests": 15
+    },
+    "open": [
+      "Display of a term that keeps a stored head (an optional or scope row) has no stored-node branch in render_admitted_sexpr. No test covers it.",
+      "A receive pattern with text on a theory-bearing language stays refused in prepare_pattern."
+    ]
+  }
 }

@@ -1,0 +1,77 @@
+{
+  "task": 14805,
+  "status": "draft-review-tests-pending",
+  "prior_source_correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/source-correspondence.json",
+  "prior_source_correspondence_sha256": "455734e8d01a102ba724dd260b9ecea799447a347761616b15166a8b614f4959",
+  "proof_receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-declared-map-category-r1/proof-before-rust.json",
+    "sha256": "777c73c7eb41141116f4f02ce31d1efa51fb995957aa11de7df4d7ae1536489a",
+    "attempt": 2,
+    "closed_claims": 1,
+    "record_components": 10,
+    "elapsed_seconds": 0.561
+  },
+  "connections": [
+    {
+      "source": "ast/src/language/parse.rs::parse_types",
+      "observation": "The original HashMap wrapper keeps bare shorthand defaults. For explicit generic arguments, it copies the same argument AST onto HashMapLit without substituting K or V. This supplies the checked exact_source_adapters premise."
+    },
+    {
+      "source": "macros/src/lib.rs::expand_language",
+      "observation": "The existing refusal boundary calls validate_declared_map_factors before generators. It requires the original first-factor observation and value helper to succeed. Metadata parsing remains permissive. No V is inferred from K, and no new type resolver is added."
+    },
+    {
+      "source": "macros/src/gen/runtime/wpda_codegen/synthetic.rs::SynthesisAdapter::collection",
+      "observation": "The existing extract_map_value_ident worker reads V from the exact native Map type. The original first-factor observation supplies K. Other collection recipes retain no separate value category."
+    },
+    {
+      "source": "prattail/src/wpda_rule_analysis/authored_synthesis.rs::OwnedSynthesisAdapter::collection",
+      "observation": "The exact bound Core category supplies Map K/V. Existing CollectionLookup admission precedes the lookup. Existing copy admission precedes V allocation. Missing bindings, carrier mismatch and absent V refuse."
+    },
+    {
+      "source": "prattail/src/wpda_rule_analysis/authored_normalization.rs::materialize_synthetic",
+      "observation": "Existing append and name events create the original AuthoredType::Map with both exact Base children. No replacement normalizer is introduced."
+    },
+    {
+      "source": "prattail/src/wpda_rule_analysis/collection_projection.rs::try_project_collection_rule_in",
+      "observation": "The original reader projects each exact Map occurrence into SimpleMap. Both Base factors are required. The original admission callback still precedes reader access and allocation."
+    },
+    {
+      "source": "prattail/src/wpda_rule_analysis/collection.rs::classify_collection_retaining",
+      "observation": "The same singleton and syntax gates retain K/V. The original pair callback runs once. An authored Map with no result declaration uses the existing kv_sep_for default. Other field types do not inherit the enclosing native value category."
+    },
+    {
+      "source": "prattail/src/wpda_rule_analysis/collection/assembly.rs::try_build_collection_specs",
+      "observation": "The existing checked first lookup resolves both required Map factors. The descriptor borrows the added value index. Nonkeyed and PathMap absence behavior remains unchanged."
+    },
+    {
+      "source": "prattail/src/wpda_transitions/collection_loop.rs::collection_loop_step",
+      "observation": "Only phase 2 selects the retained V index. Original marker phases retain K. The existing category-entry frame supplies V to prefix and lexical workers."
+    },
+    {
+      "source": "prattail/src/wpda_walker.rs::classify_collection_flat",
+      "observation": "The existing arity and Unset gates run first. Even pair positions use K. Odd pair positions use V. No items are removed."
+    },
+    {
+      "source": "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs::emit_collection_action_entry",
+      "observation": "The original Map drain uses HashMapLit<K,V>, key downcast K and value downcast V. Original insertion order and replacement remain unchanged. PathMap stays unchanged."
+    },
+    {
+      "source": "prattail/src/wpda_owned/semantic_roster.rs::derive_roster_in",
+      "observation": "The normalized Map field layout observes V. The generated Collection check obtains V from the exact admitted carrier and also checks its original K. This does not change the canonical stored Literal field convention."
+    },
+    {
+      "source": "mettail-elab/src/schema/stored_layouts.rs::generated_row",
+      "observation": "The unchanged canonical generated Literal producer explicitly sets its field category from carrier.key K. It retains the complete nominal Map sort. grammar-core::stored_layout::validate_generated therefore keeps its existing K check."
+    }
+  ],
+  "limits": [
+    "Category lookup remains an existing checked callback. The local theorem does not prove a new name resolver or integer encoder.",
+    "Original syntax/collection classification remains its checked worker. Transported Map value data requires a source correspondence at the exact generated occurrence.",
+    "The model preserves ordered role observations. Existing phase/parity logic must supply those roles; the local theorem does not establish arbitrary parser reachability.",
+    "Non-keyed and PathMap Unset/key-availability policy remain unchanged. Heterogeneous PathMap support is not introduced.",
+    "Original macro Map replacement and owned duplicate refusal remain distinct.",
+    "No parser, normalizer, hash, budget, scope, or publication-fold proof is added."
+  ],
+  "component_A": "Task 14804 separately owns source binding, provider publication, semantic keys and public construction. The unchanged task 14792 Map case requires both components."
+}
