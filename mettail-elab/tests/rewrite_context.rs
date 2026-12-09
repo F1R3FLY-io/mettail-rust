@@ -95,6 +95,7 @@ fn presentation(sorts: &[RhoValue]) -> Presentation {
             premises: Vec::new(),
             lhs: Ast::Var("x".into(), span),
             rhs: Ast::Var("y".into(), span),
+            graph: None,
             span,
         },
     });

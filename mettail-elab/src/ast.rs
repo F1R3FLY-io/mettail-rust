@@ -193,6 +193,14 @@ pub enum Builder {
     Terms(Vec<TermDecl>),
     Equations(Vec<Equation>),
     Rewrites(Vec<RewriteEntry>),
+    /// One named rewrite graph, `Rewrites name(endpoint) { ... }`. The header
+    /// declares the graph even when the block has no rule, and every entry
+    /// becomes a member of the graph in source order.
+    NamedRewrites {
+        name: Ident,
+        endpoint: Ident,
+        entries: Vec<RewriteEntry>,
+    },
     Options(Vec<OptionSection>),
     /// A canonical `language/2` partial value. It is decoded through the same
     /// closed schema as a directly published value, then applied in field
@@ -208,7 +216,7 @@ impl Builder {
             Builder::Replacements(_) => "Replacements",
             Builder::Terms(_) => "Terms",
             Builder::Equations(_) => "Equations",
-            Builder::Rewrites(_) => "Rewrites",
+            Builder::Rewrites(_) | Builder::NamedRewrites { .. } => "Rewrites",
             Builder::Options(_) => "Options",
             Builder::Data(_) => "Data",
         }
@@ -418,6 +426,10 @@ pub struct RewriteDecl {
     pub premises: Vec<RewritePremise>,
     pub lhs: Ast,
     pub rhs: Ast,
+    /// The named rewrite graph that owns this rule. A frontend leaves it
+    /// `None`; the elaborator sets it from the enclosing
+    /// [`Builder::NamedRewrites`] block.
+    pub graph: Option<Ident>,
     pub span: Span,
 }
 

@@ -997,7 +997,15 @@ impl Parser {
         self.expect(Tok::Squiggle)?;
         let rhs = self.ast()?;
         self.expect(Tok::Semi)?;
-        Ok(RewriteDecl { name, context, premises, lhs, rhs, span })
+        Ok(RewriteDecl {
+            name,
+            context,
+            premises,
+            lhs,
+            rhs,
+            graph: None,
+            span,
+        })
     }
 
     fn rewrite_context_type(&mut self) -> PResult<RhoValue> {

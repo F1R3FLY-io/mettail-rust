@@ -57,6 +57,16 @@ pub struct RwEntry {
     pub rw: RewriteDecl,
 }
 
+/// Header of one named rewrite graph, `Rewrites name(endpoint) { ... }`. Its
+/// members are the rewrites whose `graph` is `name`.
+#[derive(Clone, Debug)]
+pub struct RewriteGraphEntry {
+    pub id: ElemId,
+    pub name: Ident,
+    pub endpoint: Ident,
+    pub span: Span,
+}
+
 #[derive(Clone, Debug)]
 pub struct ProjectionEntry {
     pub id: ElemId,
@@ -77,6 +87,8 @@ pub struct Presentation {
     pub terms: Vec<TermEntry>,
     pub equations: Vec<EqEntry>,
     pub rewrites: Vec<RwEntry>,
+    /// Named rewrite graph headers, in declaration order.
+    pub rewrite_graphs: Vec<RewriteGraphEntry>,
     pub projections: Vec<ProjectionEntry>,
     pub(crate) export_origins: Vec<ElemId>,
     pub(crate) canonical_fragments: Vec<CanonicalFragment>,
@@ -102,6 +114,7 @@ impl Presentation {
             && self.terms.is_empty()
             && self.equations.is_empty()
             && self.rewrites.is_empty()
+            && self.rewrite_graphs.is_empty()
             && self.projections.is_empty()
             && self.canonical_fragments.is_empty()
             && self.data_derived.is_empty()
@@ -236,6 +249,38 @@ impl Presentation {
                 out.rewrites.push(r.clone());
             }
         }
+        for graph in &other.rewrite_graphs {
+            match out
+                .rewrite_graphs
+                .iter()
+                .find(|existing| existing.name == graph.name)
+            {
+                Some(existing) if existing.id != graph.id => {
+                    return Err(Diag::new(
+                        DiagKind::JoinCollision,
+                        format!(
+                            "cannot join: rewrite graph `{}` was introduced independently on \
+                             both sides (elements {:?} and {:?})",
+                            graph.name, existing.id, graph.id
+                        ),
+                        span,
+                    ))
+                },
+                Some(existing) if existing.endpoint != graph.endpoint => {
+                    return Err(Diag::new(
+                        DiagKind::JoinCollision,
+                        format!(
+                            "cannot join: shared rewrite graph `{}` has endpoint `{}` on one \
+                             side and `{}` on the other",
+                            graph.name, existing.endpoint, graph.endpoint
+                        ),
+                        span,
+                    ))
+                },
+                Some(_) => {},
+                None => out.rewrite_graphs.push(graph.clone()),
+            }
+        }
         for projection in &other.projections {
             if let Some(existing) = out
                 .projections
@@ -355,6 +400,7 @@ impl Presentation {
         let om: Vec<ElemId> = other.terms.iter().map(|e| e.id).collect();
         let oe: Vec<ElemId> = other.equations.iter().map(|e| e.id).collect();
         let orw: Vec<ElemId> = other.rewrites.iter().map(|e| e.id).collect();
+        let og: Vec<ElemId> = other.rewrite_graphs.iter().map(|e| e.id).collect();
         let op: Vec<ElemId> = other.projections.iter().map(|e| e.id).collect();
         let fragments: Vec<ElemId> = other
             .canonical_fragments
@@ -384,6 +430,12 @@ impl Presentation {
                 .rewrites
                 .iter()
                 .filter(|e| keep(e.id, &orw))
+                .cloned()
+                .collect(),
+            rewrite_graphs: self
+                .rewrite_graphs
+                .iter()
+                .filter(|e| keep(e.id, &og))
                 .cloned()
                 .collect(),
             projections: self
@@ -453,6 +505,7 @@ impl Presentation {
         let om: Vec<ElemId> = other.terms.iter().map(|e| e.id).collect();
         let oe: Vec<ElemId> = other.equations.iter().map(|e| e.id).collect();
         let orw: Vec<ElemId> = other.rewrites.iter().map(|e| e.id).collect();
+        let og: Vec<ElemId> = other.rewrite_graphs.iter().map(|e| e.id).collect();
         let op: Vec<ElemId> = other.projections.iter().map(|e| e.id).collect();
         let fragments: Vec<ElemId> = other
             .canonical_fragments
@@ -482,6 +535,12 @@ impl Presentation {
                 .rewrites
                 .iter()
                 .filter(|e| !orw.contains(&e.id))
+                .cloned()
+                .collect(),
+            rewrite_graphs: self
+                .rewrite_graphs
+                .iter()
+                .filter(|e| !og.contains(&e.id))
                 .cloned()
                 .collect(),
             projections: self
@@ -603,6 +662,19 @@ impl Presentation {
             s.push_str(&format!("    {line}\n"));
         }
         s.push_str("  }\n");
+        // One line per named graph, after the rule list, so a presentation
+        // without a named graph renders exactly as before.
+        for graph in &self.rewrite_graphs {
+            s.push_str(&format!("  Rewrites {}({}) {{", graph.name, graph.endpoint));
+            for member in self
+                .rewrites
+                .iter()
+                .filter(|entry| entry.rw.graph.as_deref() == Some(graph.name.as_str()))
+            {
+                s.push_str(&format!(" {};", member.rw.name));
+            }
+            s.push_str(" }\n");
+        }
         s
     }
 }

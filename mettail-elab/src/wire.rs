@@ -403,6 +403,23 @@ fn decode_builder(value: RhoValue, path: &str) -> Result<Builder, DdlValueError>
             .map(Builder::Equations),
         Some("rewrites") => decode_builder_sequence(value, "rewrites", path, decode_rewrite_entry)
             .map(Builder::Rewrites),
+        Some("rewrites-named") => {
+            let mut fields =
+                expect_node(value, "rewrites-named", Some(3), path.into())?.into_iter();
+            let name =
+                expect_string(fields.next().expect("arity checked"), format!("{path}.name"))?;
+            let endpoint =
+                expect_string(fields.next().expect("arity checked"), format!("{path}.endpoint"))?;
+            let entries =
+                expect_sequence(fields.next().expect("arity checked"), &format!("{path}.entries"))?
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, value)| {
+                        decode_rewrite_entry(value, &format!("{path}.entries[{index}]"))
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+            Ok(Builder::NamedRewrites { name, endpoint, entries })
+        },
         Some("options") => decode_options_builder(value, path).map(Builder::Options),
         Some("data") => {
             let mut fields = expect_node(value, "data", Some(1), path.into())?;
@@ -890,6 +907,7 @@ fn decode_rewrite(value: RhoValue, path: &str) -> Result<RewriteDecl, DdlValueEr
         premises,
         lhs,
         rhs,
+        graph: None,
         span: SYNTHETIC_SPAN,
     })
 }
@@ -2164,5 +2182,362 @@ mod tests {
         ));
         let error = decode_ddl_value(excessive).expect_err("overdeep Data(v) is rejected");
         assert!(error.message.contains("canonical value nesting exceeds"));
+    }
+
+    /// Batch 1b of the rewrite syntax design. The value below is the
+    /// `mettail-ddl-ast/2` form that `rholang-runtime/src/ddl_ast.rs` emits for
+    /// the surface in the first comment: one `rewrites-named` node for the
+    /// block header (its shape is pinned by
+    /// `ddl_ast::context_tests::extension_graph_wire_keeps_header_order_and_duplicates`),
+    /// `build` nodes for the chain, and `rewrite-typed`, `rewrite-binding`,
+    /// `ast-sexp` and `ast-var` nodes for the rules. It elaborates to one
+    /// `language/3` value with one graph; each member carries `graph` and owns
+    /// one derivation registration. The same `First` rule in an unnamed block
+    /// keeps today's `language/2` value with no graph and no registration.
+    #[test]
+    fn named_rewrite_block_wire_elaborates_to_one_language_3_graph_and_its_registrations() {
+        // Theory T() {
+        //   Types { Proc; }
+        //   Terms {
+        //     Zero . |- "0" : Proc;
+        //     Mark . p:Proc |- "mark" "(" p ")" : Proc;
+        //     App . p:Proc, q:Proc |- "app" "(" p "," q ")" : Proc;
+        //   }
+        //   Rewrites R(Proc) {
+        //     First(p:Proc): (Mark p) ~> p;
+        //     Fst(r:R, q:Proc): (App (s r) q) ~> (App (t r) q);
+        //     Snd(p:Proc, r:R): (App p (s r)) ~> (App p (t r));
+        //   }
+        //   Rewrites { Peel(p:Proc): (Mark (Mark p)) ~> (Mark p); }
+        // }
+        fn text(value: &str) -> RhoValue {
+            RhoValue::String(value.into())
+        }
+        fn list(values: Vec<RhoValue>) -> RhoValue {
+            RhoValue::List(values)
+        }
+        fn map(entries: Vec<(&str, RhoValue)>) -> RhoValue {
+            RhoValue::Map(
+                entries
+                    .into_iter()
+                    .map(|(key, value)| (key.into(), value))
+                    .collect(),
+            )
+        }
+        fn sequence(values: Vec<RhoValue>) -> RhoValue {
+            node("sequence", values)
+        }
+        fn category_binding(tag: &str, name: &str, category: &str) -> RhoValue {
+            node(tag, vec![text(name), node("sort-category", vec![text(category)])])
+        }
+        fn term_rule(label: &str, parameters: &[&str], syntax: Vec<RhoValue>) -> RhoValue {
+            let bindings = parameters
+                .iter()
+                .map(|name| category_binding("binding", name, "Proc"))
+                .collect();
+            node("term", vec![text(label), sequence(bindings), sequence(syntax), text("Proc")])
+        }
+        fn terminal(spelling: &str) -> RhoValue {
+            node("syntax-terminal", vec![text(spelling)])
+        }
+        fn argument(name: &str) -> RhoValue {
+            node("syntax-argument", vec![text(name)])
+        }
+        fn variable(name: &str) -> RhoValue {
+            node("ast-var", vec![text(name)])
+        }
+        fn application(label: &str, arguments: Vec<RhoValue>) -> RhoValue {
+            node("ast-sexp", vec![text(label), sequence(arguments)])
+        }
+        fn typed_rule(
+            name: &str,
+            context: &[(&str, &str)],
+            left: RhoValue,
+            right: RhoValue,
+        ) -> RhoValue {
+            let bindings = context
+                .iter()
+                .map(|(binding, sort)| category_binding("rewrite-binding", binding, sort))
+                .collect();
+            node(
+                "rewrite-typed",
+                vec![text(name), sequence(bindings), sequence(Vec::new()), left, right],
+            )
+        }
+        fn elaborate(body: RhoValue) -> crate::ElaboratedLanguage {
+            let ParsedDdl::Theory(theory) =
+                decode_ddl_value(theory_envelope(body)).expect("the emitted DDL wire decodes")
+            else {
+                panic!("a theory envelope decodes to a theory")
+            };
+            crate::elaborate_theory_ast(theory).expect("the decoded theory elaborates")
+        }
+        fn literal(spelling: &str) -> RhoValue {
+            list(vec![text("lit"), text(spelling)])
+        }
+        fn parameter(name: &str) -> RhoValue {
+            list(vec![text("param"), text(name), text("Proc")])
+        }
+        fn typed(name: &str, sort: &str) -> RhoValue {
+            list(vec![text("typed"), text(name), text(sort)])
+        }
+        fn sexp(label: &str, arguments: Vec<RhoValue>) -> RhoValue {
+            let mut values = Vec::with_capacity(arguments.len() + 1);
+            values.push(text(label));
+            values.extend(arguments);
+            list(values)
+        }
+        fn canonical_term(label: &str, parameters: &[&str], syntax: Vec<RhoValue>) -> RhoValue {
+            map(vec![
+                ("label", text(label)),
+                ("category", text("Proc")),
+                ("context", list(parameters.iter().map(|name| parameter(name)).collect())),
+                ("syntax", list(syntax)),
+            ])
+        }
+        fn canonical_rule(
+            name: &str,
+            graph: Option<&str>,
+            context: Vec<RhoValue>,
+            left: RhoValue,
+            right: RhoValue,
+        ) -> RhoValue {
+            let mut fields = Vec::with_capacity(5);
+            fields.extend([
+                ("name", text(name)),
+                ("context", list(context)),
+                ("left", left),
+                ("right", right),
+            ]);
+            if let Some(graph) = graph {
+                fields.push(("graph", text(graph)));
+            }
+            map(fields)
+        }
+
+        let types = node(
+            "build",
+            vec![
+                node("empty", vec![]),
+                node("types", vec![sequence(vec![node("category", vec![text("Proc")])])]),
+            ],
+        );
+        let terms = node(
+            "build",
+            vec![
+                types,
+                node(
+                    "terms",
+                    vec![sequence(vec![
+                        term_rule("Zero", &[], vec![terminal("0")]),
+                        term_rule(
+                            "Mark",
+                            &["p"],
+                            vec![terminal("mark"), terminal("("), argument("p"), terminal(")")],
+                        ),
+                        term_rule(
+                            "App",
+                            &["p", "q"],
+                            vec![
+                                terminal("app"),
+                                terminal("("),
+                                argument("p"),
+                                terminal(","),
+                                argument("q"),
+                                terminal(")"),
+                            ],
+                        ),
+                    ])],
+                ),
+            ],
+        );
+        let first = typed_rule(
+            "First",
+            &[("p", "Proc")],
+            application("Mark", vec![variable("p")]),
+            variable("p"),
+        );
+        let source_projection = || application("s", vec![variable("r")]);
+        let target_projection = || application("t", vec![variable("r")]);
+        let members = vec![
+            first.clone(),
+            typed_rule(
+                "Fst",
+                &[("r", "R"), ("q", "Proc")],
+                application("App", vec![source_projection(), variable("q")]),
+                application("App", vec![target_projection(), variable("q")]),
+            ),
+            typed_rule(
+                "Snd",
+                &[("p", "Proc"), ("r", "R")],
+                application("App", vec![variable("p"), source_projection()]),
+                application("App", vec![variable("p"), target_projection()]),
+            ),
+        ];
+        let peel = typed_rule(
+            "Peel",
+            &[("p", "Proc")],
+            application("Mark", vec![application("Mark", vec![variable("p")])]),
+            application("Mark", vec![variable("p")]),
+        );
+        let named = node(
+            "build",
+            vec![
+                node(
+                    "build",
+                    vec![
+                        terms.clone(),
+                        node("rewrites-named", vec![text("R"), text("Proc"), sequence(members)]),
+                    ],
+                ),
+                node("rewrites", vec![sequence(vec![peel])]),
+            ],
+        );
+        let language = elaborate(named);
+
+        let canonical_terms = list(vec![
+            canonical_term("Zero", &[], vec![literal("0")]),
+            canonical_term(
+                "Mark",
+                &["p"],
+                vec![literal("mark"), literal("("), text("p"), literal(")")],
+            ),
+            canonical_term(
+                "App",
+                &["p", "q"],
+                vec![
+                    literal("app"),
+                    literal("("),
+                    text("p"),
+                    literal(","),
+                    text("q"),
+                    literal(")"),
+                ],
+            ),
+        ]);
+        let canonical_first = |graph: Option<&str>| {
+            canonical_rule(
+                "First",
+                graph,
+                vec![typed("p", "Proc")],
+                sexp("Mark", vec![text("p")]),
+                text("p"),
+            )
+        };
+        let canonical_source = || sexp("s", vec![text("r")]);
+        let canonical_target = || sexp("t", vec![text("r")]);
+        let expected = map(vec![
+            ("mettail", text("language/3")),
+            ("name", text("T")),
+            ("types", list(vec![text("Proc")])),
+            ("terms", canonical_terms.clone()),
+            (
+                "rewrite_graphs",
+                list(vec![map(vec![("name", text("R")), ("endpoint", text("Proc"))])]),
+            ),
+            (
+                "rewrites",
+                list(vec![
+                    canonical_first(Some("R")),
+                    canonical_rule(
+                        "Fst",
+                        Some("R"),
+                        vec![typed("r", "R"), typed("q", "Proc")],
+                        sexp("App", vec![canonical_source(), text("q")]),
+                        sexp("App", vec![canonical_target(), text("q")]),
+                    ),
+                    canonical_rule(
+                        "Snd",
+                        Some("R"),
+                        vec![typed("p", "Proc"), typed("r", "R")],
+                        sexp("App", vec![text("p"), canonical_source()]),
+                        sexp("App", vec![text("p"), canonical_target()]),
+                    ),
+                    canonical_rule(
+                        "Peel",
+                        None,
+                        vec![typed("p", "Proc")],
+                        sexp("Mark", vec![sexp("Mark", vec![text("p")])]),
+                        sexp("Mark", vec![text("p")]),
+                    ),
+                ]),
+            ),
+        ]);
+        assert_eq!(language.canonical_value, expected);
+
+        let theory = &language.language_core.theory;
+        let graph = theory
+            .sorts
+            .iter()
+            .find(|sort| sort.name == "R")
+            .expect("the block header declares the graph sort R");
+        let mettail_grammar_core::TheorySortKindV1::RewriteGraph { endpoint, rewrites } =
+            &graph.kind
+        else {
+            panic!("R must be a rewrite graph sort, not {:?}", graph.kind)
+        };
+        assert_eq!(endpoint, "Proc");
+        assert_eq!(*rewrites, [0, 1, 2], "First, Fst and Snd are members; Peel is not");
+        let registrations: Vec<_> = theory
+            .rewrite_registrations
+            .iter()
+            .map(|registration| {
+                let constructor = theory
+                    .constructors
+                    .get(registration.constructor as usize)
+                    .expect("each registration names its reserved derivation constructor");
+                let roles: Vec<_> = registration
+                    .context
+                    .iter()
+                    .map(|row| match &row.binding {
+                        mettail_grammar_core::TheoryRewriteBindingV1::Ordinary { .. } => {
+                            (row.name.as_str(), "value")
+                        },
+                        mettail_grammar_core::TheoryRewriteBindingV1::Family { .. } => {
+                            (row.name.as_str(), "family")
+                        },
+                    })
+                    .collect();
+                (
+                    registration.source,
+                    registration.graph.as_str(),
+                    constructor.name.as_str(),
+                    constructor
+                        .domain
+                        .iter()
+                        .map(String::as_str)
+                        .collect::<Vec<_>>(),
+                    constructor.codomain.as_str(),
+                    registration.original_premise_count,
+                    roles,
+                )
+            })
+            .collect();
+        assert_eq!(
+            registrations,
+            vec![
+                (0, "R", "First", vec!["Proc"], "R", 0, vec![("p", "value")]),
+                (1, "R", "Fst", vec!["R", "Proc"], "R", 0, vec![("r", "family"), ("q", "value")]),
+                (2, "R", "Snd", vec!["Proc", "R"], "R", 0, vec![("p", "value"), ("r", "family")]),
+            ]
+        );
+
+        let unnamed =
+            elaborate(node("build", vec![terms, node("rewrites", vec![sequence(vec![first])])]));
+        assert_eq!(
+            unnamed.canonical_value,
+            map(vec![
+                ("mettail", text("language/2")),
+                ("name", text("T")),
+                ("types", list(vec![text("Proc")])),
+                ("terms", canonical_terms),
+                ("rewrites", list(vec![canonical_first(None)])),
+            ])
+        );
+        assert!(unnamed
+            .language_core
+            .theory
+            .rewrite_registrations
+            .is_empty());
     }
 }

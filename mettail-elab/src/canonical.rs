@@ -551,7 +551,9 @@ fn string(value: impl Into<String>) -> RhoValue {
 /// Normalize an elaborated surface module to the data-structure-faithful
 /// `language/2` or `language/3` value. Replacements and theory composition have
 /// already been applied by elaboration, so the value contains their semantic
-/// result. An OSLF `Data(v)` fragment promotes the result to `language/3`.
+/// result. An OSLF `Data(v)` fragment promotes the result to `language/3`, and
+/// so does a named rewrite graph: its header becomes one `rewrite_graphs`
+/// entry and each of its rules carries the `graph` name.
 pub fn presentation_to_value(
     name: &str,
     presentation: &Presentation,
@@ -627,6 +629,18 @@ pub fn presentation_to_value(
             ));
         }
     }
+    for entry in &presentation.rewrite_graphs {
+        events.push((
+            entry.id,
+            map([(
+                "rewrite_graphs",
+                list([map([
+                    ("name", string(entry.name.clone())),
+                    ("endpoint", string(entry.endpoint.clone())),
+                ])]),
+            )]),
+        ));
+    }
     for entry in &presentation.rewrites {
         if !presentation.data_derived.contains(&entry.id) {
             let mut fields = BTreeMap::from([
@@ -634,6 +648,9 @@ pub fn presentation_to_value(
                 ("left".into(), ast_to_value(&entry.rw.lhs)),
                 ("right".into(), ast_to_value(&entry.rw.rhs)),
             ]);
+            if let Some(graph) = &entry.rw.graph {
+                fields.insert("graph".into(), string(graph.clone()));
+            }
             if !entry.rw.context.is_empty() {
                 fields.insert(
                     "context".into(),
@@ -681,7 +698,7 @@ pub fn presentation_to_value(
     spec.extend(composed);
     if spec.contains_key("projections") {
         spec.insert("mettail".into(), string("language/4"));
-    } else if spec.contains_key("oslf") {
+    } else if spec.contains_key("oslf") || spec.contains_key("rewrite_graphs") {
         spec.insert("mettail".into(), string("language/3"));
     }
     Ok(RhoValue::Map(spec))
@@ -1180,6 +1197,7 @@ fn legacy_value_to_presentation(
                         .unwrap_or_default(),
                     lhs: decode_ast(field(item, "left", &path)?, &format!("{path}.left"))?,
                     rhs: decode_ast(field(item, "right", &path)?, &format!("{path}.right"))?,
+                    graph: None,
                     span,
                 },
             })
@@ -2281,6 +2299,7 @@ mod tests {
             premises: Vec::new(),
             lhs: Ast::Var("x".into(), span),
             rhs: Ast::Literal(NativeLiteral::Integer(-7), span),
+            graph: None,
             span,
         };
         let ordered = RewriteDecl {
@@ -2315,6 +2334,7 @@ mod tests {
                 remainder: None,
                 span,
             },
+            graph: None,
             span,
         };
         let presentation = Presentation {

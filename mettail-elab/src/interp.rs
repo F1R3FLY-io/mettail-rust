@@ -621,8 +621,16 @@ impl<'a> Interp<'a> {
                             match entry {
                                 RewriteEntry::Ordinary(rw) => {
                                     let mut ls = Vec::new();
-                                    rw.lhs.labels(&mut ls);
-                                    rw.rhs.labels(&mut ls);
+                                    match graph_family_bindings(&p, rw).as_slice() {
+                                        [] => {
+                                            rw.lhs.labels(&mut ls);
+                                            rw.rhs.labels(&mut ls);
+                                        },
+                                        families => {
+                                            rule_side_labels(&rw.lhs, families, &mut ls);
+                                            rule_side_labels(&rw.rhs, families, &mut ls);
+                                        },
+                                    }
                                     self.check_known(&p, &ls, "Rewrites", rw.span)?;
                                     if p.rewrites.iter().any(|e| e.rw.name == rw.name)
                                         || p.projections
@@ -665,6 +673,66 @@ impl<'a> Interp<'a> {
                                 },
                             }
                         }
+                        Ok(p)
+                    },
+
+                    // The header enters the presentation before its rules,
+                    // so a family binding of a rule in this block can name
+                    // the graph. The rules then take the ordinary path.
+                    Builder::NamedRewrites { name, endpoint, entries } => {
+                        if p.has_cat(name)
+                            || p.rewrite_graphs.iter().any(|graph| graph.name == *name)
+                        {
+                            return Err(Diag::new(
+                                DiagKind::RepeatLabel,
+                                format!(
+                                    "rewrite graph `{name}` repeats the name of a category or \
+                                     rewrite graph of this theory"
+                                ),
+                                span,
+                            ));
+                        }
+                        if !p.has_cat(endpoint)
+                            && !p.rewrite_graphs.iter().any(|graph| graph.name == *endpoint)
+                        {
+                            return Err(Diag::new(
+                                DiagKind::UndeclaredCategory,
+                                format!(
+                                    "rewrite graph `{name}` names endpoint `{endpoint}`, which \
+                                     no preceding block declares"
+                                ),
+                                span,
+                            ));
+                        }
+                        let mut members = Vec::with_capacity(entries.len());
+                        for entry in entries {
+                            match entry {
+                                RewriteEntry::Ordinary(rule) => {
+                                    let mut member = rule.clone();
+                                    member.graph = Some(name.clone());
+                                    members.push(RewriteEntry::Ordinary(member));
+                                },
+                                RewriteEntry::Projection(projection) => {
+                                    return Err(Diag::new(
+                                        DiagKind::Value,
+                                        format!(
+                                            "projection `{}` cannot be a member of rewrite \
+                                             graph `{name}`",
+                                            projection.name
+                                        ),
+                                        projection.span,
+                                    ));
+                                },
+                            }
+                        }
+                        let id = self.fresh();
+                        p.rewrite_graphs.push(RewriteGraphEntry {
+                            id,
+                            name: name.clone(),
+                            endpoint: endpoint.clone(),
+                            span,
+                        });
+                        jobs.push(Job::Apply(Builder::Rewrites(members)));
                         Ok(p)
                     },
 
@@ -975,10 +1043,57 @@ impl<'a> Interp<'a> {
     }
 }
 
+/// The context bindings of `rule` whose declared type is a named rewrite graph
+/// of `p`. Only such a binding may stand under an endpoint projection.
+fn graph_family_bindings<'a>(p: &Presentation, rule: &'a RewriteDecl) -> Vec<&'a str> {
+    let mut families = Vec::with_capacity(rule.context.len());
+    for binding in &rule.context {
+        match binding.sort() {
+            RhoValue::String(sort) if p.rewrite_graphs.iter().any(|graph| graph.name == *sort) => {
+                families.push(binding.name.as_str())
+            },
+            _ => {},
+        }
+    }
+    families
+}
+
+/// The constructor labels of one rule side. The endpoint projections `(s r)`
+/// and `(t r)` of a graph family binding `r` are not constructor applications,
+/// so their heads are not labels. Every other node is read as
+/// [`Ast::labels`] reads it.
+fn rule_side_labels(side: &Ast, families: &[&str], out: &mut Vec<Label>) {
+    let mut work = vec![side];
+    while let Some(ast) = work.pop() {
+        match ast {
+            Ast::SExp(label, arguments, _) => match (label.as_str(), arguments.as_slice()) {
+                ("s" | "t", [Ast::Var(family, _)]) if families.contains(&family.as_str()) => {},
+                _ => {
+                    out.push(label.clone());
+                    work.extend(arguments.iter().rev());
+                },
+            },
+            Ast::Subst(abstraction, argument, _) => {
+                work.push(argument);
+                work.push(abstraction);
+            },
+            Ast::Abs(_, body, _) => work.push(body),
+            Ast::Coll(elements, _) => work.extend(elements.iter().rev()),
+            Ast::TypedColl { elements, .. } => work.extend(elements.iter().rev()),
+            Ast::Var(..) | Ast::Literal(..) | Ast::Remainder(..) => {},
+        }
+    }
+}
+
 fn rename_cat(p: &mut Presentation, from: &str, to: &str) {
     for c in p.types.iter_mut() {
         if c.cat == from {
             c.cat = to.to_string();
+        }
+    }
+    for graph in p.rewrite_graphs.iter_mut() {
+        if graph.endpoint == from {
+            graph.endpoint = to.to_string();
         }
     }
     for t in p.terms.iter_mut() {

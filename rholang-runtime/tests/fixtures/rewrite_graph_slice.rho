@@ -1,0 +1,121 @@
+// Fixture of rholang-runtime/tests/rewrite_graph_slice.rs (F1R3Lang M1,
+// rewrite syntax design, batches 1b and 1d, named graphs only).
+//
+// The theory declares the rewrite graph R over Proc. Its four members are
+// First and Second, which both rewrite (Mark p) to p, and Fst and Snd, which
+// lift one step of R under the left or the right argument of App. A second,
+// unnamed block declares UnnamedLift, which lifts one step of the unnamed
+// relation under the left argument of App, and Peel, which rewrites
+// (Mark (Mark p)) to (Mark p). A graph member is not a step of the unnamed
+// relation.
+//
+// The action "fst" executes the family rule Fst for one step. The action
+// "unnamed-lift" executes UnnamedLift for one step.
+//
+// The application sends six labelled data to the channel "OUT":
+//   "construct app(mark(0),z)"           the constructed input term
+//   "construct app(0,z)"                 the constructed expected output
+//   "construct app(mark(mark(0)),z)"     the constructed control input
+//   "fst app(mark(0),z)"                 reduce reply of "fst"
+//   "unnamed-lift app(mark(0),z)"        reduce reply of "unnamed-lift"
+//   "unnamed-lift app(mark(mark(0)),z)"  reduce reply of the control
+new install(`rho:mettail:install`), reduce(`rho:mettail:flt:reduce`) in {
+  new loaded, handlePipe in {
+    install!(
+      Module RewriteGraphSlice {
+        Theory Slice() {
+          Types {
+            noadmit Proc;
+            noadmit Grade = BigInt;
+          }
+          Terms {
+            Zero . |- "0" : Proc;
+            Zed . |- "z" : Proc;
+            Mark . p:Proc |- "mark" "(" p ")" : Proc;
+            App . p:Proc, q:Proc |- "app" "(" p "," q ")" : Proc;
+          }
+          Rewrites R(Proc) {
+            First(p:Proc): (Mark p) ~> p;
+            Second(p:Proc): (Mark p) ~> p;
+            Fst(r:R, q:Proc): (App (s r) q) ~> (App (t r) q);
+            Snd(p:Proc, r:R): (App p (s r)) ~> (App p (t r));
+          }
+          Rewrites {
+            UnnamedLift(source:Proc, q:Proc):
+              if source ~> target then (App source q) ~> (App target q);
+            Peel(p:Proc): (Mark (Mark p)) ~> (Mark p);
+          }
+          Data({
+            "rights": ["Parse", "Construct", "Reduce"],
+            "oslf": {
+              "effects": [
+                {"name":"Pure", "class":"pure", "requires":[], "emits":[]}
+              ],
+              "actions": [
+                {
+                  "id":"fst",
+                  "domain":["Proc"],
+                  "codomain":"Proc",
+                  "transition":["rewrite", "Fst"],
+                  "effect":"Pure",
+                  "effect_class":"pure",
+                  "required_rights":["Reduce"],
+                  "grade":"Grade",
+                  "execution":"one_step"
+                },
+                {
+                  "id":"unnamed-lift",
+                  "domain":["Proc"],
+                  "codomain":"Proc",
+                  "transition":["rewrite", "UnnamedLift"],
+                  "effect":"Pure",
+                  "effect_class":"pure",
+                  "required_rights":["Reduce"],
+                  "grade":"Grade",
+                  "execution":"one_step"
+                }
+              ],
+              "limits": {
+                "max_term_nodes":4096,
+                "max_proof_nodes":4096,
+                "max_frontier":256,
+                "max_grade_bits":128
+              }
+            }
+          })
+        }
+
+        theory Slice()
+      },
+      *loaded
+    ) |
+    for(@installed <- loaded) {
+      handlePipe!(installed.get("ok").get("exports").nth(0).get("handle"))
+    } |
+    for(slice <- handlePipe) {
+      new fstReply, unnamedReply, controlReply in {
+        @"OUT"!(["construct app(mark(0),z)", slice:Proc`app(mark(0),z)`]) |
+        @"OUT"!(["construct app(0,z)", slice:Proc`app(0,z)`]) |
+        @"OUT"!(["construct app(mark(mark(0)),z)", slice:Proc`app(mark(mark(0)),z)`]) |
+        reduce!([1, *slice, "fst", slice:Proc`app(mark(0),z)`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *fstReply]) |
+        reduce!([1, *slice, "unnamed-lift", slice:Proc`app(mark(0),z)`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *unnamedReply]) |
+        reduce!([1, *slice, "unnamed-lift", slice:Proc`app(mark(mark(0)),z)`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *controlReply]) |
+        for(@reply <- fstReply) {
+          @"OUT"!(["fst app(mark(0),z)", reply])
+        } |
+        for(@reply <- unnamedReply) {
+          @"OUT"!(["unnamed-lift app(mark(0),z)", reply])
+        } |
+        for(@reply <- controlReply) {
+          @"OUT"!(["unnamed-lift app(mark(mark(0)),z)", reply])
+        }
+      }
+    }
+  }
+}

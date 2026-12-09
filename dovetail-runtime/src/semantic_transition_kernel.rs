@@ -398,6 +398,7 @@ pub use equation_section::{
     EquationSectionLimits, EquationSectionPhaseReport, EquationSectionReport,
     SourceEquationSection, VerifiedEquationSectionCarrier,
 };
+mod graph_selection;
 
 /// Inject one closed theory-image operator into the shared semantic-machine
 /// carrier.  The stable discriminant selects the theory namespace and the two
@@ -1257,7 +1258,9 @@ pub struct SemanticTransitionMatcher {
     transition_automaton: SetAutomaton<FramedSemanticOperator>,
     judgment_automaton: SetAutomaton<FramedSemanticOperator>,
     ordinary_rule_count: u32,
-    unnamed_rewrite_programs: Option<Vec<bool>>,
+    /// Rewrite-graph membership and the graphs that registered family
+    /// premises name. Absent when the image declares no rewrite graph.
+    graph_selection: Option<graph_selection::GraphSelection>,
     projected_execution_fingerprint: Option<[u8; 32]>,
     installed_projected_image: Option<VerifiedProjectedImageV1>,
 }
@@ -1265,10 +1268,15 @@ pub struct SemanticTransitionMatcher {
 #[derive(Clone, Copy)]
 enum TransitionRuleSelection<'a> {
     ActionRules(&'a [TheoryRuleProgramId]),
+    /// One rewrite relation on `sort`. `graph` selects the relation: `None`
+    /// is the unnamed relation and `Some(graph)` is the roster of that
+    /// rewrite graph. `membership` labels each rule program with the graph
+    /// that holds it and is absent when the image declares no rewrite graph.
     RewriteRelation {
         sort: TheorySortId,
         upper_exclusive: u32,
-        unnamed: Option<&'a [bool]>,
+        membership: Option<&'a [Option<TheorySortId>]>,
+        graph: Option<TheorySortId>,
     },
     SelectedPrograms(&'a [bool]),
 }
@@ -1292,7 +1300,7 @@ impl TransitionRuleSelection<'_> {
                 .get(rule.id.0 as usize)
                 .copied()
                 .ok_or(SemanticMatchUndetermined::InvalidImageEvidence),
-            Self::RewriteRelation { sort, upper_exclusive, unnamed } => {
+            Self::RewriteRelation { sort, upper_exclusive, membership, graph } => {
                 if rule.id.0 >= upper_exclusive
                     || !matches!(rule.origin, TheoryRuleOriginV1::Rewrite { .. })
                 {
@@ -1302,23 +1310,33 @@ impl TransitionRuleSelection<'_> {
                     .terms
                     .get(rule.left.0 as usize)
                     .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
-                let retained = unnamed
-                    .map(|mask| {
-                        mask.get(rule.id.0 as usize)
-                            .copied()
-                            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)
-                    })
-                    .transpose()?
-                    .unwrap_or(true);
+                // A rewrite program is in the selected relation exactly when
+                // its label equals the selected one. The unnamed relation
+                // selects the label `None`.
+                let retained = match (membership, graph) {
+                    (Some(labels), selected) => labels
+                        .get(rule.id.0 as usize)
+                        .map(|member_of| *member_of == selected)
+                        .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?,
+                    (None, None) => true,
+                    (None, Some(_)) => {
+                        return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                    },
+                };
                 Ok(source.sort == sort && retained)
             },
         }
     }
 }
 
-fn restore_unnamed_rewrite_programs(
+/// Label each rule program with the rewrite graph whose roster holds it.
+/// `None` labels a member of the unnamed relation and every program that is
+/// not a rewrite. The result is `None` when the image declares no rewrite
+/// graph. Each graph sort must carry its dense identifier, because that
+/// identifier is the label that registrations and family premises name.
+fn restore_graph_membership(
     image: &TheorySemanticImageV1,
-) -> Result<Option<Vec<bool>>, TheoryPatternRestoreError> {
+) -> Result<Option<Vec<Option<TheorySortId>>>, TheoryPatternRestoreError> {
     if !image
         .sorts
         .iter()
@@ -1332,11 +1350,11 @@ fn restore_unnamed_rewrite_programs(
         .try_reserve_exact(image.rules.len())
         .map_err(|_| TheoryPatternRestoreError::Allocation)?;
     source_programs.resize(image.rules.len(), None);
-    let mut unnamed = Vec::new();
-    unnamed
+    let mut membership = Vec::new();
+    membership
         .try_reserve_exact(image.rules.len())
         .map_err(|_| TheoryPatternRestoreError::Allocation)?;
-    unnamed.resize(image.rules.len(), false);
+    membership.resize(image.rules.len(), None);
     for (index, program) in image.rules.iter().enumerate() {
         if program.id.0 as usize != index {
             return Err(invalid);
@@ -1348,14 +1366,13 @@ fn restore_unnamed_rewrite_programs(
             if slot.replace(index).is_some() {
                 return Err(invalid);
             }
-            unnamed[index] = true;
         }
     }
-    for sort in &image.sorts {
+    for (sort_index, sort) in image.sorts.iter().enumerate() {
         let TheorySortKindImageV1::RewriteGraph { endpoint, rewrites } = &sort.kind else {
             continue;
         };
-        if rewrites.windows(2).any(|pair| pair[0] >= pair[1]) {
+        if sort.id.0 as usize != sort_index || rewrites.windows(2).any(|pair| pair[0] >= pair[1]) {
             return Err(invalid);
         }
         for source in rewrites {
@@ -1365,24 +1382,24 @@ fn restore_unnamed_rewrite_programs(
                 .flatten()
                 .ok_or(invalid.clone())?;
             let program = &image.rules[index];
-            if !unnamed[index]
+            if membership[index].is_some()
                 || [program.left, program.right].iter().any(|id| {
                     program.terms.get(id.0 as usize).map(|term| term.sort) != Some(*endpoint)
                 })
             {
                 return Err(invalid);
             }
-            unnamed[index] = false;
+            membership[index] = Some(sort.id);
         }
     }
-    Ok(Some(unnamed))
+    Ok(Some(membership))
 }
 
 impl SemanticTransitionMatcher {
     pub fn restore(image: &TheorySemanticImageV1) -> Result<Self, TheoryPatternRestoreError> {
-        let unnamed_rewrite_programs = restore_unnamed_rewrite_programs(image)?;
+        let graph_selection = graph_selection::GraphSelection::restore(image)?;
         Ok(Self {
-            unnamed_rewrite_programs,
+            graph_selection,
             transition_automaton: restore_theory_pattern_automaton(&image.patterns)?,
             judgment_automaton: restore_theory_judgment_pattern_automaton(
                 &image.judgment_patterns,
@@ -2262,6 +2279,23 @@ impl SemanticTransitionMatcher {
     where
         C: FnMut() -> bool,
     {
+        self.match_selected_rewrite_relation_accounted(None, sort, request, is_cancelled)
+    }
+
+    /// Match one rewrite relation on `sort`. `graph` selects the relation:
+    /// `None` is the unnamed relation and `Some(graph)` is the roster of that
+    /// rewrite graph. Both selections require the `Reduce` right and use the
+    /// same accounting.
+    fn match_selected_rewrite_relation_accounted<C>(
+        &self,
+        graph: Option<TheorySortId>,
+        sort: TheorySortId,
+        request: SemanticActionMatchRequest<'_>,
+        is_cancelled: C,
+    ) -> (SemanticMatchDecision, u64, SetAutomatonStats)
+    where
+        C: FnMut() -> bool,
+    {
         let mut work = 0;
         let mut stats = SetAutomatonStats::default();
         let decision = (|| {
@@ -2279,7 +2313,8 @@ impl SemanticTransitionMatcher {
                 TransitionRuleSelection::RewriteRelation {
                     sort,
                     upper_exclusive: self.ordinary_rule_count,
-                    unnamed: self.unnamed_rewrite_programs.as_deref(),
+                    membership: self.graph_membership(),
+                    graph,
                 },
                 TransitionRuleMatchRequest {
                     image,
@@ -4435,7 +4470,9 @@ impl SemanticTransitionMatcher {
                                     }
                                     let remaining = limits.work.saturating_sub(work);
                                     let (decision, child_work, child_stats) = self
-                                        .match_rewrite_relation_accounted(
+                                        .match_premise_relation_accounted(
+                                            frame_rule,
+                                            premise,
                                             source_declaration.sort,
                                             SemanticActionMatchRequest {
                                                 image,
@@ -16735,29 +16772,45 @@ mod graph_carrier_tests {
                 }], premises: Vec::new(), premise_roots: Vec::new(), left: TheoryTermId(0), right: TheoryTermId(0),
                 charge: mettail_grammar_core::TheoryWorkChargeV1 { pattern_nodes: 1, template_nodes: 1, premise_nodes: 0, variable_slots: 0 },
             }).collect();
-            let mask = restore_unnamed_rewrite_programs(&image).unwrap().unwrap();
-            prop_assert_eq!(mask.len(), 8);
+            let membership = restore_graph_membership(&image)
+                .expect("graph membership restores")
+                .expect("the image declares a rewrite graph");
+            prop_assert_eq!(membership.len(), 8);
+            let graph = image.sorts.last().expect("the graph sort was pushed").id;
             for source in 0u32..8 {
                 let position = (source as usize + 8 - rotation) % 8;
                 let program = &image.rules[position];
                 let named = [0, 3, 7].contains(&source);
-                let selection = TransitionRuleSelection::RewriteRelation { sort: TheorySortId(0), upper_exclusive: upper, unnamed: Some(&mask) };
+                prop_assert_eq!(membership[position], named.then_some(graph));
+                let selection = TransitionRuleSelection::RewriteRelation { sort: TheorySortId(0), upper_exclusive: upper, membership: Some(&membership), graph: None };
                 prop_assert_eq!(selection.includes(program), Ok(!named && (position as u32) < upper));
+                let members = TransitionRuleSelection::RewriteRelation { sort: TheorySortId(0), upper_exclusive: upper, membership: Some(&membership), graph: Some(graph) };
+                prop_assert_eq!(members.includes(program), Ok(named && (position as u32) < upper));
+                let unlabeled = TransitionRuleSelection::RewriteRelation { sort: TheorySortId(0), upper_exclusive: 8, membership: None, graph: Some(graph) };
+                prop_assert_eq!(unlabeled.includes(program), Err(SemanticMatchUndetermined::InvalidImageEvidence));
                 prop_assert_eq!(TransitionRuleSelection::ActionRules(&[program.id]).includes(program), Ok(true));
                 prop_assert_eq!(TransitionRuleSelection::SelectedPrograms(&[true; 8]).includes(program), Ok(true));
                 let mut equation = program.clone();
                 equation.origin = TheoryRuleOriginV1::Equation { source: 0, direction: mettail_grammar_core::TheoryRuleDirectionV1::Forward };
                 prop_assert_eq!(selection.includes(&equation), Ok(false));
             }
+            // A roster member without a registration is refused, and an empty roster needs none.
+            prop_assert!(matches!(graph_selection::GraphSelection::restore(&image), Err(TheoryPatternRestoreError::GraphMembership)));
             let mut invalid = image.clone();
+            invalid.sorts.last_mut().expect("the graph sort was pushed").kind = TheorySortKindImageV1::RewriteGraph { endpoint: TheorySortId(0), rewrites: Vec::new() };
+            prop_assert!(matches!(graph_selection::GraphSelection::restore(&invalid), Ok(Some(_))));
+            invalid = image.clone();
             invalid.rules[0].id = TheoryRuleProgramId(8);
-            prop_assert_eq!(restore_unnamed_rewrite_programs(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
+            prop_assert_eq!(restore_graph_membership(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
             invalid = image.clone();
             invalid.rules[0].origin = invalid.rules[1].origin;
-            prop_assert_eq!(restore_unnamed_rewrite_programs(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
+            prop_assert_eq!(restore_graph_membership(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
             invalid = image.clone();
             invalid.sorts.last_mut().unwrap().kind = TheorySortKindImageV1::RewriteGraph { endpoint: TheorySortId(0), rewrites: vec![8] };
-            prop_assert_eq!(restore_unnamed_rewrite_programs(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
+            prop_assert_eq!(restore_graph_membership(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
+            invalid = image.clone();
+            invalid.sorts.last_mut().expect("the graph sort was pushed").id = TheorySortId(0);
+            prop_assert_eq!(restore_graph_membership(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
         }
     }
 }
