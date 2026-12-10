@@ -95,6 +95,8 @@ The search classifies each branch three ways, and that classification stays inte
 `handle` is a 32-byte digest that names the host-retained `ResumableBranch`. It is only the exact
 internal resume, which also keeps the random state; it never replaces a process node. `frontier` is
 $`|E(S)|`$ at the cut. The reply has no third collection: a running branch is a `success` member.
+The versioned channel `^spec-truncated-v2` is retired, and no channel replaces it. A running branch
+reaches a versioned reply only as a `success` member (owner ruling Q2-FIPS).
 
 ![Figure 1 — current trace path from shared in-memory history to set-mode EPathMap](figures/lookahead-trace-shape.svg)
 
