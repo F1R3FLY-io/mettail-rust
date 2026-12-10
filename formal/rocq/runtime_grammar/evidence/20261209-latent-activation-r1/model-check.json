@@ -1,0 +1,940 @@
+{
+  "receipt": "model-check",
+  "task_id": 14844,
+  "public_id": "mettail-m1-latent-activation-model",
+  "agent_id": "claude-proof-lane-m0bde",
+  "epic_id": 5996,
+  "milestone_id": 7397,
+  "design": "[WORKSPACE_ROOT]/f1r3node-rust-f1r3lang/docs/work-logs/f1r3lang-m1-takeover-20261209-27-latent-flt-activation-design.md",
+  "design_scope": "Section 7 (LookaheadLatentActivation.v, its section variables and theorems 1 to 13), with the rights rule of sections 4.1, 5.3 and 5.6 as the owner answer OQ19 changed it, and the file and target wiring of section 7. The property map LookaheadLatentActivation.json is not part of this lane.",
+  "rulings": {
+    "OQ1": "v4 grants. A grant is a language handle. A slot and an activation each need exactly one grant of the request.",
+    "OQ3": "A failure aborts the branch. An activation that the admission refuses aborts the host edge that activates it, as one failure leaf.",
+    "OQ10": "Owner answer, verbatim: \"Option 1, each lookead step corresponds to a rewrite transition, not a COMM event. Multiple COMMs might be required for a single rewrite transition.\" The COMMs that the lowering adds are administrative and are not trace steps.",
+    "OQ11": "Explicit grants only.",
+    "OQ12": "The capture aborts where it cannot decide (EMethod, Match, If, Bundle, cost-signed terms). Such an abort is a host error of inject or host_edges in the model. The pre-scan of design 27 section 5.2 is the only concrete origin of an activation; the model keeps the origin abstract.",
+    "OQ13": "No slot limit beyond phlogiston. The model has no slot limit.",
+    "OQ14": "Pattern roots are never slots or claims. The model receives only roots in process position.",
+    "OQ19": "Owner answer of 2026-12-10: an activation under a live grant without the Reduce right stays inert; the root is not a slot, and the branch continues. A top-level root of an explicit request without the Reduce right still fails with a capability error. An activation without exactly one grant still aborts.",
+    "LOOKAHEAD-ONLY": "Owner ruling of 2026-12-10 (pgmcp c5996/ruling/lookahead-only-20261210): an FLT reduces only in lookahead and in the explicit semantic services. The guest driver of design 28 is not built, so no activation comes from driver requests. Ordinary evaluation drops an active FLT (ordinary_saturate).",
+    "Q2-FIPS": "x!(P)[n] returns every branch that still runs at step n, plus the finished ones. The model uses Bounded.explore of design 23.",
+    "ZERO-BOUND": "x!(P)[0] returns the single trace [P, S]; zero_bound_activates_administrative_roots states it with the slots that administrative reduction activates.",
+    "D9": "Model F1R3Lang language semantics only. Reification, saturation, the kernel roster, the RSpace COMM and the Rust sandbox are section variables, and each Rust fact that a law needs is an explicit section hypothesis, never an axiom."
+  },
+  "status": "passed",
+  "head": "ec5840f4329391ff617e8aa32ed6fd12357613b6",
+  "working_tree": "The checked sources are uncommitted. Their sha256 values identify them.",
+  "sources": {
+    "formal/rocq/runtime_grammar/theories/LookaheadLatentActivation.v": "993b22c6ec04a46369864b8f4dc863ec9cb00f5fcf5e580469daec6216784779"
+  },
+  "source_unchanged": true,
+  "toolchain": {
+    "rocq": "The Rocq Prover, version 9.1.1 (OCaml 5.4.1)",
+    "rocqchk": "The Rocq Proof Checker, version 9.1.1"
+  },
+  "resource_policy": {
+    "runner": "systemd-run --user --pipe --wait --collect",
+    "memory.accounting": "yes",
+    "memory.max": "17179869184",
+    "memory.high": "15032385536",
+    "memory.swap.max": "0",
+    "tasks.max": "128"
+  },
+  "path_placeholders": {
+    "[WORKSPACE_ROOT]": "The directory that holds the campaign checkouts.",
+    "[HOME]": "The home directory of the user who ran the checks."
+  },
+  "log_directory": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs",
+  "generator": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/make_receipts.py",
+  "generator_sha256": "0671ddf2734bc68ec7d7776cbe15bca5f62633154c9313db1e71223e64c8d940",
+  "declarations": [
+    "RuntimeGrammar.LookaheadLatentActivation.forall2_reflexive",
+    "RuntimeGrammar.LookaheadLatentActivation.forall2_in_left",
+    "RuntimeGrammar.LookaheadLatentActivation.forall2_replace_nth_left",
+    "RuntimeGrammar.LookaheadLatentActivation.administrative_strip",
+    "RuntimeGrammar.LookaheadLatentActivation.administrative_confluent",
+    "RuntimeGrammar.LookaheadLatentActivation.quiescent_star",
+    "RuntimeGrammar.LookaheadLatentActivation.settle_unique",
+    "RuntimeGrammar.LookaheadLatentActivation.visible_through_star",
+    "RuntimeGrammar.LookaheadLatentActivation.settle_simulates",
+    "RuntimeGrammar.LookaheadLatentActivation.star_interleaved",
+    "RuntimeGrammar.LookaheadLatentActivation.confined_admin_closure_preserves_traces",
+    "RuntimeGrammar.LookaheadLatentActivation.confined_admin_closure_same_visible_traces",
+    "RuntimeGrammar.LookaheadLatentActivation.remove_roots_after_prefix",
+    "RuntimeGrammar.LookaheadLatentActivation.host_part_is_the_split",
+    "RuntimeGrammar.LookaheadLatentActivation.host_part_of_view",
+    "RuntimeGrammar.LookaheadLatentActivation.accept_all_success",
+    "RuntimeGrammar.LookaheadLatentActivation.accepted_activations_member",
+    "RuntimeGrammar.LookaheadLatentActivation.accept_all_refuses_first",
+    "RuntimeGrammar.LookaheadLatentActivation.accept_all_refuses_member",
+    "RuntimeGrammar.LookaheadLatentActivation.accept_all_skips_inert",
+    "RuntimeGrammar.LookaheadLatentActivation.accept_top_pointwise",
+    "RuntimeGrammar.LookaheadLatentActivation.accept_top_after_prefix",
+    "RuntimeGrammar.LookaheadLatentActivation.accept_top_fails_member",
+    "RuntimeGrammar.LookaheadLatentActivation.accept_top_of_settled",
+    "RuntimeGrammar.LookaheadLatentActivation.saturate_success",
+    "RuntimeGrammar.LookaheadLatentActivation.saturate_failure",
+    "RuntimeGrammar.LookaheadLatentActivation.dynamic_roster_is_union",
+    "RuntimeGrammar.LookaheadLatentActivation.equal_slots_are_two_slots",
+    "RuntimeGrammar.LookaheadLatentActivation.fired_cases",
+    "RuntimeGrammar.LookaheadLatentActivation.aborted_cases",
+    "RuntimeGrammar.LookaheadLatentActivation.host_edge_fires",
+    "RuntimeGrammar.LookaheadLatentActivation.refused_edge_aborts",
+    "RuntimeGrammar.LookaheadLatentActivation.refused_edge_is_listed",
+    "RuntimeGrammar.LookaheadLatentActivation.slots_after_host_edge",
+    "RuntimeGrammar.LookaheadLatentActivation.guest_edge_frame_dynamic",
+    "RuntimeGrammar.LookaheadLatentActivation.inert_activation_is_ignored",
+    "RuntimeGrammar.LookaheadLatentActivation.inert_activations_keep_slots",
+    "RuntimeGrammar.LookaheadLatentActivation.top_level_root_without_reduce_fails",
+    "RuntimeGrammar.LookaheadLatentActivation.top_level_root_without_reduce_refuses",
+    "RuntimeGrammar.LookaheadLatentActivation.run_hosts_length",
+    "RuntimeGrammar.LookaheadLatentActivation.path_run_dynamic_run",
+    "RuntimeGrammar.LookaheadLatentActivation.reached_run",
+    "RuntimeGrammar.LookaheadLatentActivation.slot_descends_keeps_handle",
+    "RuntimeGrammar.LookaheadLatentActivation.dynamic_run_descends",
+    "RuntimeGrammar.LookaheadLatentActivation.slots_come_from_activations",
+    "RuntimeGrammar.LookaheadLatentActivation.latent_root_stays_inert",
+    "RuntimeGrammar.LookaheadLatentActivation.dynamic_run_slot_count",
+    "RuntimeGrammar.LookaheadLatentActivation.one_slot_per_activation",
+    "RuntimeGrammar.LookaheadLatentActivation.ordinary_run_path",
+    "RuntimeGrammar.LookaheadLatentActivation.dynamic_run_projects",
+    "RuntimeGrammar.LookaheadLatentActivation.host_projection_sound",
+    "RuntimeGrammar.LookaheadLatentActivation.host_projection_of_failure",
+    "RuntimeGrammar.LookaheadLatentActivation.ordinary_run_lifts",
+    "RuntimeGrammar.LookaheadLatentActivation.refused_subject_is_one_failure",
+    "RuntimeGrammar.LookaheadLatentActivation.inadmissible_subject_activation_is_one_failure",
+    "RuntimeGrammar.LookaheadLatentActivation.inadmissible_activation_is_one_failure",
+    "RuntimeGrammar.LookaheadLatentActivation.host_projection_complete",
+    "RuntimeGrammar.LookaheadLatentActivation.zero_bound_activates_administrative_roots",
+    "RuntimeGrammar.LookaheadLatentActivation.canonical_insert_all_keeps_order",
+    "RuntimeGrammar.LookaheadLatentActivation.settled_initial",
+    "RuntimeGrammar.LookaheadLatentActivation.settled_step",
+    "RuntimeGrammar.LookaheadLatentActivation.reached_settled",
+    "RuntimeGrammar.LookaheadLatentActivation.slot_grant_in_request",
+    "RuntimeGrammar.LookaheadLatentActivation.reroot_of_settled",
+    "RuntimeGrammar.LookaheadLatentActivation.reroot_roundtrip_dynamic",
+    "RuntimeGrammar.LookaheadLatentActivation.continuation_law_dynamic",
+    "RuntimeGrammar.LookaheadLatentActivation.every_trace_dynamic",
+    "RuntimeGrammar.LookaheadLatentActivation.front_insert_breaks_rebuild",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_insert_appends",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_insert_all_appends",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_flt_root_embed",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_reify_holds_no_root",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_accept_carries_request_grant",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_inert_carries_request_grant",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_accepted_slot_accepts_again",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_guest_rewrite_accepts_again",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_inject_settles",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_host_edge_settles",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_canonical_insert_keeps_order",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_canonical_order_ignores_terms",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_top_level_root_without_reduce",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_inert_activation_continues",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_activation_becomes_slot",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_activation_without_grant_aborts",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_slot_grant_in_request",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_reroot_roundtrip",
+    "RuntimeGrammar.LookaheadLatentActivation.witness_inert_root_is_ignored"
+  ],
+  "closed_assumptions": 87,
+  "closed_assumptions_scope": "The separate Print Assumptions run m0e-02-latent-activation-assumptions, one command for each proved declaration of the checked sources.",
+  "print_assumptions": [
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.forall2_reflexive",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.forall2_in_left",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.forall2_replace_nth_left",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.administrative_strip",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.administrative_confluent",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.quiescent_star",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.settle_unique",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.visible_through_star",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.settle_simulates",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.star_interleaved",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.confined_admin_closure_preserves_traces",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.confined_admin_closure_same_visible_traces",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.remove_roots_after_prefix",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.host_part_is_the_split",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.host_part_of_view",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accept_all_success",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accepted_activations_member",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accept_all_refuses_first",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accept_all_refuses_member",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accept_all_skips_inert",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accept_top_pointwise",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accept_top_after_prefix",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accept_top_fails_member",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.accept_top_of_settled",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.saturate_success",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.saturate_failure",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.dynamic_roster_is_union",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.equal_slots_are_two_slots",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.fired_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.aborted_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.host_edge_fires",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.refused_edge_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.refused_edge_is_listed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.slots_after_host_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.guest_edge_frame_dynamic",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.inert_activation_is_ignored",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.inert_activations_keep_slots",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.top_level_root_without_reduce_fails",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.top_level_root_without_reduce_refuses",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.run_hosts_length",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.path_run_dynamic_run",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.reached_run",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.slot_descends_keeps_handle",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.dynamic_run_descends",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.slots_come_from_activations",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.latent_root_stays_inert",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.dynamic_run_slot_count",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.one_slot_per_activation",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.ordinary_run_path",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.dynamic_run_projects",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.host_projection_sound",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.host_projection_of_failure",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.ordinary_run_lifts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.refused_subject_is_one_failure",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.inadmissible_subject_activation_is_one_failure",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.inadmissible_activation_is_one_failure",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.host_projection_complete",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.zero_bound_activates_administrative_roots",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.canonical_insert_all_keeps_order",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.settled_initial",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.settled_step",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.reached_settled",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.slot_grant_in_request",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.reroot_of_settled",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.reroot_roundtrip_dynamic",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.continuation_law_dynamic",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.every_trace_dynamic",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.front_insert_breaks_rebuild",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_insert_appends",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_insert_all_appends",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_flt_root_embed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_reify_holds_no_root",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_accept_carries_request_grant",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_inert_carries_request_grant",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_accepted_slot_accepts_again",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_guest_rewrite_accepts_again",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_inject_settles",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_host_edge_settles",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_canonical_insert_keeps_order",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_canonical_order_ignores_terms",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_top_level_root_without_reduce",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_inert_activation_continues",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_activation_becomes_slot",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_activation_without_grant_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_slot_grant_in_request",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_reroot_roundtrip",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadLatentActivation.witness_inert_root_is_ignored",
+      "print_assumptions": "Closed under the global context"
+    }
+  ],
+  "local_axioms": [],
+  "stdlib_axioms": [],
+  "checked_at": "2026-12-10T02:48:18Z",
+  "build_wiring": {
+    "formal/Makefile": "8445a5fcac98ae3f48f9e6856c5b0fafcc07868d5e196108ede51cd3d158fbd5",
+    "formal/rocq/runtime_grammar/_CoqProject": "9ad2e73c6256343c025af1bdfbea9e29d1cb8856bc421bf8807534f7e9594b3f",
+    "formal/rocq/runtime_grammar/Makefile": "8d405ad0f78e00f5b487101e80590aa798cb720b0716169b86796fa612b92080"
+  },
+  "build_wiring_changes": [
+    "formal/rocq/runtime_grammar/_CoqProject lists theories/LookaheadLatentActivation.v after theories/LookaheadMultiSlot.v.",
+    "formal/rocq/runtime_grammar/Makefile lists RuntimeGrammar.LookaheadLatentActivation in RUNTIME_GRAMMAR_SECURITY_MODULES, after RuntimeGrammar.LookaheadMultiSlot.",
+    "formal/Makefile has the target rocq-runtime-lookahead-latent-activation, which builds theories/LookaheadLatentActivation.vo, and the target is in .PHONY.",
+    "The two runtime_grammar wiring files also hold three lines of another writer (RuntimeGrammar.HostProfileInertLeaf, RuntimeGrammar.InertFieldProjection and RuntimeGrammar.HostProfileLifecycle), which the head commit holds. They are not part of this model; the build_wiring hashes cover them."
+  ],
+  "commands": [
+    {
+      "step": "m0e-01-latent-activation",
+      "role": "narrow-model-build",
+      "purpose": "Narrow target rocq-runtime-lookahead-latent-activation. It compiled the new LookaheadLatentActivation.v against the M0b modules LookaheadMultiSlot and InstalledLookaheadEveryTrace.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-runtime-lookahead-latent-activation",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-10T02:48:02Z",
+      "finished_at": "2026-12-10T02:48:09Z",
+      "seconds": 7,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0e-01-latent-activation.log",
+      "log_sha256": "8709a0fba9b26240063da8ff7f2e2dfb56ece2ac37ea29363133c646c24488ca",
+      "compiled": [
+        "theories/LookaheadLatentActivation.v"
+      ],
+      "print_assumptions_closed_per_file": {
+        "theories/LookaheadLatentActivation.v": 87
+      },
+      "print_assumptions_closed": 87,
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "6.458s",
+      "memory_peak": "534.6M"
+    },
+    {
+      "step": "m0e-03-runtime-grammar-full",
+      "role": "release-gate-and-kernel",
+      "purpose": "Release gate rocq-runtime-grammar. Its all target runs rocqchk -silent over RUNTIME_GRAMMAR_SECURITY_MODULES, which now lists RuntimeGrammar.LookaheadLatentActivation.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-runtime-grammar",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-10T02:48:22Z",
+      "finished_at": "2026-12-10T02:48:52Z",
+      "seconds": 30,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0e-03-runtime-grammar-full.log",
+      "log_sha256": "c32b167493ad89a6987f1563953c2dfe7bd0c1f04a9523680a7fe693030bdb22",
+      "axiom_mentions": 0,
+      "rocqchk_module_count": 115,
+      "rocqchk_includes": [
+        "RuntimeGrammar.LookaheadLatentActivation"
+      ],
+      "systemd_result": "success",
+      "service_runtime": "29.794s",
+      "memory_peak": "791.5M"
+    },
+    {
+      "step": "m0e-02-latent-activation-assumptions",
+      "role": "assumptions",
+      "purpose": "Separate Print Assumptions run for each proved declaration of RuntimeGrammar.LookaheadLatentActivation. The script is in the assumptions folder of the log directory.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--pipe",
+        "--wait",
+        "--collect",
+        "-p",
+        "MemoryAccounting=yes",
+        "-p",
+        "MemoryMax=17179869184",
+        "-p",
+        "MemoryHigh=15032385536",
+        "-p",
+        "MemorySwapMax=0",
+        "-p",
+        "TasksMax=128",
+        "--working-directory=[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar",
+        "env",
+        "PATH=[HOME]/.opam/default/bin:$PATH",
+        "sh",
+        "-c",
+        "rocq c -Q theories RuntimeGrammar -Q ../../../dovetail/formal/rocq/theories Dovetail -Q ../prattail_wpda_runtime/theories PrattailWpdaRuntime -Q ../egraph/theories EGraph -R '[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/assumptions' ProofLaneM0bde '[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/assumptions/LatentActivationAssumptions.v'"
+      ],
+      "started_at": "2026-12-10T02:48:13Z",
+      "finished_at": "2026-12-10T02:48:18Z",
+      "seconds": 5,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0e-02-latent-activation-assumptions.log",
+      "log_sha256": "f646693ceaea3315ed67b642049f75e017d0998ae99fee67a5862112fb53ea80",
+      "print_assumptions_closed": 87,
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "5.156s",
+      "memory_peak": "483.6M"
+    }
+  ],
+  "inline_print_assumptions": {
+    "formal/rocq/runtime_grammar/theories/LookaheadLatentActivation.v": {
+      "print_assumptions_commands": 87,
+      "closed_in_m0e-01-latent-activation": 87
+    }
+  },
+  "design_theorem_map": {
+    "7.1 slots_after_host_edge": [
+      "slots_after_host_edge",
+      "host_edge_fires",
+      "accept_all_success"
+    ],
+    "7.2 guest_edge_frame_dynamic": [
+      "guest_edge_frame_dynamic"
+    ],
+    "7.3 slots_come_from_activations": [
+      "slots_come_from_activations",
+      "latent_root_stays_inert",
+      "dynamic_run_descends",
+      "slot_descends_keeps_handle"
+    ],
+    "7.4 host_projection_sound": [
+      "host_projection_sound",
+      "dynamic_run_projects",
+      "host_projection_of_failure"
+    ],
+    "7.5 host_projection_complete": [
+      "host_projection_complete",
+      "ordinary_run_lifts"
+    ],
+    "7.6 one_slot_per_activation": [
+      "one_slot_per_activation",
+      "dynamic_run_slot_count"
+    ],
+    "7.7 slot_grant_in_request": [
+      "slot_grant_in_request",
+      "reached_settled"
+    ],
+    "7.8 inadmissible_activation_is_one_failure": [
+      "inadmissible_activation_is_one_failure",
+      "inadmissible_subject_activation_is_one_failure",
+      "accept_all_refuses_first",
+      "accept_all_refuses_member"
+    ],
+    "7.9 zero_bound_activates_administrative_roots": [
+      "zero_bound_activates_administrative_roots"
+    ],
+    "7.10 reroot_roundtrip_dynamic": [
+      "reroot_roundtrip_dynamic",
+      "reroot_of_settled",
+      "host_part_of_view",
+      "accept_top_of_settled",
+      "front_insert_breaks_rebuild"
+    ],
+    "7.11 continuation_law_dynamic": [
+      "continuation_law_dynamic"
+    ],
+    "7.12 every_trace_dynamic": [
+      "every_trace_dynamic",
+      "dynamic_roster_is_union",
+      "equal_slots_are_two_slots"
+    ],
+    "7.13 confined_admin_closure_preserves_traces": [
+      "confined_admin_closure_preserves_traces",
+      "confined_admin_closure_same_visible_traces",
+      "administrative_strip",
+      "administrative_confluent",
+      "settle_unique"
+    ],
+    "4.1, 5.3 and 5.6 rights rule (OQ19)": [
+      "inert_activation_is_ignored",
+      "inert_activations_keep_slots",
+      "accept_all_skips_inert",
+      "top_level_root_without_reduce_fails",
+      "top_level_root_without_reduce_refuses"
+    ],
+    "Subject split of M0b (TopLevel roots and the host part)": [
+      "host_part_is_the_split",
+      "remove_roots_after_prefix"
+    ],
+    "Section hypotheses are satisfiable (Part 6)": [
+      "witness_slot_grant_in_request",
+      "witness_reroot_roundtrip",
+      "witness_inert_root_is_ignored",
+      "witness_top_level_root_without_reduce",
+      "witness_inert_activation_continues",
+      "witness_activation_becomes_slot",
+      "witness_activation_without_grant_aborts"
+    ]
+  },
+  "restatements": [
+    {
+      "design_text": "slots_after_host_edge: after a host edge, the slots are the old slots plus the admitted roots of that edge.",
+      "finding": "Under OQ19 an activated root under a live grant without the Reduce right is inert and does not become a slot. The new slots are inserted in canonical order, not appended.",
+      "restatement": "When the edge fires, no activated root is refused, the label is [], the host is the next host, the slots are canonical_insert_all position old (accepted_activations grants roots), and they are a Permutation of old ++ accepted_activations grants roots."
+    },
+    {
+      "design_text": "slots_come_from_activations: each slot comes from inject or from a fired host edge.",
+      "finding": "With the subject split of M0b, a slot can also come from a top-level root of the subject (the explicit rule). A guest rewrite changes the term of a slot, so a slot comes from an admitted root only up to guest rewrites under its own handle.",
+      "restatement": "The slots of the top-level roots and of the admitted activations of inject and of the fired host edges, up to order, descend one by one (Forall2 of slot_descends, the clos_refl_trans_n1 closure of one guest rewrite) to the slots of each reached configuration. latent_root_stays_inert names the origin root of each slot."
+    },
+    {
+      "design_text": "host_projection_sound: if you remove the slots, each lookahead run becomes an ordinary host run.",
+      "finding": "The bound of the lookahead counts guest steps too.",
+      "restatement": "Each Reached leaf has an ordinary Reached leaf with at most bound host steps that ends in the same host. host_projection_of_failure classifies the Failed leaves."
+    },
+    {
+      "design_text": "host_projection_complete: each ordinary host run lifts to a lookahead run, or to one aborted edge at the first root that is not admissible.",
+      "finding": "The subject itself can be refused: a top-level root that is not a slot (capability error or refusal) or a refused activation of the subject makes the request one failure. Not admissible means refused: an inert root never stops the lift (OQ19).",
+      "restatement": "Three outcomes: the run lifts; the request is one failure (accept_top fails, or an activation of the subject is refused, with the reason of the first refused root); or the run lifts up to the first host step whose activated roots hold a refused root, and that edge is one Failed leaf."
+    },
+    {
+      "design_text": "one_slot_per_activation: the slot count after a run is the initial count plus the activations of its host edges.",
+      "finding": "False under OQ19: an inert activation adds no slot. Counterexample witness_inert_activation_continues: the host edge activates one root under the grant 0 (a live grant without Reduce), and the reached configuration has no slot.",
+      "restatement": "The count is length (top_level_roots subject) + length (accepted_activations grants (roots ++ run_roots steps)); dynamic_run_slot_count states it for any run."
+    },
+    {
+      "design_text": "inadmissible_activation_is_one_failure (OQ3), named without a statement.",
+      "finding": "Not admissible must exclude the inert case of OQ19.",
+      "restatement": "For an activated root that the admission refuses (RootRefused), the host edge aborts with the reason of the first refused root (first_refusal), is listed in the roster, and gives exactly one Failed leaf. inadmissible_subject_activation_is_one_failure states the same for the subject."
+    },
+    {
+      "design_text": "reroot_roundtrip_dynamic: saturate (view c) = inl c. It follows from inject (reify h) = inl (h, []) and from idempotent admission.",
+      "finding": "False for an arbitrary configuration, and the two facts do not suffice. Counterexample front_insert_breaks_rebuild: with a comparator that inserts each slot at the front, the rebuild of the slots [s1; s2] gives [s2; s1], although both facts hold. A guest rewrite that changes the language of a slot breaks it too.",
+      "restatement": "It holds at every reached configuration, under the codec facts of M0b (flt_root_embed, reify_holds_no_root), canonical_insert_keeps_order, canonical_order_ignores_terms and guest_rewrite_accepts_again."
+    },
+    {
+      "design_text": "continuation_law_dynamic: follows from continuation_law and theorem 10.",
+      "finding": "continuation_law of design 23 needs the re-rooting premise at every configuration; theorem 10 gives it only at the reached configurations.",
+      "restatement": "It follows from continuation_law_resent of M0b."
+    },
+    {
+      "design_text": "every_trace_dynamic: exploration is grow over the host and guest edges, with no pruning.",
+      "finding": "False as an equality of lists: the breadth-first search lists the leaves in another order (every_trace_order_differs_from_grow of M0b).",
+      "restatement": "Permutation: the same leaves with the same multiplicities."
+    },
+    {
+      "design_text": "confined_admin_closure_preserves_traces: in an abstract system, eager firing of confined, deterministic steps keeps the visible traces. The run-time confinement check discharges the hypothesis.",
+      "finding": "Determinism is more than the proof needs, and the run-time check is a Rust fact (D9).",
+      "restatement": "Under settle_reaches, settle_is_quiescent, administrative_diamond (two administrative steps are equal or join in one step each) and administrative_confined, every interleaved run has an eager run with the same labels that ends in the settled end state, and every eager run is an interleaved run. The confinement hypothesis stays explicit for the tests of batch L1."
+    }
+  ],
+  "renamed_variables": [
+    {
+      "design_names": "admit : list Grant -> Root -> (nat * Term) + Error (section 7)",
+      "model_names": "accept : list Handle -> Root -> RootAdmission (Slot Term Handle) Handle ActivationError",
+      "meaning": "The result is a slot (the handle and the term), RootInert with its grant (OQ19), or a refusal. The grant index is the Rust representation of the handle (D9). The proof-lane brief forbids the word admit in identifiers."
+    },
+    {
+      "design_names": "admit_activation (section 5.3)",
+      "model_names": "accept_all (activated roots) and accept_top (top-level roots of the subject)",
+      "meaning": "accept_all skips an inert root and refuses the list at the first refused root; accept_top turns an inert result into the capability error TopLevelLacksReduce."
+    }
+  ],
+  "deleted_declarations": [],
+  "dependent_proofs_changed": [],
+  "superseded_attempts": [
+    "A first version of LookaheadLatentActivation.v (sha256 cfd44b366c4de6fe4c5eaef48095b1d310ca92fa609c3025f811c54925f0cbdb, development run dev-16) was written before the owner answer OQ19 and the reuse directive of 2026-12-10. It refused an activation without the Reduce right and defined its own view and closures. It never ran the final steps. The archive keeps it as dev/LookaheadLatentActivation.dev-16.v.txt."
+  ],
+  "development_attempts": [
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-11-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T00:53:00Z",
+      "finished_at": "2026-12-10T00:53:01Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: a match on hypothesis names after inversion. See NOTES.md.",
+      "log_sha256": "a6cd8b2094e2a4595ae3a67d5166b655a1d5fafae7073dbe2e9a848e6bd8d25b"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-12-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T01:12:27Z",
+      "finished_at": "2026-12-10T01:12:28Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: the editor refused the new draft, so the unchanged first draft compiled. See NOTES.md.",
+      "log_sha256": "def7fe90c5dcc56e5943ad6efc87d669dfe1d7482cfba6de9cd1616efe699dae"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-13-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T01:17:02Z",
+      "finished_at": "2026-12-10T01:17:03Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: reflexivity after destruct eqn:. The eqn: hypothesis fixed it. See NOTES.md.",
+      "log_sha256": "805d0bc4e45394565e82a96cabbba24d6d072ed2504391ce7885b6180bc32ba7"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-14-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T01:17:22Z",
+      "finished_at": "2026-12-10T01:17:23Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: an implicit Term of configuration_host. A type annotation fixed it. See NOTES.md.",
+      "log_sha256": "52982b308e956d748d296bd0097183a52533b3d7af73c2b6ef0cb71df31ca793"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-15-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T01:17:35Z",
+      "finished_at": "2026-12-10T01:17:41Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "The first draft compiled. 76 of 76 inline results closed.",
+      "log_sha256": "f257253f2df9426466fa000172160246e969a499b0295ab579757b35775af862"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-16-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T01:18:14Z",
+      "finished_at": "2026-12-10T01:18:20Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "The first draft compiled after a rename. 76 of 76 closed. Superseded by OQ19.",
+      "log_sha256": "8f4c32522c84b02a51172e33989808ecf6fe7bac34a475a59b7486017425e916"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-17-stdlib-search.log",
+      "target": "rocq c StdlibSearch.v in the archive dev folder",
+      "started_at": "2026-12-10T01:28:45Z",
+      "finished_at": "2026-12-10T01:28:46Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Standard-library lemmas on Forall2, flat_map and the closures (reuse directive).",
+      "log_sha256": "f104ffd5097105a870255149f14c01191b5347813a46ded759dea82d71448ad3"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-18-stdlib-search.log",
+      "target": "rocq c StdlibSearchTwo.v in the archive dev folder",
+      "started_at": "2026-12-10T01:32:29Z",
+      "finished_at": "2026-12-10T01:32:29Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: the name flip is not in scope. The search line was commented out. See NOTES.md.",
+      "log_sha256": "4c3e6dcda851450fb1b6df4e443950b5034bd89f33794581e3fb9cc53af9999d"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-19-stdlib-search.log",
+      "target": "rocq c StdlibSearchTwo.v in the archive dev folder",
+      "started_at": "2026-12-10T01:32:34Z",
+      "finished_at": "2026-12-10T01:32:35Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "No standard lemma for Forall2 reflexivity, Forall2 membership or Forall2 with nth_error.",
+      "log_sha256": "53c6287cfbe138d0cc15753becc0041aa5fe3c25410593b5b3007eb82e8fcb70"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-20-reuse-check.log",
+      "target": "rocq c ReuseCheck.v in the archive dev folder",
+      "started_at": "2026-12-10T01:35:44Z",
+      "finished_at": "2026-12-10T01:35:45Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Signatures of the M0b definitions that the rewrite reuses.",
+      "log_sha256": "f2a0a5fc26100e18a7ca15676c263fe0a22006cf7a612337d5114a414a12a388"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-21-stdlib-search.log",
+      "target": "rocq c StdlibSearchThree.v in the archive dev folder",
+      "started_at": "2026-12-10T01:52:44Z",
+      "finished_at": "2026-12-10T01:52:46Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Standard filter lemmas and the M0b split lemmas that the rewrite reuses.",
+      "log_sha256": "4ff128ee0a5898a702ac10fda7061e967ea0c399ebb2031dbe07cae13dbab07c"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-22-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T02:12:52Z",
+      "finished_at": "2026-12-10T02:12:53Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: an implicit Handle of Multi.view. A type annotation fixed it. See NOTES.md.",
+      "log_sha256": "49dbf88a07f3608778ac9e4ccaa07afd8bdc93ec3f42362a1454a0cf1c33e862"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-23-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T02:13:08Z",
+      "finished_at": "2026-12-10T02:13:09Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: a bound variable named like the section variable position. See NOTES.md.",
+      "log_sha256": "044a3647763f203cda10d2b5f3912a02bc1e3177b51ee178dda359487f14de34"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-24-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T02:13:38Z",
+      "finished_at": "2026-12-10T02:13:41Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: congruence does not unfold witness_term_root. cbv fixed it. See NOTES.md.",
+      "log_sha256": "82151b85d28246c596c28fdfcc941f59cba1f4d643321340cc975120b67192b8"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-25-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T02:14:12Z",
+      "finished_at": "2026-12-10T02:14:27Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "The rewrite for OQ19 compiled. 87 of 87 inline results closed.",
+      "log_sha256": "06834fac769ee8f596154f0d4bd0a793eadc5606d2f1cb7dc754c5ed69330adf"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-26-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T02:15:35Z",
+      "finished_at": "2026-12-10T02:15:48Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Compiled after the rename of Hadmitted to Haccepted. 87 of 87 closed.",
+      "log_sha256": "4325258997caecd97fa5d6b4abdf230299626216a28693d461e6ca50843610ee"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-27-latent-activation.log",
+      "target": "rocq c LookaheadLatentActivation.v in the archive dev folder",
+      "started_at": "2026-12-10T02:19:24Z",
+      "finished_at": "2026-12-10T02:19:33Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Compiled after the comment that names forall2_right_member. 87 of 87 closed.",
+      "log_sha256": "b1326c9d524e16c87e21e1b2c3c298cfabe378293ce8dc0e000583d2ce1c1e01"
+    }
+  ],
+  "failed_strategies": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/NOTES.md"
+}

@@ -1,0 +1,478 @@
+{
+  "receipt": "zero-admission",
+  "task_id": 12025,
+  "public_id": "mettail-m1-component-8999-1",
+  "agent_id": "claude-proof-lane-m0bde",
+  "epic_id": 5996,
+  "milestone_id": 7397,
+  "design": "[WORKSPACE_ROOT]/f1r3node-rust-f1r3lang/docs/work-logs/f1r3lang-m1-takeover-20261209-25-multi-slot-holes-pathmap-design.md",
+  "design_scope": "Section 2.3 (EndpointHoles.v), the snapshot holes of section 3.3, the unforgeable names of section 3.6, and the wiring and gates of section 2.5, with the takeover decisions C2, C5 and C6 of revision r2. Live readings (section 3.4) are model M0d and are not in this file. The receipts of revision r1 stay in evidence/20261209-endpoint-holes-r1.",
+  "rulings": {
+    "OQ1": "v4 grants. A fingerprint selects one grant. The root constructor gives the category. Two handles for one fingerprint need explicit claims, and a data FLT with that fingerprint is refused.",
+    "OQ3": "A refusal, an ambiguous result or an unforgeable name aborts the branch. An unmapped value gives no edge.",
+    "OQ6": "For a value fill, the two-leg chain receipts are the checked evidence (leaf 12026). Interpolation without conversion stays M2.",
+    "9290": "Design 25 section 3.6: guest terms and conversion outputs hold no unforgeable names (GPrivate, GDeployId, GDeployerId, GSysAuthToken; the reserved FLT tags are the only GPrivate values). A fill that holds one is refused at construction, with no condition.",
+    "C2": "Takeover decision under ruling 9290: the construction checks every fill for an unforgeable name before any conversion. A name always aborts the construction, also when an earlier fill is unmapped.",
+    "C5": "Takeover decision under FLT FIPS 779: an inferred Foreign endpoint uses the unique applicable chain, one first relation GuestToHost under the grant, one second relation HostToGuest under the own handle, and a shared host endpoint for which chain_check holds. Zero or more than one such pair aborts the fill (AbortSpec). It mirrors unnamed_selection_unique.",
+    "C6": "Takeover decision under FLT FIPS 752-754: a capture conversion mirrors the fill conversion. Own is the identity. Host is one GuestToHost leg under the own handle. Foreign is an own GuestToHost leg to a shared endpoint, then HostToGuest under the grant. It uses one budget, and every failure is a non-firing.",
+    "D9": "Model F1R3Lang language semantics only. The codec, the kernel, the RSpace COMM and reification are explicit section hypotheses or Context parameters, never axioms."
+  },
+  "status": "passed",
+  "head": "ec5840f4329391ff617e8aa32ed6fd12357613b6",
+  "working_tree": "The checked sources are uncommitted. Their sha256 values identify them.",
+  "sources": {
+    "formal/rocq/runtime_grammar/theories/EndpointHoles.v": "9d500befead00100f95ed405140c7a83cd34fb8ece0a662c5fc98295ef5005e0"
+  },
+  "source_unchanged": true,
+  "toolchain": {
+    "rocq": "The Rocq Prover, version 9.1.1 (OCaml 5.4.1)",
+    "rocqchk": "The Rocq Proof Checker, version 9.1.1"
+  },
+  "resource_policy": {
+    "runner": "systemd-run --user --pipe --wait --collect",
+    "memory.accounting": "yes",
+    "memory.max": "17179869184",
+    "memory.high": "15032385536",
+    "memory.swap.max": "0",
+    "tasks.max": "128"
+  },
+  "path_placeholders": {
+    "[WORKSPACE_ROOT]": "The directory that holds the campaign checkouts.",
+    "[HOME]": "The home directory of the user who ran the checks."
+  },
+  "log_directory": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs",
+  "generator": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/make_receipts.py",
+  "generator_sha256": "ee278c922b10c324ed6db4a7dd5bdde0422f6816dea1c32e9c161cdbc25780f1",
+  "declarations": [
+    "RuntimeGrammar.EndpointHoles.forallb_false_exists",
+    "RuntimeGrammar.EndpointHoles.existsb_false_iff_forall",
+    "RuntimeGrammar.EndpointHoles.sides_match_true",
+    "RuntimeGrammar.EndpointHoles.applicable_relations_in",
+    "RuntimeGrammar.EndpointHoles.selected_relation_in_image",
+    "RuntimeGrammar.EndpointHoles.unnamed_selection_unique",
+    "RuntimeGrammar.EndpointHoles.grant_matches_true",
+    "RuntimeGrammar.EndpointHoles.chain_well_formed_iff_shared_endpoint",
+    "RuntimeGrammar.EndpointHoles.uniform_rest_iff",
+    "RuntimeGrammar.EndpointHoles.run_leg_selected_iff",
+    "RuntimeGrammar.EndpointHoles.run_leg_unmapped_iff",
+    "RuntimeGrammar.EndpointHoles.run_leg_aborts_iff",
+    "RuntimeGrammar.EndpointHoles.uniform_complete_within_budget",
+    "RuntimeGrammar.EndpointHoles.convert_fill_host",
+    "RuntimeGrammar.EndpointHoles.convert_fill_chain",
+    "RuntimeGrammar.EndpointHoles.host_fill_selected",
+    "RuntimeGrammar.EndpointHoles.foreign_fill_selected",
+    "RuntimeGrammar.EndpointHoles.chain_legs_selected",
+    "RuntimeGrammar.EndpointHoles.close_leg_selected",
+    "RuntimeGrammar.EndpointHoles.fill_accepted_iff_unique_complete",
+    "RuntimeGrammar.EndpointHoles.fill_holding_name_refused",
+    "RuntimeGrammar.EndpointHoles.mismatched_conversion_refused",
+    "RuntimeGrammar.EndpointHoles.accepted_fill_holds_no_name",
+    "RuntimeGrammar.EndpointHoles.convert_fill_within_budget",
+    "RuntimeGrammar.EndpointHoles.host_fill_one_projection",
+    "RuntimeGrammar.EndpointHoles.foreign_fill_uses_named_grant",
+    "RuntimeGrammar.EndpointHoles.chain_retains_both_receipts",
+    "RuntimeGrammar.EndpointHoles.chain_one_budget",
+    "RuntimeGrammar.EndpointHoles.accepted_chain_well_formed",
+    "RuntimeGrammar.EndpointHoles.reached_leg_decides",
+    "RuntimeGrammar.EndpointHoles.fill_failure_aborts",
+    "RuntimeGrammar.EndpointHoles.projection_failure_aborts",
+    "RuntimeGrammar.EndpointHoles.named_output_aborts",
+    "RuntimeGrammar.EndpointHoles.unmapped_fill_gives_no_edge",
+    "RuntimeGrammar.EndpointHoles.fill_outcome_cases",
+    "RuntimeGrammar.EndpointHoles.out_of_domain_fill_refused",
+    "RuntimeGrammar.EndpointHoles.out_of_domain_middle_refused",
+    "RuntimeGrammar.EndpointHoles.all_accepted_convert_all",
+    "RuntimeGrammar.EndpointHoles.convert_all_all_accepted",
+    "RuntimeGrammar.EndpointHoles.all_accepted_lengths",
+    "RuntimeGrammar.EndpointHoles.all_accepted_within_budget",
+    "RuntimeGrammar.EndpointHoles.reached_failure_decides",
+    "RuntimeGrammar.EndpointHoles.pattern_conversion_non_firing",
+    "RuntimeGrammar.EndpointHoles.capture_plan_binds_every_capture",
+    "RuntimeGrammar.EndpointHoles.capture_conversion_non_firing",
+    "RuntimeGrammar.EndpointHoles.accepted_capture_holds_no_name",
+    "RuntimeGrammar.EndpointHoles.capture_host_one_projection",
+    "RuntimeGrammar.EndpointHoles.capture_chain_retains_both_receipts",
+    "RuntimeGrammar.EndpointHoles.capture_chain_one_budget",
+    "RuntimeGrammar.EndpointHoles.capture_convert_within_budget",
+    "RuntimeGrammar.EndpointHoles.all_accepted_fills_hold_no_name",
+    "RuntimeGrammar.EndpointHoles.fill_never_parses",
+    "RuntimeGrammar.EndpointHoles.construction_accepts_iff_every_fill_accepts",
+    "RuntimeGrammar.EndpointHoles.construction_failure_aborts",
+    "RuntimeGrammar.EndpointHoles.construction_unmapped_gives_no_edge",
+    "RuntimeGrammar.EndpointHoles.named_fill_aborts_construction",
+    "RuntimeGrammar.EndpointHoles.named_fill_construction_aborts",
+    "RuntimeGrammar.EndpointHoles.construction_one_budget",
+    "RuntimeGrammar.EndpointHoles.all_accepted_no_names",
+    "RuntimeGrammar.EndpointHoles.constructed_fills_hold_no_name",
+    "RuntimeGrammar.EndpointHoles.constructed_term_holds_no_name",
+    "RuntimeGrammar.EndpointHoles.grant_indexes_in",
+    "RuntimeGrammar.EndpointHoles.inferred_foreign_grant_unique",
+    "RuntimeGrammar.EndpointHoles.two_grants_need_claim",
+    "RuntimeGrammar.EndpointHoles.own_and_grant_need_claim",
+    "RuntimeGrammar.EndpointHoles.inferred_own_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_host_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_foreign_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_none_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_foreign_passes_grant_check",
+    "RuntimeGrammar.EndpointHoles.applicable_chain_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_chain_selection_unique",
+    "RuntimeGrammar.EndpointHoles.selected_chain_shares_endpoint",
+    "RuntimeGrammar.EndpointHoles.inferred_foreign_fill_uses_unique_chain",
+    "RuntimeGrammar.EndpointHoles.inferred_chain_not_unique_aborts"
+  ],
+  "closed_assumptions": 75,
+  "closed_assumptions_scope": "The separate Print Assumptions run m0c-02-endpoint-holes-assumptions, one command for each proved declaration of the checked sources.",
+  "print_assumptions": [
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.forallb_false_exists",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.existsb_false_iff_forall",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.sides_match_true",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.applicable_relations_in",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.selected_relation_in_image",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.unnamed_selection_unique",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.grant_matches_true",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.chain_well_formed_iff_shared_endpoint",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.uniform_rest_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.run_leg_selected_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.run_leg_unmapped_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.run_leg_aborts_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.uniform_complete_within_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.convert_fill_host",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.convert_fill_chain",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.host_fill_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.foreign_fill_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.chain_legs_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.close_leg_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_accepted_iff_unique_complete",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_holding_name_refused",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.mismatched_conversion_refused",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.accepted_fill_holds_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.convert_fill_within_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.host_fill_one_projection",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.foreign_fill_uses_named_grant",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.chain_retains_both_receipts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.chain_one_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.accepted_chain_well_formed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.reached_leg_decides",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_failure_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.projection_failure_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.named_output_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.unmapped_fill_gives_no_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_outcome_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.out_of_domain_fill_refused",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.out_of_domain_middle_refused",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_convert_all",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.convert_all_all_accepted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_lengths",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_within_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.reached_failure_decides",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.pattern_conversion_non_firing",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_plan_binds_every_capture",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_conversion_non_firing",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.accepted_capture_holds_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_host_one_projection",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_chain_retains_both_receipts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_chain_one_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_convert_within_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_fills_hold_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_never_parses",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.construction_accepts_iff_every_fill_accepts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.construction_failure_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.construction_unmapped_gives_no_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.named_fill_aborts_construction",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.named_fill_construction_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.construction_one_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_no_names",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.constructed_fills_hold_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.constructed_term_holds_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.grant_indexes_in",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_foreign_grant_unique",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.two_grants_need_claim",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.own_and_grant_need_claim",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_own_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_host_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_foreign_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_none_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_foreign_passes_grant_check",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.applicable_chain_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_chain_selection_unique",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.selected_chain_shares_endpoint",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_foreign_fill_uses_unique_chain",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_chain_not_unique_aborts",
+      "print_assumptions": "Closed under the global context"
+    }
+  ],
+  "local_axioms": [],
+  "stdlib_axioms": [],
+  "checked_at": "2026-12-10T02:52:31Z",
+  "scanner": "formal/scripts/check_rocq_zero_admission.py",
+  "scanner_sha256": "0473b0926c55a89933df2ec18cf337817ae0c38bc0c87a2c255c9be7c4569e11",
+  "scanner_bans": "Axiom, Conjecture, Parameter and Parameters commands at the start of a line, also after Local, Global, Polymorphic or Monomorphic. Admitted. at the start of a line. The admit. tactic anywhere. The scanner removes Rocq comments first.",
+  "coverage": {
+    "formal/rocq/runtime_grammar/theories/EndpointHoles.v": "Registered in formal/rocq/runtime_grammar/_CoqProject, so step m0c-04 scans it. Step m0c-05 scans it by name."
+  },
+  "commands": [
+    {
+      "step": "m0c-04-critical-zero-admission",
+      "role": "zero-admission-gate",
+      "purpose": "Capped gate rocq-critical-zero-admission: the scanner self-test, then the scan of all registered and critical Rocq sources.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-critical-zero-admission",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-10T02:52:30Z",
+      "finished_at": "2026-12-10T02:52:31Z",
+      "seconds": 1,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0c-04-critical-zero-admission.log",
+      "log_sha256": "212f9bf3e7d1c008b321ecbcd26d8dd9751b8d626ecf373ac3410ac4e7282aa8",
+      "output": "Rocq zero-admission check passed: 689 registered/critical sources"
+    },
+    {
+      "step": "m0c-05-zero-admission-source",
+      "role": "zero-admission",
+      "purpose": "Zero-admission scan of exactly the changed source.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "python3",
+        "formal/scripts/check_rocq_zero_admission.py",
+        "formal/rocq/runtime_grammar/theories/EndpointHoles.v"
+      ],
+      "started_at": "2026-12-10T02:52:31Z",
+      "finished_at": "2026-12-10T02:52:31Z",
+      "seconds": 0,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0c-05-zero-admission-source.log",
+      "log_sha256": "30be22c55ef6e68272a32cf5b97ef164051fc6fe19ff773961437529a53e17fb",
+      "output": "Rocq zero-admission check passed: 1 registered/critical sources"
+    }
+  ]
+}

@@ -98,6 +98,9 @@ RUNTIME_GRAMMAR_SECURITY_MODULES := \
 	RuntimeGrammar.InstalledLookaheadEveryTrace \
 	RuntimeGrammar.LookaheadOccurrencePaths \
 	RuntimeGrammar.EndpointHoles \
+	RuntimeGrammar.LookaheadMultiSlot \
+	RuntimeGrammar.LookaheadLatentActivation \
+	RuntimeGrammar.RunningFills \
 	RuntimeGrammar.RegexGsltSyntax \
 	RuntimeGrammar.RegexGsltMatch \
 	RuntimeGrammar.RegexGsltNullableMachine \

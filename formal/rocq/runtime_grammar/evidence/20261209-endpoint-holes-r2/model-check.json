@@ -1,0 +1,752 @@
+{
+  "receipt": "model-check",
+  "task_id": 12025,
+  "public_id": "mettail-m1-component-8999-1",
+  "agent_id": "claude-proof-lane-m0bde",
+  "epic_id": 5996,
+  "milestone_id": 7397,
+  "design": "[WORKSPACE_ROOT]/f1r3node-rust-f1r3lang/docs/work-logs/f1r3lang-m1-takeover-20261209-25-multi-slot-holes-pathmap-design.md",
+  "design_scope": "Section 2.3 (EndpointHoles.v), the snapshot holes of section 3.3, the unforgeable names of section 3.6, and the wiring and gates of section 2.5, with the takeover decisions C2, C5 and C6 of revision r2. Live readings (section 3.4) are model M0d and are not in this file. The receipts of revision r1 stay in evidence/20261209-endpoint-holes-r1.",
+  "rulings": {
+    "OQ1": "v4 grants. A fingerprint selects one grant. The root constructor gives the category. Two handles for one fingerprint need explicit claims, and a data FLT with that fingerprint is refused.",
+    "OQ3": "A refusal, an ambiguous result or an unforgeable name aborts the branch. An unmapped value gives no edge.",
+    "OQ6": "For a value fill, the two-leg chain receipts are the checked evidence (leaf 12026). Interpolation without conversion stays M2.",
+    "9290": "Design 25 section 3.6: guest terms and conversion outputs hold no unforgeable names (GPrivate, GDeployId, GDeployerId, GSysAuthToken; the reserved FLT tags are the only GPrivate values). A fill that holds one is refused at construction, with no condition.",
+    "C2": "Takeover decision under ruling 9290: the construction checks every fill for an unforgeable name before any conversion. A name always aborts the construction, also when an earlier fill is unmapped.",
+    "C5": "Takeover decision under FLT FIPS 779: an inferred Foreign endpoint uses the unique applicable chain, one first relation GuestToHost under the grant, one second relation HostToGuest under the own handle, and a shared host endpoint for which chain_check holds. Zero or more than one such pair aborts the fill (AbortSpec). It mirrors unnamed_selection_unique.",
+    "C6": "Takeover decision under FLT FIPS 752-754: a capture conversion mirrors the fill conversion. Own is the identity. Host is one GuestToHost leg under the own handle. Foreign is an own GuestToHost leg to a shared endpoint, then HostToGuest under the grant. It uses one budget, and every failure is a non-firing.",
+    "D9": "Model F1R3Lang language semantics only. The codec, the kernel, the RSpace COMM and reification are explicit section hypotheses or Context parameters, never axioms."
+  },
+  "status": "passed",
+  "head": "ec5840f4329391ff617e8aa32ed6fd12357613b6",
+  "working_tree": "The checked sources are uncommitted. Their sha256 values identify them.",
+  "sources": {
+    "formal/rocq/runtime_grammar/theories/EndpointHoles.v": "9d500befead00100f95ed405140c7a83cd34fb8ece0a662c5fc98295ef5005e0"
+  },
+  "source_unchanged": true,
+  "toolchain": {
+    "rocq": "The Rocq Prover, version 9.1.1 (OCaml 5.4.1)",
+    "rocqchk": "The Rocq Proof Checker, version 9.1.1"
+  },
+  "resource_policy": {
+    "runner": "systemd-run --user --pipe --wait --collect",
+    "memory.accounting": "yes",
+    "memory.max": "17179869184",
+    "memory.high": "15032385536",
+    "memory.swap.max": "0",
+    "tasks.max": "128"
+  },
+  "path_placeholders": {
+    "[WORKSPACE_ROOT]": "The directory that holds the campaign checkouts.",
+    "[HOME]": "The home directory of the user who ran the checks."
+  },
+  "log_directory": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs",
+  "generator": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/make_receipts.py",
+  "generator_sha256": "ee278c922b10c324ed6db4a7dd5bdde0422f6816dea1c32e9c161cdbc25780f1",
+  "declarations": [
+    "RuntimeGrammar.EndpointHoles.forallb_false_exists",
+    "RuntimeGrammar.EndpointHoles.existsb_false_iff_forall",
+    "RuntimeGrammar.EndpointHoles.sides_match_true",
+    "RuntimeGrammar.EndpointHoles.applicable_relations_in",
+    "RuntimeGrammar.EndpointHoles.selected_relation_in_image",
+    "RuntimeGrammar.EndpointHoles.unnamed_selection_unique",
+    "RuntimeGrammar.EndpointHoles.grant_matches_true",
+    "RuntimeGrammar.EndpointHoles.chain_well_formed_iff_shared_endpoint",
+    "RuntimeGrammar.EndpointHoles.uniform_rest_iff",
+    "RuntimeGrammar.EndpointHoles.run_leg_selected_iff",
+    "RuntimeGrammar.EndpointHoles.run_leg_unmapped_iff",
+    "RuntimeGrammar.EndpointHoles.run_leg_aborts_iff",
+    "RuntimeGrammar.EndpointHoles.uniform_complete_within_budget",
+    "RuntimeGrammar.EndpointHoles.convert_fill_host",
+    "RuntimeGrammar.EndpointHoles.convert_fill_chain",
+    "RuntimeGrammar.EndpointHoles.host_fill_selected",
+    "RuntimeGrammar.EndpointHoles.foreign_fill_selected",
+    "RuntimeGrammar.EndpointHoles.chain_legs_selected",
+    "RuntimeGrammar.EndpointHoles.close_leg_selected",
+    "RuntimeGrammar.EndpointHoles.fill_accepted_iff_unique_complete",
+    "RuntimeGrammar.EndpointHoles.fill_holding_name_refused",
+    "RuntimeGrammar.EndpointHoles.mismatched_conversion_refused",
+    "RuntimeGrammar.EndpointHoles.accepted_fill_holds_no_name",
+    "RuntimeGrammar.EndpointHoles.convert_fill_within_budget",
+    "RuntimeGrammar.EndpointHoles.host_fill_one_projection",
+    "RuntimeGrammar.EndpointHoles.foreign_fill_uses_named_grant",
+    "RuntimeGrammar.EndpointHoles.chain_retains_both_receipts",
+    "RuntimeGrammar.EndpointHoles.chain_one_budget",
+    "RuntimeGrammar.EndpointHoles.accepted_chain_well_formed",
+    "RuntimeGrammar.EndpointHoles.reached_leg_decides",
+    "RuntimeGrammar.EndpointHoles.fill_failure_aborts",
+    "RuntimeGrammar.EndpointHoles.projection_failure_aborts",
+    "RuntimeGrammar.EndpointHoles.named_output_aborts",
+    "RuntimeGrammar.EndpointHoles.unmapped_fill_gives_no_edge",
+    "RuntimeGrammar.EndpointHoles.fill_outcome_cases",
+    "RuntimeGrammar.EndpointHoles.out_of_domain_fill_refused",
+    "RuntimeGrammar.EndpointHoles.out_of_domain_middle_refused",
+    "RuntimeGrammar.EndpointHoles.all_accepted_convert_all",
+    "RuntimeGrammar.EndpointHoles.convert_all_all_accepted",
+    "RuntimeGrammar.EndpointHoles.all_accepted_lengths",
+    "RuntimeGrammar.EndpointHoles.all_accepted_within_budget",
+    "RuntimeGrammar.EndpointHoles.reached_failure_decides",
+    "RuntimeGrammar.EndpointHoles.pattern_conversion_non_firing",
+    "RuntimeGrammar.EndpointHoles.capture_plan_binds_every_capture",
+    "RuntimeGrammar.EndpointHoles.capture_conversion_non_firing",
+    "RuntimeGrammar.EndpointHoles.accepted_capture_holds_no_name",
+    "RuntimeGrammar.EndpointHoles.capture_host_one_projection",
+    "RuntimeGrammar.EndpointHoles.capture_chain_retains_both_receipts",
+    "RuntimeGrammar.EndpointHoles.capture_chain_one_budget",
+    "RuntimeGrammar.EndpointHoles.capture_convert_within_budget",
+    "RuntimeGrammar.EndpointHoles.all_accepted_fills_hold_no_name",
+    "RuntimeGrammar.EndpointHoles.fill_never_parses",
+    "RuntimeGrammar.EndpointHoles.construction_accepts_iff_every_fill_accepts",
+    "RuntimeGrammar.EndpointHoles.construction_failure_aborts",
+    "RuntimeGrammar.EndpointHoles.construction_unmapped_gives_no_edge",
+    "RuntimeGrammar.EndpointHoles.named_fill_aborts_construction",
+    "RuntimeGrammar.EndpointHoles.named_fill_construction_aborts",
+    "RuntimeGrammar.EndpointHoles.construction_one_budget",
+    "RuntimeGrammar.EndpointHoles.all_accepted_no_names",
+    "RuntimeGrammar.EndpointHoles.constructed_fills_hold_no_name",
+    "RuntimeGrammar.EndpointHoles.constructed_term_holds_no_name",
+    "RuntimeGrammar.EndpointHoles.grant_indexes_in",
+    "RuntimeGrammar.EndpointHoles.inferred_foreign_grant_unique",
+    "RuntimeGrammar.EndpointHoles.two_grants_need_claim",
+    "RuntimeGrammar.EndpointHoles.own_and_grant_need_claim",
+    "RuntimeGrammar.EndpointHoles.inferred_own_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_host_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_foreign_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_none_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_foreign_passes_grant_check",
+    "RuntimeGrammar.EndpointHoles.applicable_chain_iff",
+    "RuntimeGrammar.EndpointHoles.inferred_chain_selection_unique",
+    "RuntimeGrammar.EndpointHoles.selected_chain_shares_endpoint",
+    "RuntimeGrammar.EndpointHoles.inferred_foreign_fill_uses_unique_chain",
+    "RuntimeGrammar.EndpointHoles.inferred_chain_not_unique_aborts"
+  ],
+  "closed_assumptions": 75,
+  "closed_assumptions_scope": "The separate Print Assumptions run m0c-02-endpoint-holes-assumptions, one command for each proved declaration of the checked sources.",
+  "print_assumptions": [
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.forallb_false_exists",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.existsb_false_iff_forall",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.sides_match_true",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.applicable_relations_in",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.selected_relation_in_image",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.unnamed_selection_unique",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.grant_matches_true",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.chain_well_formed_iff_shared_endpoint",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.uniform_rest_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.run_leg_selected_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.run_leg_unmapped_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.run_leg_aborts_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.uniform_complete_within_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.convert_fill_host",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.convert_fill_chain",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.host_fill_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.foreign_fill_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.chain_legs_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.close_leg_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_accepted_iff_unique_complete",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_holding_name_refused",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.mismatched_conversion_refused",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.accepted_fill_holds_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.convert_fill_within_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.host_fill_one_projection",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.foreign_fill_uses_named_grant",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.chain_retains_both_receipts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.chain_one_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.accepted_chain_well_formed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.reached_leg_decides",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_failure_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.projection_failure_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.named_output_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.unmapped_fill_gives_no_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_outcome_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.out_of_domain_fill_refused",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.out_of_domain_middle_refused",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_convert_all",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.convert_all_all_accepted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_lengths",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_within_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.reached_failure_decides",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.pattern_conversion_non_firing",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_plan_binds_every_capture",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_conversion_non_firing",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.accepted_capture_holds_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_host_one_projection",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_chain_retains_both_receipts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_chain_one_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.capture_convert_within_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_fills_hold_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.fill_never_parses",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.construction_accepts_iff_every_fill_accepts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.construction_failure_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.construction_unmapped_gives_no_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.named_fill_aborts_construction",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.named_fill_construction_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.construction_one_budget",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.all_accepted_no_names",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.constructed_fills_hold_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.constructed_term_holds_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.grant_indexes_in",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_foreign_grant_unique",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.two_grants_need_claim",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.own_and_grant_need_claim",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_own_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_host_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_foreign_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_none_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_foreign_passes_grant_check",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.applicable_chain_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_chain_selection_unique",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.selected_chain_shares_endpoint",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_foreign_fill_uses_unique_chain",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.EndpointHoles.inferred_chain_not_unique_aborts",
+      "print_assumptions": "Closed under the global context"
+    }
+  ],
+  "local_axioms": [],
+  "stdlib_axioms": [],
+  "checked_at": "2026-12-10T02:51:51Z",
+  "build_wiring": {
+    "formal/Makefile": "8445a5fcac98ae3f48f9e6856c5b0fafcc07868d5e196108ede51cd3d158fbd5",
+    "formal/rocq/runtime_grammar/_CoqProject": "9ad2e73c6256343c025af1bdfbea9e29d1cb8856bc421bf8807534f7e9594b3f",
+    "formal/rocq/runtime_grammar/Makefile": "8d405ad0f78e00f5b487101e80590aa798cb720b0716169b86796fa612b92080"
+  },
+  "build_wiring_changes": [
+    "No wiring change in revision r2. Since revision r1, formal/rocq/runtime_grammar/_CoqProject lists theories/EndpointHoles.v, formal/rocq/runtime_grammar/Makefile lists RuntimeGrammar.EndpointHoles in RUNTIME_GRAMMAR_SECURITY_MODULES, and formal/Makefile has the target rocq-runtime-endpoint-holes in .PHONY.",
+    "The wiring files also hold the lines of the models M0b (LookaheadMultiSlot) and M0e (LookaheadLatentActivation) and three lines of another writer (RuntimeGrammar.HostProfileInertLeaf, RuntimeGrammar.InertFieldProjection and RuntimeGrammar.HostProfileLifecycle). They are not part of this model; the build_wiring hashes cover them."
+  ],
+  "commands": [
+    {
+      "step": "m0c-01-endpoint-holes",
+      "role": "narrow-model-build",
+      "purpose": "Narrow target rocq-runtime-endpoint-holes. It compiled revision r2 of EndpointHoles.v (decisions C2, C5 and C6).",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-runtime-endpoint-holes",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-10T02:51:41Z",
+      "finished_at": "2026-12-10T02:51:44Z",
+      "seconds": 3,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0c-01-endpoint-holes.log",
+      "log_sha256": "4fcd735250853f026336ecb272b679e1ce45e4561f08974d1c1e6c3125e1511c",
+      "compiled": [
+        "theories/EndpointHoles.v"
+      ],
+      "print_assumptions_closed_per_file": {
+        "theories/EndpointHoles.v": 54
+      },
+      "print_assumptions_closed": 54,
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "2.777s",
+      "memory_peak": "453.6M"
+    },
+    {
+      "step": "m0c-03-runtime-grammar-full",
+      "role": "release-gate-and-kernel",
+      "purpose": "Release gate rocq-runtime-grammar. Its all target runs rocqchk -silent over RUNTIME_GRAMMAR_SECURITY_MODULES, which lists RuntimeGrammar.EndpointHoles.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-runtime-grammar",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-10T02:51:56Z",
+      "finished_at": "2026-12-10T02:52:24Z",
+      "seconds": 28,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0c-03-runtime-grammar-full.log",
+      "log_sha256": "2308f6ed4fad1f71b0140e28f8491b5ab20adaedbd7a3931c96bba8d95e21ff4",
+      "axiom_mentions": 0,
+      "rocqchk_module_count": 115,
+      "rocqchk_includes": [
+        "RuntimeGrammar.EndpointHoles"
+      ],
+      "systemd_result": "success",
+      "service_runtime": "28.551s",
+      "memory_peak": "817M"
+    },
+    {
+      "step": "m0c-02-endpoint-holes-assumptions",
+      "role": "assumptions",
+      "purpose": "Separate Print Assumptions run for each proved declaration of RuntimeGrammar.EndpointHoles. The script is in the assumptions folder of the log directory.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--pipe",
+        "--wait",
+        "--collect",
+        "-p",
+        "MemoryAccounting=yes",
+        "-p",
+        "MemoryMax=17179869184",
+        "-p",
+        "MemoryHigh=15032385536",
+        "-p",
+        "MemorySwapMax=0",
+        "-p",
+        "TasksMax=128",
+        "--working-directory=[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar",
+        "env",
+        "PATH=[HOME]/.opam/default/bin:$PATH",
+        "sh",
+        "-c",
+        "rocq c -Q theories RuntimeGrammar -Q ../../../dovetail/formal/rocq/theories Dovetail -Q ../prattail_wpda_runtime/theories PrattailWpdaRuntime -Q ../egraph/theories EGraph -R '[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/assumptions' ProofLaneM0bde '[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/assumptions/EndpointHolesAssumptions.v'"
+      ],
+      "started_at": "2026-12-10T02:51:49Z",
+      "finished_at": "2026-12-10T02:51:51Z",
+      "seconds": 2,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0c-02-endpoint-holes-assumptions.log",
+      "log_sha256": "c3f3632de55d339e1d879b5157535a862776af8109cce8dfffad57ff8879c204",
+      "print_assumptions_closed": 75,
+      "axiom_mentions": 0,
+      "systemd_result": "success",
+      "service_runtime": "1.866s",
+      "memory_peak": "404.5M"
+    }
+  ],
+  "inline_print_assumptions": {
+    "formal/rocq/runtime_grammar/theories/EndpointHoles.v": {
+      "print_assumptions_commands": 54,
+      "closed_in_m0c-01-endpoint-holes": 54
+    }
+  },
+  "design_theorem_map": {
+    "2.3 chain_well_formed_iff_shared_endpoint": [
+      "chain_well_formed_iff_shared_endpoint",
+      "accepted_chain_well_formed"
+    ],
+    "2.3 fill_admitted_iff_unique_complete": [
+      "fill_accepted_iff_unique_complete",
+      "run_leg_selected_iff",
+      "host_fill_one_projection"
+    ],
+    "2.3 chain_retains_both_receipts": [
+      "chain_retains_both_receipts",
+      "capture_chain_retains_both_receipts",
+      "inferred_foreign_fill_uses_unique_chain"
+    ],
+    "2.3 chain_one_budget": [
+      "chain_one_budget",
+      "convert_fill_within_budget",
+      "construction_one_budget",
+      "capture_chain_one_budget",
+      "capture_convert_within_budget"
+    ],
+    "2.3 fill_never_parses": [
+      "fill_never_parses"
+    ],
+    "2.3 pattern_conversion_non_firing": [
+      "pattern_conversion_non_firing",
+      "capture_plan_binds_every_capture",
+      "capture_conversion_non_firing"
+    ],
+    "2.3 out_of_domain_fill_refused": [
+      "out_of_domain_fill_refused",
+      "out_of_domain_middle_refused"
+    ],
+    "3.3 construction steps": [
+      "construction_accepts_iff_every_fill_accepts",
+      "construction_failure_aborts",
+      "construction_unmapped_gives_no_edge"
+    ],
+    "3.3 unnamed projection (FLT FIPS 779)": [
+      "unnamed_selection_unique",
+      "selected_relation_in_image"
+    ],
+    "3.3 endpoint from the kind of the fill, ruling OQ1": [
+      "inferred_foreign_grant_unique",
+      "two_grants_need_claim",
+      "own_and_grant_need_claim",
+      "inferred_own_iff",
+      "inferred_host_iff",
+      "inferred_foreign_iff",
+      "inferred_none_iff",
+      "inferred_foreign_passes_grant_check",
+      "foreign_fill_uses_named_grant"
+    ],
+    "3.3 receive patterns (FLT FIPS 752-754)": [
+      "capture_conversion_non_firing",
+      "capture_plan_binds_every_capture"
+    ],
+    "3.6 unforgeable names": [
+      "fill_holding_name_refused",
+      "accepted_fill_holds_no_name",
+      "named_output_aborts",
+      "constructed_fills_hold_no_name",
+      "constructed_term_holds_no_name",
+      "accepted_capture_holds_no_name",
+      "named_fill_aborts_construction"
+    ],
+    "ruling OQ3": [
+      "run_leg_aborts_iff",
+      "run_leg_unmapped_iff",
+      "fill_failure_aborts",
+      "projection_failure_aborts",
+      "unmapped_fill_gives_no_edge",
+      "fill_outcome_cases"
+    ],
+    "ruling OQ6": [
+      "chain_retains_both_receipts",
+      "mismatched_conversion_refused"
+    ],
+    "decision C2 (ruling 9290)": [
+      "named_fill_aborts_construction",
+      "named_fill_construction_aborts",
+      "construction_failure_aborts",
+      "construction_unmapped_gives_no_edge",
+      "all_accepted_fills_hold_no_name",
+      "existsb_false_iff_forall"
+    ],
+    "decision C5 (FLT FIPS 779)": [
+      "applicable_chain_iff",
+      "inferred_chain_selection_unique",
+      "selected_chain_shares_endpoint",
+      "inferred_foreign_fill_uses_unique_chain",
+      "inferred_chain_not_unique_aborts"
+    ],
+    "decision C6 (FLT FIPS 752-754)": [
+      "capture_conversion_non_firing",
+      "accepted_capture_holds_no_name",
+      "capture_host_one_projection",
+      "capture_chain_retains_both_receipts",
+      "capture_chain_one_budget",
+      "capture_convert_within_budget"
+    ]
+  },
+  "restatements": [
+    {
+      "design_text": "Section 2.3: Endpoint := Own | Host e | Foreign l c.",
+      "finding": "A language cannot name the authority of a foreign fill. Ruling OQ1 selects one grant by fingerprint, and section 3.3 gives the record form Foreign { grant, category }.",
+      "restatement": "The model uses Foreign grant category. The language of a foreign fill is the language of the handle of that grant."
+    },
+    {
+      "design_text": "chain_well_formed_iff_shared_endpoint: the output endpoint of p1 equals the input endpoint of p2 under one committed host signature.",
+      "finding": "Section 3.3 also requires equal host codec profile fingerprints.",
+      "restatement": "chain_check and ChainWellFormed require a shared host endpoint, equal host signatures and equal codec profiles."
+    },
+    {
+      "design_text": "fill_never_parses: the path that admits a fill has no parse step.",
+      "finding": "With an abstract parser, a path has no observable parse step to forbid.",
+      "restatement": "fill_never_parses states parser non-interference: two parsers that agree on the template give the same construction outcome. So no fill, and no text printed from a fill, can reach the parser."
+    },
+    {
+      "design_text": "pattern_conversion_non_firing: a failed capture conversion binds nothing.",
+      "finding": "Design 25 does not fix the direction or the legs of a capture conversion. Decision C6 fixes the legs and the budget, but not the names of a chain or the checks.",
+      "restatement": "pattern_conversion_non_firing holds for every conversion function, and capture_conversion_non_firing states it for capture_convert: every capture failure, an unmapped capture included, is a non-firing (FLT FIPS 752-754). The names of a capture chain keep their execution order: first_name names the own GuestToHost relation and second_name the HostToGuest relation of the grant. The checks of convert_fill apply in the same places: the captured term, the converted value and every host value that a GuestToHost leg gives hold no unforgeable name, and that host value lies in the carrier domain of its endpoint (the middle check of r1, and design 24 section 2.4). Fills follow ruling OQ3 instead."
+    },
+    {
+      "design_text": "Section 3.6: guest terms and conversion outputs hold no unforgeable names.",
+      "finding": "The parser and the graft are section variables. Without a premise about them, the model cannot show that a grafted term holds no names.",
+      "restatement": "accepted_fill_holds_no_name, accepted_capture_holds_no_name and constructed_fills_hold_no_name need no premise. constructed_term_holds_no_name has the explicit premise GraftKeepsNoName: the parser and the graft add no unforgeable name."
+    },
+    {
+      "design_text": "Section 3.3: (1) the fill-set check, (2) convert each fill, (3) the admission. Section 3.6: a fill that holds GPrivate, GDeployId, GDeployerId or GSysAuthToken is refused at construction.",
+      "finding": "In r1 the name check ran inside the conversion of each fill, in hole order, so an earlier unmapped fill hid a later fill that holds a name. Decision C2 checks every fill before any conversion, and the r1 statements of construction_failure_aborts and construction_unmapped_gives_no_edge become false. Counterexample: fills [f1; f2] where f1 is unmapped in its hole and holds_name f2 = true; r1 gives ConstructNoEdge, and r2 gives ConstructAborts AbortUnforgeableName (named_fill_aborts_construction).",
+      "restatement": "construct checks existsb holds_name fills after the fill-set check and before convert_all. construction_failure_aborts and construction_unmapped_gives_no_edge have the premise Forall (fun term => holds_name term = false) fills. named_fill_aborts_construction: a fill in any position that holds a name aborts the construction with AbortUnforgeableName. named_fill_construction_aborts: such a construction always aborts, also when the template does not parse or the fill-set check refuses."
+    },
+    {
+      "design_text": "Section 3.3: when no projection is named, the selector uses the unique applicable relation from the endpoint to the own category (FLT FIPS 779). Without new syntax, the kind of the fill gives the endpoint.",
+      "finding": "An inferred Foreign endpoint names no shared host endpoint, so the legs cannot be selected one at a time. Selecting each leg alone at a fixed endpoint also differs from selecting the chain: with two first relations to one endpoint, of which only one passes the chain check, exactly one chain applies but no unique first relation exists. The design names no abort reason for a fill whose kind gives no endpoint.",
+      "restatement": "Decision C5: select_chain takes the unique pair of a relation of the grant and a relation of the construction handle that chain_applies accepts. applicable_chain_iff: a pair applies exactly when both are applicable relations at one shared host endpoint and the chain is well formed. inferred_chain_selection_unique mirrors unnamed_selection_unique. Zero or more than one pair aborts with AbortSpec (inferred_chain_not_unique_aborts), and an accepted fill used that chain and keeps both receipts (inferred_foreign_fill_uses_unique_chain). convert_inferred_fill converts a fill into a hole that declares only its own category: Own with the identity, Host with host_fill and no projection name, Foreign with inferred_chain_fill. A fill whose kind gives no endpoint aborts with AbortSpec."
+    }
+  ],
+  "renamed_variables": [
+    {
+      "design_names": "fill_admitted_iff_unique_complete (section 2.3)",
+      "model_names": "fill_accepted_iff_unique_complete",
+      "meaning": "Unchanged. The proof-lane brief forbids the word admit in identifiers, so every model identifier says accept instead."
+    },
+    {
+      "design_names": "the existing admission of the owner and the category (section 3.3)",
+      "model_names": "admission_accepts and admission_accepts_all",
+      "meaning": "Unchanged. They are section variables of the existing admission check."
+    }
+  ],
+  "deleted_declarations": [],
+  "dependent_proofs_changed": [
+    "RuntimeGrammar.EndpointHoles.construction_accepts_iff_every_fill_accepts: the statement is unchanged; the proof discharges the name check of decision C2 with all_accepted_fills_hold_no_name.",
+    "RuntimeGrammar.EndpointHoles.construction_failure_aborts and construction_unmapped_gives_no_edge: the new premise that no fill holds a name (see restatements); the proofs discharge the name check with it.",
+    "RuntimeGrammar.EndpointHoles.chain_legs: the parameters are renamed host_to_guest_handle and guest_to_host_handle, so that the capture chain can use the definition; no statement changes. No other Rocq file imports EndpointHoles."
+  ],
+  "superseded_attempts": [
+    "Revision r1 of EndpointHoles.v (sha256 34f3fc7c909efc8f7f5a04408a68672c7c6f92002f111c8320238a6a9d22d090, commit 15684259) and its receipts evidence/20261209-endpoint-holes-r1 stay as they are. Revision r2 replaces the source; the archive keeps the r1 text as dev/EndpointHoles.r1.v.txt."
+  ],
+  "development_attempts": [
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-28-stdlib-search.log",
+      "target": "rocq c StdlibSearchFour.v in the archive dev folder",
+      "started_at": "2026-12-10T02:29:48Z",
+      "finished_at": "2026-12-10T02:29:49Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Standard-library lemmas on existsb, list_prod and filter (reuse directive).",
+      "log_sha256": "7ab83e7d796780a35f9e40aeae18e2b37e848d8dd04daae259812794aaba2709"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-29-stdlib-search.log",
+      "target": "rocq c StdlibSearchFive.v in the archive dev folder",
+      "started_at": "2026-12-10T02:38:38Z",
+      "finished_at": "2026-12-10T02:38:39Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "No standard lemma states existsb f l = false as a Forall. existsb_false_iff_forall is new.",
+      "log_sha256": "6886188c12c436ebaae1602e4431b51a5bec491b79bec375649476518a173fe8"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-30-endpoint-holes.log",
+      "target": "rocq c EndpointHoles.v in the archive dev folder",
+      "started_at": "2026-12-10T02:45:15Z",
+      "finished_at": "2026-12-10T02:45:17Z",
+      "exit_code": 1,
+      "time_source": "date -u",
+      "note": "Failed: the pattern variable pair is the constructor of prod. A rename fixed it. See NOTES.md.",
+      "log_sha256": "4e2e6caeb4b65052fc1395d53373329ae155e7ea0425597e40994d861e6475da"
+    },
+    {
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/dev-31-endpoint-holes.log",
+      "target": "rocq c EndpointHoles.v in the archive dev folder",
+      "started_at": "2026-12-10T02:45:30Z",
+      "finished_at": "2026-12-10T02:45:33Z",
+      "exit_code": 0,
+      "time_source": "date -u",
+      "note": "Revision r2 compiled. 54 of 54 inline results closed.",
+      "log_sha256": "5dd12f380ad87c65b1ba69af483a9ff3e2dd5ecb69335783234771786a906480"
+    }
+  ],
+  "failed_strategies": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/NOTES.md"
+}

@@ -1,0 +1,389 @@
+{
+  "receipt": "zero-admission",
+  "task_id": 14838,
+  "public_id": "mettail-m1-running-fills-peek-port-child-slot",
+  "agent_id": "claude-proof-lane-m0bde",
+  "epic_id": 5996,
+  "milestone_id": 7397,
+  "design": "[WORKSPACE_ROOT]/f1r3node-rust-f1r3lang/docs/work-logs/f1r3lang-m1-takeover-20261209-25-multi-slot-holes-pathmap-design.md",
+  "design_scope": "Section 2.4 (RunningFills.v), the fills that keep running of section 3.4, the parts of section 3.6 that concern a resolution, and the wiring and gates of section 2.5. The model extends the multi-slot model M0b (LookaheadMultiSlot) with live slots and resolves a live slot with the construction of the endpoint-hole model M0c (EndpointHoles, revision r2). The wire envelope and its admission (only a top-level slot; each child under its own grant), the template cache, the explorer fuel budget and the property map are batch F1 or other lanes and are not in this file.",
+  "rulings": {
+    "OQ1": "v4 grants. Each child of an envelope is a nested slot under its own grant.",
+    "OQ2": "A running fill is a peek port or a foreign child slot, read at the first rule step of the guest. Resolution for each separate rule needs an opaque grammar-core leaf and stays M2.",
+    "OQ3": "A refusal, an ambiguous result or an unforgeable name aborts the branch with one failure trace. An unmapped value gives no edge, so the branch waits.",
+    "OQ13": "No slot limit beyond phlogiston. The model has no limit on slots, holes or children.",
+    "Q2-FIPS": "x!(P)[n] returns every branch that still runs at step n, plus the finished ones. The search laws use Bounded.explore of design 23 and the EveryTrace search of M0b.",
+    "9290": "Design 25 section 3.6: guest terms and conversion outputs hold no unforgeable names. A datum that holds a name aborts the branch at resolution. A port name stays in the envelope.",
+    "C2": "Takeover decision under ruling 9290, from M0c revision r2: the construction checks every value for an unforgeable name before any conversion.",
+    "lookahead-only": "Owner ruling of 2026-12-10 (c5996/ruling/lookahead-only-20261210): FLTs are evaluated only in lookahead and in explicit semantic services. This is a lookahead model.",
+    "D9": "Model F1R3Lang language semantics only. Reification, saturation, the kernel roster, the RSpace COMM and the Rust sandbox are section variables, and each Rust fact that a law needs is an explicit section hypothesis, never an axiom."
+  },
+  "status": "passed",
+  "head": "58860e98130373370adb617fd9d205593cbda58b",
+  "working_tree": "The checked sources are uncommitted. Their sha256 values identify them.",
+  "sources": {
+    "formal/rocq/runtime_grammar/theories/RunningFills.v": "90885348b59ad5f8867596635adcaa6c465625ee679295a9b25cc16d04485aa4"
+  },
+  "source_unchanged": true,
+  "toolchain": {
+    "rocq": "The Rocq Prover, version 9.1.1 (OCaml 5.4.1)",
+    "rocqchk": "The Rocq Proof Checker, version 9.1.1"
+  },
+  "resource_policy": {
+    "runner": "systemd-run --user --pipe --wait --collect",
+    "memory.accounting": "yes",
+    "memory.max": "17179869184",
+    "memory.high": "15032385536",
+    "memory.swap.max": "0",
+    "tasks.max": "128"
+  },
+  "path_placeholders": {
+    "[WORKSPACE_ROOT]": "The directory that holds the campaign checkouts.",
+    "[HOME]": "The home directory of the user who ran the checks."
+  },
+  "log_directory": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs",
+  "generator": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/make_receipts.py",
+  "generator_sha256": "83c4b6c550f633741111d0218cff41c3104cdf07d6b2f91c7443da59e39d54e4",
+  "declarations": [
+    "RuntimeGrammar.RunningFills.forall2_map_right_iff",
+    "RuntimeGrammar.RunningFills.forall2_nth_error_right",
+    "RuntimeGrammar.RunningFills.map_replace_nth",
+    "RuntimeGrammar.RunningFills.cartesian_empty_family",
+    "RuntimeGrammar.RunningFills.cartesian_singleton",
+    "RuntimeGrammar.RunningFills.all_accepted_nth",
+    "RuntimeGrammar.RunningFills.path_run_extend",
+    "RuntimeGrammar.RunningFills.grow_never_empty",
+    "RuntimeGrammar.RunningFills.run_within_bound_prefixes_a_leaf",
+    "RuntimeGrammar.RunningFills.explored_run_prefixes_a_leaf",
+    "RuntimeGrammar.RunningFills.every_trace_run_prefixes_a_leaf",
+    "RuntimeGrammar.RunningFills.source_values_spec",
+    "RuntimeGrammar.RunningFills.resolution_choices_spec",
+    "RuntimeGrammar.RunningFills.one_choice_per_datum",
+    "RuntimeGrammar.RunningFills.running_steps_are_multi_steps",
+    "RuntimeGrammar.RunningFills.length_reads_from",
+    "RuntimeGrammar.RunningFills.nth_error_reads_from",
+    "RuntimeGrammar.RunningFills.reads_from_read_current",
+    "RuntimeGrammar.RunningFills.in_child_edges_from",
+    "RuntimeGrammar.RunningFills.port_only_fills_have_no_child_edges",
+    "RuntimeGrammar.RunningFills.live_fired_cases",
+    "RuntimeGrammar.RunningFills.live_aborted_cases",
+    "RuntimeGrammar.RunningFills.running_step_cases",
+    "RuntimeGrammar.RunningFills.fused_edge_construction",
+    "RuntimeGrammar.RunningFills.resolution_reads_current",
+    "RuntimeGrammar.RunningFills.every_resolution_is_an_edge",
+    "RuntimeGrammar.RunningFills.resolution_is_peek",
+    "RuntimeGrammar.RunningFills.guest_steps_keep_host",
+    "RuntimeGrammar.RunningFills.no_value_no_edge",
+    "RuntimeGrammar.RunningFills.port_only_slot_waits_without_datum",
+    "RuntimeGrammar.RunningFills.waiting_slot_has_no_fused_edge",
+    "RuntimeGrammar.RunningFills.unmapped_value_gives_no_edge",
+    "RuntimeGrammar.RunningFills.resolution_failure_aborts",
+    "RuntimeGrammar.RunningFills.reached_fill_abort_aborts_branch",
+    "RuntimeGrammar.RunningFills.projection_failure_aborts_branch",
+    "RuntimeGrammar.RunningFills.named_datum_aborts_branch",
+    "RuntimeGrammar.RunningFills.resolved_slot_is_closed",
+    "RuntimeGrammar.RunningFills.closed_body_steps_closed",
+    "RuntimeGrammar.RunningFills.closed_slot_stays_closed",
+    "RuntimeGrammar.RunningFills.child_step_frame",
+    "RuntimeGrammar.RunningFills.old_markers_unchanged",
+    "RuntimeGrammar.RunningFills.resolution_marker_is_new",
+    "RuntimeGrammar.RunningFills.slot_child_key",
+    "RuntimeGrammar.RunningFills.marker_holds_resolution_receipts",
+    "RuntimeGrammar.RunningFills.view_shows_slot_body",
+    "RuntimeGrammar.RunningFills.trace_nodes_show_envelope_then_term",
+    "RuntimeGrammar.RunningFills.every_resolution_point_enumerated",
+    "RuntimeGrammar.RunningFills.every_resolution_abort_enumerated",
+    "RuntimeGrammar.RunningFills.resolved_term_holds_no_name",
+    "RuntimeGrammar.RunningFills.slot_roster_from_closed",
+    "RuntimeGrammar.RunningFills.closed_view_is_m0b_view",
+    "RuntimeGrammar.RunningFills.closed_configurations_step_as_m0b",
+    "RuntimeGrammar.RunningFills.closed_grow_is_m0b_grow",
+    "RuntimeGrammar.RunningFills.closed_lookahead_is_m0b_lookahead",
+    "RuntimeGrammar.RunningFills.closed_every_trace_is_m0b_every_trace",
+    "RuntimeGrammar.RunningFills.witness_resolution_marker_decodes",
+    "RuntimeGrammar.RunningFills.witness_old_marker_is_not_a_resolution"
+  ],
+  "closed_assumptions": 57,
+  "closed_assumptions_scope": "The separate Print Assumptions run m0d-02-running-fills-assumptions, one command for each proved declaration of the checked sources.",
+  "print_assumptions": [
+    {
+      "declaration": "RuntimeGrammar.RunningFills.forall2_map_right_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.forall2_nth_error_right",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.map_replace_nth",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.cartesian_empty_family",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.cartesian_singleton",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.all_accepted_nth",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.path_run_extend",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.grow_never_empty",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.run_within_bound_prefixes_a_leaf",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.explored_run_prefixes_a_leaf",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.every_trace_run_prefixes_a_leaf",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.source_values_spec",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.resolution_choices_spec",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.one_choice_per_datum",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.running_steps_are_multi_steps",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.length_reads_from",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.nth_error_reads_from",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.reads_from_read_current",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.in_child_edges_from",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.port_only_fills_have_no_child_edges",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.live_fired_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.live_aborted_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.running_step_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.fused_edge_construction",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.resolution_reads_current",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.every_resolution_is_an_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.resolution_is_peek",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.guest_steps_keep_host",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.no_value_no_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.port_only_slot_waits_without_datum",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.waiting_slot_has_no_fused_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.unmapped_value_gives_no_edge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.resolution_failure_aborts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.reached_fill_abort_aborts_branch",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.projection_failure_aborts_branch",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.named_datum_aborts_branch",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.resolved_slot_is_closed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.closed_body_steps_closed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.closed_slot_stays_closed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.child_step_frame",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.old_markers_unchanged",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.resolution_marker_is_new",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.slot_child_key",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.marker_holds_resolution_receipts",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.view_shows_slot_body",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.trace_nodes_show_envelope_then_term",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.every_resolution_point_enumerated",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.every_resolution_abort_enumerated",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.resolved_term_holds_no_name",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.slot_roster_from_closed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.closed_view_is_m0b_view",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.closed_configurations_step_as_m0b",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.closed_grow_is_m0b_grow",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.closed_lookahead_is_m0b_lookahead",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.closed_every_trace_is_m0b_every_trace",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.witness_resolution_marker_decodes",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.RunningFills.witness_old_marker_is_not_a_resolution",
+      "print_assumptions": "Closed under the global context"
+    }
+  ],
+  "local_axioms": [],
+  "stdlib_axioms": [],
+  "checked_at": "2026-12-10T04:06:58Z",
+  "scanner": "formal/scripts/check_rocq_zero_admission.py",
+  "scanner_sha256": "0473b0926c55a89933df2ec18cf337817ae0c38bc0c87a2c255c9be7c4569e11",
+  "scanner_bans": "Axiom, Conjecture, Parameter and Parameters commands at the start of a line, also after Local, Global, Polymorphic or Monomorphic. Admitted. at the start of a line. The admit. tactic anywhere. The scanner removes Rocq comments first.",
+  "coverage": {
+    "formal/rocq/runtime_grammar/theories/RunningFills.v": "Registered in formal/rocq/runtime_grammar/_CoqProject, so step m0d-04 scans it. Step m0d-05 scans it by name. Step m0d-04 reports 691 sources: the scanner does not normalize '..', so the three PrattailWpdaRuntime sources that runtime_grammar/_CoqProject also lists (SelectedOccurrencePlan.v, FacadeDriverFallThrough.v and now CollectionItemKBestLifting.v) count twice. The scan covers 688 distinct files."
+  },
+  "commands": [
+    {
+      "step": "m0d-04-critical-zero-admission",
+      "role": "zero-admission-gate",
+      "purpose": "Capped gate rocq-critical-zero-admission: the scanner self-test, then the scan of all registered and critical Rocq sources.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-critical-zero-admission",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-10T04:06:56Z",
+      "finished_at": "2026-12-10T04:06:58Z",
+      "seconds": 2,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0d-04-critical-zero-admission.log",
+      "log_sha256": "529f09222ba7688fe76017a83450c8775c87910cba83343edcaf26f0cf728a1e",
+      "output": "Rocq zero-admission check passed: 691 registered/critical sources"
+    },
+    {
+      "step": "m0d-05-zero-admission-source",
+      "role": "zero-admission",
+      "purpose": "Zero-admission scan of exactly the new source.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "python3",
+        "formal/scripts/check_rocq_zero_admission.py",
+        "formal/rocq/runtime_grammar/theories/RunningFills.v"
+      ],
+      "started_at": "2026-12-10T04:06:58Z",
+      "finished_at": "2026-12-10T04:06:58Z",
+      "seconds": 0,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0d-05-zero-admission-source.log",
+      "log_sha256": "30be22c55ef6e68272a32cf5b97ef164051fc6fe19ff773961437529a53e17fb",
+      "output": "Rocq zero-admission check passed: 1 registered/critical sources"
+    }
+  ]
+}

@@ -18,6 +18,15 @@
     complete roster (zero_step_publishes_its_root_trace). LookaheadBoundedTraces
     states the multi-step semantics and the continuation law.
 
+    Design 25 (model M0b) gives the composite k guest slots. Each slot is a
+    top-level reflected root that steps under its own handle, and a guest
+    step replaces one slot only (guest_fire_preserves_owner_sort_and_host).
+    LookaheadMultiSlot states the multi-slot laws: the roster union, the
+    dispatch under the handle of each slot, the exact split and rejoin at
+    many positions, the re-rooting of a published composite and the
+    continuation law. CompositeLocator names a borrowed Par child, a
+    top-level expression slot or a live child of a running fill.
+
     This file states F1R3Lang semantics only and makes no claim about the Rust
     runtime (owner ruling D9). The property map
     docs/design/audits/installed-lookahead-demo-proof-property-map.md records
@@ -1479,16 +1488,25 @@ Print Assumptions rejected_current_authority_cannot_publish.
     therefore uses a disjoint constructor for an exact top-level expression
     slot; treating its index as a v2 child path would let one coordinate have
     two meanings.  This model covers the structural split, not Rust's resource
-    accounting or RSpace's implementation of a host COMM. *)
+    accounting or RSpace's implementation of a host COMM.
+
+    Design 25 section 3.4 adds a third domain.  A slot with live holes keeps
+    a child slot for each hole whose source is a child.  [LiveChild index
+    hole] names the child of hole [hole] of the top-level expression slot
+    [index].  Its domain is disjoint from the other two, so a child locator
+    never names a slot or a borrowed child. *)
 Module CompositeLocator.
   Inductive Locator :=
   | ParChild (path : BindingPath)
-  | TopLevelExpr (index : nat).
+  | TopLevelExpr (index : nat)
+  | LiveChild (index : nat) (hole : nat).
 
   Definition locator_eqb (left right : Locator) : bool :=
     match left, right with
     | ParChild x, ParChild y => path_eqb x y
     | TopLevelExpr x, TopLevelExpr y => Nat.eqb x y
+    | LiveChild x hole_x, LiveChild y hole_y =>
+        Nat.eqb x y && Nat.eqb hole_x hole_y
     | _, _ => false
     end.
 
@@ -1501,20 +1519,37 @@ Module CompositeLocator.
   Theorem locator_eqb_exact : forall left right,
     locator_eqb left right = true <-> left = right.
   Proof.
-    intros [path|index] [other|other]; simpl.
+    intros [path|index|index hole] [other|other|other other_hole]; simpl;
+      try (split; intro H; discriminate H).
     - split; intro H.
       + apply path_eqb_eq in H. subst. reflexivity.
       + inversion H; subst. apply path_eqb_refl.
-    - split; intro H; discriminate.
-    - split; intro H; discriminate.
     - split; intro H.
       + apply Nat.eqb_eq in H. subst. reflexivity.
       + inversion H; subst. apply Nat.eqb_refl.
+    - split; intro H.
+      + apply andb_true_iff in H. destruct H as [Hindex Hhole].
+        apply Nat.eqb_eq in Hindex. apply Nat.eqb_eq in Hhole.
+        subst. reflexivity.
+      + inversion H; subst. rewrite !Nat.eqb_refl. reflexivity.
   Qed.
 
   Theorem locator_domains_disjoint : forall path index,
     ParChild path <> TopLevelExpr index.
   Proof. intros path index H; discriminate H. Qed.
+
+  Theorem live_child_domain_disjoint : forall path expr index hole,
+    ParChild path <> LiveChild index hole /\
+    TopLevelExpr expr <> LiveChild index hole.
+  Proof. intros path expr index hole. split; intro H; discriminate H. Qed.
+
+  Theorem live_child_injective : forall index hole other other_hole,
+    LiveChild index hole = LiveChild other other_hole ->
+    index = other /\ hole = other_hole.
+  Proof.
+    intros index hole other other_hole H. injection H as Hindex Hhole.
+    split; assumption.
+  Qed.
 
   Fixpoint remove_at {A : Type} (index : nat) (values : list A)
       : option (A * list A) :=
@@ -1550,6 +1585,8 @@ Module CompositeLocator.
 
   Print Assumptions locator_eqb_exact.
   Print Assumptions locator_domains_disjoint.
+  Print Assumptions live_child_domain_disjoint.
+  Print Assumptions live_child_injective.
   Print Assumptions exact_split_rejoin.
 End CompositeLocator.
 

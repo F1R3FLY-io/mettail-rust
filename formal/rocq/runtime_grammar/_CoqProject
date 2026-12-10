@@ -5,6 +5,7 @@
 
 ../prattail_wpda_runtime/theories/SelectedOccurrencePlan.v
 ../prattail_wpda_runtime/theories/FacadeDriverFallThrough.v
+../prattail_wpda_runtime/theories/CollectionItemKBestLifting.v
 ../egraph/theories/EGraphBudgetDedup.v
 
 theories/CanonicalComposition.v
@@ -143,6 +144,9 @@ theories/LookaheadBoundedTraces.v
 theories/InstalledLookaheadEveryTrace.v
 theories/LookaheadOccurrencePaths.v
 theories/EndpointHoles.v
+theories/LookaheadMultiSlot.v
+theories/LookaheadLatentActivation.v
+theories/RunningFills.v
 theories/RegexGsltSyntax.v
 theories/RegexGsltMatch.v
 theories/RegexGsltNullableMachine.v

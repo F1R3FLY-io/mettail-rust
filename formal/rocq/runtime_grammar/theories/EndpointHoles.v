@@ -2,7 +2,15 @@
 
     This file is the M0c model of design 25
     (docs/work-logs/f1r3lang-m1-takeover-20261209-25-multi-slot-holes-pathmap-design.md
-    in the node checkout, sections 2.3, 3.3 and 3.6).
+    in the node checkout, sections 2.3, 3.3 and 3.6).  Revision r2 adds
+    three decisions of the M1 takeover.  Each one applies a ruling or a FIPS
+    text that already exists:
+    - C2 (ruling 9290, design 25 section 3.6): the construction checks every
+      fill for an unforgeable name before it converts any fill.
+    - C5 (FLT FIPS 779): an inferred Foreign endpoint uses the unique
+      applicable chain.
+    - C6 (FLT FIPS 752-754): the capture conversion of a receive pattern
+      mirrors the fill conversion, and every failure of it is a non-firing.
 
     ** Holes and fills
 
@@ -29,6 +37,26 @@
     fill converts once, at construction.  Live readings (PeekPort and
     Child) are the subject of RunningFills.v (model M0d).
 
+    A hole that declares only its own category takes its endpoint from the
+    kind of the fill ([infer_endpoint], ruling OQ1).  [convert_inferred_fill]
+    converts such a fill.  Own uses the identity, and Host uses the unique
+    applicable projection (FLT FIPS 779).  Foreign uses the unique
+    applicable chain (decision C5): one first relation GuestToHost under the
+    grant, one second relation HostToGuest under the construction handle,
+    and a shared host endpoint for which the chain check holds.  When zero
+    or more than one such pair applies, the fill aborts with [AbortSpec].
+
+    ** Receive patterns
+
+    A receive pattern captures subterms of the own language.  The capture
+    conversion [capture_convert] mirrors [convert_fill] in the other
+    direction (decision C6).  Own uses the identity.  Host uses one
+    GuestToHost leg under the construction handle.  Foreign uses a
+    GuestToHost leg under the construction handle into the shared endpoint,
+    then a HostToGuest leg under the grant, with one budget.  The capture
+    plan converts every captured subterm before it binds any, and every
+    failure is a non-firing (FLT FIPS 752-754).
+
     ** Outcomes
 
     A projection run gives a family of results, each with its own receipt,
@@ -40,7 +68,11 @@
 
     Owner ruling OQ3 (2026-12-09) classifies the failures.  A refusal, an
     undetermined run, an ambiguous family or an unforgeable name aborts the
-    branch.  An unmapped value gives no edge.
+    branch.  An unmapped value gives no edge.  Ruling 9290 refuses a fill
+    that holds an unforgeable name with no condition, so the construction
+    checks every fill before it converts any (decision C2).  A fill that
+    holds a name aborts the construction even when an earlier fill is
+    unmapped.
 
     ** Authority
 
@@ -84,14 +116,25 @@
     - [out_of_domain_fill_refused] and [out_of_domain_middle_refused].
     - [fill_never_parses]: the construction depends on the parser only
       through its result on the template.
-    - [pattern_conversion_non_firing] and [capture_plan_binds_every_capture].
+    - [pattern_conversion_non_firing] and [capture_plan_binds_every_capture]
+      hold for every capture conversion.
+    - [capture_conversion_non_firing], [accepted_capture_holds_no_name],
+      [capture_host_one_projection], [capture_chain_retains_both_receipts],
+      [capture_chain_one_budget] and [capture_convert_within_budget]:
+      decision C6.
     - [construction_accepts_iff_every_fill_accepts],
       [construction_failure_aborts], [construction_unmapped_gives_no_edge],
-      [construction_one_budget] and [constructed_fills_hold_no_name].
+      [construction_one_budget] and [constructed_fills_hold_no_name].  The
+      failure laws have the premise that no fill holds a name.
+    - [named_fill_aborts_construction] and [named_fill_construction_aborts]:
+      decision C2.
     - [inferred_foreign_grant_unique], [two_grants_need_claim],
       [own_and_grant_need_claim], [inferred_own_iff], [inferred_host_iff],
       [inferred_foreign_iff], [inferred_none_iff] and
-      [inferred_foreign_passes_grant_check]: ruling OQ1. *)
+      [inferred_foreign_passes_grant_check]: ruling OQ1.
+    - [applicable_chain_iff], [inferred_chain_selection_unique],
+      [inferred_foreign_fill_uses_unique_chain] and
+      [inferred_chain_not_unique_aborts]: decision C5. *)
 
 From Stdlib Require Import List Lia PeanoNat Bool.
 Import ListNotations.
@@ -111,6 +154,24 @@ Proof.
     + destruct (IH Hall) as (other & Hin & Hother).
       exists other. split; [right; exact Hin|exact Hother].
     + exists item. split; [left; reflexivity|exact Htest].
+Qed.
+
+(** The standard library has [existsb_exists] for a true result and no
+    lemma for a false result, so this file states it. *)
+Lemma existsb_false_iff_forall :
+  forall (A : Type) (test : A -> bool) (items : list A),
+    existsb test items = false <-> Forall (fun item => test item = false) items.
+Proof.
+  intros A test items. split.
+  - intros Hnone. apply Forall_forall. intros item Hin.
+    destruct (test item) eqn:Htest; [|reflexivity].
+    exfalso.
+    assert (Hsome : existsb test items = true).
+    { apply existsb_exists. exists item. split; [exact Hin|exact Htest]. }
+    rewrite Hnone in Hsome. discriminate Hsome.
+  - intros Hall. destruct (existsb test items) eqn:Hsome; [|reflexivity].
+    apply existsb_exists in Hsome as (item & Hin & Htest).
+    rewrite Forall_forall in Hall. rewrite (Hall item Hin) in Htest. discriminate Htest.
 Qed.
 
 Section HoleFills.
@@ -618,15 +679,21 @@ Section HoleFills.
       end
     else FillAborts AbortOutOfDomain.
 
-  (** The two legs of a chain with one budget: the second leg starts with
-      the budget that the first leg leaves. *)
-  Definition chain_legs (own foreign : Handle) (shared : HostEndpoint) (first second : Relation)
-      (fill : Term) (budget : nat) : FillOutcome :=
-    match run_leg foreign GuestToHost first fill budget with
+  (** The two legs of a chain with one budget: a GuestToHost leg under
+      [guest_to_host_handle] into the shared endpoint, then a HostToGuest
+      leg under [host_to_guest_handle].  The second leg starts with the
+      budget that the first leg leaves.  A fill chain runs its first leg
+      under the grant and its second leg under the construction handle.  A
+      capture chain (decision C6) runs them with the two handles the other
+      way round. *)
+  Definition chain_legs (host_to_guest_handle guest_to_host_handle : Handle)
+      (shared : HostEndpoint) (first second : Relation) (fill : Term) (budget : nat)
+      : FillOutcome :=
+    match run_leg guest_to_host_handle GuestToHost first fill budget with
     | LegSelected middle first_receipts middle_budget =>
         if holds_name middle then FillAborts AbortUnforgeableName
         else if in_carrier_domain shared middle
-        then close_leg (run_leg own HostToGuest second middle middle_budget)
+        then close_leg (run_leg host_to_guest_handle HostToGuest second middle middle_budget)
                (fun receipts => [first_receipts; receipts])
         else FillAborts AbortOutOfDomain
     | LegUnmapped => FillNoEdge
@@ -1644,6 +1711,310 @@ Section HoleFills.
     - exists receipts, final. exact Haccepted.
   Qed.
 
+  (** *** The capture conversion (decision C6)
+
+      [capture_convert] mirrors [convert_fill] in the other direction.  The
+      captured term is a term of the own language.
+      - [Own] with [Identity]: the identity.
+      - [Host endpoint] with [Project name]: one GuestToHost leg under the
+        construction handle, from the own category of the hole to the
+        endpoint.
+      - [Foreign grant category] with [Chain first shared second]: a
+        GuestToHost leg under the construction handle into the shared
+        endpoint, then a HostToGuest leg under the grant, with one budget.
+        This is [chain_legs] with the two handles the other way round.  The
+        names keep their order: [first] names the relation of the leg that
+        runs first, and [second] names the relation of the leg that runs
+        second.
+      The checks of [convert_fill] apply in the same places.  Neither the
+      captured term nor a converted value may hold an unforgeable name
+      (design 25 section 3.6).  A host value that a GuestToHost leg gives
+      must lie in the carrier domain of its endpoint, as [chain_legs]
+      checks for the middle value of a chain. *)
+  Definition host_capture (own : Handle) (budget : nat) (category : Category)
+      (endpoint : HostEndpoint) (projection_name : option ProjectionName) (captured : Term)
+      : FillOutcome :=
+    match select_relation own projection_name (own_side own category) (HostSide endpoint) with
+    | Some relation =>
+        match run_leg own GuestToHost relation captured budget with
+        | LegSelected value receipts remaining =>
+            if holds_name value then FillAborts AbortUnforgeableName
+            else if in_carrier_domain endpoint value
+            then FillAccepted value [receipts] remaining
+            else FillAborts AbortOutOfDomain
+        | LegUnmapped => FillNoEdge
+        | LegAborts reason => FillAborts reason
+        end
+    | None => FillAborts AbortNoRelation
+    end.
+
+  Definition foreign_capture (own : Handle) (grants : list Handle) (budget : nat)
+      (category : Category) (grant : nat) (foreign_category : Category)
+      (first_name : option ProjectionName) (shared : HostEndpoint)
+      (second_name : option ProjectionName) (captured : Term) : FillOutcome :=
+    match nth_error grants grant with
+    | None => FillAborts AbortGrant
+    | Some foreign =>
+        match select_relation own first_name (own_side own category) (HostSide shared) with
+        | None => FillAborts AbortNoRelation
+        | Some first =>
+            match select_relation foreign second_name (HostSide shared)
+                    (GuestSide (handle_language foreign) foreign_category) with
+            | None => FillAborts AbortNoRelation
+            | Some second =>
+                if chain_check first second
+                then chain_legs foreign own shared first second captured budget
+                else FillAborts AbortSignatureMismatch
+            end
+        end
+    end.
+
+  Definition capture_convert (own : Handle) (grants : list Handle) (budget : nat)
+      (hole : HoleSpec) (captured : Term) : FillOutcome :=
+    if holds_name captured then FillAborts AbortUnforgeableName
+    else
+      match hole_endpoint hole with
+      | Own =>
+          match hole_conversion hole with
+          | Identity => FillAccepted captured [] budget
+          | _ => FillAborts AbortSpec
+          end
+      | Host endpoint =>
+          match hole_conversion hole with
+          | Project projection_name =>
+              host_capture own budget (hole_category hole) endpoint projection_name captured
+          | _ => FillAborts AbortSpec
+          end
+      | Foreign grant foreign_category =>
+          match hole_conversion hole with
+          | Chain first_name shared second_name =>
+              foreign_capture own grants budget (hole_category hole) grant foreign_category
+                first_name shared second_name captured
+          | _ => FillAborts AbortSpec
+          end
+      end.
+
+  (** Decision C6 and design 25 section 2.3: [pattern_conversion_non_firing]
+      holds for the capture conversion.  A capture that the plan reaches and
+      that is not accepted, whether it is unmapped or aborts, binds nothing,
+      and the receive does not fire (FLT FIPS 752-754). *)
+  Theorem capture_conversion_non_firing :
+    forall own grants budget holes captured reached_budget reached_hole reached_term,
+      Reaches (capture_convert own grants) budget holes captured reached_budget reached_hole
+        reached_term ->
+      (forall value receipts remaining,
+         capture_convert own grants reached_budget reached_hole reached_term <>
+           FillAccepted value receipts remaining) ->
+      capture_plan (capture_convert own grants) budget holes captured = None.
+  Proof.
+    intros own grants budget holes captured reached_budget reached_hole reached_term Hreaches
+           Hfailed.
+    exact (pattern_conversion_non_firing (capture_convert own grants) budget holes captured
+             reached_budget reached_hole reached_term Hreaches Hfailed).
+  Qed.
+
+  (** Section 3.6 for captures: neither an accepted capture nor its
+      converted value holds an unforgeable name. *)
+  Theorem accepted_capture_holds_no_name :
+    forall own grants budget hole captured value receipts remaining,
+      capture_convert own grants budget hole captured = FillAccepted value receipts remaining ->
+      holds_name captured = false /\ holds_name value = false.
+  Proof.
+    intros own grants budget hole captured value receipts remaining Hconvert.
+    unfold capture_convert in Hconvert.
+    destruct (holds_name captured) eqn:Hname; cbn beta iota in Hconvert; [discriminate Hconvert|].
+    split; [reflexivity|].
+    destruct (hole_endpoint hole) as [|endpoint|grant foreign_category];
+      destruct (hole_conversion hole) as [|projection_name|first_name shared second_name];
+      cbn beta iota in Hconvert; try discriminate Hconvert.
+    - injection Hconvert as <- _ _. exact Hname.
+    - unfold host_capture in Hconvert.
+      destruct (select_relation own projection_name (own_side own (hole_category hole))
+                  (HostSide endpoint)) as [relation|]; cbn beta iota in Hconvert;
+        [|discriminate Hconvert].
+      destruct (run_leg own GuestToHost relation captured budget)
+        as [selected leg_receipts leg_remaining| |reason]; cbn beta iota in Hconvert;
+        try discriminate Hconvert.
+      destruct (holds_name selected) eqn:Hselected_name; cbn beta iota in Hconvert;
+        [discriminate Hconvert|].
+      destruct (in_carrier_domain endpoint selected); cbn beta iota in Hconvert;
+        [|discriminate Hconvert].
+      injection Hconvert as <- _ _. exact Hselected_name.
+    - unfold foreign_capture in Hconvert.
+      destruct (nth_error grants grant) as [foreign|]; cbn beta iota in Hconvert;
+        [|discriminate Hconvert].
+      destruct (select_relation own first_name (own_side own (hole_category hole))
+                  (HostSide shared)) as [first|]; cbn beta iota in Hconvert;
+        [|discriminate Hconvert].
+      destruct (select_relation foreign second_name (HostSide shared)
+                  (GuestSide (handle_language foreign) foreign_category)) as [second|];
+        cbn beta iota in Hconvert; [|discriminate Hconvert].
+      destruct (chain_check first second); cbn beta iota in Hconvert; [|discriminate Hconvert].
+      unfold chain_legs in Hconvert.
+      destruct (run_leg own GuestToHost first captured budget)
+        as [middle first_receipts middle_budget| |reason]; cbn beta iota in Hconvert;
+        try discriminate Hconvert.
+      destruct (holds_name middle); cbn beta iota in Hconvert; [discriminate Hconvert|].
+      destruct (in_carrier_domain shared middle); cbn beta iota in Hconvert;
+        [|discriminate Hconvert].
+      unfold close_leg in Hconvert.
+      destruct (run_leg foreign HostToGuest second middle middle_budget)
+        as [selected second_receipts final| |reason]; cbn beta iota in Hconvert;
+        try discriminate Hconvert.
+      destruct (holds_name selected) eqn:Hselected_name; cbn beta iota in Hconvert;
+        [discriminate Hconvert|].
+      injection Hconvert as <- _ _. exact Hselected_name.
+  Qed.
+
+  (** Decision C6 for a Host hole: an accepted capture is one GuestToHost
+      projection under the construction handle, with a relation of its
+      image, and policy UniqueValue.  Its value lies in the carrier domain
+      of the endpoint. *)
+  Theorem capture_host_one_projection :
+    forall own grants budget hole captured value receipts remaining endpoint,
+      hole_endpoint hole = Host endpoint ->
+      capture_convert own grants budget hole captured = FillAccepted value receipts remaining ->
+      exists relation family,
+        In relation (image_relations own) /\
+        relation_input relation = own_side own (hole_category hole) /\
+        relation_output relation = HostSide endpoint /\
+        run_projection own GuestToHost relation captured budget = Completed family remaining /\
+        family <> [] /\
+        Forall (fun entry => fst entry = value) family /\
+        receipts = [map snd family] /\
+        in_carrier_domain endpoint value = true.
+  Proof.
+    intros own grants budget hole captured value receipts remaining endpoint Hhost Hconvert.
+    unfold capture_convert in Hconvert.
+    destruct (holds_name captured); cbn beta iota in Hconvert; [discriminate Hconvert|].
+    rewrite Hhost in Hconvert. cbn beta iota in Hconvert.
+    destruct (hole_conversion hole) as [|projection_name|first_name shared second_name];
+      cbn beta iota in Hconvert; try discriminate Hconvert.
+    unfold host_capture in Hconvert.
+    destruct (select_relation own projection_name (own_side own (hole_category hole))
+                (HostSide endpoint)) as [relation|] eqn:Hselect; cbn beta iota in Hconvert;
+      [|discriminate Hconvert].
+    destruct (run_leg own GuestToHost relation captured budget)
+      as [selected leg_receipts leg_remaining| |reason] eqn:Hleg; cbn beta iota in Hconvert;
+      try discriminate Hconvert.
+    destruct (holds_name selected); cbn beta iota in Hconvert; [discriminate Hconvert|].
+    destruct (in_carrier_domain endpoint selected) eqn:Hdomain; cbn beta iota in Hconvert;
+      [|discriminate Hconvert].
+    injection Hconvert as <- <- <-.
+    destruct (selected_relation_in_image _ _ _ _ _ Hselect) as (Hin & Hinput & Houtput).
+    apply run_leg_selected_iff in Hleg as (family & Hrun & Hnonempty & Hforall & ->).
+    exists relation, family.
+    split; [exact Hin|]. split; [exact Hinput|]. split; [exact Houtput|].
+    split; [exact Hrun|]. split; [exact Hnonempty|]. split; [exact Hforall|].
+    split; [reflexivity|exact Hdomain].
+  Qed.
+
+  (** Decision C6 for a Foreign hole: an accepted capture keeps the
+      receipts of both legs, first the GuestToHost leg under the
+      construction handle, then the HostToGuest leg under the grant. *)
+  Theorem capture_chain_retains_both_receipts :
+    forall own grants budget hole captured value receipts remaining grant foreign_category,
+      hole_endpoint hole = Foreign grant foreign_category ->
+      capture_convert own grants budget hole captured = FillAccepted value receipts remaining ->
+      exists foreign first second middle first_family middle_budget second_family,
+        nth_error grants grant = Some foreign /\
+        run_projection own GuestToHost first captured budget =
+          Completed first_family middle_budget /\
+        run_projection foreign HostToGuest second middle middle_budget =
+          Completed second_family remaining /\
+        first_family <> [] /\ second_family <> [] /\
+        receipts = [map snd first_family; map snd second_family].
+  Proof.
+    intros own grants budget hole captured value receipts remaining grant foreign_category
+           Hforeign Hconvert.
+    unfold capture_convert in Hconvert.
+    destruct (holds_name captured); cbn beta iota in Hconvert; [discriminate Hconvert|].
+    rewrite Hforeign in Hconvert. cbn beta iota in Hconvert.
+    destruct (hole_conversion hole) as [|projection_name|first_name shared second_name];
+      cbn beta iota in Hconvert; try discriminate Hconvert.
+    unfold foreign_capture in Hconvert.
+    destruct (nth_error grants grant) as [foreign|] eqn:Hgrant; cbn beta iota in Hconvert;
+      [|discriminate Hconvert].
+    destruct (select_relation own first_name (own_side own (hole_category hole))
+                (HostSide shared)) as [first|]; cbn beta iota in Hconvert;
+      [|discriminate Hconvert].
+    destruct (select_relation foreign second_name (HostSide shared)
+                (GuestSide (handle_language foreign) foreign_category)) as [second|];
+      cbn beta iota in Hconvert; [|discriminate Hconvert].
+    destruct (chain_check first second); cbn beta iota in Hconvert; [|discriminate Hconvert].
+    unfold chain_legs in Hconvert.
+    destruct (run_leg own GuestToHost first captured budget)
+      as [middle first_receipts middle_budget| |reason] eqn:Hfirst_leg;
+      cbn beta iota in Hconvert; try discriminate Hconvert.
+    destruct (holds_name middle); cbn beta iota in Hconvert; [discriminate Hconvert|].
+    destruct (in_carrier_domain shared middle); cbn beta iota in Hconvert;
+      [|discriminate Hconvert].
+    unfold close_leg in Hconvert.
+    destruct (run_leg foreign HostToGuest second middle middle_budget)
+      as [selected second_receipts final| |reason] eqn:Hsecond_leg;
+      cbn beta iota in Hconvert; try discriminate Hconvert.
+    destruct (holds_name selected); cbn beta iota in Hconvert; [discriminate Hconvert|].
+    injection Hconvert as <- <- <-.
+    apply run_leg_selected_iff in Hfirst_leg
+      as (first_family & Hfirst_run & Hfirst_nonempty & _ & ->).
+    apply run_leg_selected_iff in Hsecond_leg
+      as (second_family & Hsecond_run & Hsecond_nonempty & _ & ->).
+    exists foreign, first, second, middle, first_family, middle_budget, second_family.
+    split; [first [exact Hgrant|reflexivity]|].
+    split; [exact Hfirst_run|]. split; [exact Hsecond_run|].
+    split; [exact Hfirst_nonempty|]. split; [exact Hsecond_nonempty|reflexivity].
+  Qed.
+
+  (** Decision C6, one budget: the second leg of a capture chain starts
+      with exactly the budget that the first leg leaves. *)
+  Theorem capture_chain_one_budget :
+    forall own grants budget hole captured value receipts remaining grant foreign_category,
+      hole_endpoint hole = Foreign grant foreign_category ->
+      capture_convert own grants budget hole captured = FillAccepted value receipts remaining ->
+      exists foreign first second middle first_family middle_budget second_family,
+        nth_error grants grant = Some foreign /\
+        run_projection own GuestToHost first captured budget =
+          Completed first_family middle_budget /\
+        run_projection foreign HostToGuest second middle middle_budget =
+          Completed second_family remaining /\
+        remaining <= middle_budget /\ middle_budget <= budget.
+  Proof.
+    intros own grants budget hole captured value receipts remaining grant foreign_category
+           Hforeign Hconvert.
+    destruct (capture_chain_retains_both_receipts own grants budget hole captured value receipts
+                remaining grant foreign_category Hforeign Hconvert)
+      as (foreign & first & second & middle & first_family & middle_budget & second_family &
+          Hgrant & Hfirst_run & Hsecond_run & _ & _ & _).
+    exists foreign, first, second, middle, first_family, middle_budget, second_family.
+    split; [exact Hgrant|]. split; [exact Hfirst_run|]. split; [exact Hsecond_run|].
+    split.
+    - exact (run_within_budget _ _ _ _ _ _ _ Hsecond_run).
+    - exact (run_within_budget _ _ _ _ _ _ _ Hfirst_run).
+  Qed.
+
+  Theorem capture_convert_within_budget :
+    forall own grants budget hole captured value receipts remaining,
+      capture_convert own grants budget hole captured = FillAccepted value receipts remaining ->
+      remaining <= budget.
+  Proof.
+    intros own grants budget hole captured value receipts remaining Hconvert.
+    destruct (hole_endpoint hole) as [|endpoint|grant foreign_category] eqn:Hendpoint.
+    - unfold capture_convert in Hconvert.
+      destruct (holds_name captured); cbn beta iota in Hconvert; [discriminate Hconvert|].
+      rewrite Hendpoint in Hconvert. cbn beta iota in Hconvert.
+      destruct (hole_conversion hole); cbn beta iota in Hconvert; try discriminate Hconvert.
+      injection Hconvert as _ _ <-. lia.
+    - destruct (capture_host_one_projection own grants budget hole captured value receipts
+                  remaining endpoint Hendpoint Hconvert)
+        as (relation & family & _ & _ & _ & Hrun & _).
+      exact (run_within_budget _ _ _ _ _ _ _ Hrun).
+    - destruct (capture_chain_one_budget own grants budget hole captured value receipts
+                  remaining grant foreign_category Hendpoint Hconvert)
+        as (foreign & first & second & middle & first_family & middle_budget & second_family &
+            _ & _ & _ & Hsecond & Hfirst).
+      lia.
+  Qed.
+
   (** ** Construction *)
 
   Inductive ConstructOutcome :=
@@ -1659,9 +2030,29 @@ Section HoleFills.
     | _, _ => false
     end.
 
+  (** Every fill that the conversion accepts holds no unforgeable name, so
+      a list of accepted fills passes the name check of [construct]. *)
+  Lemma all_accepted_fills_hold_no_name :
+    forall own grants budget holes fills values receipts final,
+      AllAccepted (convert_fill own grants) budget holes fills values receipts final ->
+      Forall (fun fill => holds_name fill = false) fills.
+  Proof.
+    intros own grants.
+    induction 1 as [budget
+                   |budget hole holes term terms value values receipts more_receipts remaining
+                    final Hone Hrest IH].
+    - constructor.
+    - constructor; [|exact IH].
+      exact (proj1 (accepted_fill_holds_no_name own grants budget hole term value receipts
+                      remaining Hone)).
+  Qed.
+
   (** The construction of design 25 section 3.3: parse the template, (1)
-      the fill-set check, (2) convert each fill, (3) the admission of the
-      owner and the category, then graft.  [parse] reads template text
+      the fill-set check, then the name check of every fill (decision C2,
+      ruling 9290), (2) convert each fill, (3) the admission of the owner
+      and the category, then graft.  The name check runs before any
+      conversion, so its result does not depend on the order of the holes
+      or on the conversion of any fill.  [parse] reads template text
       only. *)
   Definition construct (parse : Template -> option Skeleton) (own : Handle)
       (grants : list Handle) (budget : nat) (template : Template) (holes : list HoleSpec)
@@ -1670,14 +2061,16 @@ Section HoleFills.
     | None => ConstructAborts AbortTemplate
     | Some skeleton =>
         if fill_set_ok skeleton holes then
-          match convert_all (convert_fill own grants) budget holes fills with
-          | FillsAccepted values receipts remaining =>
-              if admission_accepts_all own holes values
-              then Constructed (graft skeleton values) receipts remaining
-              else ConstructAborts AbortAdmission
-          | FillsNoEdge => ConstructNoEdge
-          | FillsAborts reason => ConstructAborts reason
-          end
+          if existsb holds_name fills then ConstructAborts AbortUnforgeableName
+          else
+            match convert_all (convert_fill own grants) budget holes fills with
+            | FillsAccepted values receipts remaining =>
+                if admission_accepts_all own holes values
+                then Constructed (graft skeleton values) receipts remaining
+                else ConstructAborts AbortAdmission
+            | FillsNoEdge => ConstructNoEdge
+            | FillsAborts reason => ConstructAborts reason
+            end
         else ConstructAborts AbortFillSet
     end.
 
@@ -1711,6 +2104,8 @@ Section HoleFills.
         [|discriminate Hconstruct].
       destruct (fill_set_ok skeleton holes) eqn:Hfill_set; cbn beta iota in Hconstruct;
         [|discriminate Hconstruct].
+      destruct (existsb holds_name fills) eqn:Hnames; cbn beta iota in Hconstruct;
+        [discriminate Hconstruct|].
       destruct (convert_all (convert_fill own grants) budget holes fills)
         as [values receipts' remaining'| |reason] eqn:Hall; cbn beta iota in Hconstruct;
         try discriminate Hconstruct.
@@ -1721,44 +2116,101 @@ Section HoleFills.
       split; [apply convert_all_all_accepted; exact Hall|]. split; [exact Hadmission|reflexivity].
     - intros (skeleton & values & Hparse & Hfill_set & Hall & Hadmission & ->).
       rewrite Hparse. cbn beta iota. rewrite Hfill_set. cbn beta iota.
+      rewrite (proj2 (existsb_false_iff_forall _ holds_name fills)
+                 (all_accepted_fills_hold_no_name own grants budget holes fills values receipts
+                    remaining Hall)).
+      cbn beta iota.
       rewrite (all_accepted_convert_all _ _ _ _ _ _ _ Hall). cbn beta iota.
       rewrite Hadmission. reflexivity.
   Qed.
 
-  (** Ruling OQ3 for a construction: a fill that the conversion reaches and
-      that aborts makes the construction abort with its reason. *)
+  (** Ruling OQ3 for a construction: when no fill holds an unforgeable
+      name, a fill that the conversion reaches and that aborts makes the
+      construction abort with its reason.  The premise on names is needed
+      since decision C2: a fill that holds a name aborts the construction
+      first, wherever it is ([named_fill_aborts_construction]). *)
   Theorem construction_failure_aborts :
     forall parse own grants budget template holes fills skeleton reached_budget hole fill reason,
       parse template = Some skeleton ->
       fill_set_ok skeleton holes = true ->
+      Forall (fun term => holds_name term = false) fills ->
       Reaches (convert_fill own grants) budget holes fills reached_budget hole fill ->
       convert_fill own grants reached_budget hole fill = FillAborts reason ->
       construct parse own grants budget template holes fills = ConstructAborts reason.
   Proof.
     intros parse own grants budget template holes fills skeleton reached_budget hole fill reason
-           Hparse Hfill_set Hreaches Hfill.
+           Hparse Hfill_set Hnames Hreaches Hfill.
     destruct (reached_failure_decides (convert_fill own grants) budget holes fills reached_budget
                 hole fill Hreaches) as [_ Habort].
     unfold construct. rewrite Hparse. cbn beta iota. rewrite Hfill_set. cbn beta iota.
+    rewrite (proj2 (existsb_false_iff_forall _ holds_name fills) Hnames). cbn beta iota.
     rewrite (Habort reason Hfill). reflexivity.
   Qed.
 
-  (** Ruling OQ3 for a construction: an unmapped fill that the conversion
-      reaches gives no edge. *)
+  (** Ruling OQ3 for a construction: when no fill holds an unforgeable
+      name, an unmapped fill that the conversion reaches gives no edge.
+      Without that premise, a later fill that holds a name makes the
+      construction abort instead (decision C2). *)
   Theorem construction_unmapped_gives_no_edge :
     forall parse own grants budget template holes fills skeleton reached_budget hole fill,
       parse template = Some skeleton ->
       fill_set_ok skeleton holes = true ->
+      Forall (fun term => holds_name term = false) fills ->
       Reaches (convert_fill own grants) budget holes fills reached_budget hole fill ->
       convert_fill own grants reached_budget hole fill = FillNoEdge ->
       construct parse own grants budget template holes fills = ConstructNoEdge.
   Proof.
     intros parse own grants budget template holes fills skeleton reached_budget hole fill
-           Hparse Hfill_set Hreaches Hfill.
+           Hparse Hfill_set Hnames Hreaches Hfill.
     destruct (reached_failure_decides (convert_fill own grants) budget holes fills reached_budget
                 hole fill Hreaches) as [Hnone _].
     unfold construct. rewrite Hparse. cbn beta iota. rewrite Hfill_set. cbn beta iota.
+    rewrite (proj2 (existsb_false_iff_forall _ holds_name fills) Hnames). cbn beta iota.
     rewrite (Hnone Hfill). reflexivity.
+  Qed.
+
+  (** Decision C2 (ruling 9290, design 25 section 3.6): a fill that holds an
+      unforgeable name aborts the construction with [AbortUnforgeableName].
+      The premise [In fill fills] allows every position among the holes, so
+      the law holds for every hole order.  The conversion of the other
+      fills does not matter: an earlier fill that is unmapped, or that
+      aborts for another reason, does not hide the name. *)
+  Theorem named_fill_aborts_construction :
+    forall parse own grants budget template holes fills skeleton fill,
+      parse template = Some skeleton ->
+      fill_set_ok skeleton holes = true ->
+      In fill fills ->
+      holds_name fill = true ->
+      construct parse own grants budget template holes fills =
+        ConstructAborts AbortUnforgeableName.
+  Proof.
+    intros parse own grants budget template holes fills skeleton fill Hparse Hfill_set Hin Hname.
+    assert (Hsome : existsb holds_name fills = true).
+    { apply existsb_exists. exists fill. split; [exact Hin|exact Hname]. }
+    unfold construct. rewrite Hparse. cbn beta iota. rewrite Hfill_set. cbn beta iota.
+    rewrite Hsome. reflexivity.
+  Qed.
+
+  (** Decision C2 without premises on the template: a fill that holds an
+      unforgeable name never lets a construction succeed or end without an
+      edge.  A template that does not parse, or a fill set that the check
+      refuses, aborts with its own reason first. *)
+  Theorem named_fill_construction_aborts :
+    forall parse own grants budget template holes fills fill,
+      In fill fills ->
+      holds_name fill = true ->
+      exists reason,
+        construct parse own grants budget template holes fills = ConstructAborts reason.
+  Proof.
+    intros parse own grants budget template holes fills fill Hin Hname.
+    destruct (parse template) as [skeleton|] eqn:Hparse.
+    - destruct (fill_set_ok skeleton holes) eqn:Hfill_set.
+      + exists AbortUnforgeableName.
+        exact (named_fill_aborts_construction parse own grants budget template holes fills
+                 skeleton fill Hparse Hfill_set Hin Hname).
+      + exists AbortFillSet. unfold construct. rewrite Hparse. cbn beta iota.
+        rewrite Hfill_set. reflexivity.
+    - exists AbortTemplate. unfold construct. rewrite Hparse. reflexivity.
   Qed.
 
   (** One budget covers every conversion of a construction. *)
@@ -2114,7 +2566,240 @@ Section HoleFills.
     exists foreign. split; [exact Hgrant|].
     apply grant_matches_true. rewrite Hroot, Hfingerprint. reflexivity.
   Qed.
+
+  (** ** The conversion of an inferred endpoint (decision C5) *)
+
+  (** [chain_applies foreign own foreign_category category (first, second)]:
+      [first] starts at the foreign category, [second] ends at the own
+      category, and the chain check holds, so [first] ends and [second]
+      starts at one shared host endpoint under one host signature and one
+      codec profile. *)
+  Definition chain_applies (foreign own : Handle) (foreign_category category : Category)
+      (candidate : Relation * Relation) : bool :=
+    if side_eq_dec (relation_input (fst candidate))
+         (GuestSide (handle_language foreign) foreign_category)
+    then if side_eq_dec (relation_output (snd candidate)) (own_side own category)
+         then chain_check (fst candidate) (snd candidate)
+         else false
+    else false.
+
+  (** The applicable chains: each pair of a relation of the grant and a
+      relation of the construction handle that [chain_applies] accepts. *)
+  Definition applicable_chains (foreign own : Handle) (foreign_category category : Category)
+      : list (Relation * Relation) :=
+    filter (chain_applies foreign own foreign_category category)
+      (list_prod (image_relations foreign) (image_relations own)).
+
+  (** Decision C5 (FLT FIPS 779): an inferred Foreign endpoint uses the
+      unique applicable chain, as [select_relation] uses the unique
+      applicable relation when no projection is named. *)
+  Definition select_chain (foreign own : Handle) (foreign_category category : Category)
+      : option (Relation * Relation) :=
+    match applicable_chains foreign own foreign_category category with
+    | [chain] => Some chain
+    | _ => None
+    end.
+
+  (** A pair applies exactly when its first relation is an applicable
+      relation of the grant from the foreign category to some shared host
+      endpoint, its second relation is an applicable relation of the
+      construction handle from that endpoint to the own category, and the
+      chain is well formed. *)
+  Theorem applicable_chain_iff :
+    forall foreign own foreign_category category first second,
+      In (first, second) (applicable_chains foreign own foreign_category category) <->
+      exists shared,
+        In first (applicable_relations foreign
+                    (GuestSide (handle_language foreign) foreign_category) (HostSide shared)) /\
+        In second (applicable_relations own (HostSide shared) (own_side own category)) /\
+        ChainWellFormed first second.
+  Proof.
+    intros foreign own foreign_category category first second. unfold applicable_chains. split.
+    - intros Hin. apply filter_In in Hin as (Hpair & Happlies).
+      apply in_prod_iff in Hpair as (Hfirst_in & Hsecond_in).
+      unfold chain_applies in Happlies. cbn [fst snd] in Happlies.
+      destruct (side_eq_dec (relation_input first)
+                  (GuestSide (handle_language foreign) foreign_category)) as [Hinput|Hinput];
+        [|discriminate Happlies].
+      destruct (side_eq_dec (relation_output second) (own_side own category))
+        as [Houtput|Houtput]; [|discriminate Happlies].
+      pose proof (proj1 (chain_well_formed_iff_shared_endpoint first second) Happlies)
+        as Hwell_formed.
+      destruct Hwell_formed as ((shared & Hshared_output & Hshared_input) & Hsignature & Hprofile).
+      exists shared. split; [|split].
+      + apply applicable_relations_in. split; [exact Hfirst_in|]. split; assumption.
+      + apply applicable_relations_in. split; [exact Hsecond_in|]. split; assumption.
+      + split; [exists shared; split; assumption|]. split; assumption.
+    - intros (shared & Hfirst & Hsecond & Hwell_formed).
+      apply applicable_relations_in in Hfirst as (Hfirst_in & Hinput & _).
+      apply applicable_relations_in in Hsecond as (Hsecond_in & _ & Houtput).
+      apply filter_In. split; [apply in_prod_iff; split; assumption|].
+      unfold chain_applies. cbn [fst snd].
+      destruct (side_eq_dec (relation_input first)
+                  (GuestSide (handle_language foreign) foreign_category)) as [_|Hinput'];
+        [|contradiction].
+      destruct (side_eq_dec (relation_output second) (own_side own category)) as [_|Houtput'];
+        [|contradiction].
+      apply chain_well_formed_iff_shared_endpoint. exact Hwell_formed.
+  Qed.
+
+  (** Decision C5, the uniqueness theorem.  It mirrors
+      [unnamed_selection_unique]: the selection gives a chain exactly when
+      that chain is the only applicable one. *)
+  Theorem inferred_chain_selection_unique :
+    forall foreign own foreign_category category first second,
+      select_chain foreign own foreign_category category = Some (first, second) <->
+      applicable_chains foreign own foreign_category category = [(first, second)].
+  Proof.
+    intros foreign own foreign_category category first second. unfold select_chain. split.
+    - intros Hselect.
+      destruct (applicable_chains foreign own foreign_category category)
+        as [|only [|other rest]]; try discriminate Hselect.
+      injection Hselect as ->. reflexivity.
+    - intros Happlicable. rewrite Happlicable. reflexivity.
+  Qed.
+
+  Lemma selected_chain_shares_endpoint :
+    forall foreign own foreign_category category first second,
+      select_chain foreign own foreign_category category = Some (first, second) ->
+      exists shared,
+        relation_output first = HostSide shared /\ relation_input second = HostSide shared.
+  Proof.
+    intros foreign own foreign_category category first second Hselect.
+    apply inferred_chain_selection_unique in Hselect.
+    assert (Hin : In (first, second) (applicable_chains foreign own foreign_category category)).
+    { rewrite Hselect. left. reflexivity. }
+    apply applicable_chain_iff in Hin as (shared & _ & _ & Hwell_formed).
+    destruct Hwell_formed as ((shared' & Houtput & Hinput) & _).
+    exists shared'. split; [exact Houtput|exact Hinput].
+  Qed.
+
+  (** A fill whose kind gives [Foreign grant foreign_category]: the grant
+      check of ruling OQ1, the unique applicable chain, then the two legs
+      of [chain_legs] with one budget.  No applicable pair, or more than
+      one, aborts with [AbortSpec].  The [GuestSide] branch cannot be
+      taken, because the chain check needs a host output
+      ([selected_chain_shares_endpoint]). *)
+  Definition inferred_chain_fill (own : Handle) (grants : list Handle) (budget : nat)
+      (category : Category) (grant : nat) (foreign_category : Category) (fill : Term)
+      : FillOutcome :=
+    match nth_error grants grant with
+    | None => FillAborts AbortGrant
+    | Some foreign =>
+        if grant_matches foreign foreign_category fill then
+          match select_chain foreign own foreign_category category with
+          | Some (first, second) =>
+              match relation_output first with
+              | HostSide shared => chain_legs own foreign shared first second fill budget
+              | GuestSide _ _ => FillAborts AbortSpec
+              end
+          | None => FillAborts AbortSpec
+          end
+        else FillAborts AbortGrant
+    end.
+
+  (** The conversion of a fill into a hole that declares only its own
+      [category]: the name check of section 3.6, then the endpoint that the
+      kind of the fill gives (ruling OQ1).  Own uses the identity.  Host
+      uses the unique applicable projection (FLT FIPS 779).  Foreign uses
+      the unique applicable chain (decision C5).  A fill whose kind gives no
+      endpoint is refused ([inferred_none_iff]).  The design names no reason
+      for that refusal, and the model uses [AbortSpec]. *)
+  Definition convert_inferred_fill (own : Handle) (grants : list Handle) (budget : nat)
+      (category : Category) (fill : Term) : FillOutcome :=
+    if holds_name fill then FillAborts AbortUnforgeableName
+    else
+      match infer_endpoint own grants fill with
+      | Some Own => FillAccepted fill [] budget
+      | Some (Host endpoint) => host_fill own budget category endpoint None fill
+      | Some (Foreign grant foreign_category) =>
+          inferred_chain_fill own grants budget category grant foreign_category fill
+      | None => FillAborts AbortSpec
+      end.
+
+  (** Decision C5 at the fill: an accepted fill with an inferred Foreign
+      endpoint used the only applicable chain.  It keeps the receipts of
+      both legs, and the second leg starts with the budget that the first
+      leg leaves. *)
+  Theorem inferred_foreign_fill_uses_unique_chain :
+    forall own grants budget category fill value receipts remaining grant foreign_category,
+      infer_endpoint own grants fill = Some (Foreign grant foreign_category) ->
+      convert_inferred_fill own grants budget category fill =
+        FillAccepted value receipts remaining ->
+      exists foreign first second middle first_family middle_budget second_family,
+        nth_error grants grant = Some foreign /\
+        applicable_chains foreign own foreign_category category = [(first, second)] /\
+        run_projection foreign GuestToHost first fill budget =
+          Completed first_family middle_budget /\
+        run_projection own HostToGuest second middle middle_budget =
+          Completed second_family remaining /\
+        first_family <> [] /\ second_family <> [] /\
+        receipts = [map snd first_family; map snd second_family].
+  Proof.
+    intros own grants budget category fill value receipts remaining grant foreign_category
+           Hinfer Hconvert.
+    unfold convert_inferred_fill in Hconvert.
+    destruct (holds_name fill); cbn beta iota in Hconvert; [discriminate Hconvert|].
+    rewrite Hinfer in Hconvert. cbn beta iota in Hconvert.
+    unfold inferred_chain_fill in Hconvert.
+    destruct (nth_error grants grant) as [foreign|] eqn:Hgrant; cbn beta iota in Hconvert;
+      [|discriminate Hconvert].
+    destruct (grant_matches foreign foreign_category fill); cbn beta iota in Hconvert;
+      [|discriminate Hconvert].
+    destruct (select_chain foreign own foreign_category category) as [[first second]|]
+      eqn:Hselect; cbn beta iota in Hconvert; [|discriminate Hconvert].
+    destruct (relation_output first) as [shared|output_language output_category];
+      cbn beta iota in Hconvert; [|discriminate Hconvert].
+    unfold chain_legs in Hconvert.
+    destruct (run_leg foreign GuestToHost first fill budget)
+      as [middle first_receipts middle_budget| |reason] eqn:Hfirst_leg;
+      cbn beta iota in Hconvert; try discriminate Hconvert.
+    destruct (holds_name middle); cbn beta iota in Hconvert; [discriminate Hconvert|].
+    destruct (in_carrier_domain shared middle); cbn beta iota in Hconvert;
+      [|discriminate Hconvert].
+    unfold close_leg in Hconvert.
+    destruct (run_leg own HostToGuest second middle middle_budget)
+      as [selected second_receipts final| |reason] eqn:Hsecond_leg;
+      cbn beta iota in Hconvert; try discriminate Hconvert.
+    destruct (holds_name selected); cbn beta iota in Hconvert; [discriminate Hconvert|].
+    injection Hconvert as <- <- <-.
+    apply inferred_chain_selection_unique in Hselect.
+    apply run_leg_selected_iff in Hfirst_leg
+      as (first_family & Hfirst_run & Hfirst_nonempty & _ & ->).
+    apply run_leg_selected_iff in Hsecond_leg
+      as (second_family & Hsecond_run & Hsecond_nonempty & _ & ->).
+    exists foreign, first, second, middle, first_family, middle_budget, second_family.
+    split; [first [exact Hgrant|reflexivity]|].
+    split; [exact Hselect|]. split; [exact Hfirst_run|]. split; [exact Hsecond_run|].
+    split; [exact Hfirst_nonempty|]. split; [exact Hsecond_nonempty|reflexivity].
+  Qed.
+
+  (** Decision C5, the abort theorem: when no chain applies, or more than
+      one, a fill with an inferred Foreign endpoint aborts with
+      [AbortSpec]. *)
+  Theorem inferred_chain_not_unique_aborts :
+    forall own grants budget category fill grant foreign_category foreign,
+      holds_name fill = false ->
+      infer_endpoint own grants fill = Some (Foreign grant foreign_category) ->
+      nth_error grants grant = Some foreign ->
+      length (applicable_chains foreign own foreign_category category) <> 1 ->
+      convert_inferred_fill own grants budget category fill = FillAborts AbortSpec.
+  Proof.
+    intros own grants budget category fill grant foreign_category foreign Hname Hinfer Hgrant
+           Hlength.
+    destruct (inferred_foreign_passes_grant_check own grants fill grant foreign_category Hinfer)
+      as (foreign' & Hgrant' & Hmatches).
+    rewrite Hgrant in Hgrant'. injection Hgrant' as <-.
+    unfold convert_inferred_fill. rewrite Hname, Hinfer. cbn beta iota.
+    unfold inferred_chain_fill. rewrite Hgrant. cbn beta iota. rewrite Hmatches. cbn beta iota.
+    unfold select_chain.
+    destruct (applicable_chains foreign own foreign_category category)
+      as [|only [|other rest]];
+      [reflexivity|exfalso; apply Hlength; reflexivity|reflexivity].
+  Qed.
 End HoleFills.
+
+Print Assumptions existsb_false_iff_forall.
 
 Print Assumptions chain_well_formed_iff_shared_endpoint.
 Print Assumptions selected_relation_in_image.
@@ -2141,10 +2826,18 @@ Print Assumptions out_of_domain_fill_refused.
 Print Assumptions out_of_domain_middle_refused.
 Print Assumptions pattern_conversion_non_firing.
 Print Assumptions capture_plan_binds_every_capture.
+Print Assumptions capture_conversion_non_firing.
+Print Assumptions accepted_capture_holds_no_name.
+Print Assumptions capture_host_one_projection.
+Print Assumptions capture_chain_retains_both_receipts.
+Print Assumptions capture_chain_one_budget.
+Print Assumptions capture_convert_within_budget.
 Print Assumptions fill_never_parses.
 Print Assumptions construction_accepts_iff_every_fill_accepts.
 Print Assumptions construction_failure_aborts.
 Print Assumptions construction_unmapped_gives_no_edge.
+Print Assumptions named_fill_aborts_construction.
+Print Assumptions named_fill_construction_aborts.
 Print Assumptions construction_one_budget.
 Print Assumptions constructed_fills_hold_no_name.
 Print Assumptions constructed_term_holds_no_name.
@@ -2156,3 +2849,8 @@ Print Assumptions inferred_host_iff.
 Print Assumptions inferred_foreign_iff.
 Print Assumptions inferred_none_iff.
 Print Assumptions inferred_foreign_passes_grant_check.
+Print Assumptions applicable_chain_iff.
+Print Assumptions inferred_chain_selection_unique.
+Print Assumptions selected_chain_shares_endpoint.
+Print Assumptions inferred_foreign_fill_uses_unique_chain.
+Print Assumptions inferred_chain_not_unique_aborts.
