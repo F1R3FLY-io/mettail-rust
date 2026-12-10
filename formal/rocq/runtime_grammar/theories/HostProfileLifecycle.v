@@ -21,26 +21,31 @@
     - [authenticate_sound]: an origin, a payload and a codec identity that
       [authenticate] accepts form an authenticated origin.
     - [codec_check_sound]: a provider that [codec_check] accepts decodes
-      the encoding of every value back to that value ([codec_correct]).
+      the encoding of every value back to that value ([codec_correct]). A
+      value is a ground term of [HostProfileInertLeaf] ([HostValue]).
 
     Each premise states the behavior of a Rust check. This theory proves the
     semantics of the language model. It does not model or prove Rust code, so
     the premises stay explicit and unproved here. When Section [Admission]
     closes, all three premises become premises of
     [checked_admission_has_generated_provenance], which uses each of them, and
-    of the three theorems that use it:
+    of the four theorems that use it:
     [admission_pins_every_identity_dimension],
-    [changed_payload_is_refused_even_with_a_recomputed_digest] and
+    [changed_payload_is_refused_even_with_a_recomputed_digest],
+    [admitted_codec_is_a_round_trip] and, through that theorem,
     [admitted_codec_preserves_withheld_receiver_and_argument_order]. No other
-    theorem of this file depends on a premise. Leaf
-    mettail-gslt-host-profile-audit (work item 8719) maps each premise to its
-    Rust check and to the test of that check.
+    theorem of this file depends on a premise; module [CompleteProfile] has
+    none. Leaf mettail-gslt-host-profile-audit (work item 8719) maps each
+    premise to its Rust check and to the test of that check.
 *)
 
 From Stdlib Require Import Lists.List Bool.Bool Arith.PeanoNat Lia.
+From RuntimeGrammar Require Import HostProfileInertLeaf.
 Import ListNotations.
 
 Module HostProfileLifecycle.
+
+Module Inert := HostProfileInertLeaf.HostProfileInertLeaf.
 
 Inductive FieldRole := ReducibleChild | WithheldChild | OrderedChildren | NativeLeaf.
 
@@ -125,14 +130,16 @@ Definition derive_profile (abi : nat) (d : CheckedDefinition)
            (l : AdapterLayout) (p : CodecProvider) : Profile :=
   profile abi d l (provider_contract p).
 
-(** Receiver and argument observations are separate. A codec obligation must
-    preserve an inert receiver and the exact ordered argument sequence, not
-    merely their cardinality or an unordered collection of children. *)
-Record HostValue := host_value {
-  withheld_receiver : nat;
-  ordered_arguments : list nat;
-  remaining_structure : list nat
-}.
+(** A host value is a ground term of [HostProfileInertLeaf] (design 24,
+    docs/work-logs/f1r3lang-m1-takeover-20261209-24-complete-host-profile-design.md
+    in the node checkout, section 2.5): an operator with its ordered fields,
+    or a native payload.
+    A receiver is the field at a withheld position, so it is inert content,
+    and the arguments are an ordered sequence of fields. A codec obligation
+    must preserve the inert receiver and the exact ordered argument sequence,
+    not merely their cardinality or an unordered collection of children. On
+    a term, that is equality of the whole term. *)
+Definition HostValue : Type := Inert.Term.
 
 Section Admission.
 Variable digest : Profile -> nat.
@@ -235,19 +242,36 @@ Proof.
   intros abi d l raw p origin H. unfold admission_okb. now rewrite H, andb_false_r.
 Qed.
 
+(** An admitted provider codec obeys the round-trip law of design 24
+    section 2.3 ([HostProfileInertLeaf.CodecRoundTrip]) on every host value.
+    [HostProfileInertLeaf.host_codec_round_trip] proves the same law for the
+    generated codec of a complete profile. For the provider, the law comes
+    from the premise [codec_check_sound], because the provider is Rust code
+    (ruling D9). *)
+Theorem admitted_codec_is_a_round_trip : forall abi d l raw p origin,
+  admission_okb abi d l raw p origin = true ->
+  Inert.CodecRoundTrip (fun _ : HostValue => True)
+    (fun value => Some (encode p value)) (decode p).
+Proof.
+  intros abi d l raw p origin Admitted value _.
+  exists (encode p value). split; [reflexivity|].
+  exact (admitted_codec_correct _ _ _ _ _ _
+    (checked_admission_has_generated_provenance _ _ _ _ _ _ Admitted) value).
+Qed.
+
+(** The decoded value is the input term itself. So the receiver at its
+    withheld position, the order of the arguments and the remaining structure
+    are all preserved. *)
 Theorem admitted_codec_preserves_withheld_receiver_and_argument_order :
   forall abi d l raw p origin input output,
   admission_okb abi d l raw p origin = true ->
   decode p (encode p input) = Some output ->
-  withheld_receiver output = withheld_receiver input /\
-  ordered_arguments output = ordered_arguments input /\
-  remaining_structure output = remaining_structure input.
+  output = input.
 Proof.
   intros abi d l raw p origin input output Admitted Decoded.
-  pose proof (admitted_codec_correct _ _ _ _ _ _
-    (checked_admission_has_generated_provenance _ _ _ _ _ _ Admitted)) as Correct.
-  unfold codec_correct in Correct. rewrite Correct in Decoded.
-  inversion Decoded; subst. repeat split; reflexivity.
+  exact (Inert.round_trip_decodes_the_input _ _ _ _ _ input (encode p input)
+    output (admitted_codec_is_a_round_trip abi d l raw p origin Admitted) I
+    eq_refl Decoded).
 Qed.
 
 End Admission.
@@ -822,6 +846,100 @@ Proof.
 Qed.
 
 End GeneratedFragment.
+
+(** V3 replaces the filtered fragment above with a complete profile (design
+    24 section 2.3). Every constructor of the checked definition has exactly
+    one host route, distinct constructors have distinct host constructors,
+    and no route names a constructor outside the definition. An omitted route
+    is a validation error, where [GeneratedFragment.exact_categories] drops an
+    unsupported category without an error. The generated codec of a complete
+    profile obeys both codec laws on well-sorted terms. This module has no
+    premise. *)
+Module CompleteProfile.
+
+Definition complete_routesb (checked : CheckedDefinition)
+           (routes : list (nat * nat)) : bool :=
+  Inert.complete_profileb (constructor_roster checked) routes.
+
+Theorem every_constructor_has_a_route :
+  forall checked routes,
+  complete_routesb checked routes = true ->
+  forall constructor, In constructor (constructor_roster checked) ->
+  exists host, Inert.route_of routes constructor = Some host.
+Proof.
+  intros checked routes Complete.
+  exact (Inert.complete_profile_is_total _ _ Complete).
+Qed.
+
+Theorem distinct_constructors_have_distinct_routes :
+  forall checked routes,
+  complete_routesb checked routes = true ->
+  forall left right host,
+  Inert.route_of routes left = Some host ->
+  Inert.route_of routes right = Some host ->
+  left = right.
+Proof.
+  intros checked routes Complete.
+  exact (Inert.complete_profile_injective _ _ Complete).
+Qed.
+
+Theorem every_route_names_a_constructor_of_the_definition :
+  forall checked routes,
+  complete_routesb checked routes = true ->
+  forall constructor host,
+  Inert.route_of routes constructor = Some host ->
+  In constructor (constructor_roster checked).
+Proof.
+  intros checked routes Complete.
+  exact (Inert.complete_profile_routes_only_roster_operators _ _ Complete).
+Qed.
+
+Theorem an_omitted_constructor_is_refused :
+  forall checked routes constructor,
+  In constructor (constructor_roster checked) ->
+  Inert.route_of routes constructor = None ->
+  complete_routesb checked routes = false.
+Proof.
+  intros checked routes constructor Member Missing.
+  exact (Inert.an_omitted_route_is_refused _ _ constructor Member Missing).
+Qed.
+
+(** The generated codec of a complete profile, over a signature whose
+    operators are the constructors of the checked definition. *)
+Theorem generated_codec_round_trips :
+  forall checked (sig : Inert.Signature) routes host_domain sort,
+  Inert.operators sig = constructor_roster checked ->
+  complete_routesb checked routes = true ->
+  Inert.CodecRoundTrip (fun term => Inert.WellSorted sig term sort)
+    (Inert.host_forward routes host_domain)
+    (Inert.host_inverse sig routes host_domain sort).
+Proof.
+  intros checked sig routes host_domain sort Roster Complete.
+  apply Inert.host_codec_round_trip.
+  unfold complete_routesb in Complete. rewrite Roster. exact Complete.
+Qed.
+
+Theorem generated_codec_has_no_false_inverse :
+  forall checked (sig : Inert.Signature) routes host_domain sort,
+  Inert.operators sig = constructor_roster checked ->
+  complete_routesb checked routes = true ->
+  Inert.CodecNoFalseInverse (Inert.host_forward routes host_domain)
+    (Inert.host_inverse sig routes host_domain sort).
+Proof.
+  intros checked sig routes host_domain sort Roster Complete.
+  apply Inert.host_codec_no_false_inverse.
+  unfold complete_routesb in Complete. rewrite Roster. exact Complete.
+Qed.
+
+(** The contrast with V2 ([HostCompoundFragment], lines 103-112): a V2
+    fragment may omit an unrelated route, and a complete profile may not. *)
+Example a_complete_profile_refuses_an_omitted_route :
+  let checked := definition 0 0 0 0 [0] [0; 1] in
+  complete_routesb checked [(0, 10)] = false /\
+  complete_routesb checked [(0, 10); (1, 11)] = true.
+Proof. split; reflexivity. Qed.
+
+End CompleteProfile.
 
 (** The executable Boolean fragment has exactly two ground values.  This is
     the abstract shape of the existing generated [BoolLit] to host [GBool]

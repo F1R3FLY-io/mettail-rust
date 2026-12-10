@@ -112,6 +112,8 @@ RUNTIME_GRAMMAR_SECURITY_MODULES := \
 	RuntimeGrammar.RegexGsltRules \
 	RuntimeGrammar.RegexGsltOracle \
 	RuntimeGrammar.RegexGsltApplication \
+	RuntimeGrammar.HostProfileInertLeaf \
+	RuntimeGrammar.InertFieldProjection \
 	RuntimeGrammar.HostProfileLifecycle \
 	RuntimeGrammar.TypedProjectionRelation \
 	RuntimeGrammar.CarrierProjection \

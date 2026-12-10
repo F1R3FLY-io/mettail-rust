@@ -170,6 +170,8 @@ theories/CarrierRelationWire.v
 theories/IterativeDropDispatch.v
 theories/ExactStringCarrierProjection.v
 theories/DerivedSExprProjection.v
+theories/HostProfileInertLeaf.v
+theories/InertFieldProjection.v
 theories/HostProfileLifecycle.v
 theories/HostCompoundFragment.v
 theories/ParserBackendSelection.v
