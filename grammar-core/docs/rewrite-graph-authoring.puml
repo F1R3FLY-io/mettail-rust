@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam rectangle {
+  RoundCorner 8
+}
+top to bottom direction
+
+rectangle "Module text\nRewrites R(Proc) { ... }\nSwap(b:Proc, a:Proc): ... == ...;" as moduleText #D9EAF7
+rectangle "Primary DDL in a Rholang process\n(generated Rholang frontend)" as ddlSource #D9EAF7
+rectangle "Module parser\nparse_module, parse_theory" as moduleParser #CFE2F3
+rectangle "Structural lowering\nDdlLowerPlan gives a DDL wire value" as lowering #CFE2F3
+rectangle "Wire decoder\nrewrites-named, equation-typed,\nbinding, binder-typed" as decoder #CFE2F3
+rectangle "One theory AST\nNamedRewrites, EquationHeader,\ntyped bindings" as theoryAst #DDF0DC
+rectangle "Elaboration\ncategories before use,\ngraph names at the end of the call,\none name per equation" as elaborate #DDF0DC
+rectangle "Canonical language/3 value\nrewrite_graphs, rule graph,\nequation name and context" as canonical #FFF0C2
+rectangle "Composed schema\nRewrite(P) resolves to its graph" as schema #FFF0C2
+rectangle "Grammar and theory lowering\nLanguageCore with graph sorts,\nmember rosters and\nderivation constructors" as core #FFF0C2
+rectangle "Installed language\nsemantic image and handle" as installed #E8DDF5
+rectangle "Family premise\nruns the members of its graph" as family #E8DDF5
+rectangle "rho:mettail:flt:step\none step of one graph" as step #E8DDF5
+rectangle "Parse refusal\nmalformed header, unknown\ncollection head, binder field\nwithout a scope type" as refuseParse #F8D7DA
+rectangle "Elaboration refusal\nUndeclaredCategory,\nRepeatLabel, JoinCollision" as refuseElaborate #F8D7DA
+rectangle "Schema refusal\nunresolved alias" as refuseAlias #F8D7DA
+rectangle "Lowering refusal\n[R -> R] field with\nconcrete syntax (Resolution)" as refuseField #F8D7DA
+
+moduleText --> moduleParser
+ddlSource --> lowering
+lowering --> decoder
+moduleParser --> theoryAst : parsed
+decoder --> theoryAst : decoded
+moduleParser --> refuseParse : refused
+decoder --> refuseParse : refused
+theoryAst --> elaborate
+elaborate --> canonical : admitted
+elaborate --> refuseElaborate : refused
+canonical --> schema
+schema --> core : resolved
+schema --> refuseAlias : refused
+core --> installed : installed
+core --> refuseField : refused
+installed --> family
+installed --> step
+@enduml

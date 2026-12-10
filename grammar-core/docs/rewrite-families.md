@@ -4,12 +4,18 @@ An endpoint-only rewrite family describes a child transition inside a fixed cons
 The shared checker converts this declaration into an edit plan for existing rewrite premises.
 It does not execute transitions or construct a second syntax tree.
 This document also specifies the M1 extension for named rewrite graphs, first-class derivations, transformers, and generic typed contexts.
+[Implemented named graphs, typed equations and graph steps](#implemented-named-graphs-typed-equations-and-graph-steps) gives the implemented part of that extension.
 
 ![Rewrite-family checking and publication](rewrite-families.svg)
 
 ## Proposed named rewrite sort
 
-Status: proposal for review. The implementation still accepts the parameterized spelling documented below.
+Status: partly implemented.
+Module text, the primary DDL, the `language!` macro and canonical data accept the header `Rewrites R(Proc)`.
+The installed kernel executes the `Fst` and `Snd` rules below over a named graph.
+No test executes `Body` or `Scope` over a named graph.
+[Status of each form](#status-of-each-form) gives the evidence.
+The implementation also accepts the parameterized spelling documented below.
 
 A language declares its process category and rewrite-sort name once.
 The rewrite sort describes directed steps between processes in that category.
@@ -40,7 +46,8 @@ rewrites R(Proc) {
 }
 ```
 
-These examples specify proposed syntax. They are not runnable examples of the current parser.
+The block header in these examples is implemented.
+No test runs the `Scope` rule of these examples over a named graph.
 The language supplies all category and constructor names.
 Another language can select `P` or `Term` as its process category.
 The implementation must not infer this role from a hardcoded name.
@@ -144,7 +151,11 @@ The named declaration must reuse the existing checker and transition machinery.
 
 ### First-class rewrite transformers
 
-Status: proposed semantics and syntax. These forms are not implemented by the current rewrite-family adapter.
+Status: partly implemented.
+Module text, the primary DDL and canonical data keep a field of type `[R -> R]`.
+The `language!` macro stores it as `Arc<R>`, as [Stored transformer fields](#stored-transformer-fields) describes.
+Installation refuses such a field while it has concrete syntax.
+Transformer application, derivation equality and higher-graph execution remain proposed.
 The four `Fst`, `Snd`, `Body`, and `Scope` examples above remain requirements.
 Mike's additional example requires rewrite evidence that can occur in constructor fields and function types.
 
@@ -160,9 +171,10 @@ With this declaration, Mike's proposed constructor uses the existing bracketed a
 MakeXForm . xform:[R -> R] |- "K" "<" xform ">" : RewriteTransformer;
 ```
 
-This is a proposed `language!` declaration inside `terms`.
+The `language!` macro accepts this declaration inside `terms` and stores the field as `Arc<R>`.
 Its signature is $`\mathsf{MakeXForm} : [R \to R] \to \mathsf{RewriteTransformer}`$.
-The module and generated DDL adapters must preserve that same signature.
+Module text and the generated DDL keep that signature in the canonical value.
+Installation refuses the field while it has concrete syntax.
 `RewriteTransformer` remains a language-declared category.
 The name `MakeXForm` and the presentation `K<...>` have no built-in behavior.
 
@@ -279,8 +291,9 @@ Do not add a separate lambda representation or evaluator for rewrite transformer
 The [canonical core](../src/theory_rule.rs) already has registered `Function` sorts and typed `Abstraction` and `Substitution` nodes.
 The [compiler](../../mettail-elab/src/theory_compile.rs) and [validator](../src/language_core.rs) already check domain and codomain correspondence.
 Use these contracts for `[R -> R]` after the named graph and rewrite-evidence boundary are established.
-The generated Rust type for a simple arrow parameter currently falls back to `Box<dyn Any>`.
-That fallback does not establish typed storage or execution of Mike's example.
+The generated Rust type of an arrow field `f:[A -> B]` is `std::sync::Arc<B>`, where `B` is the generated enum of the codomain.
+For a graph codomain, the macro declares a [graph carrier category](#stored-transformer-fields).
+This storage does not establish execution of Mike's example.
 
 The current family proofs establish the endpoint-only normalization into existing transition premises.
 They do not establish first-class rewrite values, rewrite equality, or transformer application.
@@ -309,7 +322,9 @@ They do not change the acceptance scope of the already tested endpoint-only fami
 
 ## Integrated M1 implementation plan
 
-Status: proposed syntax and semantics, with implementation tracked in M1 tasks 11977–11983.
+Status: partly implemented, with implementation tracked in M1 tasks 11977–11983.
+[Implemented named graphs, typed equations and graph steps](#implemented-named-graphs-typed-equations-and-graph-steps) gives the implemented forms.
+The other forms of this plan remain proposed.
 The existing endpoint-only implementation remains the compatibility baseline.
 The plan includes all four context rules, stored transformers, nested rewrite graphs, and generic freshness derived from typing contexts.
 Each task requires formal verification before Rust changes and behavioral properties for every applicable formal invariant.
@@ -352,7 +367,7 @@ The resolver must find exactly one matching graph declaration in the composed si
 It must reject conflicting names, ambiguous aliases, and declaration cycles.
 An ordinary category named `Rewrite` retains its existing meaning outside this declared graph interface.
 
-Mike's transformer example therefore has these equivalent proposed signatures:
+Mike's transformer example therefore has these equivalent signatures:
 
 ```text
 MakeXForm . xform:[R -> R] |-
@@ -367,10 +382,11 @@ The brackets follow the existing MeTTaIL arrow notation.
 The shared resolver establishes the graph binding before it checks either signature.
 No constructor name or process-category spelling has special implementation behavior.
 
-The existing generated arrow-field fallback to `Box<dyn Any>` does not satisfy this contract.
-The implementation must provide typed storage through the existing function carriers.
-The shared higher-order generation demand must also account for function fields without requiring an unrelated authored binder.
-Ordinary function fields need the same correction.
+Module text, the primary DDL and the `language!` macro accept both spellings.
+The composed schema resolves `Rewrite(Proc)` to `R`.
+The macro stores an arrow field in the existing function carrier of its codomain, `std::sync::Arc<B>`.
+The shared higher-order generation demand counts function fields, so a language needs no unrelated authored binder.
+A stored graph field uses the [graph carrier category](#stored-transformer-fields).
 
 ### Explicit nested rewrite graphs
 
@@ -471,11 +487,12 @@ Freshness follows from lexical scope and capture-avoiding substitution, not from
 The implementation must derive checked dependency evidence from the context.
 Both equation directions and directed rewrite application must preserve that evidence.
 The existing binder-float classifier must consume that evidence without losing its current side conditions.
+The classifier of the macro path does so for the typed scope form, as [Binder float under a typing context](#binder-float-under-a-typing-context) describes.
 Keep explicit freshness checks when the context does not prove the required condition.
 
-The macro AST and canonical equation compiler already retain typed contexts.
-The module equation representation and generated DDL equation forms need the missing context transport.
-The canonical compiler also needs a proved extension for an introduced RHS binder that has no existing context slot.
+The macro AST, module text, the generated DDL and the canonical equation compiler retain typed contexts.
+The canonical compiler still needs a proved extension for an introduced RHS binder that has no existing context slot.
+That compiler extension is part of batch MS3.
 Reuse existing `Scope`, abstraction, application, and substitution operations.
 Arrow syntax alone does not establish general higher-order matching or eta equality.
 
@@ -557,6 +574,374 @@ Parsing examples or comparing final normal forms cannot replace one-step behavio
 Documentation must explain the implemented syntax, semantic boundaries, formal models, and property evidence under the pgmcp guidelines.
 No replacement parser, evaluator, or language-specific rewrite handler is part of this plan.
 
+## Implemented named graphs, typed equations and graph steps
+
+Status: implemented for the forms that [Status of each form](#status-of-each-form) marks with tests.
+The proposal sections above keep the forms that are not implemented.
+This section gives the syntax, the data, the checks and the execution of the implemented forms.
+
+### Terms of the implemented forms
+
+| Term | Meaning |
+| --- | --- |
+| Module text | The `.module` source language that [`mettail_elab::parse`](../../mettail-elab/src/parse.rs) reads. |
+| Primary DDL | The theory syntax inside a Rholang process. The generated Rholang grammar parses it. `DdlLowerPlan` lowers it to a wire value of the schema `mettail-ddl-ast/2`. |
+| Canonical value | The `language/2` or `language/3` value that the elaborator writes. A theory that declares a rewrite graph gives `language/3`. |
+| Rewrite graph | A sort that `Rewrites R(Proc) { … }` declares. `R` is its name and `Proc` is its endpoint. |
+| Member | A rule of the block of a graph. Its canonical rewrite record has the field `"graph": "R"`. |
+| Unnamed relation | The rules of the blocks `Rewrites { … }`. These rules are members of no graph. |
+| Family binding | A context binding whose type is a graph, such as `r:R`. The rule uses it only through `(s r)` and `(t r)`. |
+| Derivation constructor | The constructor that registration reserves for a member. It has the name of the rule, and its result sort is the graph. |
+| Derivation value | A closed term of a graph sort, such as `(First t)` for a closed `Proc` term `t`. |
+| Typed equation | An equation with a header `Name(x:T, …):`. The header gives the equation a name and a typing context. |
+| Typing context | The ordered typed variables of a header. |
+| Stored transformer | A term field of a function type over a graph, such as `xform:[R -> R]`. |
+| Graph carrier category | The object category that the `language!` macro declares for a graph that a term field names. |
+
+### Authoring flow
+
+![Named graph and typed equation authoring: frontends, elaboration, schema, lowering and execution](rewrite-graph-authoring.svg)
+
+The [diagram source](rewrite-graph-authoring.puml) is PlantUML.
+Module text and the primary DDL reach one theory syntax tree.
+The module parser reads module text directly.
+The primary DDL goes through the generated Rholang grammar, the structural lowering and the wire decoder.
+The elaborator checks the tree and writes one canonical value.
+The composed schema resolves each `Rewrite(P)` alias to its graph.
+Grammar and theory lowering then give a `LanguageCore` with graph sorts, member rosters and derivation constructors.
+The installed language runs family premises and graph steps.
+Each red box is a stage that can refuse the declaration.
+
+### Status of each form
+
+The labels T1 to T32 refer to the [tests of these forms](#tests-of-the-implemented-forms).
+
+| Form | Module text and primary DDL | `language!` macro | Runtime | Tests |
+| --- | --- | --- | --- | --- |
+| Named graph `Rewrites R(Proc) { … }` | Parsed, decoded and elaborated to `rewrite_graphs` and the rule field `graph` | `rewrites R(Proc) { … }`; default execution leaves members out ([macro graphs](macro-rewrite-graphs.md)) | Members run in family premises and in graph steps | T12, T17, T20, T26–T31 |
+| Context rules `Fst` and `Snd` over `r:R` | Elaborated as members | Declared as members | Executed by the installed kernel | T26–T31 |
+| Context rules `Body` and `Scope` over `[P -> R]` and `[N -> R]` | No test | Declared as members | No test executes them over a named graph | — |
+| Higher graph `Rewrites R2(R) { … }` | The elaborator admits it when the block of `R` precedes it; no test | Declarations admitted | No test executes a higher graph | T6 (macro declaration only) |
+| Typed equation `Name(x:T, …): l == r;` | Name and typing context kept in the canonical record | Existing typed header `Name . x:T \|- l = r;` | The canonical equation compiler lowers the context | T14–T23 |
+| Complete field and context types | The nine type forms below, in term fields and equation contexts | Existing type syntax | Admitted by the composed schema | T9, T10, T13, T21 |
+| Binder field `^x.p:[A -> B]` | Kept with its complete scope type | Existing binder syntax | As before | T8, T21 |
+| Stored transformer `xform:[R -> R]` | Kept as `["arrow", "R", "R"]` | Stored as `Arc<R>` in a graph carrier category | Installation refuses it with concrete syntax; application is proposed | T5–T7, T11, T20 |
+| Derivation value `(First t)` | — | No derivation constructor | The installed adapter converts and reflects it at the graph sort | T24, T25 |
+| One step of one graph | — | — | [`rho:mettail:flt:step`](../../docs/architecture/installed-flt-judgments.md#graph-step-endpoint) | T26–T32 |
+| Freshness from a typing context | Context kept | Binder float of the typed scope form | Explicit premises remain for the other forms | T1–T3 |
+
+Derivation equality, transformer application and higher-graph execution remain proposed.
+[Current limits](#current-limits-of-the-implemented-forms) lists the refusals that tests fix.
+
+### Module-text syntax
+
+The productions below extend the existing module grammar.
+`Ident` is an identifier token, and `ast` is the existing rule-side term syntax.
+A type name can also be a keyword spelling, such as `Types`.
+
+```ebnf
+named-graph     = "Rewrites" , Ident , "(" , Ident , ")" , "{" , { rewrite-entry } , "}" ;
+rewrite-decl    = Ident , [ "(" , [ binding-list ] , ")" ] , ":" ,
+                  { "if" , Ident , "~>" , Ident , "then" } ,
+                  ast , "~>" , ast , ";" ;
+equation        = [ equation-header ] , { "if" , Ident , "#" , Ident , "then" } ,
+                  ast , "==" , ast , ";" ;
+equation-header = Ident , "(" , [ binding-list ] , ")" , ":" ;
+binding-list    = typed-name , { "," , typed-name } , [ "," ] ;
+typed-name      = Ident , ":" , type ;
+term-binding    = "^" , Ident , "." , Ident , ":" , type
+                | typed-name ;
+type            = ( Ident
+                  | "[" , type , "->" , type , "]"
+                  | ( "HashBag" | "Set" | "List" | "Rewrite" ) , "(" , type , ")"
+                  | ( "Map" | "PathMap" ) , "(" , type , "," , type , ")" ) ,
+                  { "*" } ;
+```
+
+A `rewrite-entry` is a `rewrite-decl` or a projection declaration.
+The elaborator refuses a projection inside a named graph.
+The parser reads an equation header when the equation starts with an identifier and `(`.
+An equation without a header keeps the legacy form.
+In a term field and in an equation context, an unknown head `X(` at the top of the type is the error `UnknownCollection`.
+An unknown head inside a type is a parse error.
+A binder field needs a scope type `[A -> B]`.
+In rule sides, `(s r)` and `(t r)` are the endpoints of a family binding `r`.
+The form `(eval f a)` with two arguments is substitution in both frontends.
+With one argument, `(eval f)` stays an ordinary S-expression.
+
+The nine type forms have these canonical values:
+
+| Source type | Canonical value |
+| --- | --- |
+| `A` | `"A"` |
+| `[A -> B]` | `["arrow", "A", "B"]` |
+| `A*` | `["multi", "A"]` |
+| `HashBag(A)` | `["bag", "A"]` |
+| `Set(A)` | `["set", "A"]` |
+| `List(A)` | `["vec", "A"]` |
+| `Map(A, B)` | `["map", "A", "B"]` |
+| `PathMap(A, B)` | `["pathmap", "A", "B"]` |
+| `Rewrite(A)` | `["rewrite", "A"]` |
+
+The following module text declares one graph, a stored transformer, two unnamed rules and a typed equation.
+Its module text and its DDL value give one canonical value, and the composed schema admits that value (T20).
+Installation refuses `MakeXForm`, as [Current limits](#current-limits-of-the-implemented-forms) explains.
+
+```text
+Theory Composition() {
+  Types { Proc; Name; noadmit RewriteTransformer; noadmit Job; }
+  Terms {
+    PZero . |- "0" : Proc;
+    Mark . p:Proc |- "mark" "(" p ")" : Proc;
+    App . p:Proc, q:Proc |- "app" "(" p "," q ")" : Proc;
+    PPar . p:Proc, q:Proc |- "par" "(" p "," q ")" : Proc;
+    PNew . ^x.p:[Name -> Proc] |- "new" x "." p : Proc;
+    MakeXForm . xform:[R -> R] |- "K" "<" xform ">" : RewriteTransformer;
+    IdSeed . |- "idseed" : RewriteTransformer;
+    Run . k:RewriteTransformer, d:R |- "run" "(" k "," d ")" : Job;
+    Ran . d:R |- "ran" "(" d ")" : Job;
+  }
+  Rewrites R(Proc) {
+    First(p:Proc): (Mark p) ~> p;
+    Fst(r:R, q:Proc): (App (s r) q) ~> (App (t r) q);
+  }
+  Rewrites {
+    MkId: (IdSeed) ~> (MakeXForm ^r.r);
+    ApplyXForm(xform:[R -> R], d:R): (Run (MakeXForm xform) d) ~> (Ran (eval xform d));
+  }
+  Equations {
+    ScopeExtrusion(p:Proc, q:[Name -> Proc]):
+      (PPar p (PNew q)) == (PNew ^x.(PPar p (eval q x)));
+  }
+}
+```
+
+The terms use `R` before its header.
+A graph name in a field type or a typing context waits until the end of the theory call.
+A category name must be declared before its use.
+
+### Wire forms and canonical records
+
+The wire decoder of the primary DDL accepts these forms:
+
+| Source form | Wire value |
+| --- | --- |
+| `Rewrites R(Proc) { rules }` | `["rewrites-named", "R", "Proc", ["sequence", rule, …]]` |
+| `Name(x:T, …): if a # b then l == r;` | `["equation-typed", "Name", ["sequence", ["rewrite-binding", "x", T], …], ["sequence", ["freshness", "a", "b"], …], l, r]` |
+| `if a # b then l == r;` | `["equation", ["sequence", ["freshness", "a", "b"], …], l, r]` |
+| Term field `x:T` | `["binding", "x", T]` |
+| Binder field `^x.p:[D -> C]` with two category names | `["binder", "x", "p", "D", "C"]` |
+| Binder field `^x.p:T` with another scope type | `["binder-typed", "x", "p", T]` |
+
+`T` is a canonical type value or a legacy sort tag, such as `["sort-category", "Proc"]`.
+A `binder-typed` value without a scope type is refused: "a binder field needs a scope type `[A -> B]`".
+An `equation-typed` value with a wrong arity or a context entry other than `rewrite-binding` is refused (T15).
+
+The elaborator writes each equation as one canonical record:
+
+| Source | `name` | `context` | `premises` |
+| --- | --- | --- | --- |
+| Header with variables | The header name | `[["typed", x, T], …]` in declaration order | `[["fresh", a, b], …]` |
+| Header with no variables, `Name():` | The header name | Absent | As above |
+| No header | `Equation` followed by the element identity number, such as `Equation7` | Absent | As above |
+
+A term field `x:T` becomes `["param", "x", T]`.
+A binder field becomes `["binder", "x", "p", T]`, where `T` is the complete scope type.
+For example, `ScopeExtrusion` above has this canonical record:
+
+```json
+{
+  "context": [["typed", "p", "Proc"], ["typed", "q", ["arrow", "Name", "Proc"]]],
+  "left": ["PPar", "p", ["PNew", "q"]],
+  "name": "ScopeExtrusion",
+  "premises": [],
+  "right": ["PNew", ["^", "x", ["PPar", "p", ["eval", "q", "x"]]]]
+}
+```
+
+The test of both DDL carriers (T23) also checks complete context types.
+For `Scoped(f:[Name -> Rewrite(Proc)], s:HashBag(List(Proc)), t:Map(Name, Proc*), g:[R -> R]): if x # a then if y # b then (PPar a b) == (PPar b a);`, the record has these fields:
+
+```json
+{
+  "context": [
+    ["typed", "f", ["arrow", "Name", ["rewrite", "Proc"]]],
+    ["typed", "s", ["bag", ["vec", "Proc"]]],
+    ["typed", "t", ["map", "Name", ["multi", "Proc"]]],
+    ["typed", "g", ["arrow", "R", "R"]]
+  ],
+  "left": ["PPar", "a", "b"],
+  "name": "Scoped",
+  "premises": [["fresh", "x", "a"], ["fresh", "y", "b"]],
+  "right": ["PPar", "b", "a"]
+}
+```
+
+### Elaboration checks
+
+| Condition | Result | Test |
+| --- | --- | --- |
+| A binder field without a scope type, such as `^x.p:List(Proc)` | `Parse` in module text; wire refusal | T8 |
+| A category used before the block that declares it | `UndeclaredCategory` | T9 |
+| A field type whose base name is no category and no graph, such as `[Nope -> Proc]` or `List(List(Nope))` | `UndeclaredCategory` | T10 |
+| A graph named in an equation context before its header | Accepted | T12 |
+| A graph name that no block of the theory declares | `UndeclaredCategory` at the end of the theory call | T12 |
+| A `Rewrite(P)` alias with no graph over `P` | The composed schema refuses the value | T13 |
+| Two equations with one name in one theory | `RepeatLabel`: "equation `E` is declared twice in this theory" | T14 |
+| Two joined theories that each add an equation with one name | `JoinCollision` | T18 |
+| A malformed header, such as `Eq(x:P) x == y;` or `Eq(x:[P -> Q): x == y;` | `Parse` | T19 |
+| A graph name that repeats a category or a graph | `RepeatLabel` | — |
+| A graph endpoint that no preceding block declares | `UndeclaredCategory` | — |
+| A projection inside a named graph | `Value` | — |
+
+Composition keeps typed equations.
+An imported theory keeps the declaration order of its equations.
+An export rename, such as `Elem => Proc`, renames the categories in their contexts (T17).
+Two theories that add distinct equation names over one shared base join, and the shared equation stays one element (T18).
+
+### Graph membership and graph steps
+
+Every rule belongs to exactly one relation: the unnamed relation or one named graph.
+A premise of a rule runs one relation:
+
+- A family premise whose registration names the graph `G` runs the members of `G`.
+- A family premise that names no graph (a legacy family) runs the unnamed relation.
+- An authored premise `S ~> T` runs the unnamed relation.
+
+The elaborator refuses an unnamed rule that holds a named family.
+A rule cannot hold both a family use and an authored premise.
+The [graph selection](../../dovetail-runtime/src/semantic_transition_kernel/graph_selection.rs) of the kernel implements these rules.
+
+The installed endpoint [`rho:mettail:flt:step`](../../docs/architecture/installed-flt-judgments.md#graph-step-endpoint) returns one step of one named graph.
+Its request names the graph, for example `"R"`, and gives a term of the endpoint sort.
+The reply lists every step of a member of that graph, each with its step receipt.
+The graph sort selects the graph; the endpoint sort never selects it.
+Thus two graphs over `Proc` give separate steps, and the unnamed relation gives no step.
+
+For example, the [graph step tests](../../rholang-runtime/src/language_install/tests/graph_step.rs) install this theory:
+
+```text
+Rewrites R(Proc) {
+  First(p:Proc): (Mark p) ~> p;
+  Second(p:Proc): (Mark p) ~> p;
+  Fst(r:R, q:Proc): (App (s r) q) ~> (App (t r) q);
+  Snd(p:Proc, r:R): (App p (s r)) ~> (App p (t r));
+}
+Rewrites Q(Proc) {
+  Peel(p:Proc): (Mark (Mark p)) ~> (Mark p);
+}
+Rewrites {
+  Unnamed(p:Proc): (Mark p) ~> (App p p);
+}
+```
+
+On `mark(0)`, the step of `R` gives `0` twice, one entry from `First` and one from `Second`.
+The step of `Q` gives nothing, because `Peel` needs `mark(mark(p))`.
+The unnamed rule gives `app(0,0)` through its own action, but no graph step gives it.
+
+### Derivation values
+
+Each member reserves one derivation constructor, as [Stored source registrations](#stored-source-registrations-and-semantic-images) describes.
+M1 adds no concrete syntax for derivation values.
+A derivation value is the S-expression of its rule label at the graph sort.
+The [installed adapter](../../docs/architecture/installed-flt-judgments.md#installed-constructor-and-sort-bindings) converts `(First t)` at `R` and reflects it back.
+It refuses that value at the endpoint `Proc`, and it refuses a `Proc` term at `R` (T24).
+Ordinary syntax of the same language still converts (T25).
+A graph step refuses a derivation value as its input, because its input sort is the endpoint (T27).
+
+### Stored transformer fields
+
+The `language!` macro declares a graph carrier category for each graph that a term field names.
+The pass `LanguageDef::declare_graph_carrier_categories` runs after graph validation, alias normalization and family normalization.
+The category admits variables and has no native or collection carrier.
+A function field `f:[A -> B]` stores `std::sync::Arc<B>`, so `xform:[R -> R]` stores `Arc<R>`.
+The pass declares no derivation constructor.
+A language whose term fields name no graph keeps its categories (T6).
+
+In the macro tests, the graph is `Steps` over `Proc`, and the field is `xform:[Steps -> Steps]`.
+The function demand includes the pair `(Steps, Steps)`, although the language declares no binder (T7).
+Before the carrier pass, field validation refuses the field, because the pair has no generated carrier.
+After the pass, the field has its carrier.
+The identity transformer `(MakeXForm ^r.r)` is stored as `Steps::LamSteps` over its bound variable (T5).
+Two binder spellings give equal transformers.
+A variable of the carrier parses: `K < r >` parses, and its display parses back (T4).
+
+Module text and the primary DDL keep `xform:[R -> R]` as `["arrow", "R", "R"]`.
+The composed schema admits it.
+Installation refuses it, as the next section explains.
+
+### Binder float under a typing context
+
+The binder-float classifier of the macro path accepts the typed scope form of a float equation.
+On one side the binder constructor `B` takes a variable `q`, as `B(q)`.
+On the other side the same position holds `(eval q x)`, where `x` is the binder that this side introduces.
+The typing context declares `q` with the scope type of `B`, for example `q:[Name -> Proc]` for `PNew . ^x.p:[Name -> Proc]`.
+
+The side that introduces `x` makes `x` fresh with respect to the typing context.
+Thus the context supplies `x # v` for each floated-past variable `v` that it declares.
+It also supplies `x # ...rest` for a floated-past collection rest that it declares.
+A floated-past variable that the context does not declare still needs its explicit premise (T3).
+The collection form over a bag needs its rest covered by the context or by a premise (T2).
+The lambda form `B(^x.P)` keeps its explicit premise, because `x` is bound on both sides (T1).
+The classifier does not recognize the form for a binder that only the syntax items declare.
+
+### Current limits of the implemented forms
+
+- **A stored graph function with concrete syntax.** Installation refuses a term field of type `[R -> R]` that has concrete syntax, with the error kind `Resolution` (T11).
+  Grammar lowering gives an arrow field the grammar category of its codomain, and a rewrite graph has no grammar category.
+- **The display of a graph lambda.** The display `^r.{r}` of a stored graph lambda does not parse back (T5).
+  The generated lambda syntax parses only at the primary category, and the lexer has the `^` token only when a term rule has a binder.
+- **The right-hand binder of `ScopeExtrusion`.** Its canonical record reaches the canonical value through both carriers (T20, T23).
+  Compilation of the equation needs a binder that the right-hand side introduces to be a rule variable.
+  The compiler extension for this binder is part of batch MS3.
+- **Untested forms.** No test executes `Body` or `Scope` over a named graph, or a higher graph.
+
+### Tests of the implemented forms
+
+| Label | Test | Location |
+| --- | --- | --- |
+| T1 | `lambda_form_float_keeps_its_explicit_premise_under_a_typing_context` | [binder float](../../ast/src/analysis/binder_float.rs) |
+| T2 | `typed_scope_extrusion_over_the_bag_needs_its_rest_covered` | Same file |
+| T3 | `typed_scope_float_is_accepted_exactly_when_its_freshness_is_covered` | Same file; property |
+| T4 | `carrier_variables_parse_and_round_trip_display` | [graph transformer carrier](../../macros/tests/graph_transformer_carrier.rs) |
+| T5 | `identity_transformer_is_stored_in_the_graph_carrier` | Same file |
+| T6 | `carrier_pass_leaves_languages_without_stored_graphs_unchanged` | [function demand](../../macros/tests/support/function_demand.rs) |
+| T7 | `sole_transformer_field_supplies_demand_before_carrier_registration` | Same file |
+| T8 | `a_binder_field_needs_a_scope_type` | [typed value tests](../../mettail-elab/src/wire/typed_value_tests.rs) |
+| T9 | `a_category_declared_after_its_term_stays_refused` | Same file |
+| T10 | `a_field_type_that_names_no_category_and_no_graph_is_refused` | Same file |
+| T11 | `a_graph_function_field_with_concrete_syntax_is_refused_at_installation` | Same file |
+| T12 | `a_graph_named_in_an_equation_context_before_its_header_is_accepted` | Same file |
+| T13 | `an_unresolved_rewrite_alias_is_refused_by_the_composed_schema` | Same file |
+| T14 | `a_repeated_equation_name_is_refused` | Same file |
+| T15 | `a_typed_equation_wire_with_a_malformed_context_is_refused` | Same file |
+| T16 | `eval_with_two_arguments_is_substitution_in_both_frontends` | Same file |
+| T17 | `imported_typed_equations_keep_their_order_and_follow_an_export_rename` | Same file |
+| T18 | `independently_introduced_typed_equations_with_one_name_do_not_join` | Same file |
+| T19 | `malformed_typed_equation_headers_in_module_text_are_parse_errors` | Same file |
+| T20 | `mike_fixture_module_text_equals_its_ddl_value` | Same file |
+| T21 | `module_text_and_ddl_wire_give_one_canonical_value_for_complete_types` | Same file; property, 64 cases |
+| T22 | `typed_equation_with_a_category_context_lowers_to_a_language_core` | Same file |
+| T23 | `typed_equation_contexts_reach_the_canonical_language_through_both_carriers` | [DDL context tests](../../rholang-runtime/src/ddl_ast/context_tests.rs) |
+| T24 | `derivation_values_round_trip_at_their_graph_sort` | [optional grammar tests](../../rholang-runtime/src/installed_flt/optional_grammar_tests.rs); property, 32 cases |
+| T25 | `registered_derivations_leave_ordinary_installed_syntax_available` | Same file |
+| T26 | `graph_step_kernel_refuses_a_relation_sort_other_than_the_graph_endpoint` | [graph step tests](../../rholang-runtime/src/language_install/tests/graph_step.rs) |
+| T27 | `graph_step_refuses_unknown_names_categories_and_wrong_levels` | Same file |
+| T28 | `graph_step_rosters_agree_with_a_structural_oracle_and_with_the_rule_actions` | Same file; property, 48 cases |
+| T29 | `unnamed_rewrites_and_other_graphs_stay_outside_a_graph_step` | Same file |
+| T30 | `language_definitions_are_distinct_but_share_one_runtime` | [language installation](../../rholang-runtime/src/language_install.rs) |
+| T31 | `graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step` | [rewrite graph slice](../../rholang-runtime/tests/rewrite_graph_slice.rs) |
+| T32 | `graph_step_results_round_trip_in_kernel_order_with_complete_receipts` | [receipt codec](../../rholang-runtime/src/semantic_wire/receipt.rs) |
+
+The property tests use a generator and an independent oracle.
+The contracts in [`formal/rocq/rewrite_extension/contracts/`](../../formal/rocq/rewrite_extension/contracts/) list, for each checked theorem, the tests that mirror it.
+A row is `passed` only when its tests show the complete statement; a row whose tests show part of it stays `planned`.
+`RewriteDdlLoweringTransport.json` lists T13, T20, T21, T23 and T31 for the DDL forms.
+`RewriteModuleExtensionTransport.json` lists T13, T17, T18, T20, T21 and T22 for the module forms.
+`RewriteGraphLevelClosure.json` lists T13, T28, T29 and T31 for graph membership and graph execution.
+The rows of `RewriteIntegratedExtension.json` and `RewriteStoredFunctionSafety.json` list no test.
+T4 to T7 show only the carrier that these rows need, and T1 to T3 mirror no contract row.
+
 ## Implemented endpoint-only baseline
 
 The following sections describe the existing endpoint-family path.
@@ -632,6 +1017,7 @@ The existing `.module` parser accepts these context type forms:
 | `PathMap(A, B)` | `["pathmap", "A", "B"]` |
 | `Rewrite(A)` | `["rewrite", "A"]` |
 
+Term fields and equation contexts use the same nine forms, as [Module-text syntax](#module-text-syntax) describes.
 Ordinary constructors can nest without losing their complete arguments.
 The family marker retains the terminal-codomain restriction described above.
 Repeated postfix markers remain distinct.
@@ -649,6 +1035,7 @@ Quoted strings and numeric literals cannot supply type names.
 Bare `Rewrite`, `Map`, and `PathMap` remain category names.
 
 The wire decoder accepts complete canonical context types and the existing shallow sort tags.
+It accepts the same types in term fields and in typed equation contexts.
 Legacy category, bag, set, and list payloads retain their exact canonical values and context order.
 Intrinsic outputs still use the existing ordinary sort decoder.
 
@@ -995,7 +1382,8 @@ The primary DDL grammar accepts named rewrite blocks, recursive constructor fiel
 The [grammar properties](../../languages/tests/rholang_ddl_extension.rs) compare complete generated syntax trees with independent expected trees.
 These productions use the existing generated parser and token captures.
 The structural lowering keeps the declaration data in the existing DDL envelope.
-Complete decoder and semantic admission remain separate implementation tasks.
+The [wire decoder](../../mettail-elab/src/wire.rs) decodes these forms, and the elaborator admits them.
+[Implemented named graphs, typed equations and graph steps](#implemented-named-graphs-typed-equations-and-graph-steps) gives their checks and current limits.
 
 | Declaration | Primary DDL form | Retained information |
 | --- | --- | --- |

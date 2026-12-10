@@ -119,7 +119,10 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "graph_step_rosters_agree_with_a_structural_oracle_and_with_the_rule_actions",
+        "graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step"
+      ]
     },
     {
       "kind": "Theorem",
@@ -136,7 +139,10 @@
         "mettail-elab/src/theory_compile.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "graph_step_rosters_agree_with_a_structural_oracle_and_with_the_rule_actions",
+        "unnamed_rewrites_and_other_graphs_stay_outside_a_graph_step"
+      ]
     },
     {
       "kind": "Lemma",
@@ -572,7 +578,9 @@
         "mettail-elab/src/theory_compile.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "an_unresolved_rewrite_alias_is_refused_by_the_composed_schema"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteEvidence",
@@ -589,7 +597,10 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step",
+        "graph_step_rosters_agree_with_a_structural_oracle_and_with_the_rule_actions"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteEvidence",
@@ -607,7 +618,10 @@
         "mettail-elab/src/theory_compile.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step",
+        "graph_step_rosters_agree_with_a_structural_oracle_and_with_the_rule_actions"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteEvidence",
@@ -625,7 +639,11 @@
         "mettail-elab/src/theory_compile.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "graph_step_rosters_agree_with_a_structural_oracle_and_with_the_rule_actions",
+        "unnamed_rewrites_and_other_graphs_stay_outside_a_graph_step",
+        "graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteEvidenceTyping",

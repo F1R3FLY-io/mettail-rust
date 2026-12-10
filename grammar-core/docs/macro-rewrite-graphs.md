@@ -128,8 +128,11 @@ Pack . entries:Vec(Rewrite(Rewrite(Expr))) |- "[" entries.*sep(",") "]" : Expr;
 ```
 
 These examples describe source types.
-Stored function execution and graph-valued field generation require their respective typed producers.
-An alias does not create a graph, an ordinary category, or a Rust carrier.
+A graph that a term field names gets a generated carrier category after alias normalization.
+Thus `MakeXForm` stores `Arc<Steps>`, and the pass also declares `Higher`, because `Pack` names it.
+[Stored transformer fields](rewrite-families.md#stored-transformer-fields) describes this carrier.
+An alias does not create a graph or an ordinary category, and the carrier comes from the graph, not from the alias.
+Stored function execution still needs its typed producer.
 
 | Source type | Normalized type |
 |---|---|

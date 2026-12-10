@@ -27,8 +27,10 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Theorem",
@@ -52,7 +54,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "an_unresolved_rewrite_alias_is_refused_by_the_composed_schema"
+      ]
     },
     {
       "kind": "Theorem",
@@ -75,8 +80,11 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "mike_fixture_module_text_equals_its_ddl_value"
+      ]
     },
     {
       "kind": "Theorem",
@@ -100,7 +108,11 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step",
+        "mike_fixture_module_text_equals_its_ddl_value",
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Theorem",
@@ -148,7 +160,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers",
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Theorem",
@@ -172,7 +187,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers",
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Theorem",
@@ -196,7 +214,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers",
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Theorem",
@@ -220,7 +241,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "mike_fixture_module_text_equals_its_ddl_value"
+      ]
     },
     {
       "kind": "Theorem",
@@ -243,8 +267,11 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "kind": "Theorem",
@@ -267,8 +294,11 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "kind": "Theorem",
@@ -292,7 +322,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "kind": "Theorem",
@@ -316,7 +348,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "kind": "Theorem",
@@ -555,8 +589,10 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "kind": "Theorem",
@@ -771,8 +807,10 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Example",
@@ -795,8 +833,10 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Example",
@@ -820,7 +860,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "mike_fixture_module_text_equals_its_ddl_value"
+      ]
     },
     {
       "kind": "Example",
@@ -844,7 +887,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Example",
@@ -892,7 +937,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers",
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Example",
@@ -915,8 +963,11 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers",
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "kind": "Example",
@@ -1038,8 +1089,10 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteContextWireProjection",
@@ -1064,7 +1117,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteContextWireProjection",
@@ -1088,8 +1143,11 @@
         "rholang-runtime/src/ddl_ast/receipt_tests.rs",
         "mettail-elab/src/wire.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteContextWireProjection",
@@ -1114,7 +1172,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteContextWireProjection",
@@ -1164,7 +1225,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
@@ -1189,7 +1252,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
@@ -1239,7 +1304,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
@@ -1289,7 +1356,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
@@ -1339,7 +1408,10 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "module_text_and_ddl_wire_give_one_canonical_value_for_complete_types",
+        "an_unresolved_rewrite_alias_is_refused_by_the_composed_schema"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
@@ -1389,7 +1461,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "RhoBridge.DdlFinishErasure",
@@ -1414,7 +1488,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "RhoBridge.DdlFinishErasure",
@@ -1439,7 +1515,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "RhoBridge.DdlFinishErasure",
@@ -1664,7 +1742,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "RhoBridge.RholangDeepConstructionSize",
@@ -1714,7 +1794,9 @@
         "mettail-elab/src/wire.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "typed_equation_contexts_reach_the_canonical_language_through_both_carriers"
+      ]
     },
     {
       "module": "RhoBridge.RholangPreparationReservation",

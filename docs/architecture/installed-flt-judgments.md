@@ -4,7 +4,9 @@
 
 A foreign-language term (FLT) is scoped structural syntax, not an authority
 token. A semantic request names an opaque installed-language handle and an
-action or declared observation of that language. Its input has already passed
+action or declared observation of that language. A
+[graph step request](#graph-step-endpoint) names a rewrite graph of that
+language instead. Its input has already passed
 through the language-qualified parser/template path. Execution must not render
 the term and parse it again.
 
@@ -15,7 +17,8 @@ private reflected-term adapter now connects closed positional constructors and
 String, Integer and Boolean atoms to that kernel in both directions. The
 typed semantic service connects committed limits, bounded matcher preparation,
 exact action/observation selection, existing-kernel execution, complete output and
-receipt preparation, and final capability-authorized publication. Its Rholang
+receipt preparation, and final capability-authorized publication. It also
+connects one step of one named rewrite graph. Its Rholang
 wire interfaces are implemented through the registered versioned endpoints.
 The node's funding and effect transaction remains a separate composition boundary.
 This contract does not establish support for every language shape.
@@ -74,9 +77,11 @@ not repeat image compilation or validation and does not confer operation rights.
 Grammar categories and theory sorts have separate coordinate spaces. Join a
 Syntax sort to its category by its canonical source name, retain both coordinates,
 and retain the exact optional literal carrier from the image. A Syntax sort with
-no literal carrier, an unsupported non-Syntax sort and an invalid coordinate are
-distinct observations. In particular, lexical token output is not used to infer
-a semantic literal carrier. The installed Regex fixture declares String carriers
+no literal carrier, a rewrite-graph sort, an unsupported sort of another kind and
+an invalid coordinate are distinct observations. A rewrite-graph sort has no
+grammar category and no literal carrier. Its values are derivation values,
+described after the index algorithm below. In particular, lexical token output is
+not used to infer a semantic literal carrier. The installed Regex fixture declares String carriers
 for Scalar and Text, Integer carriers for Nat and Grade, and a Boolean carrier
 for Bool. Native Boolean values coexist with ordinary Boolean constructors.
 
@@ -95,24 +100,43 @@ for each semantic constructor, exactly once:
         check the production, label, category, and joined result sort
         reject an occupied (result sort, label) key
         insert the entry into forward lookup
+    else if its result sort is a rewrite graph:
+        reject a reserved label
+        reject an occupied (graph sort, label) key
+        insert the entry into forward lookup
     retain the entry at its original reverse index
 publish the complete private index only after every check succeeds
 ```
 
-Forward lookup uses `(expected theory sort, reflected label)` for constructors with grammar bindings.
+Forward lookup uses `(expected theory sort, reflected label)` for constructors with grammar bindings and for derivation constructors.
+A *derivation constructor* is the constructor that rewrite registration reserves for a rule of a named rewrite graph.
+It has the name of the rule, and its result sort is the graph.
 Reverse lookup retains every guest constructor at its original semantic index.
 Each entry borrows the exact image signature and source label.
-A constructor without a grammar production remains available by semantic ID.
+Another constructor without a grammar production remains available by semantic ID.
 It cannot become reflected syntax through its name alone.
-A reserved reflection label therefore does not exclude a semantic-only constructor.
+A reserved reflection label therefore does not exclude such a semantic-only constructor.
+A derivation constructor with a reserved label stops the index with `ReservedConstructorLabel`.
 
-Both display and reflection check the grammar binding before they use a reverse entry.
+Display checks the grammar binding before it uses a reverse entry.
+Reflection accepts a reverse entry that has a grammar binding or whose result sort is a rewrite graph.
 
 For example, semantic constructors `[Hidden, Zero, Identity, Pair]` retain indices `[0, 1, 2, 3]`.
-If only `Zero` and `Pair` have grammar productions, forward lookup selects indices `1` and `3`.
+Let only `Zero` and `Pair` have grammar productions, and let `Identity` be the derivation constructor of a rule of graph `R`.
+Forward lookup then selects indices `1` and `3` at their syntax sorts and index `2` at the sort `R`.
 It does not renumber those entries.
-Registered rewrite constructors such as `Identity` retain their semantic signatures without acquiring grammar productions.
+`Identity` retains its semantic signature and acquires no grammar production.
 Projected host constructors remain outside the original guest reverse index.
+
+Derivation values have no concrete syntax.
+A derivation value is the S-expression of its rule label at the graph sort.
+For example, let graph `R` have endpoint `Expr` and the single member `First(p:Expr): (Pair p Zero) ~> p`.
+Its derivation constructor is `First : Expr -> R`.
+The value `(First t)`, for a closed `Expr` term `t`, converts to the kernel at `R` and reflects back to the same value.
+The adapter refuses the same value at the endpoint sort `Expr`, and it refuses the `Expr` term `t` at `R`.
+The [named graph rewrite syntax](../../grammar-core/docs/rewrite-families.md#implemented-named-graphs-typed-equations-and-graph-steps) describes the source forms.
+The property `derivation_values_round_trip_at_their_graph_sort` checks these four observations for 32 generated `Expr` terms.
+The test `registered_derivations_leave_ordinary_installed_syntax_available` checks that the derivation constructor has no grammar production, that forward lookup binds it at its graph sort, and that ordinary `Expr` syntax still converts.
 
 Repeated grammar productions do not duplicate semantic entries.
 Hash iteration does not assign identifiers or order results.
@@ -423,6 +447,7 @@ these authorities.
 |---|---|---|
 | Reduce an action | `Reduce` plus the action's declared rights | Exactly the named action |
 | Observe a declaration | `Observe` plus the action's declared rights | Exactly the action and result sort named by that observation |
+| Step a rewrite graph | `Reduce` | Exactly the member rules of the named graph, at its endpoint sort ([graph step](#graph-step-endpoint)) |
 
 An observation does not grant raw `ReflectAst` access. It also does not invent
 an unconditional `Reduce` requirement: a one-step observational action may
@@ -1497,22 +1522,29 @@ establish the complete system-process or public-node integration.
 ## Installed semantic system processes
 
 The [semantic endpoint composition](../../rholang-runtime/src/semantic_service/wire.rs)
-registers two processes in the same `RholangLanguageRuntime` used for installation,
-construction and pattern preparation:
+registers six processes in the same `RholangLanguageRuntime` used for installation,
+construction and pattern preparation. `semantic_runtime_definitions` returns them
+in this order:
 
-| URI | Request declaration name | Band index |
-| --- | --- | ---: |
-| `rho:mettail:flt:reduce` | Exact installed action name | 0 |
-| `rho:mettail:flt:observe` | Exact installed observation name | 1 |
+| URI | Request selector | Band index | Allocation identity | Specification |
+| --- | --- | ---: | --- | --- |
+| `rho:mettail:flt:reduce` | Exact installed action name | 0 | `mettail-language-semantic/1` | This section |
+| `rho:mettail:flt:observe` | Exact installed observation name | 1 | `mettail-language-semantic/1` | This section |
+| `rho:mettail:flt:observe-relation` | Relation category, terminal judgment and terminal projection | 2 | `mettail-language-semantic/2` | [Regex application boundary](regex-gslt-application-contract.md#ordinary-application-and-resource-boundary) |
+| `rho:mettail:flt:display` | Category | 3 | `mettail-language-semantic/2` | [Structural display](../design/plans/gslt-projection-rules.md#derived-structural-display-is-a-separate-one-way-projection) |
+| `rho:mettail:flt:project` | Relation name, direction and result policy | 4 | `mettail-language-semantic/3` | [Typed projection endpoint](#explicit-typed-projection-endpoint) |
+| `rho:mettail:flt:step` | Exact name of a rewrite graph | 5 | `mettail-language-semantic/4` | [Graph step endpoint](#graph-step-endpoint) |
 
-Both consume the six-field request above. Their shared system-process band is
-10, with channel tag `0xF9` and allocation identity
-`mettail-language-semantic/1`. That identity is an internal versioned allocator
-input, not a capability or the numeric request version. The existing allocator
-supplies channels and body references; no second allocator is introduced.
-The endpoints are deterministic operations, outside the host's nondeterministic
-operation set. Existing installation, parser, FLT and theorem-channel identifiers
-retain their values and order; these two definitions are appended.
+Reduce, observe and step consume the six-field request above. All six processes
+share the system-process band 10, with channel tag `0xF9`. The band index and the
+allocation identity of an endpoint give its channel and its body reference. An
+allocation identity is an internal versioned allocator input, not a capability or
+the numeric request version. The existing allocator supplies channels and body
+references; no second allocator is introduced. The endpoints are deterministic
+operations, outside the host's nondeterministic operation set. Existing
+installation, parser, FLT and theorem-channel identifiers retain their values
+and order; these six definitions are appended. The step definition is the last of
+the 14 language definitions.
 
 The complete reply is one datum:
 
@@ -1520,7 +1552,9 @@ The complete reply is one datum:
 [1, status, body, [total_work, kernel_option, effective_limits_option, remaining_payload]]
 ```
 
-Status 0 is Proven and carries the complete sorted result-pair roster. Status 1
+Status 0 is Proven. For reduce and observe, it carries the complete sorted
+result-pair roster; the [graph step body](#graph-step-endpoint) keeps kernel order
+instead. Status 1
 is Refuted, status 2 is Undetermined, and status 3 is Error; these three carry
 exactly `[domain, code]`. An absent option is `[0]`; a present option is
 `[1, value]`. Effective limits use the eleven-field order specified above.
@@ -1615,6 +1649,286 @@ systemd-run --user --scope -p MemoryMax=8G -p MemoryHigh=7G -p MemorySwapMax=0 \
 This establishes the in-memory runtime/library integration. It does not yet
 establish public-node activation, practical regex matching/search/replacement,
 or FLT predicates in `where` clauses; those remain explicit demo requirements.
+
+## Graph step endpoint
+
+`rho:mettail:flt:step` returns one step of one named rewrite graph of an installed language.
+It uses the allocation identity `mettail-language-semantic/4` at band index 5 of band 10.
+The [named graph syntax](../../grammar-core/docs/rewrite-families.md#implemented-named-graphs-typed-equations-and-graph-steps) declares the graphs.
+The [graph step service](../../rholang-runtime/src/semantic_service/graph_step.rs) and the
+[wire adapter](../../rholang-runtime/src/semantic_service/wire.rs) implement the endpoint.
+The [semantic kernel](../../dovetail-runtime/src/semantic_transition_kernel.rs) finds the steps
+with the same matcher that the rewrite actions use.
+
+![Graph step: request, selection, kernel roster, checks and reply](figures/installed-flt-graph-step.svg)
+
+The [diagram source](figures/installed-flt-graph-step.puml) is PlantUML.
+
+### Graph step terms
+
+| Term | Meaning |
+| --- | --- |
+| Rewrite graph | A theory sort that a block `Rewrites G(E) { … }` declares. Its kind in the semantic image is `RewriteGraph { endpoint, rewrites }`. |
+| Endpoint | The sort `E` of the terms that the rules of `G` rewrite. |
+| Member | A rule of the block of `G`. The image records the members of `G` as a sorted list of rewrite source indices. |
+| Unnamed relation | The rules of the blocks `Rewrites { … }` that have no name. Such a rule is a member of no graph. |
+| Step of `G` | One kernel proof that one member of `G` rewrites the input in one step. A premise of a member runs one relation: a family premise whose registration names a graph `H` runs the members of `H`; a legacy family premise and an authored premise `S ~> T` run the unnamed relation. |
+| Step receipt | The proof record `[rule, beforeKey, afterKey, premises]` of the [receipt wire model](#semantic-request-preparation-and-receipt-transport). |
+
+Let $`G`$ be a rewrite graph with endpoint $`E`$ and member set $`M_G`$.
+Let $`t`$ be a closed term of sort $`E`$.
+Let $`\pi_0, \ldots, \pi_{n-1}`$ be every kernel proof of a one-step rewrite of $`t`$ by a rule in $`M_G`$, in kernel ordinal order.
+Let $`t_i`$ be the closed successor term that the proof $`\pi_i`$ gives.
+The proven reply body is then this list:
+
+```math
+\operatorname{Step}_G(t) = \big[\,(t_0, \pi_0),\ \ldots,\ (t_{n-1}, \pi_{n-1})\,\big]
+```
+
+These consequences follow:
+
+- An empty list ($`n = 0`$) is checked evidence that $`t`$ has no successor in $`G`$.
+- The graph sort selects the graph. The endpoint never selects it. Each rule is a member of at most one graph, so two graphs over the same endpoint never give the same top-level rule.
+- No rule of the unnamed relation is the top-level rule of an entry.
+- Equal successor terms with different rules or premises stay different entries.
+- The endpoint adds no law to compose derivations.
+
+### Graph step request and reply
+
+The request is the six-field datum of reduce and observe.
+Only the selector differs:
+
+| Position | Field | Value for a graph step |
+| ---: | --- | --- |
+| 0 | Version | `1` |
+| 1 | Handle | An opaque language handle. The step needs the `Reduce` right. |
+| 2 | Selector | The exact declared name of a rewrite graph, as one closed string. It is a sort name, not an action name. |
+| 3 | Input | A closed structural term of the endpoint sort of the graph. |
+| 4 | Limits | The eleven requested limits. |
+| 5 | Reply | The reply channel. |
+
+A graph step needs no installed action or observation.
+The selector `"R"` and an action bound to one member of `R` are different selections.
+
+The reply has outer version 1 and the form of the reduce and observe reply:
+
+```text
+[1, status, body, [total_work, kernel_option, effective_limits_option, remaining_payload]]
+```
+
+The status codes, the negative bodies `[domain, code]` and the usage fields are the same.
+The proven body (status 0) is a list of pairs:
+
+```text
+[[term, [rule, beforeKey, afterKey, premises]], ...]
+```
+
+- `term` is the closed reflected successor at the endpoint sort.
+- `rule` is the rule program coordinate of the top-level member.
+- `beforeKey` is the exact key of the input. `afterKey` is the exact key of the successor.
+- `premises` is the complete ordered premise list, in the premise forms of the receipt wire model.
+
+A step result carries this step receipt, not the 13-field action receipt.
+The reply schema therefore has its own allocation identity, `mettail-language-semantic/4`.
+The body has no action, effect, resource grade or work field per entry.
+The body keeps the kernel ordinal order: the service checks that the ordinal of each occurrence equals its position, and the step encoder does not sort.
+The public decoder `decode_step_results_v1` reads the body back.
+It refuses a body that is not a list of pairs and a term that is not closed.
+A decoded step receipt is data. It is not evidence that a step occurred, and it gives no authority to execute one.
+
+### Graph step preparation
+
+Preparation is the preparation of reduce and observe in
+[Installed semantic system processes](#installed-semantic-system-processes).
+Only the service call and the body encoder differ.
+The chunks below give it in order.
+
+⟨Prepare the wire reply⟩ decodes the request and prepays the bounded completion before any semantic work.
+It then calls the service with the consumed prefix:
+
+```text
+prepare_step_reply(payload):
+    request   ← decode the six-field request under the host ceilings
+    limits    ← meet(host limits, request limits)
+    remaining ← limits.payload − header bytes             -- checked; an overdraw refuses
+    prepay the completion envelope, the reply slot and the publication descriptor
+    report    ← prepare_semantic_step(request, prefix = work and bytes used so far)
+    require report.publication and report.effective_limits  -- else no reply
+    body      ← encode_step_results_v1(results)  if report.outcome is a result list
+                service_diagnostic(error)        otherwise
+    finish the prepaid completion permit with body and the final usage
+    publish through the guarded owned producer with the retained publication
+```
+
+⟨Authorize and prepare the roster⟩ resolves the handle and retains the publication.
+A graph step needs only `Reduce`, the right of a named rewrite action:
+
+```text
+prepare_semantic_step(request, prefix):
+    handle    ← resolve(request.handle, Reduce)
+    installed ← authorize_all(handle, [Reduce])
+    limits    ← effective(installed theory limits, host limits, request limits)
+    charge one slot for the retained right; retain the publication
+    bundle    ← prepare_rewrite_roster(table, handle, [Reduce])   -- authorizes again
+    require bundle.installed = installed            -- else InvalidEvidence
+    return prepare_step_results(bundle, request.graph, request.input, limits)
+```
+
+⟨Select the graph and run the kernel⟩ resolves the name to a sort of the roster image.
+It converts the input at the endpoint sort.
+The kernel then gets the graph sort and the endpoint as the relation sort:
+
+```text
+prepare_step_results(bundle, name, input, limits):
+    G ← the theory sort named name
+        no such sort                       → InvalidSelection("unknown rewrite graph")
+        its kind is not RewriteGraph       → InvalidSelection("the named sort is not a rewrite graph")
+    t ← to_kernel_at_sort(input, G.endpoint)  -- another sort → InvalidSelection
+    decision ← kernel graph step roster(graph = G.sort, relation sort = G.endpoint, t)
+        ProvenSteps(proven)        → continue with proven
+        Proven or ProvenRelation   → InvalidEvidence("graph step returned a different execution result")
+        Refuted(reason)            → Refuted(reason)
+        Undetermined(reason)       → Undetermined(reason)
+```
+
+⟨Check the roster⟩ applies the owner and input checks of the installed lookahead roster, with the endpoint as the relation sort.
+It then applies the rule-membership check to each occurrence:
+
+```text
+    require proven.work = the kernel work
+            and the language, theory and image fingerprints of proven are those of the roster image
+            and proven.relation_sort = G.endpoint
+            and proven.input = key(t)
+        else InvalidEvidence("graph step roster owner or input")
+    for each (position, occurrence) in proven.occurrences:
+        program ← the rule program of occurrence.receipt.rule in the roster image
+        require occurrence.ordinal = position
+            and occurrence.output_sort = G.endpoint
+            and occurrence.receipt.before = key(t)
+            and program.origin = Rewrite { source } with source in G.members
+            else InvalidEvidence("graph step occurrence is outside the selected graph")
+        if the language is costed:
+            readmit the step grade; a refutation → InvalidEvidence
+        charge the before key, the after key and the premises
+```
+
+A rule program with the origin `Equation` is never a member, so the membership check refuses it.
+The membership check is independent of the kernel filter.
+Thus a kernel defect that admits a rule outside `G` gives `InvalidEvidence`, not a wrong step.
+
+⟨Reflect the successors⟩ reflects each occurrence at the endpoint sort and keeps the kernel order:
+
+```text
+    terms ← reflect_rewrite_steps(proven, G.endpoint)
+    require length(terms) = length(proven.occurrences)  -- else InvalidEvidence
+    return [(terms[i], proven.occurrences[i].receipt) for i in kernel order]
+```
+
+The typed entry `RholangLanguageRuntime::execute_semantic_step` runs the same preparation.
+Its commit checks the retained capability again, but it publishes nothing.
+
+### Kernel graph step guard
+
+The kernel has two public entries: `execute_graph_step_roster_accounted` and
+`execute_costed_graph_step_roster_accounted`.
+Each takes the request of the unnamed step roster and one more graph sort.
+The kernel accepts the pair only if the graph is a `RewriteGraph` sort of the image and its endpoint is the relation sort.
+Any other pair is a malformed request: the kernel returns `Refuted(RequestRejected)` before any matcher work.
+It does not return an empty roster for such a pair.
+For an accepted pair, the kernel keeps only the member rules of the graph at the top level.
+
+### Graph step refusals
+
+Before the service retains the publication, a failure gives an outer interpreter error and no reply.
+After it, each failure gives one bounded reply.
+
+| Condition | Checked by | Caller observes |
+| --- | --- | --- |
+| The call does not carry exactly one message | Step handler | Interpreter error "graph step call requires exactly one message"; no reply |
+| The request is not a valid six-field datum, or the header uses more payload than the limits allow | `prepare_step_reply` | Interpreter error "graph step request could not prepare an authorized bounded reply"; no reply |
+| The handle does not resolve, or it does not hold `Reduce` | `prepare_semantic_step` | The same interpreter error; no reply |
+| The name is not the name of a theory sort | Graph selection | Error, service domain 2, code 5 (`InvalidSelection`) |
+| The named sort is not a rewrite graph, for example the category `Proc` | Graph selection | Error 2/5 |
+| The input is not a term of the endpoint sort, for example a derivation value of `R` | Installed adapter | Error 2/5 |
+| A later authorization of the roster fails | `prepare_rewrite_roster` | Error, access domain 1 |
+| The kernel refutes the request | Kernel | Refuted, kernel domain 3, with the kernel refutation code |
+| The kernel stops on a limit or a cancellation | Kernel | Undetermined, kernel domain 3, with the kernel uncertainty code |
+| An owner, input, membership, length or grade check fails | `prepare_step_results` | Error 2/6 (`InvalidEvidence`) |
+| A result term is not closed | `encode_step_results_v1` | Error, wire domain 0, code 0 (`Shape`) |
+| Encoding exhausts the work or payload limit | `encode_step_results_v1` | Undetermined, boundary domain 4 |
+
+### Graph step worked example
+
+The fixture
+[rewrite_graph_slice.rho](../../rholang-runtime/tests/fixtures/rewrite_graph_slice.rho)
+installs this theory through `rho:mettail:install`:
+
+```text
+Rewrites R(Proc) {
+  First(p:Proc): (Mark p) ~> p;
+  Second(p:Proc): (Mark p) ~> p;
+  Fst(r:R, q:Proc): (App (s r) q) ~> (App (t r) q);
+  Snd(p:Proc, r:R): (App p (s r)) ~> (App p (t r));
+}
+Rewrites {
+  UnnamedLift(source:Proc, q:Proc):
+    if source ~> target then (App source q) ~> (App target q);
+  Peel(p:Proc): (Mark (Mark p)) ~> (Mark p);
+}
+```
+
+The family binding `r:R` makes `Fst` and `Snd` lift one step of `R` under one argument of `App`.
+The application then calls the endpoint from Rholang:
+
+```rholang
+new step(`rho:mettail:flt:step`), handlePipe in {
+  for(slice <- handlePipe) {
+    new stepReply in {
+      step!([1, *slice, "R", slice:Proc`app(mark(0),z)`,
+        [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+        *stepReply]) |
+      for(@reply <- stepReply) {
+        @"OUT"!(["step R app(mark(0),z)", reply])
+      }
+    }
+  }
+}
+```
+
+The reply is Proven with two entries. Both terms are `app(0,z)`.
+`Fst` lifts the step of `First` in one entry and the step of `Second` in the other.
+The receipts differ in their premise lists, so both entries stay.
+`Snd` gives no entry, because `z` has no step.
+On the control input `app(mark(mark(0)),z)`, the reply again has two entries, both `app(mark(0),z)`, from `Fst` over `First` and over `Second`.
+`Peel` also rewrites `mark(mark(0))`, but it is a rule of the unnamed relation.
+Thus `Fst` never lifts it, and `UnnamedLift` and `Peel` give no entry.
+Each step receipt has the rule, the premises and the input and output keys of the action receipt of the same derivation through the action `fst`.
+
+### Graph step tests
+
+| Test | Location | What it checks |
+| --- | --- | --- |
+| `graph_step_kernel_refuses_a_relation_sort_other_than_the_graph_endpoint` | [graph step service tests](../../rholang-runtime/src/language_install/tests/graph_step.rs) | The kernel guard. On `mark(0)`, `(R, Proc)` proves two occurrences and `(Q, Proc)` proves none. `(R, Q)`, `(R, R)`, `(Q, R)`, `(Proc, Proc)` and an out-of-range graph sort give `Refuted(RequestRejected)`. |
+| `graph_step_refuses_unknown_names_categories_and_wrong_levels` | Same file | The name `Missing` and the category `Proc` give their two `InvalidSelection` refusals. The derivation value `(First 0)` as input of `R` gives `InvalidSelection`. |
+| `graph_step_rosters_agree_with_a_structural_oracle_and_with_the_rule_actions` | Same file | Property over 48 generated closed `Proc` terms. The roster of `R` equals, as a multiset, a structural one-step oracle written in the test, with one entry per proof. No proof occurs twice. Its distinct successors equal the distinct union of the four member actions. The roster of `Q` equals its own oracle. |
+| `unnamed_rewrites_and_other_graphs_stay_outside_a_graph_step` | Same file | On `mark(0)`, `R` gives `0` twice and `Q` gives nothing. The unnamed rule gives `app(0,0)`, which no graph step gives. |
+| `language_definitions_are_distinct_but_share_one_runtime` | [language installation](../../rholang-runtime/src/language_install.rs) | There are 14 definitions and the step definition is the last. All channels and body references differ. Each semantic endpoint has arity 1 and is deterministic. |
+| `graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step` | [rewrite graph slice](../../rholang-runtime/tests/rewrite_graph_slice.rs) | The public wire from Rholang. Both step replies equal an independent Rust oracle in rule, premises and term. The step receipts equal the receipts of the action `fst`. |
+| `graph_step_results_round_trip_in_kernel_order_with_complete_receipts` | [receipt codec](../../rholang-runtime/src/semantic_wire/receipt.rs) | The encoder keeps the given order and does not sort. Equal terms with different receipts stay different. A body that is not a list is refused. |
+
+Run these tests from the implementation repository with resource limits:
+
+```sh
+systemd-run --user --scope -p MemoryMax=32G -p CPUQuota=1800% -p IOWeight=30 -p TasksMax=4096 \
+  cargo nextest run --no-fail-fast -p rholang-runtime \
+  --no-default-features --features rholang-runtime/rholang-runtime --locked \
+  -E 'test(/tests::graph_step::|graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step|graph_step_results_round_trip_in_kernel_order_with_complete_receipts|language_definitions_are_distinct_but_share_one_runtime/)'
+```
+
+The [graph-level contract](../../formal/rocq/rewrite_extension/contracts/RewriteGraphLevelClosure.json)
+lists these step tests for five of its graph-membership and graph-execution theorems.
+Those rows stay `planned`, because each test shows only part of its theorem.
+Each test fixes one language and runs one graph level.
 
 ## Effective limits and their refusals
 

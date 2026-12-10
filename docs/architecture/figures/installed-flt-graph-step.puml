@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequenceMessageAlign left
+autonumber
+
+actor "Rholang process" as caller #D9EAF7
+participant "Step endpoint\nprepare_step_reply" as wire #CFE2F3
+participant "Language runtime\nprepare_semantic_step" as service #DDF0DC
+participant "Installed language table" as table #E8DDF5
+participant "Installed FLT adapter" as adapter #FFF0C2
+participant "Semantic kernel\ngraph step roster" as kernel #FCE5CD
+
+caller -> wire : [1, handle, "R", input, limits11, reply]
+wire -> wire : decode the header, meet the limits,\nprepay completion, reply slot and\npublication descriptor
+wire -> service : SemanticStepRequest { graph: "R", ... }
+service -> table : resolve the handle with Reduce,\nauthorize_all([Reduce])
+table --> service : installed language
+service -> service : effective limits, retained right,\nroster bundle of the same owner
+service -> service : select graph "R":\ngraph sort, endpoint, sorted members
+alt "R" is unknown or is not a rewrite graph
+  service --> wire : InvalidSelection
+end
+service -> adapter : convert the input at the endpoint sort
+adapter --> service : admitted input or InvalidSelection
+service -> kernel : graph sort, relation sort = endpoint
+alt graph is a RewriteGraph sort with that endpoint
+  kernel --> service : ProvenSteps: every step of the members only
+else any other pair
+  kernel --> service : Refuted(RequestRejected)
+end
+service -> service : check work, fingerprints,\nrelation sort and input key
+loop each occurrence, in kernel order
+  service -> service : ordinal, output sort, before key,\nrule origin is Rewrite with a member source
+end
+note right of service #F8D7DA
+  Any failed check gives
+  InvalidEvidence. A costed language
+  also readmits each step grade.
+end note
+service -> adapter : reflect each successor at the endpoint
+adapter --> service : closed successor terms
+service --> wire : results in kernel order
+wire -> wire : encode each (term, step receipt) pair\nin kernel order, without sorting
+wire -> caller : [1, status, body, usage]\nby guarded publication
+@enduml
