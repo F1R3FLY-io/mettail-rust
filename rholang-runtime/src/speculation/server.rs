@@ -195,7 +195,7 @@ use crate::semantic_service::SemanticServiceLimits;
 use super::delivery::{resting_on_string, trace_digest};
 use super::occurrences::{
     scan_installed_occurrences, scan_top_level_reflected_exprs, split_preflighted_top_level_expr,
-    term_at_path, OccurrenceArena, OccurrenceRoster, TopLevelExprOccurrence,
+    term_at_path, OccurrenceArena, OccurrenceClass, OccurrenceRoster, TopLevelExprOccurrence,
 };
 use super::search::{ErrorCode, Lookahead, QuiescentLeaf, TraceMode};
 use super::service::{LeafProjection, LookaheadRequest, LookaheadResponse, LookaheadService};
@@ -468,13 +468,26 @@ impl LookaheadEngine {
 
     /// Admit the request's installed owner claims before constructing a
     /// sandbox. The structural scanner supplies the complete tagged occurrence
-    /// roster; explicit scalar claims are resolved by the same path numbering.
+    /// roster. Each roster occurrence needs a claim, and its class selects the
+    /// result of that claim (the refusal matrix of the integration plan):
+    ///
+    /// - A claim on the subject root makes the root a slot. Its owner must
+    ///   grant `Reduce`.
+    /// - A claim on a `Data` occurrence keeps the occurrence inert. Its owner
+    ///   must be live, and the owner needs no right.
+    /// - A claim on a `Latent` occurrence is refused until latent activation
+    ///   exists.
+    /// - A `Pattern` occurrence is never a slot or a claim.
+    ///
+    /// A claim on a path outside the roster names a native literal, which has
+    /// no tag for the scan to find. Such a claim is a slot claim, like a claim
+    /// on the root.
     fn admit_subject(
         &self,
         wire_subject: Par,
         host: &RuntimeBudget,
         versioned: bool,
-    ) -> Result<(Par, Vec<AdmittedLookaheadBinding>), String> {
+    ) -> Result<(Par, Vec<AdmittedLookaheadBinding>, Vec<AdmittedDataOccurrence>), String> {
         if !versioned {
             let arena = OccurrenceArena::new();
             if !self
@@ -483,9 +496,9 @@ impl LookaheadEngine {
             {
                 return Err("legacy lookahead request cannot authorize an installed FLT".into());
             }
-            return Ok((wire_subject, Vec::new()));
+            return Ok((wire_subject, Vec::new(), Vec::new()));
         }
-        let admitted = {
+        let (slots, inert) = {
             let (subject, bindings) = self
                 .parse_envelope_and_charge(&wire_subject, host)?
                 .ok_or_else(|| "v2 request requires [2, subject, owner-bindings]".to_string())?;
@@ -504,6 +517,7 @@ impl LookaheadEngine {
                     "v2 owner bindings do not cover the exact installed occurrence roster".into()
                 );
             }
+            let mut inert_count = 0;
             for occurrence in &roster.paths {
                 if bindings
                     .binary_search_by(|binding| binding.path.cmp(&occurrence.path))
@@ -514,17 +528,37 @@ impl LookaheadEngine {
                             .into(),
                     );
                 }
+                match occurrence.class {
+                    OccurrenceClass::TopLevel => {},
+                    OccurrenceClass::Data => inert_count += 1,
+                    // Latent activation does not exist yet, so a claim on a
+                    // Latent occurrence keeps its interim refusal.
+                    OccurrenceClass::Latent => {
+                        return Err("v2 owner binding cannot claim a latent occurrence before \
+                                    latent activation"
+                            .into());
+                    },
+                    OccurrenceClass::Pattern => {
+                        return Err("v2 owner binding cannot claim a pattern occurrence".into());
+                    },
+                }
             }
             if bindings.is_empty() {
-                Vec::new()
+                (Vec::new(), Vec::new())
             } else {
                 let runtime = self
                     .installed_runtime
                     .as_ref()
                     .ok_or_else(|| "v2 installed language runtime is not bound".to_string())?;
-                let mut admitted = Vec::new();
-                admitted
-                    .try_reserve(bindings.len())
+                // Each roster occurrence has exactly one claim, so the Data
+                // claims are exactly `inert_count` of the bindings.
+                let mut slots = Vec::new();
+                slots
+                    .try_reserve(bindings.len().saturating_sub(inert_count))
+                    .map_err(|_| "v2 admitted binding roster allocation failed".to_string())?;
+                let mut inert = Vec::new();
+                inert
+                    .try_reserve(inert_count)
                     .map_err(|_| "v2 admitted binding roster allocation failed".to_string())?;
                 for binding in &bindings {
                     // Each lookup decodes into its own arena. The arena ends
@@ -532,9 +566,34 @@ impl LookaheadEngine {
                     let lookup = OccurrenceArena::new();
                     let term =
                         self.term_at_path_and_charge(subject, &lookup, &binding.path, host)?;
-                    admitted.push(self.admit_binding(binding, &term, runtime, host)?);
+                    match roster
+                        .paths
+                        .binary_search_by(|occurrence| occurrence.path.cmp(&binding.path))
+                        .map(|index| roster.paths[index].class)
+                    {
+                        Ok(OccurrenceClass::Data) => {
+                            let admitted = self.admit_binding(
+                                binding,
+                                &term,
+                                runtime,
+                                ClaimAuthority::Inert,
+                                host,
+                            )?;
+                            inert.push(AdmittedDataOccurrence { handle: admitted.handle });
+                        },
+                        // The loop above refused each Latent and Pattern
+                        // occurrence. Any other claim names the root, or a
+                        // native literal, which has no tag for the scan to find.
+                        _ => slots.push(self.admit_binding(
+                            binding,
+                            &term,
+                            runtime,
+                            ClaimAuthority::Slot,
+                            host,
+                        )?),
+                    }
                 }
-                admitted
+                (slots, inert)
             }
         };
         // The exact envelope has already been parsed and charged. Move its
@@ -542,7 +601,7 @@ impl LookaheadEngine {
         // duplicate arbitrary caller-controlled structure without metering.
         let subject = take_envelope_subject(wire_subject)
             .ok_or_else(|| "validated v2 envelope lost its subject".to_string())?;
-        Ok((subject, admitted))
+        Ok((subject, slots, inert))
     }
 
     fn admit_top_level_subject(
@@ -579,7 +638,8 @@ impl LookaheadEngine {
             category: claim.category,
             context: claim.context,
         };
-        let mut admitted = self.admit_binding(&borrowed_claim, &guest, runtime, host)?;
+        let mut admitted =
+            self.admit_binding(&borrowed_claim, &guest, runtime, ClaimAuthority::Slot, host)?;
         if grammar_fingerprint_label(admitted.installed.commitment().language_fingerprint)
             != occurrence.fingerprint
         {
@@ -591,11 +651,16 @@ impl LookaheadEngine {
         Ok((subject, vec![admitted]))
     }
 
+    /// Check one claim against the live installed table: the owner and the
+    /// rights that `authority` selects, then the fingerprint and the declared
+    /// category of the term at the claim path. The result is a slot binding.
+    /// The caller of an inert claim keeps only the owner of that binding.
     fn admit_binding(
         &self,
         binding: &WireOwnerBinding<'_>,
         subject: &Par,
         runtime: &RholangLanguageRuntime,
+        authority: ClaimAuthority,
         // Changed by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16):
         // admission no longer charges the host. The parameter was `host`.
         _host: &RuntimeBudget,
@@ -604,12 +669,12 @@ impl LookaheadEngine {
             return Err("v2 nonzero guest context is not supported by closed-term admission".into());
         }
         let handle = runtime
-            .resolve(binding.token, LanguageRight::Reduce)
-            .map_err(|_| "v2 installed owner selector is not authorized for Reduce".to_string())?;
+            .resolve_all(binding.token, authority.rights())
+            .map_err(|_| authority.refusal().to_string())?;
         let installed = runtime
             .service()
             .table()
-            .authorize(&handle, LanguageRight::Reduce)
+            .authorize_all(&handle, authority.rights())
             .map_err(|_| "v2 installed owner is no longer live".to_string())?;
         let fingerprint = grammar_fingerprint_label(installed.commitment().language_fingerprint);
         // Native admission is intentionally limited to the three codec forms
@@ -1108,8 +1173,9 @@ impl LookaheadEngine {
         };
         let host = bound_host.funding();
 
-        let (subject, installed_bindings) = match if composite {
+        let (subject, installed_bindings, data_occurrences) = match if composite {
             self.admit_top_level_subject(subject, host)
+                .map(|(subject, bindings)| (subject, bindings, Vec::new()))
         } else {
             self.admit_subject(subject, host, versioned)
         } {
@@ -1124,7 +1190,7 @@ impl LookaheadEngine {
                 return Ok(Vec::new());
             },
         };
-        if !installed_bindings.is_empty() {
+        if !(installed_bindings.is_empty() && data_occurrences.is_empty()) {
             let runtime = self
                 .installed_runtime
                 .as_ref()
@@ -1134,6 +1200,10 @@ impl LookaheadEngine {
                 handles: installed_bindings
                     .iter()
                     .map(|binding| binding.handle.clone())
+                    .collect(),
+                data_owners: data_occurrences
+                    .into_iter()
+                    .map(|occurrence| occurrence.handle)
                     .collect(),
             }));
         }
@@ -1448,17 +1518,27 @@ impl std::fmt::Display for GuestRefusal {
 
 /// Recheck every installed owner at the exact RSpace produce commit. The
 /// registry lock is held only around the synchronous commit closure, never
-/// across the asynchronous producer or the speculative search.
+/// across the asynchronous producer or the speculative search. A slot owner
+/// must still grant `Reduce`. The owner of an inert `Data` occurrence must
+/// still be live.
 struct InstalledLookaheadPublication {
     table: Arc<InstalledLanguageTable>,
     handles: Vec<InstalledLanguageHandle>,
+    data_owners: Vec<InstalledLanguageHandle>,
 }
 
 impl ProduceCommitGuard for InstalledLookaheadPublication {
     fn with_commit(&self, commit: Box<dyn FnOnce() + '_>) -> Result<(), RSpaceError> {
-        const REQUIRED: &[LanguageRight] = &[LanguageRight::Reduce];
+        let slots = self
+            .handles
+            .iter()
+            .map(|handle| (handle, ClaimAuthority::Slot.rights()));
+        let inert = self
+            .data_owners
+            .iter()
+            .map(|handle| (handle, ClaimAuthority::Inert.rights()));
         self.table
-            .with_authorized_batch(self.handles.iter().map(|handle| (handle, REQUIRED)), commit)
+            .with_authorized_batch(slots.chain(inert), commit)
             .map_err(|_| RSpaceError::ProduceCommitDenied)
     }
 }
@@ -1552,6 +1632,43 @@ pub(crate) struct AdmittedLookaheadBinding {
     /// Exact, checked structural input, including native-literal roots that
     /// have no constructor-head fingerprint.
     pub(crate) input: SemanticTransitionInput,
+}
+
+/// A claimed `Data` occurrence. The occurrence is a value in the subject, and
+/// no provider reduces it, so it stays inert. Admission checked that its
+/// owner was live and that the owner binds the declared category.
+/// Publication checks again that the owner is live.
+pub(crate) struct AdmittedDataOccurrence {
+    pub(crate) handle: InstalledLanguageHandle,
+}
+
+/// The authority that a v2 claim needs. A slot reduces in the sandbox, so
+/// its owner must grant `Reduce`. An inert occurrence never reduces, so a
+/// live owner is enough (the refusal matrix of
+/// `docs/design/plans/installed-gslt-lookahead-integration.md`).
+#[derive(Clone, Copy)]
+enum ClaimAuthority {
+    Slot,
+    Inert,
+}
+
+impl ClaimAuthority {
+    /// The rights that the owner of the claim must grant. An empty list
+    /// checks only that the owner is live.
+    fn rights(self) -> &'static [LanguageRight] {
+        match self {
+            Self::Slot => &[LanguageRight::Reduce],
+            Self::Inert => &[],
+        }
+    }
+
+    /// The refusal of a claim whose selector fails `rights`.
+    fn refusal(self) -> &'static str {
+        match self {
+            Self::Slot => "v2 installed owner selector is not authorized for Reduce",
+            Self::Inert => "v2 installed owner selector is not a live installed owner",
+        }
+    }
 }
 
 struct WireOwnerBinding<'a> {
@@ -2116,11 +2233,12 @@ mod tests {
                 context: 0,
             }],
         );
-        let (admitted, bindings) = engine
+        let (admitted, bindings, data) = engine
             .admit_subject(envelope, &host, true)
             .expect("explicit Scalar owner admits the native root");
         assert_eq!(admitted, subject);
         assert_eq!(bindings.len(), 1);
+        assert!(data.is_empty());
         let response = LookaheadService::serve(
             LookaheadRequest::new(admitted, Lookahead::Unbounded)
                 .with_projection(LeafProjection::InstalledGuestRoot)
@@ -2473,22 +2591,24 @@ mod tests {
                                 .remove(0)
                         })
                         .collect();
-                    let (legacy_host, legacy_claims) = engine
+                    let (legacy_host, legacy_claims, legacy_data) = engine
                         .admit_subject(ordinary.clone(), &host, false)
                         .map_err(|error| {
                             TestCaseError::fail(format!("ordinary legacy host refused: {error}"))
                         })?;
                     prop_assert_eq!(legacy_host, ordinary.clone());
                     prop_assert!(legacy_claims.is_empty());
+                    prop_assert!(legacy_data.is_empty());
 
                     let v2 = spec_envelope_v2(ordinary.clone(), Vec::new());
                     prop_assert!(engine.admit_top_level_subject(v2.clone(), &host).is_err());
-                    let (v2_host, v2_claims) =
+                    let (v2_host, v2_claims, v2_data) =
                         engine.admit_subject(v2, &host, true).map_err(|error| {
                             TestCaseError::fail(format!("ordinary v2 host refused: {error}"))
                         })?;
                     prop_assert_eq!(v2_host, ordinary.clone());
                     prop_assert!(v2_claims.is_empty());
+                    prop_assert!(v2_data.is_empty());
 
                     let guest_index = placement % (ordinary.exprs.len() + 1);
                     let mut mixed = ordinary;
@@ -2542,17 +2662,474 @@ mod tests {
         let engine = LookaheadEngine::new();
         let host = RuntimeBudget::new(Cost::create(10_000_000, "host-only PathMap admission"));
 
-        let (legacy, legacy_claims) = engine
+        let (legacy, legacy_claims, legacy_data) = engine
             .admit_subject(subject.clone(), &host, false)
             .expect("a host-only PathMap subject has an empty roster");
         assert_eq!(legacy, subject);
         assert!(legacy_claims.is_empty());
+        assert!(legacy_data.is_empty());
 
-        let (versioned, versioned_claims) = engine
+        let (versioned, versioned_claims, versioned_data) = engine
             .admit_subject(spec_envelope_v2(subject.clone(), Vec::new()), &host, true)
             .expect("v2 needs no owner binding for a host-only PathMap subject");
         assert_eq!(versioned, subject);
         assert!(versioned_claims.is_empty());
+        assert!(versioned_data.is_empty());
+    }
+
+    /// An installed Regex `Pattern` term of the fixture owner.
+    fn regex_guest(runtime: &RholangLanguageRuntime, token: &Par) -> Par {
+        runtime
+            .construct_template(
+                token,
+                &[mettail_grammar_core::RuntimeTemplatePiece::Text("a+".into())],
+                &[],
+                Some("Pattern"),
+                &std::collections::BTreeMap::new(),
+            )
+            .expect("installed Pattern constructor")
+    }
+
+    fn pathmap_par(pathmap: models::rhoapi::EPathMap) -> Par {
+        Par::default().with_exprs(vec![models::rhoapi::Expr {
+            expr_instance: Some(ExprInstance::EPathmapBody(pathmap)),
+        }])
+    }
+
+    /// The set `{| key |}`. The key is child 0 of the set.
+    fn set_holding(key: Par) -> Par {
+        pathmap_par(models::rhoapi::EPathMap::from_set_iter(vec![key], Vec::new(), false, None))
+    }
+
+    /// The map `{| "k": value |}`. The value is child 1 of the map, after its
+    /// key.
+    fn map_holding(value: Par) -> Par {
+        let key = new_gstring_par("k".into(), Vec::new(), false);
+        pathmap_par(models::rhoapi::EPathMap::new_map(vec![(key, value)], Vec::new(), false, None))
+    }
+
+    /// The zipper that `{| "c" |}.readZipperAt([element])` makes. The element
+    /// is child 1 of the zipper, after the one entry of its PathMap.
+    fn zipper_holding(element: Par) -> Par {
+        use models::rust::pathmap_integration::{par_to_path, CursorKind};
+
+        let cursor = crate::language_install::wire_list(vec![element]);
+        let entries = vec![new_gstring_par("c".into(), Vec::new(), false)];
+        Par::default().with_exprs(vec![models::rhoapi::Expr {
+            expr_instance: Some(ExprInstance::EZipperBody(models::rhoapi::EZipper {
+                pathmap: Some(models::rhoapi::EPathMap::from_set_iter(
+                    entries,
+                    Vec::new(),
+                    false,
+                    None,
+                )),
+                current_path: par_to_path(&cursor),
+                cursor_kind: CursorKind::of(&cursor).to_wire(),
+                ..models::rhoapi::EZipper::default()
+            })),
+        }])
+    }
+
+    /// `@"held"!(data)`. Datum `i` is child `i + 1` of the send, after the
+    /// channel.
+    fn held(data: Vec<Par>) -> Par {
+        models::rust::utils::new_send_par(
+            spec_channel_par("held"),
+            data,
+            false,
+            Vec::new(),
+            false,
+            Vec::new(),
+            false,
+        )
+    }
+
+    /// `guest` in a set key, a map value and a zipper cursor, at the paths of
+    /// [`held_paths`].
+    fn held_in_pathmaps(guest: &Par) -> Par {
+        held(vec![
+            set_holding(guest.clone()),
+            map_holding(guest.clone()),
+            zipper_holding(guest.clone()),
+        ])
+    }
+
+    fn held_paths() -> Vec<Vec<u32>> {
+        vec![vec![1, 0], vec![2, 1], vec![3, 1]]
+    }
+
+    /// A v2 claim with the Regex `Pattern` category on each path.
+    fn owner_claims(
+        token: &Par,
+        paths: &[Vec<u32>],
+    ) -> Vec<crate::lookahead::LookaheadOwnerBinding> {
+        paths
+            .iter()
+            .map(|path| crate::lookahead::LookaheadOwnerBinding {
+                path: path.clone(),
+                handle: token.clone(),
+                expected_category: "Pattern".into(),
+                context: 0,
+            })
+            .collect()
+    }
+
+    /// The Regex fixture with every host right except `Reduce`.
+    fn fixture_without_reduce() -> (RholangLanguageRuntime, Par) {
+        use crate::language_install::{
+            tests::installed_flt_adapter_fixture_with_policy, LanguageInstallPolicy,
+        };
+        use mettail_grammar_core::LanguageRights;
+
+        let mut policy = LanguageInstallPolicy::default();
+        policy.host_grants = LanguageRights::from_rights(
+            LanguageRights::all()
+                .iter()
+                .filter(|right| *right != LanguageRight::Reduce),
+        );
+        let (runtime, token, _) = installed_flt_adapter_fixture_with_policy(policy);
+        (runtime, token)
+    }
+
+    #[test]
+    fn v1_refuses_hidden_key_flt() {
+        let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
+        let guest = regex_guest(&runtime, &token);
+        let engine = LookaheadEngine::new();
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "v1 hidden FLT refusal"));
+        for subject in [
+            held(vec![set_holding(guest.clone())]),
+            held(vec![map_holding(guest.clone())]),
+            held(vec![zipper_holding(guest)]),
+        ] {
+            let error = engine
+                .admit_subject(subject, &host, false)
+                .err()
+                .expect("v1 has no claim for an FLT in a key, a value or a cursor");
+            assert!(
+                error.contains("legacy lookahead request cannot authorize an installed FLT"),
+                "{error}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn v2_key_claim_is_inert_data() {
+        use crate::lookahead::{spec_all_request_v2, spec_envelope_v2};
+
+        let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
+        let subject = held_in_pathmaps(&regex_guest(&runtime, &token));
+        let paths = held_paths();
+        let runtime = Arc::new(runtime);
+        let engine = LookaheadEngine::new().with_language_runtime(Arc::clone(&runtime));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "inert Data claims"));
+
+        let (admitted, slots, data) = engine
+            .admit_subject(
+                spec_envelope_v2(subject.clone(), owner_claims(&token, &paths)),
+                &host,
+                true,
+            )
+            .expect("a claim on a Data occurrence admits it as inert");
+        assert_eq!(admitted, subject);
+        assert!(slots.is_empty(), "a Data occurrence is never a slot");
+        assert_eq!(data.len(), paths.len());
+
+        let request = spec_all_request_v2(
+            subject.clone(),
+            owner_claims(&token, &paths),
+            spec_channel_par("reply"),
+        );
+        let rest = crate::run_normalized_par_with_standalone_lookahead_engine(
+            &request,
+            &engine,
+            &["reply", "held", SPEC_ERR_CHANNEL],
+        )
+        .await
+        .expect("lookahead over inert Data occurrences runs");
+
+        assert!(rest[SPEC_ERR_CHANNEL].is_empty(), "{:?}", rest[SPEC_ERR_CHANNEL]);
+        assert!(rest["held"].is_empty(), "the subject runs only in the sandbox");
+        assert_eq!(rest["reply"].len(), 2);
+        assert_eq!(pathmap_length(&rest["reply"][0]), 1);
+        assert_eq!(pathmap_length(&rest["reply"][1]), 0);
+        let traces = trace_entries(&rest["reply"][0]);
+        let nodes = trace_nodes(&traces[0]);
+        assert_eq!(nodes.len(), 2, "no step reduces an inert occurrence");
+        assert_eq!(nodes[0], subject);
+        let arena = OccurrenceArena::new();
+        let rescanned = engine
+            .scan_and_charge(&nodes[1], &arena, &host)
+            .expect("the reified state rescans");
+        let found: Vec<(Vec<u32>, OccurrenceClass)> = rescanned
+            .paths
+            .iter()
+            .map(|occurrence| (occurrence.path.clone(), occurrence.class))
+            .collect();
+        let expected: Vec<(Vec<u32>, OccurrenceClass)> = paths
+            .into_iter()
+            .map(|path| (path, OccurrenceClass::Data))
+            .collect();
+        assert_eq!(found, expected, "the reified state holds each occurrence as data");
+    }
+
+    #[test]
+    fn data_claim_needs_a_live_owner_and_its_category() {
+        use crate::lookahead::spec_envelope_v2;
+
+        // Parsing a template needs `Reduce`, so a second install of the same
+        // Regex module builds the guest. Both installs have one fingerprint.
+        let (builder, builder_token, _) =
+            crate::language_install::tests::installed_flt_adapter_fixture();
+        let guest = regex_guest(&builder, &builder_token);
+        let (runtime, token) = fixture_without_reduce();
+        let subject = held_in_pathmaps(&guest);
+        let paths = held_paths();
+        let runtime = Arc::new(runtime);
+        let engine = LookaheadEngine::new().with_language_runtime(Arc::clone(&runtime));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "Data claim authority"));
+
+        let (_, slots, data) = engine
+            .admit_subject(
+                spec_envelope_v2(subject.clone(), owner_claims(&token, &paths)),
+                &host,
+                true,
+            )
+            .expect("an inert occurrence needs a live owner, not the Reduce right");
+        assert!(slots.is_empty());
+        assert_eq!(data.len(), paths.len());
+
+        let slot_error = engine
+            .admit_subject(
+                spec_envelope_v2(guest, owner_claims(&token, &[Vec::new()])),
+                &host,
+                true,
+            )
+            .err()
+            .expect("a slot needs the Reduce right");
+        assert!(slot_error.contains("not authorized for Reduce"), "{slot_error}");
+
+        let mut absent = owner_claims(&token, &paths);
+        absent[1].expected_category = "AbsentCategory".into();
+        let category_error = engine
+            .admit_subject(spec_envelope_v2(subject.clone(), absent), &host, true)
+            .err()
+            .expect("the owner must bind the declared category");
+        assert!(category_error.contains("expected category is not bound"), "{category_error}");
+
+        let forged = models::rust::rholang::implicits::GPrivateBuilder::new_par_from_string(
+            "forged-data-owner".into(),
+        );
+        let forged_error = engine
+            .admit_subject(
+                spec_envelope_v2(subject.clone(), owner_claims(&forged, &paths)),
+                &host,
+                true,
+            )
+            .err()
+            .expect("a private name that no install made is not an owner");
+        assert!(forged_error.contains("not a live installed owner"), "{forged_error}");
+
+        runtime.revoke(&token).expect("revoke installed owner");
+        let revoked_error = engine
+            .admit_subject(spec_envelope_v2(subject, owner_claims(&token, &paths)), &host, true)
+            .err()
+            .expect("a revoked owner cannot hold an inert occurrence");
+        assert!(revoked_error.contains("not a live installed owner"), "{revoked_error}");
+    }
+
+    #[test]
+    fn latent_claim_refuses() {
+        use crate::lookahead::spec_envelope_v2;
+        use models::rhoapi::{New, Receive, ReceiveBind};
+
+        let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
+        let guest = regex_guest(&runtime, &token);
+        let engine = LookaheadEngine::new().with_language_runtime(Arc::new(runtime));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "Latent claim refusal"));
+        // `Par` implements `Drop`, so the subjects are built by pushes.
+        let mut receive_body = Par::default();
+        receive_body.receives.push(Receive {
+            binds: vec![ReceiveBind {
+                patterns: vec![new_gint_par(0, Vec::new(), false)],
+                source: Some(spec_channel_par("latent")),
+                ..ReceiveBind::default()
+            }],
+            body: Some(guest.clone()),
+            ..Receive::default()
+        });
+        let mut new_body = Par::default();
+        new_body.news.push(New { p: Some(guest), ..New::default() });
+        for (subject, path) in [(receive_body, vec![2]), (new_body, vec![0])] {
+            let claimed = engine
+                .admit_subject(
+                    spec_envelope_v2(subject.clone(), owner_claims(&token, &[path])),
+                    &host,
+                    true,
+                )
+                .err()
+                .expect("a Latent occurrence is not a claim before latent activation");
+            assert!(claimed.contains("cannot claim a latent occurrence"), "{claimed}");
+            let unclaimed = engine
+                .admit_subject(spec_envelope_v2(subject, Vec::new()), &host, true)
+                .err()
+                .expect("an unclaimed Latent occurrence leaves the roster uncovered");
+            assert!(unclaimed.contains("do not cover"), "{unclaimed}");
+        }
+    }
+
+    #[test]
+    fn pattern_claim_refuses() {
+        use crate::lookahead::spec_envelope_v2;
+        use models::rhoapi::{Match, MatchCase, Receive, ReceiveBind};
+
+        let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
+        let guest = regex_guest(&runtime, &token);
+        let engine = LookaheadEngine::new().with_language_runtime(Arc::new(runtime));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "Pattern claim refusal"));
+        // `Par` implements `Drop`, so the subjects are built by pushes.
+        let mut receive_pattern = Par::default();
+        receive_pattern.receives.push(Receive {
+            binds: vec![ReceiveBind {
+                patterns: vec![guest.clone()],
+                source: Some(spec_channel_par("pattern")),
+                ..ReceiveBind::default()
+            }],
+            body: Some(Par::default()),
+            ..Receive::default()
+        });
+        let mut case_pattern = Par::default();
+        case_pattern.matches.push(Match {
+            target: Some(new_gint_par(0, Vec::new(), false)),
+            cases: vec![MatchCase {
+                pattern: Some(guest),
+                source: Some(Par::default()),
+                ..MatchCase::default()
+            }],
+            ..Match::default()
+        });
+        for (subject, path) in [(receive_pattern, vec![0]), (case_pattern, vec![1])] {
+            let claimed = engine
+                .admit_subject(
+                    spec_envelope_v2(subject.clone(), owner_claims(&token, &[path])),
+                    &host,
+                    true,
+                )
+                .err()
+                .expect("a Pattern occurrence is never a claim");
+            assert!(claimed.contains("cannot claim a pattern occurrence"), "{claimed}");
+            let unclaimed = engine
+                .admit_subject(spec_envelope_v2(subject, Vec::new()), &host, true)
+                .err()
+                .expect("an unclaimed Pattern occurrence leaves the roster uncovered");
+            assert!(unclaimed.contains("do not cover"), "{unclaimed}");
+        }
+    }
+
+    #[test]
+    fn data_owner_publication_rechecks_liveness_without_reduce() {
+        use rspace_plus_plus::rspace::rspace_interface::commit_produce;
+
+        let (runtime, token) = fixture_without_reduce();
+        assert!(runtime.resolve(&token, LanguageRight::Reduce).is_err());
+        let handle = runtime
+            .resolve_all(&token, ClaimAuthority::Inert.rights())
+            .expect("a live owner resolves with no right");
+        let inert = InstalledLookaheadPublication {
+            table: Arc::clone(runtime.service().table()),
+            handles: Vec::new(),
+            data_owners: vec![handle.clone()],
+        };
+        let slot = InstalledLookaheadPublication {
+            table: Arc::clone(runtime.service().table()),
+            handles: vec![handle],
+            data_owners: Vec::new(),
+        };
+        let mut commits = 0;
+        assert_eq!(commit_produce(Some(&inert), || commits += 1), Ok(()));
+        assert_eq!(commits, 1, "a live Data owner needs no Reduce right");
+        assert_eq!(
+            commit_produce(Some(&slot), || commits += 1),
+            Err(RSpaceError::ProduceCommitDenied)
+        );
+        assert_eq!(commits, 1, "a slot owner needs the Reduce right");
+
+        runtime.revoke(&token).expect("revoke installed owner");
+        assert_eq!(
+            commit_produce(Some(&inert), || commits += 1),
+            Err(RSpaceError::ProduceCommitDenied)
+        );
+        assert_eq!(commits, 1, "a revoked Data owner cannot enter the commit closure");
+    }
+
+    #[test]
+    fn generated_data_claims_admit_inert_exactly_when_they_cover_the_roster() {
+        use crate::lookahead::spec_envelope_v2;
+        use proptest::prelude::*;
+        use proptest::test_runner::{Config, TestRunner};
+
+        let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
+        let guest = regex_guest(&runtime, &token);
+        let engine = LookaheadEngine::new().with_language_runtime(Arc::new(runtime));
+        let host = RuntimeBudget::new(Cost::create(100_000_000, "generated Data claims"));
+        TestRunner::new(Config::with_cases(64))
+            .run(&proptest::collection::vec(0u8..4, 1..6), |placements| {
+                // 0 puts the guest in a set key, 1 in a map value and 2 in a
+                // zipper cursor. 3 adds a host-only set.
+                let mut data = Vec::with_capacity(placements.len());
+                let mut paths = Vec::with_capacity(placements.len());
+                for (index, placement) in placements.into_iter().enumerate() {
+                    let datum = u32::try_from(index + 1).expect("small generated index");
+                    match placement {
+                        0 => {
+                            data.push(set_holding(guest.clone()));
+                            paths.push(vec![datum, 0]);
+                        },
+                        1 => {
+                            data.push(map_holding(guest.clone()));
+                            paths.push(vec![datum, 1]);
+                        },
+                        2 => {
+                            data.push(zipper_holding(guest.clone()));
+                            paths.push(vec![datum, 1]);
+                        },
+                        _ => data.push(set_holding(new_gint_par(7, Vec::new(), false))),
+                    }
+                }
+                let subject = held(data);
+
+                prop_assert_eq!(
+                    engine.admit_subject(subject.clone(), &host, false).is_err(),
+                    !paths.is_empty()
+                );
+                let (admitted, slots, inert) = engine
+                    .admit_subject(
+                        spec_envelope_v2(subject.clone(), owner_claims(&token, &paths)),
+                        &host,
+                        true,
+                    )
+                    .map_err(|error| {
+                        TestCaseError::fail(format!("complete Data claims refused: {error}"))
+                    })?;
+                prop_assert_eq!(admitted, subject.clone());
+                prop_assert!(slots.is_empty());
+                prop_assert_eq!(inert.len(), paths.len());
+                for omitted in 0..paths.len() {
+                    let mut partial = paths.clone();
+                    partial.remove(omitted);
+                    let refused = engine.admit_subject(
+                        spec_envelope_v2(subject.clone(), owner_claims(&token, &partial)),
+                        &host,
+                        true,
+                    );
+                    prop_assert!(matches!(
+                        refused,
+                        Err(error) if error.contains("do not cover")
+                    ));
+                }
+                Ok(())
+            })
+            .expect("generated Data claim properties");
     }
 
     #[test]
@@ -2584,11 +3161,12 @@ mod tests {
                     &host,
                     true,
                 );
-                let (actual, bindings) = admitted.map_err(|error| {
+                let (actual, bindings, data) = admitted.map_err(|error| {
                     TestCaseError::fail(format!("valid native Scalar owner refused: {error}"))
                 })?;
                 prop_assert_eq!(actual, subject.clone());
                 prop_assert_eq!(bindings.len(), 1);
+                prop_assert!(data.is_empty());
                 prop_assert!(bindings[0].path.is_empty());
                 prop_assert_eq!(bindings[0].top_level_expr, None);
                 let root_claim = claim(token.clone(), Vec::new(), "Scalar", 0);
@@ -2716,13 +3294,14 @@ mod tests {
                     ),
                     Err(error) if error.contains("not authorized for Reduce")
                 ));
-                let (actual, bindings) = engine
+                let (actual, bindings, data) = engine
                     .admit_subject(request(letter, old_token.clone()), &host, true)
                     .map_err(|error| {
                         TestCaseError::fail(format!("live initial owner refused: {error}"))
                     })?;
                 prop_assert_eq!(actual, subject(letter));
                 prop_assert_eq!(bindings.len(), 1);
+                prop_assert!(data.is_empty());
                 Ok(())
             })
             .expect("generated Reduce-right admission properties");
@@ -2747,13 +3326,14 @@ mod tests {
                     engine.admit_subject(request(letter, old_token.clone()), &host, true),
                     Err(error) if error.contains("not authorized for Reduce")
                 ));
-                let (actual, bindings) = engine
+                let (actual, bindings, data) = engine
                     .admit_subject(request(letter, fresh_token.clone()), &host, true)
                     .map_err(|error| {
                         TestCaseError::fail(format!("fresh generation refused: {error}"))
                     })?;
                 prop_assert_eq!(actual, subject(letter));
                 prop_assert_eq!(bindings.len(), 1);
+                prop_assert!(data.is_empty());
                 Ok(())
             })
             .expect("generated revocation-generation admission properties");
@@ -2799,9 +3379,10 @@ mod tests {
                             context: 0,
                         }],
                     );
-                    let (admitted, bindings) = engine
+                    let (admitted, bindings, data) = engine
                         .admit_subject(envelope, &host, true)
                         .expect("installed Scalar admission");
+                    prop_assert!(data.is_empty());
                     let handles = bindings
                         .iter()
                         .map(|binding| binding.handle.clone())
@@ -2892,6 +3473,7 @@ mod tests {
                         guard: Some(Arc::new(InstalledLookaheadPublication {
                             table: Arc::clone(runtime.service().table()),
                             handles,
+                            data_owners: Vec::new(),
                         })),
                     };
                     let publication =
@@ -2963,6 +3545,7 @@ mod tests {
         let guard = InstalledLookaheadPublication {
             table: Arc::clone(runtime.service().table()),
             handles: vec![handle.clone(), handle],
+            data_owners: Vec::new(),
         };
         let mut commits = 0;
         assert_eq!(commit_produce(Some(&guard), || commits += 1), Ok(()));
@@ -3035,16 +3618,18 @@ mod tests {
         ]);
         let host = RuntimeBudget::unmetered();
         let engine = LookaheadEngine::new();
-        let (legacy, bindings) = engine
+        let (legacy, bindings, data) = engine
             .admit_subject(host_subject.clone(), &host, false)
             .expect("v1 channel preserves host list data");
         assert_eq!(legacy, host_subject);
         assert!(bindings.is_empty());
-        let (versioned, bindings) = engine
+        assert!(data.is_empty());
+        let (versioned, bindings, data) = engine
             .admit_subject(host_subject, &host, true)
             .expect("same datum is the v2 envelope only on the v2 channel");
         assert_eq!(versioned, spec_channel_par("ordinary-host-data"));
         assert!(bindings.is_empty());
+        assert!(data.is_empty());
     }
 
     #[test]
@@ -3055,10 +3640,11 @@ mod tests {
         let subject = wire_list(vec![spec_channel_par("retained-child")]);
         let child_storage = exact_list(&subject).expect("subject list").as_ptr();
         let envelope = spec_envelope_v2(subject, Vec::new());
-        let (admitted, bindings) = LookaheadEngine::new()
+        let (admitted, bindings, data) = LookaheadEngine::new()
             .admit_subject(envelope, &RuntimeBudget::unmetered(), true)
             .expect("empty v2 binding roster preserves the host subject");
         assert!(bindings.is_empty());
+        assert!(data.is_empty());
         assert_eq!(
             exact_list(&admitted)
                 .expect("admitted subject list")

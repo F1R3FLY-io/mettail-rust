@@ -244,6 +244,13 @@ into a list. A key or a zipper cursor that the canonical codec does not accept r
 scan. The integration plan defines the paths and the classes that the scan reports, in
 [Occurrence paths and classes](../plans/installed-gslt-lookahead-integration.md#occurrence-paths-and-classes).
 
+A state that a program sends again can hold an installed FLT in a PathMap key, a map value or a
+zipper cursor. A version 1 request refuses such a subject. A version 2 request needs one claim
+for each such FLT, at its child path. The claim keeps the FLT inert: it stays data, and no
+provider reduces it. Its owner must be live, and publication checks the owner again. The
+[refusal matrix](../plans/installed-gslt-lookahead-integration.md#refusal-matrix) gives the
+result of each class.
+
 ### 5.1 Cost-authority boundary for reification
 
 A waiting continuation persists its receive patterns and an **aggregate cost authority**: the
@@ -336,6 +343,19 @@ the Rust tests that carry it. The unit cells and generated properties of
 `rholang-runtime/src/speculation/occurrences.rs` check PathMap keys and values, zipper cursors
 and malformed input. They also check the occurrence classes and deep keys on a small stack.
 
+Admission by class has its own tests. The unit cells and generated properties of
+`rholang-runtime/src/speculation/server.rs` check these results:
+
+- The version 1 refusal of a subject with an occurrence.
+- The inert result of a complete set of version 2 claims, and the refusal of a partial set.
+- The refusal of a claim on a Latent or Pattern occurrence.
+- The owner checks at admission and at publication.
+
+`formal/rocq/runtime_grammar/property-maps/LookaheadOccurrenceAdmission.json` maps them to the
+theorems of `LookaheadOccurrencePaths.v` that they reuse. The F1r3node public-route tests in
+`node/src/rust/api/repl_grpc_service/prepared_route_tests/lookahead_roster.rs` send these
+subjects through the node.
+
 The two cross-repository living reports remain authoritative for changing evidence:
 
 - `f1r3node-rust-mettail/docs/design/stack-safety/stack-safety-report-2026-07-29.md`;
@@ -357,9 +377,9 @@ These are not missing EPathMap integration:
   always do. IndependenceReduced, the engine default, remains only for v1 bare API requests without
   an installed guest — host processes and registered in-Rho guests — and the continuation law does
   not hold there.
-- Admission of the occurrences that the scan reports in PathMap keys and values, in zipper
-  cursors, and below the root is the next batch. Until then, version 1 refuses them, version 2
-  needs a binding for each of them, and the provider accepts only one closed root binding.
+- Version 2 admits a claimed `Data` occurrence as inert, and it refuses a claim on a Latent or
+  Pattern occurrence. Latent activation (record 14840), version 4 grants and requests with several
+  slots (batch S1) remain. Until then, the provider accepts only one closed root binding.
 - Settled by owner decision D11 (2026-12-09): the scan does not visit `cost_signed_terms` or
   `cost_stacks`, so an FLT in a cost-signed body is not in the roster. These fields carry the
   `CostSig` and `CostStack` syntax of the old base, which the replacement of the base drops.

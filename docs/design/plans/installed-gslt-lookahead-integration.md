@@ -1,12 +1,14 @@
 # Installed GSLT lookahead in F1R3Lang
 
-Status: partial implementation, with the direct-root and single top-level mixed FLT routes verified through the public F1R3Lang evaluation path on 2026-10-04. The full contract below is not yet complete; unsupported nested or transported guest occurrences still refuse. The occurrence scan finds these occurrences, also in PathMap keys and values and in zipper cursors, and gives each one a path and a class. Admission does not accept them yet.
+Status: partial implementation, with the direct-root and single top-level mixed FLT routes verified through the public F1R3Lang evaluation path on 2026-10-04. The full contract below is not yet complete; unsupported nested or transported guest occurrences still refuse. The occurrence scan finds these occurrences, also in PathMap keys and values and in zipper cursors, and gives each one a path and a class. Admission keeps a claimed `Data` occurrence inert, and it refuses a claim on a `Latent` or `Pattern` occurrence (see [Refusal matrix](#refusal-matrix)).
 
 ## Outcome and existing machinery
 
 An ordinary Rholang application must be able to install a Theory/Module, construct an FLT with its syntax, and evaluate a send carrying that FLT with the existing lookahead suffixes, `x!(P)[n]` and `x!(P)[*]`. The result must retain every authorized execution trace, including successful, failed, and truncated branches, and be consumable through the approved PathMap interface.
 
 Reuse the [lookahead request server](../../../rholang-runtime/src/speculation/server.rs), [breadth-first explorer](../../../rholang-runtime/src/speculation/search.rs), [service](../../../rholang-runtime/src/speculation/service.rs), and [delivery layer](../../../rholang-runtime/src/speculation/delivery.rs). The Rholang grammar and lowering already emit their request channels ([grammar](../../../languages/src/rholang.rs), [lowering](../../../rholang-runtime/src/rholang_ast.rs)). The current prototype registers a fixed, macro-generated Lambda guest with an in-Rholang prelude and seed. A dynamically installed GSLT instead has a checked semantic image and the [semantic transition kernel](../../../dovetail-runtime/src/semantic_transition_kernel.rs); it does not automatically have that prelude. Treating its reflected term as an inert, completed process would be an incorrect result, not a supported fallback.
+
+That rule applies to an FLT that the request makes a slot: the subject root, or one top-level expression of the root. An FLT that the subject holds as data, for example a PathMap key, a map value or a zipper cursor element, is a value. Under the owner ruling of 2026-12-10 ("lookahead only"), an FLT reduces only in lookahead and through the explicit semantic endpoints. In lookahead, a claimed `Data` occurrence stays inert until a host body evaluates it. That activation is the work of batches L1 and L2 of record 14840. The [refusal matrix](#refusal-matrix) gives the result for each position.
 
 The isolated F1R3Lang node composition now installs the lookahead definitions beside the language, FLT, theorem, and semantic services and binds them to the evaluation host budget (`node/src/rust/runtime/f1r3lang.rs`). The public evaluation test exercises the reply-channel success and failure PathMaps, including proof-distinct and mixed host/guest traces. This evidence is for the tested public evaluation route, not yet a claim that every production route and adversarial boundary is verified.
 
@@ -20,7 +22,7 @@ The versioned internal request has two checked installed-guest forms. Version 2 
 
 The version 3 provider splits the one admitted expression before host saturation, then uses the existing breadth-first explorer for both host `COMM` edges and checked guest one-step rewrite edges. It rebuilds each public composite configuration from the host RSpace snapshot and the retained guest slot; it does not reparse theory source or run whole guest normalization as one edge. The root public trace begins with the submitted process and its saturated configuration. Each guest rewrite contributes a complete proof marker followed by its successor configuration; a host `COMM` contributes its successor configuration. Thus a host `COMM` independent of a guest proof can occur at every boundary of that proof path, and no equal-target rewrite proof is coalesced. The public Regex test derives the number of mixed schedules from the guest-only trace lengths and checks their queryable PathMap entries.
 
-This is deliberately a restricted, fail-closed slice. The occurrence scan reports nested and transported FLTs with their paths and classes, also inside PathMaps and zippers (see [Occurrence paths and classes](#occurrence-paths-and-classes)). Admission does not accept them yet. Version 1 refuses them, version 2 needs a binding for each of them, and the provider accepts only one closed root binding. Multiple active guest children, cross-owner morphisms, and provider-aware resumption of an installed guest are not inferred from tags or silently downgraded to host-only search. The current host-only resume API explicitly refuses a retained installed guest. These cases remain acceptance work under the broader contract below.
+This is deliberately a restricted, fail-closed slice. The occurrence scan reports nested and transported FLTs with their paths and classes, also inside PathMaps and zippers (see [Occurrence paths and classes](#occurrence-paths-and-classes)). Version 1 refuses them, and version 2 needs a claim for each of them. A claim on a `Data` occurrence keeps it inert, and a claim on a `Latent` or `Pattern` occurrence is refused (see [Refusal matrix](#refusal-matrix)). The provider accepts only one closed root binding. Multiple active guest children, cross-owner morphisms, and provider-aware resumption of an installed guest are not inferred from tags or silently downgraded to host-only search. The current host-only resume API explicitly refuses a retained installed guest. These cases remain acceptance work under the broader contract below.
 
 ### Resource settlement across refusals
 
@@ -40,11 +42,68 @@ Evidence: the feature-enabled public-node test `actual_regex_application_uses_sh
 
 The speculative configuration consists of one sandbox RSpace snapshot, its active reflected guest occurrences, the installed-language authority bound to those occurrences, and a finite budget. Guest occurrences are identified structurally in the snapshot; they are not reparsed from source or copied into an unrelated state store.
 
+An active occurrence is a slot. The provider reduces it, and its owner must grant `Reduce`. An occurrence that the subject holds as data is inert. No provider reduces it, and its owner must be live. Publication checks the owner of each slot and of each inert occurrence again. The [refusal matrix](#refusal-matrix) gives the result of each occurrence.
+
 At each configuration, the existing explorer enumerates a disjoint union of enabled host rendezvous occurrences and checked guest rewrite occurrences. Each guest occurrence records its exact owner, location, rule, premise proof, and transition receipt. Equal target terms reached by different rules remain different edges in the FIPS-conformant every-trace mode. The present normalizer's equal-target grouping is useful for normal-form sets, but it is not a permissible substitute for the uncoalesced step roster.
 
 One bounded lookahead step is one selected host COMM or one selected guest semantic transition. Administrative saturation and structural reflection consume their own metered work but do not silently add a trace edge. At bound zero, a configuration with enabled edges is truncated; a configuration with no enabled edges is successful. Unbounded search remains bounded by finite host funding, with exhaustion reported as failure or undetermined evidence, never as a fabricated normal form. The explorer retains its breadth-first frontier, deterministic edge names, resumable truncation handles, and separate success/failure/truncation outcomes.
 
 Mixed host/guest edges are considered conflicting unless an existing checked independence proof permits commuting them. No top-k filter, equal-target coalescing, or selected-normal-form shortcut may discard a trace before its evidence is evaluated. The public FIPS route uses the every-trace mode. Any independence-reduced mode remains an explicit, separately documented optimization with its distinct trace contract.
+
+### Refusal matrix
+
+The refusal matrix gives the result of each installed occurrence of a lookahead subject. The owner decided it on 2026-12-09 with the answers OQ7 and OQ9 to OQ14. Record 9364 holds the decided text. Section 5.6 of design report 27 derives it, in `docs/work-logs/f1r3lang-m1-takeover-20261209-27-latent-flt-activation-design.md` of the node repository. The owner answer OQ19 of 2026-12-10 sets the row of an activation without `Reduce`.
+
+| Term | Meaning |
+|---|---|
+| class | `TopLevel`, `Latent`, `Pattern` or `Data`. The innermost field that holds the occurrence sets the class ([Occurrence paths and classes](#occurrence-paths-and-classes)). |
+| claim | An entry `[path, handle, category, context]` of a version 2 request. It names one occurrence by its child path and gives its owner handle. |
+| grant | A language handle of a version 4 request (batch S1). It gives authority to an occurrence that no claim names. |
+| slot | An occurrence that the installed provider reduces in the sandbox. Its owner must grant `Reduce`. |
+| inert | An occurrence that stays a value. No provider reduces it. Its owner must be live. The owner needs no right. |
+| activation | The point at which a host body evaluates an FLT, so that the FLT becomes a slot (batches L1 and L2 of record 14840). |
+| live envelope | The `^live-slot-v1` form of a fill that keeps running (batch F1). |
+
+| Case | Decided result | Current behavior |
+|---|---|---|
+| Top-level root | Slot (v2, v3, v4). | A v2 root claim or a v3 claim admits one slot. Version 4 comes with batch S1. |
+| Data root | Inert under a grant. It activates under that grant when a body evaluates it. | A v2 claim admits the occurrence as inert. Activation comes with batch L2. Until then, a COMM that moves the FLT into process position drops it without a signal, as ordinary evaluation does. |
+| Latent root that the scan finds in a body | Inert under a v2 claim or a v4 grant. A v2 claim on a Latent occurrence is accepted as inert. | Refused. Batch P2 keeps the interim refusal until batch L3 of record 14840 lands. |
+| Latent installed FLT (trampoline) | Activates when its body runs. | Not built (batches L1 and L2). The sandbox has no construct service, so the trampoline stalls. |
+| Activation without exactly one grant | Abort. | Not built (batch L2). |
+| Activation under a grant without `Reduce` | Inert (OQ19). | Not built (batch L2). |
+| Activation that holds a name, or a construct error | Abort. | Not built (batch L2). |
+| Activation through `EMethod`, `Match`, `If`, `Bundle` or a cost-signed term | Abort (OQ12). | Not built (batch L2). |
+| Live envelope before F1 | Abort. | No live envelope exists before batch F1. |
+| Pattern root | Never a slot or a claim (OQ14). It is inert under a grant with the `Match` right after the L1 sandbox test passes, and refused otherwise. | Refused. A claim on it is refused, and without a claim the claims do not cover the roster. |
+| v1 subject that activates a root | Abort. | Version 1 refuses a subject with any occurrence before a sandbox exists. |
+
+The matrix has no slot-limit row, because the owner removed the slot limit (OQ13).
+
+**Admission rule.** Let $`R`$ be the occurrences of the roster at child paths, and let $`\ell(o)`$ be the child path of an occurrence $`o`$. A version 2 request refuses a roster with a root slot, because only a version 3 claim names a root slot. Let $`C`$ be the claims of the request. The claim paths must be strictly ordered, and no claim path may be a prefix of another. A claim $`c \in C`$ has the path $`p(c)`$ and the owner handle $`h(c)`$. Let $`\kappa(p)`$ be the class of the roster occurrence at the path $`p`$, or $`\bot`$ when no roster occurrence has that path. A claim on such a path names a native literal root, which has no tag for the scan to find. Admission first requires that the claims cover the roster:
+
+```math
+\{\, \ell(o) \mid o \in R \,\} \subseteq \{\, p(c) \mid c \in C \,\}
+```
+
+Then it gives each claim one result:
+
+```math
+\mathit{admit}(c) =
+\begin{cases}
+\mathsf{inert} & \text{if } \kappa(p(c)) = \mathsf{Data} \text{ and } h(c) \text{ is live} \\
+\mathsf{slot} & \text{if } \kappa(p(c)) \in \{\mathsf{TopLevel}, \bot\} \text{ and } \mathsf{Reduce} \in \mathit{rights}(h(c)) \\
+\mathsf{refuse} & \text{otherwise}
+\end{cases}
+```
+
+Each accepted claim also needs a term with the fingerprint of the owner, or a supported native literal, at its path. The owner must bind the declared category, and the checked decode of the term must succeed. One refused claim refuses the whole request before a sandbox exists. At each produce commit, publication checks the owners in one registry snapshot. The owner of a slot must still grant `Reduce`, and the owner of an inert occurrence must still be live.
+
+A version 2 root claim overlaps every other path, so a version 2 request has one root slot, or only inert claims and native-literal claims. A native-literal claim below the root reaches the provider, and the provider refuses it until batch S1 adds requests with several slots.
+
+![Admission scans the subject, refuses a version 1 subject with an occurrence, and checks that the version 2 claims cover the roster. A claim on a Latent or Pattern occurrence is refused. A claim on a Data occurrence keeps it inert with a live owner, and a root claim is a slot with Reduce. Publication checks every owner again.](figures/installed-occurrence-admission.svg)
+
+The diagram source is [PlantUML](figures/installed-occurrence-admission.puml). Blue is structure, green is an accepted claim, violet is the publication check, red is a refusal, and gray is a request without claims.
 
 ### Occurrence paths and classes
 
@@ -135,16 +194,16 @@ A lookup uses the root rule at the first level only. It expands each level compl
 
 A subject whose keys and cursors the runtime encoder wrote scans with no codec error. The model bounds the scan with structural fuel and proves that enough fuel gives a stable result. The runtime uses the existing `ReflectedCodecBudget` of the request instead.
 
-**Admission today.** Admission uses the roster as follows:
+**Admission by class.** Admission uses the roster as follows:
 
 - Version 1 refuses a subject with any occurrence.
-- Version 2 needs an owner binding for each reported path, and it refuses a root slot. A binding can also name a native literal root, which has no tag for the scan to find.
+- Version 2 needs exactly one claim for each reported path, and it refuses a root slot. The class of the occurrence at the path selects the result of the claim, as the [refusal matrix](#refusal-matrix) gives. A `Data` claim keeps its occurrence inert, a root claim makes a slot, and a `Latent` or `Pattern` claim is refused. A claim can also name a native literal root, which has no tag for the scan to find. Such a claim is a slot claim.
 - Version 3 names one root slot. It refuses an installed root hidden in a host child, also in a PathMap or a zipper.
 - The clone preflight of a version 3 guest walks the guest items with the same walk. It enters each nested installed root as guest syntax: an exact list and a composite `Par` with a reflected list alike. A tag inside a guest is not an owner claim. Admission then checks the guest term with its installed owner (`admit_binding`).
 - Under version 1 and version 2, a host-only subject with PathMaps or zippers has an empty roster and passes.
-- The provider accepts only one closed root binding.
+- The provider accepts only one closed root binding. Admission keeps each inert occurrence out of the slot list, so an inert occurrence never reaches the provider.
 
-Admission by class is the next batch. The scan does not visit `cost_signed_terms` or `cost_stacks`, so an FLT in a cost-signed body is not in the roster. These fields carry the `CostSig` and `CostStack` syntax of the old base. The replacement of the base drops that syntax, so the scan does not cover it. This follows owner decision D11 of 2026-12-09 and rule 12 of the takeover plan.
+The scan does not visit `cost_signed_terms` or `cost_stacks`, so an FLT in a cost-signed body is not in the roster. These fields carry the `CostSig` and `CostStack` syntax of the old base. The replacement of the base drops that syntax, so the scan does not cover it. This follows owner decision D11 of 2026-12-09 and rule 12 of the takeover plan.
 
 The provider checks each host value of a composite state with the same walk before reification. That check refuses a hidden installed root. It also counts the levels of decoded keys and cursor elements toward its depth limit of 64 (`COMPOSITE_REIFICATION_DEPTH`). This count is conservative, because protobuf writes a PathMap trie as bytes. The limit is older than the scan, and the scan itself adds no depth limit. The limit is a current difference from [section 6 of the PathMap trie contract](../exploring/SPEC-pathmap-trie-transfer.md#6-stack-safe-traversal-contract), which forbids traversal-depth caps.
 
@@ -152,7 +211,7 @@ The provider checks each host value of a composite state with the same walk befo
 
 A constructor-head fingerprint identifies a language; it does not grant permission. The versioned internal lookahead request must carry or resolve an opaque installed-language handle for each active FLT, including native-literal roots that have no constructor head. Direct lexical FLTs derive that binding from their existing selector during checked construction. Received or composite FLTs require an explicit, authorized binding; absent, ambiguous, mismatched, forged, revoked, or cross-language ownership refuses before execution or publication.
 
-Resolve handles through the existing installed-language table. Check `Reduce` for each guest transition and `Observe` for requested observations; require `Construct`, `ReflectAst`, or bridge rights only for operations that actually use them. Recheck the live authority and revocation epoch at publication. The speculative sandbox receives admitted immutable images and pure transition primitives, not authority to install modules, publish to the host RSpace, call external services, or commit effects. Host phlogiston, kernel logical work, conversion work, and delivery work must all be accounted for on success and refusal. Unsupported effects fail closed.
+Resolve handles through the existing installed-language table. Check `Reduce` for each guest transition and `Observe` for requested observations; require `Construct`, `ReflectAst`, or bridge rights only for operations that actually use them. An inert occurrence makes no transition, so its owner needs no right, only a live entry in the table. Recheck the live authority and revocation epoch at publication. The speculative sandbox receives admitted immutable images and pure transition primitives, not authority to install modules, publish to the host RSpace, call external services, or commit effects. Host phlogiston, kernel logical work, conversion work, and delivery work must all be accounted for on success and refusal. Unsupported effects fail closed.
 
 Process holes use the existing typed structural fill and pattern machinery. For a composite term, each active child dispatches under its own handle; cross-owner substitution or projection requires the declared checked morphism. Neither the Rholang parser nor the guest parser re-enters source text after the FLT has been prepared.
 
@@ -170,7 +229,7 @@ Consequently, the standard Theory/Module `Terms`, `Equations`, and `Rewrites` re
 
 1. **Formal contract before core edits.** Extend the existing semantic-normalization and lookahead trace models with complete, canonically ordered one-step occurrences; owner/sort preservation; zero-step, truncation, and exhaustion laws; no partial publication; and a refinement from mixed edges to the existing Rholang-only explorer. Include a counterexample with two distinct rules producing the same term.
 2. **Checked step roster.** Lift the semantic kernel's existing rewrite matcher and executor into a resource-checked public one-step API returning all individual successor occurrences, receipts, consumed work, and complete no-successor evidence. Keep the existing whole-normalization API; test their relation rather than reimplementing either algorithm.
-3. **Handle-bound guest context.** Preserve installed selectors/handles across FLT construction and the internal lookahead request ABI. Validate native-literal roots, composite children, typed holes, and morphisms through the existing language table. A tag is never treated as a capability. The occurrence scan gives the complete roster of each subject, also inside PathMaps and zippers, and each admission rule starts from that roster.
+3. **Handle-bound guest context.** Preserve installed selectors/handles across FLT construction and the internal lookahead request ABI. Validate native-literal roots, composite children, typed holes, and morphisms through the existing language table. A tag is never treated as a capability. The occurrence scan gives the complete roster of each subject, also inside PathMaps and zippers, and each admission rule starts from that roster. The class of each occurrence selects the result of its claim ([Refusal matrix](#refusal-matrix)).
 4. **Explorer transition seam.** Extend the existing sandbox/explorer to enumerate and fire both RSpace and guest edges from exact snapshots. Preserve the existing BFS, deterministic replay, trace delivery, cancellation, and bounded funding. Do not wrap whole guest normalization in a single system-process call.
 5. **FIPS public wire and bound.** Deliver success and failure PathMaps on the reply channel. Under owner ruling Q2-FIPS (2026-12-09), `success` holds every branch that finished before the bound and every branch still running at it, and the last state of each trace is the continuation of that trace; there is no third public collection. Verify the same-RSpace name constraint. The approved bound is an unsigned 64-bit integer. The source lowerer and shared scalar codec support the complete range. Preserve canonical encoding and checked resource refusal at the unsigned boundaries. Keep bare-result convenience on a distinct opt-in API if needed; it cannot silently replace the approved wire.
 6. **Public node composition.** Install the engine definitions with the same language runtime in F1R3Lang, validate the combined system processes, and bind the engine to the actual evaluation runtime budget immediately after runtime construction. Mirror the setup in the public-route test factory. Scope any consensus/replay claim to routes actually verified.

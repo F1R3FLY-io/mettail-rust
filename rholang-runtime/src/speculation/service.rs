@@ -166,8 +166,9 @@ pub struct LookaheadRequest {
     /// any. Speculation over a language's terms needs them for the same reason
     /// ordinary execution does.
     pub definitions: Vec<Definition>,
-    /// Installed FLT occurrences admitted against the live capability table.
-    /// This is owned checked context, never the caller's wire claims.
+    /// Installed FLT slots admitted against the live capability table. This
+    /// is owned checked context, never the caller's wire claims. A claimed
+    /// `Data` occurrence stays inert, so admission keeps it out of this list.
     pub(crate) installed_bindings: Vec<AdmittedLookaheadBinding>,
     /// The live directory used to revalidate each installed owner at every
     /// guest step and before publication; snapshots alone are not authority.

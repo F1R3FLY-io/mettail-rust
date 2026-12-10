@@ -1970,6 +1970,17 @@ impl RholangLanguageRuntime {
         token: &Par,
         required: LanguageRight,
     ) -> Result<InstalledLanguageHandle, LanguageRuntimeError> {
+        self.resolve_all(token, &[required])
+    }
+
+    /// Resolve `token` to its live handle, and check every right in
+    /// `required` against one registry snapshot. An empty list checks only
+    /// that the owner is live.
+    pub(crate) fn resolve_all(
+        &self,
+        token: &Par,
+        required: &[LanguageRight],
+    ) -> Result<InstalledLanguageHandle, LanguageRuntimeError> {
         let id = private_name_id(token).ok_or(LanguageRuntimeError::InvalidHandleShape)?;
         let state = self
             .capabilities
@@ -1981,7 +1992,7 @@ impl RholangLanguageRuntime {
             .ok_or(LanguageRuntimeError::UnknownHandle)?;
         self.service
             .table()
-            .authorize(&entry.handle, required)
+            .authorize_all(&entry.handle, required)
             .map_err(LanguageRuntimeError::Access)?;
         Ok(entry.handle.clone())
     }

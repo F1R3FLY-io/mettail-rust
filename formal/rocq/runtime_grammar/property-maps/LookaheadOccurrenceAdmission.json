@@ -1,0 +1,184 @@
+{
+  "task": 12034,
+  "implementation_revision": "uncommitted working trees on R 4a62744d3165401bf03b274d20b72b14c39dfa51 and N a6b6350d97ff1d02967dedb399661d19e8b306d8; the sha256 values identify the sources",
+  "tested_revision": "uncommitted working trees on R 4a62744d3165401bf03b274d20b72b14c39dfa51 and N a6b6350d97ff1d02967dedb399661d19e8b306d8; the sha256 values identify the sources",
+  "new_theorems": 0,
+  "models": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/LookaheadOccurrencePaths.v",
+      "sha256": "c90d61680e66eae37efb8e29a9c42325bb0051d9b755c31ce95010e4328d8c88",
+      "receipt": "formal/rocq/runtime_grammar/evidence/20261209-occurrence-paths-r1/model-check.json",
+      "zero_admission": "formal/rocq/runtime_grammar/evidence/20261209-occurrence-paths-r1/zero-admission.json"
+    }
+  ],
+  "reused_maps": [
+    "formal/rocq/runtime_grammar/property-maps/LookaheadOccurrencePaths.json",
+    "formal/rocq/runtime_grammar/property-maps/LookaheadBoundedTraces.json"
+  ],
+  "plan_notes": [
+    32680,
+    32749,
+    32892,
+    32905
+  ],
+  "limits": [
+    "No new model: P2 adds no theorem. It reuses the checked theorems of M0a (LookaheadOccurrencePaths.v, task 12033) for the roster that admission reads. The premises hold because admission calls the same scan_installed_occurrences and term_at_path that the map LookaheadOccurrencePaths.json relates to M0a.",
+    "Admission rules are decided, not modeled: the class of a claim selects a slot, an inert occurrence or a refusal by the refusal matrix of record 9364 (report 27 section 5.6 as decided on 2026-12-09). The Rust tests check each row that P2 implements. Following ruling D9, no Rocq model states Rust admission behavior.",
+    "Rights of an inert claim: a claim on a Data occurrence needs a live owner and no right, as report 27 section 4.1 gives for an inert Latent occurrence and owner answer OQ19 gives for an activation without Reduce. A slot claim still needs Reduce. Publication checks each slot owner for Reduce and each Data owner for liveness, in one registry snapshot.",
+    "Latent claims: P2 keeps the interim refusal of a claim on a Latent occurrence until batch L3 of record 14840 (test v2_latent_claim_is_inert of report 27 section 9) replaces it. The matrix row 'a v2 claim on a Latent occurrence is accepted as inert' is therefore not yet true.",
+    "Pattern claims: a claim on a Pattern occurrence is refused (OQ14). The inert result under a grant with the Match right waits for the L1 sandbox test and the v4 grants of S1.",
+    "Activation rows: the rows about activation (a trampoline, an activation without exactly one grant, an activation under a grant without Reduce, an activation that holds a name or meets a construct error, an activation through EMethod, Match, If, Bundle or a cost-signed term, a live envelope before F1) belong to batches L1, L2 and F1. P2 adds no activation and changes no run-time path.",
+    "Interim drop: a Data FLT that a COMM moves into process position is dropped without a signal, in the sandbox and in ordinary evaluation (report 27 section 1, risk 7 as corrected). L2 replaces the drop in lookahead with activation under the grant or an abort.",
+    "Slot and inert claims in one request: a v2 root claim overlaps every other path, so a v2 request has either one root slot or only inert claims and native-literal claims. A claim on a native literal below the root is a slot claim, and the provider still refuses it (installed_provider.rs, 'one closed root binding'). Multi-slot requests belong to S1.",
+    "Checked decode of an inert claim: an inert claim runs the same fingerprint, category and checked kernel decode as a slot claim (admit_binding). The decode runs under the theory limits and the semantic service limits, and it does not charge the host (DR-131 extension of 2026-10-16).",
+    "Cost-signed bodies: the scan does not visit cost_signed_terms or cost_stacks (limit of LookaheadOccurrencePaths.json). An FLT in such a field is not in the roster, so admission does not see it.",
+    "Related model M0b: LookaheadMultiSlot.v (sha256 c2a517a736d22e83bae6401a16d3811b4d9fa9b51d854c338c7569985d007419 at R 4a62744d, receipt evidence/20261209-multi-slot-r2) states the version 4 rules that a Data occurrence needs exactly one live grant and that no Data occurrence fires (data_occurrence_never_fires, data_occurrence_keeps_live_grant, ambiguous_data_grant_refuses). Their premises are version 4 grants and accept_subject, not version 2 claims, so this map does not cite them. P2 follows the same rights rule. Batch S1 brings version 4 and can cite these theorems.",
+    "Public-route PathMaps: the public source profile (languages/src/rholang/source_profile_policy.rs) has no PathMap, set or zipper literal. The N tests take the empty failure PathMap of a first lookahead reply and build the key, value and cursor occurrences with the PathMap methods set and readZipperAt. A reply whose traces hold a delivered trace set, or a zipper over one, is not stored: RSpace history decoding fails with EscapePayloadInvalid. That N storage defect is outside P2, so the N tests avoid it."
+  ],
+  "correspondence": [
+    {
+      "boundary": "The roster that admission reads is complete and sound: every maximal installed root is reported, an installed root in a set key, a map value or a cursor element is reported with class Data, and nothing else is reported. v1 refuses a subject exactly when the roster is not empty.",
+      "models": [
+        "LookaheadOccurrencePaths.scan_sound",
+        "LookaheadOccurrencePaths.scan_complete",
+        "LookaheadOccurrencePaths.data_field_root_reported"
+      ],
+      "tests": [
+        "speculation::server::tests::v1_refuses_hidden_key_flt",
+        "speculation::server::tests::generated_data_claims_admit_inert_exactly_when_they_cover_the_roster",
+        "speculation::server::tests::host_only_pathmap_subject_passes_with_an_empty_roster",
+        "node rust::api::repl_grpc_service::prepared_route_tests::lookahead_roster::public_lookahead_refuses_unclaimed_key_flt_without_reply",
+        "node rust::api::repl_grpc_service::prepared_route_tests::lookahead_roster::public_lookahead_accepts_host_only_pathmap"
+      ]
+    },
+    {
+      "boundary": "v2 needs exactly one claim on each roster path. A claim set that omits any key, value or cursor occurrence is refused before any sandbox exists, and the complete claim set is admitted.",
+      "models": [
+        "LookaheadOccurrencePaths.scan_complete",
+        "LookaheadOccurrencePaths.scan_strictly_sorted",
+        "LookaheadOccurrencePaths.scan_paths_strictly_increasing",
+        "LookaheadOccurrencePaths.scan_prefix_free"
+      ],
+      "tests": [
+        "speculation::server::tests::generated_data_claims_admit_inert_exactly_when_they_cover_the_roster",
+        "speculation::server::tests::latent_claim_refuses",
+        "speculation::server::tests::pattern_claim_refuses",
+        "node rust::api::repl_grpc_service::prepared_route_tests::lookahead_roster::public_lookahead_refuses_a_partial_claim_roster"
+      ]
+    },
+    {
+      "boundary": "The class of an occurrence selects the result of its claim. A root claim is a slot. A claim on a Data occurrence is inert. A claim on a Latent occurrence is refused until latent activation exists. A claim on a Pattern occurrence is refused. Only the empty path has class TopLevel.",
+      "models": [
+        "LookaheadOccurrencePaths.occurrence_class_is_innermost_field",
+        "LookaheadOccurrencePaths.innermost_field_sets_class",
+        "LookaheadOccurrencePaths.occurrence_class_top_level_iff"
+      ],
+      "tests": [
+        "speculation::server::tests::v2_key_claim_is_inert_data",
+        "speculation::server::tests::latent_claim_refuses",
+        "speculation::server::tests::pattern_claim_refuses",
+        "speculation::server::tests::native_scalar_root_admits_with_explicit_installed_owner",
+        "node rust::api::repl_grpc_service::prepared_route_tests::lookahead_roster::public_lookahead_claims_flts_in_keys_values_and_cursors_as_inert_data",
+        "node rust::api::repl_grpc_service::prepared_route_tests::lookahead_roster::public_lookahead_refuses_a_latent_claim_until_activation"
+      ]
+    },
+    {
+      "boundary": "Each claim resolves to the reported term at its path, and the class of the reported occurrence at that path is the class of the claim. Admission finds that occurrence by a binary search in the sorted roster.",
+      "models": [
+        "LookaheadOccurrencePaths.scan_term_at_path",
+        "LookaheadOccurrencePaths.scan_strictly_sorted",
+        "LookaheadOccurrencePaths.scan_paths_strictly_increasing"
+      ],
+      "tests": [
+        "speculation::server::tests::v2_key_claim_is_inert_data",
+        "speculation::server::tests::generated_data_claims_admit_inert_exactly_when_they_cover_the_roster",
+        "speculation::occurrences::tests::term_at_path_agrees_with_scan"
+      ]
+    },
+    {
+      "boundary": "An inert claim needs a live owner that binds the declared category, and it needs no right. A slot claim needs Reduce. A forged or revoked owner is refused. Publication checks each Data owner for liveness and each slot owner for Reduce in one registry snapshot.",
+      "models": [],
+      "tests": [
+        "speculation::server::tests::data_claim_needs_a_live_owner_and_its_category",
+        "speculation::server::tests::data_owner_publication_rechecks_liveness_without_reduce",
+        "speculation::server::tests::installed_publication_commits_once_only_while_every_owner_is_live",
+        "speculation::server::tests::generated_installed_publication_checks_live_owner_at_the_rspace_commit"
+      ]
+    },
+    {
+      "boundary": "An inert occurrence stays a value: no provider reduces it, the trace of a subject without a host COMM has two states, and the reified state holds each occurrence again as Data at the same path. A root slot of the same term reduces.",
+      "models": [
+        "LookaheadOccurrencePaths.data_field_root_reported",
+        "LookaheadOccurrencePaths.encoded_subject_scan_total"
+      ],
+      "tests": [
+        "speculation::server::tests::v2_key_claim_is_inert_data",
+        "node rust::api::repl_grpc_service::prepared_route_tests::lookahead_roster::public_lookahead_claims_flts_in_keys_values_and_cursors_as_inert_data"
+      ]
+    }
+  ],
+  "production_changes": [
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "9b417c764682d750ead774889e797ae7cdb881a4fa44f2088a2c86be1249fba1",
+      "symbol": "ClaimAuthority, AdmittedDataOccurrence, LookaheadEngine::admit_subject, LookaheadEngine::admit_binding, LookaheadEngine::admit_top_level_subject, InstalledLookaheadPublication",
+      "change": "v2 admission selects the result of each claim by the class of its roster occurrence. A root claim and a native-literal claim are slots, with Reduce. A Data claim is an AdmittedDataOccurrence, with a live owner and no right. A Latent claim and a Pattern claim are refused. The publication guard checks the slot owners for Reduce and the Data owners for liveness at the produce commit."
+    },
+    {
+      "path": "rholang-runtime/src/language_install.rs",
+      "sha256": "bea51a92ca873b9ddb4e44dd2ac2baf8c4157ac41ac302b3bbf5b093f12ee3ca",
+      "symbol": "RholangLanguageRuntime::resolve, RholangLanguageRuntime::resolve_all",
+      "change": "resolve_all checks a list of rights against one registry snapshot, and an empty list checks only that the owner is live. resolve delegates to it with one right."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/service.rs",
+      "sha256": "2d481332b853368a75d7eaf5ecba2e08774b700a6cf0a1ddf98d4ad247e66897",
+      "symbol": "LookaheadRequest::installed_bindings",
+      "change": "Documentation only: the field holds the admitted slots, and an inert Data occurrence is not in it."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "sha256": "74a0147a65a08ebda54dcacb836e60cb578883173a0ac36291f956745f5a5163",
+      "symbol": "module documentation",
+      "change": "Documentation only: each binding of the provider is a slot, and an inert Data occurrence never reaches it."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/occurrences.rs",
+      "sha256": "491502f4b344e3232c7110d3a8d1f98b6605a349caab739ea8e6c25c2e93b24e",
+      "symbol": "OccurrenceClass",
+      "change": "Documentation only: admission uses the class to select a slot, an inert occurrence or a refusal."
+    }
+  ],
+  "routes": [
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "9b417c764682d750ead774889e797ae7cdb881a4fa44f2088a2c86be1249fba1",
+      "symbol": "LookaheadEngine::admit_subject (v1)",
+      "route": "legacy subject -> scan_and_charge -> scan_installed_occurrences -> refuse unless the roster is empty"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "9b417c764682d750ead774889e797ae7cdb881a4fa44f2088a2c86be1249fba1",
+      "symbol": "LookaheadEngine::admit_subject (v2)",
+      "route": "v2 envelope -> scan_and_charge -> refuse overlapping binding paths -> refuse a root expression slot -> for each roster occurrence: refuse an unclaimed one, refuse a claimed Latent or Pattern one -> for each binding: term_at_path_and_charge -> class Data: admit_binding(Inert) -> AdmittedDataOccurrence; otherwise admit_binding(Slot) -> AdmittedLookaheadBinding"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "9b417c764682d750ead774889e797ae7cdb881a4fa44f2088a2c86be1249fba1",
+      "symbol": "LookaheadEngine::admit_binding",
+      "route": "claim -> RholangLanguageRuntime::resolve_all(ClaimAuthority::rights) -> InstalledLanguageTable::authorize_all -> fingerprint or native literal -> InstalledFltAdapter::select_category -> checked kernel decode"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "9b417c764682d750ead774889e797ae7cdb881a4fa44f2088a2c86be1249fba1",
+      "symbol": "InstalledLookaheadPublication::with_commit",
+      "route": "produce commit -> InstalledLanguageTable::with_authorized_batch(slot owners with Reduce, Data owners with no right) -> commit or ProduceCommitDenied"
+    },
+    {
+      "path": "node/src/rust/api/repl_grpc_service/prepared_route_tests/lookahead_roster.rs",
+      "sha256": "7fd2ec5aed9396a2447b43db62b0d659f514440d4845c0c71c79c97629aca90e",
+      "symbol": "public route tests of P2",
+      "route": "ReplGrpcServiceImpl::eval -> F1R3Lang preparation -> rho:mettail:install -> ^spec-all-v2 or ^spec-all -> LookaheadEngine::admit_subject -> reply or ^spec-err"
+    }
+  ]
+}

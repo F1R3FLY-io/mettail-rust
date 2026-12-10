@@ -5,6 +5,10 @@
 //! changes only the checked guest slot, never a tuplespace snapshot. Mixed
 //! states use the checked top-level split and composite reifier; nested guests
 //! and ambiguous locators are refused.
+//!
+//! Each binding of this provider is a slot. Admission keeps a claimed `Data`
+//! occurrence out of the slot list, so that occurrence stays inert and never
+//! reaches this provider.
 
 use std::sync::Arc;
 

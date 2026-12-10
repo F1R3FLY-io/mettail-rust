@@ -119,7 +119,8 @@ impl From<DynamicReflectionError> for ScanError {
 
 /// The class of an occurrence (record 12034). The innermost field that
 /// holds the occurrence sets the class. The class does not depend on
-/// admission: P1 computes it, and admission by class is a later batch.
+/// admission. Admission uses the class to select the result of a v2 claim:
+/// a slot, an inert occurrence or a refusal (`LookaheadEngine::admit_subject`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum OccurrenceClass {
     /// The subject root, or a reflected expression slot of the root.
