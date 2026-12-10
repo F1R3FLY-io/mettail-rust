@@ -891,7 +891,10 @@ impl LanguageInstallService {
                     entry_signed_payload: &signed_payload,
                 };
                 let resolver = RegistryResolver::new(pinned);
-                mettail_elab::resolve::Program::load(&entry, &resolver)
+                // The graph check lowers no export. `install_candidate_set`
+                // lowers each entry export after it, a `language/4` export
+                // with the host signature of the compiled host profile.
+                mettail_elab::resolve::Program::check_registry_closure(&entry, &resolver)
                     .map_err(InstallServiceError::Surface)?;
                 let records = record
                     .export_records()
@@ -4227,6 +4230,7 @@ pub(crate) mod tests {
     mod predicate_where;
     mod regex_gslt;
     mod regex_quantifiers;
+    mod registry_projection;
     pub(crate) mod selected_projection;
     mod source_derivation;
     mod source_publication;

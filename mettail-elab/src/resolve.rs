@@ -307,7 +307,29 @@ impl Program {
         resolver: &dyn Resolver,
         limits: ResolveLimits,
     ) -> Result<Program, Diag> {
-        Self::load_graph(entry, None, resolver, limits)
+        Self::load_graph(entry, None, resolver, limits, RegistryExports::Lowered)
+    }
+
+    /// Check the exact Registry closure of `entry` for installation by URI.
+    ///
+    /// This is the graph check of
+    /// `formal/rocq/runtime_grammar/theories/RegistryModuleClosure.v`: each
+    /// record is fetched and trust-checked once, each edge carries the exact
+    /// content commitment of its target, each edge is a Registry edge, the
+    /// resource limits hold, and the graph is acyclic. No export is lowered.
+    /// The installer lowers the entry exports after this check, a `language/4`
+    /// export with the host signature of its compiled host profile, and then
+    /// publishes the whole batch or nothing. Elaboration keeps
+    /// [`Program::load`], because an importing module needs lowered theories.
+    pub fn check_registry_closure(entry: &ModuleRef, resolver: &dyn Resolver) -> Result<(), Diag> {
+        Self::load_graph(
+            entry,
+            None,
+            resolver,
+            ResolveLimits::default(),
+            RegistryExports::Unlowered,
+        )
+        .map(|_| ())
     }
 
     /// Resolve imports around an entry module that the host Rholang parser has
@@ -327,7 +349,7 @@ impl Program {
         resolver: &dyn Resolver,
         limits: ResolveLimits,
     ) -> Result<Program, Diag> {
-        Self::load_graph(entry, Some(module), resolver, limits)
+        Self::load_graph(entry, Some(module), resolver, limits, RegistryExports::Lowered)
     }
 
     fn load_graph(
@@ -335,6 +357,7 @@ impl Program {
         entry_module: Option<ModuleFile>,
         resolver: &dyn Resolver,
         limits: ResolveLimits,
+        exports: RegistryExports,
     ) -> Result<Program, Diag> {
         let mut modules = HashMap::new();
         let mut commitments = HashMap::new();
@@ -448,6 +471,7 @@ impl Program {
                                 resolved.canonical_ref.clone(),
                                 resolved.content_hash,
                                 &chain,
+                                exports,
                             )?;
                             let children = dependencies
                                 .into_iter()
@@ -751,16 +775,32 @@ impl Program {
     }
 }
 
+/// What the graph walk does with the exports of a canonical Registry record.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RegistryExports {
+    /// Lower each export to a closed theory for the theory interpreter.
+    /// Elaboration resolves imported theories through these declarations.
+    Lowered,
+    /// Decode the `module/1` value and its dependency edges only. The closure
+    /// check of installation by URI uses this mode; the installer lowers the
+    /// entry exports afterwards.
+    Unlowered,
+}
+
 /// Adapt authoritative canonical Registry exports to the existing theory
 /// interpreter without constructing or parsing source text. Each published
 /// language is a closed, zero-argument theory whose `Data` fragment carries
 /// the exact validated `LanguageCoreV1`. Private declarations are absent, so
 /// Registry visibility equals the canonical export map by construction.
+/// In [`RegistryExports::Unlowered`] mode the module has no items: the closure
+/// check needs only the decoded dependency edges, and `LanguageCoreV1` cannot
+/// carry the projections of a `language/4` export.
 fn canonical_registry_module(
     value: crate::canonical::RhoValue,
     reference: ModuleRef,
     commitment: [u8; 32],
     chain: &[ModuleRef],
+    exports: RegistryExports,
 ) -> Result<(ModuleFile, Vec<crate::module::CanonicalModuleDependency>), Diag> {
     let span = Span { line: 0, col: 0 };
     let canonical =
@@ -773,8 +813,12 @@ fn canonical_registry_module(
             )
         })?;
     let dependencies = canonical.dependencies;
-    let mut items = Vec::with_capacity(canonical.exports.len().saturating_mul(2));
-    for export in canonical.exports {
+    let lowered = match exports {
+        RegistryExports::Lowered => canonical.exports,
+        RegistryExports::Unlowered => Vec::new(),
+    };
+    let mut items = Vec::with_capacity(lowered.len().saturating_mul(2));
+    for export in lowered {
         let core = crate::canonical::value_to_language_core(&export.spec).map_err(|error| {
             canonical_registry_diag(
                 format!(
@@ -1173,6 +1217,20 @@ mod tests {
         literal: &str,
         dependencies: Vec<crate::module::CanonicalModuleDependency>,
     ) -> RegistryModuleValue {
+        single_export_record(
+            module_name,
+            export_name,
+            canonical_language(export_name, literal),
+            dependencies,
+        )
+    }
+
+    fn single_export_record(
+        module_name: &str,
+        export_name: &str,
+        spec: crate::canonical::RhoValue,
+        dependencies: Vec<crate::module::CanonicalModuleDependency>,
+    ) -> RegistryModuleValue {
         RegistryModuleValue::new(
             "developer source oracle",
             crate::module::CanonicalModuleValue {
@@ -1180,7 +1238,7 @@ mod tests {
                 dependencies,
                 exports: vec![crate::module::CanonicalModuleExport {
                     name: export_name.into(),
-                    spec: canonical_language(export_name, literal),
+                    spec,
                 }],
             },
             crate::canonical::RhoValue::Nil,
@@ -1632,5 +1690,275 @@ mod tests {
 
         assert!(error.msg.contains("source-byte limit exceeded"), "{error}");
         assert!(error.msg.contains("import chain: rho:test"), "{error}");
+    }
+
+    /// A genuine `language/4` value: one bidirectional Boolean projection,
+    /// elaborated under the test host signature of the `language/4` schema
+    /// tests (one Boolean literal sort).
+    fn projected_language(name: &str) -> crate::canonical::RhoValue {
+        let declaration = crate::parse::parse_theory(&format!(
+            r#"Theory {name}() {{
+                Types {{ Bool; }}
+                Terms {{ BTrue . |- "yes" : Bool; }}
+                Rewrites {{
+                    projection Boolean : Bool <~> host::Bool {{ Yes : (BTrue) <~> true; }}
+                }}
+            }}"#
+        ))
+        .expect("test projected theory parses");
+        let host = mettail_grammar_core::ProjectionHostSignatureV1 {
+            signature_fingerprint: [7; 32],
+            codec_profile_fingerprint: [9; 32],
+            sorts: vec![mettail_grammar_core::TheorySortV1 {
+                name: "Bool".into(),
+                kind: mettail_grammar_core::TheorySortKindV1::Syntax {
+                    literal: Some(mettail_grammar_core::TheoryLiteralCarrierV1::Boolean),
+                },
+            }],
+            constructors: Vec::new(),
+        };
+        let language = crate::elaborate_theory_ast_with_host(declaration, &host)
+            .expect("test projected theory elaborates under a bound host signature");
+        assert!(
+            language.projected_language_core.is_some(),
+            "the test export must be a language/4 value"
+        );
+        language.canonical_value
+    }
+
+    fn registry_edge(
+        uri: &str,
+        record: &RegistryModuleValue,
+    ) -> crate::module::CanonicalModuleDependency {
+        crate::module::CanonicalModuleDependency {
+            reference: ModuleRef::Registry(uri.into()),
+            commitment: record.content_commitment().expect("test record commits"),
+        }
+    }
+
+    fn closure_refusal(entry: &str, registry: AuditedRegistry) -> Diag {
+        match Program::check_registry_closure(
+            &ModuleRef::Registry(entry.into()),
+            &RegistryResolver::new(registry),
+        ) {
+            Ok(()) => panic!("the closure check must refuse `{entry}`"),
+            Err(error) => error,
+        }
+    }
+
+    #[test]
+    fn registry_closure_defers_projected_exports_to_the_installer() {
+        let leaf = canonical_record("LeafModule", "Leaf", "leaf", Vec::new());
+        let flag = single_export_record(
+            "FlagModule",
+            "Flag",
+            projected_language("Flag"),
+            vec![registry_edge("rho:leaf", &leaf)],
+        );
+        let importer = single_export_record(
+            "ImporterModule",
+            "Importer",
+            canonical_language("Importer", "importer"),
+            vec![registry_edge("rho:flag", &flag)],
+        );
+        let modules: HashMap<String, RegistryModuleValue> = HashMap::from([
+            ("rho:leaf".into(), leaf.clone()),
+            ("rho:flag".into(), flag),
+            ("rho:importer".into(), importer),
+        ]);
+        let audited = |modules: HashMap<String, RegistryModuleValue>,
+                       rejected_trust_uri: Option<&str>| AuditedRegistry {
+            modules,
+            lookups: Arc::new(Mutex::new(HashMap::new())),
+            trust_checks: Arc::new(Mutex::new(HashMap::new())),
+            rejected_trust_uri: rejected_trust_uri.map(str::to_owned),
+        };
+
+        for entry in ["rho:flag", "rho:importer"] {
+            let entry = ModuleRef::Registry(entry.into());
+            let resolver = RegistryResolver::new(audited(modules.clone(), None));
+            let error = expect_program_error(
+                Program::load(&entry, &resolver),
+                "elaboration cannot lower a projected export to LanguageCoreV1",
+            );
+            assert_eq!(error.kind, DiagKind::RegistryProjection, "{error}");
+            assert!(error.msg.contains("`rho:flag::Flag` cannot lower"), "{error}");
+            Program::check_registry_closure(&entry, &resolver)
+                .expect("the closure check lowers no export");
+        }
+
+        let registry = audited(modules.clone(), None);
+        let lookups = registry.lookups.clone();
+        let trust_checks = registry.trust_checks.clone();
+        Program::check_registry_closure(
+            &ModuleRef::Registry("rho:importer".into()),
+            &RegistryResolver::new(registry),
+        )
+        .expect("the exact trusted closure is admitted");
+        let once: HashMap<String, usize> = HashMap::from([
+            ("rho:importer".into(), 1),
+            ("rho:flag".into(), 1),
+            ("rho:leaf".into(), 1),
+        ]);
+        assert_eq!(*lookups.lock().expect("lookup audit readable"), once);
+        assert_eq!(*trust_checks.lock().expect("trust audit readable"), once);
+
+        let error = closure_refusal("rho:importer", audited(modules, Some("rho:leaf")));
+        assert!(error.msg.contains("trust policy rejected `rho:leaf`"), "{error}");
+        assert!(error.msg.contains("rho:importer -> rho:flag -> rho:leaf"), "{error}");
+
+        let mut stale_edge = registry_edge("rho:leaf", &leaf);
+        stale_edge.commitment = [0xA5; 32];
+        let stale = single_export_record(
+            "FlagModule",
+            "Flag",
+            projected_language("Flag"),
+            vec![stale_edge],
+        );
+        let stale_modules: HashMap<String, RegistryModuleValue> =
+            HashMap::from([("rho:leaf".into(), leaf), ("rho:flag".into(), stale)]);
+        let error = closure_refusal("rho:flag", audited(stale_modules, None));
+        assert!(error.msg.contains("content commitment mismatch"), "{error}");
+        assert!(error.msg.contains("rho:flag -> rho:leaf"), "{error}");
+    }
+
+    #[derive(Clone, Copy, Debug)]
+    enum GraphFault {
+        Exact,
+        StaleEdge(usize),
+        MissingNode(usize),
+        UntrustedNode(usize),
+        FileEdge(usize),
+    }
+
+    fn graph_uri(node: usize) -> String {
+        format!("rho:graph:{node}")
+    }
+
+    /// Records of a generated acyclic graph with at most one fault. Records
+    /// are built from the leaves upwards, so each exact edge carries the
+    /// content commitment of its target.
+    fn faulted_graph(
+        languages: &[crate::canonical::RhoValue],
+        edges: &[(usize, usize)],
+        fault: GraphFault,
+    ) -> AuditedRegistry {
+        let stale = match (fault, edges.len()) {
+            (GraphFault::StaleEdge(index), count @ 1..) => Some(edges[index % count]),
+            _ => None,
+        };
+        let file_node = match fault {
+            GraphFault::FileEdge(node) => Some(node),
+            _ => None,
+        };
+        let mut commitments = vec![[0u8; 32]; languages.len()];
+        let mut modules = HashMap::with_capacity(languages.len());
+        for (node, spec) in languages.iter().enumerate().rev() {
+            let mut dependencies = Vec::with_capacity(edges.len() + 1);
+            dependencies.extend(edges.iter().filter(|(from, _)| *from == node).map(
+                |&(from, to)| crate::module::CanonicalModuleDependency {
+                    reference: ModuleRef::Registry(graph_uri(to)),
+                    commitment: match stale {
+                        Some(edge) if edge == (from, to) => [0xA5; 32],
+                        _ => commitments[to],
+                    },
+                },
+            ));
+            if file_node == Some(node) {
+                dependencies.push(crate::module::CanonicalModuleDependency {
+                    reference: ModuleRef::File("private.module".into()),
+                    commitment: [0x11; 32],
+                });
+            }
+            let record = single_export_record(
+                &format!("Node{node}Module"),
+                &format!("Node{node}"),
+                spec.clone(),
+                dependencies,
+            );
+            commitments[node] = record
+                .content_commitment()
+                .expect("generated record commits");
+            modules.insert(graph_uri(node), record);
+        }
+        if let GraphFault::MissingNode(missing) = fault {
+            modules.remove(&graph_uri(missing));
+        }
+        AuditedRegistry {
+            modules,
+            lookups: Arc::new(Mutex::new(HashMap::new())),
+            trust_checks: Arc::new(Mutex::new(HashMap::new())),
+            rejected_trust_uri: match fault {
+                GraphFault::UntrustedNode(untrusted) => Some(graph_uri(untrusted)),
+                _ => None,
+            },
+        }
+    }
+
+    /// The closure check keeps every refusal of the lowered walk: on graphs
+    /// whose exports all lower, both walks give the same outcome.
+    #[test]
+    fn registry_closure_matches_the_full_load_on_lowerable_graphs() {
+        use proptest::prelude::*;
+        use proptest::test_runner::{Config, TestRunner};
+
+        let mut languages = Vec::with_capacity(5);
+        languages.extend(
+            (0..5).map(|node| canonical_language(&format!("Node{node}"), &format!("n{node}"))),
+        );
+        let limit_strategy = prop_oneof![
+            Just(ResolveLimits::default()),
+            (1usize..=5)
+                .prop_map(|max_modules| ResolveLimits { max_modules, ..ResolveLimits::default() }),
+            (0usize..=3)
+                .prop_map(|max_depth| ResolveLimits { max_depth, ..ResolveLimits::default() }),
+            (0usize..=2).prop_map(|max_imports_per_module| ResolveLimits {
+                max_imports_per_module,
+                ..ResolveLimits::default()
+            }),
+        ];
+        let graph_strategy = (2usize..=5).prop_flat_map(|nodes| {
+            let faults = prop_oneof![
+                Just(GraphFault::Exact),
+                any::<usize>().prop_map(GraphFault::StaleEdge),
+                (1..nodes).prop_map(GraphFault::MissingNode),
+                (0..nodes).prop_map(GraphFault::UntrustedNode),
+                (0..nodes).prop_map(GraphFault::FileEdge),
+            ];
+            (
+                Just(nodes),
+                proptest::collection::vec(any::<bool>(), nodes * (nodes - 1) / 2),
+                faults,
+            )
+        });
+        let mut runner = TestRunner::new(Config {
+            cases: 64,
+            failure_persistence: None,
+            ..Config::default()
+        });
+        runner
+            .run(&(graph_strategy, limit_strategy), |((nodes, present, fault), limits)| {
+                let mut edges = Vec::with_capacity(present.len());
+                edges.extend(
+                    (0..nodes)
+                        .flat_map(|from| ((from + 1)..nodes).map(move |to| (from, to)))
+                        .zip(&present)
+                        .filter_map(|(edge, keep)| keep.then_some(edge)),
+                );
+                let entry = ModuleRef::Registry(graph_uri(0));
+                let outcome = |exports| {
+                    let resolver =
+                        RegistryResolver::new(faulted_graph(&languages[..nodes], &edges, fault));
+                    Program::load_graph(&entry, None, &resolver, limits, exports)
+                        .map(|_| ())
+                        .map_err(|error| (error.kind, error.msg))
+                };
+                prop_assert_eq!(
+                    outcome(RegistryExports::Lowered),
+                    outcome(RegistryExports::Unlowered)
+                );
+                Ok(())
+            })
+            .expect("the closure check keeps every refusal of the lowered Registry walk");
     }
 }

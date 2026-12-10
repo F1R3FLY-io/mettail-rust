@@ -124,6 +124,16 @@ in declaration order without native recursion. Cycle checking also uses an
 explicit stack, so graph depth consumes bounded heap work rather than the
 native call stack.
 
+Installation by URI runs this worklist as `Program::check_registry_closure`,
+which lowers no export. The installer then prepares each root export. A
+`language/4` export, that is, a language with typed projections, prepares with
+the host signature of the installer's compiled host profile. Without that
+profile, the batch refuses and publishes nothing. Elaboration of an importing
+module runs the same worklist through `Program::load`, which also lowers each
+imported export to a closed `LanguageCoreV1` theory. That lowering refuses a
+`language/4` export, so a module cannot yet import a Registry module that
+exports projections.
+
 ## Authority and failure boundaries
 
 - Registry retrieval returns immutable content, never parsing authority.
