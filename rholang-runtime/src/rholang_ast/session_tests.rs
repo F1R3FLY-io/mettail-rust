@@ -174,15 +174,8 @@ fn generated_lookahead_source_bounds_preserve_range_and_wire() {
                 let actual = crate::rholang_ast::lower_rholang_proc(&parsed)
                     .map_err(|error| TestCaseError::fail(format!("{error:?}")))?;
                 let reply = crate::lookahead::spec_channel_par("r");
-                let expected = match i64::try_from(value) {
-                    Ok(small) => crate::lookahead::spec_n_request(Par::default(), small, reply),
-                    Err(_) => crate::lookahead::spec_n_request_v2(
-                        Par::default(),
-                        value,
-                        Vec::new(),
-                        reply,
-                    ),
-                };
+                let expected =
+                    crate::lookahead::spec_n_request_v2(Par::default(), value, Vec::new(), reply);
                 prop_assert_eq!(actual, expected);
                 let overflow = u128::from(u64::MAX) + u128::from(magnitude);
                 for literal in [format!("-{magnitude}{suffix}"), format!("{overflow}{suffix}")] {

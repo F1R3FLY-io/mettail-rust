@@ -190,14 +190,14 @@
 //!   [`search::charge_host_comms`] does this, and
 //!   `s1_speculative_sandbox.rs::t10` asserts the arithmetic.
 //!
-//! ## Depth-`n` truncation is RESUMABLE — not success, not failure
+//! ## Depth-`n` truncation is RESUMABLE — not a normal form, not a failure
 //!
 //! A branch can end three ways, and [`BranchOutcome`] keeps them apart:
 //!
 //! | outcome | meaning | the FIPS map it belongs in |
 //! |---|---|---|
 //! | [`BranchOutcome::Quiescent`] | `E(S)` is empty: nothing further can fire | `success` |
-//! | [`BranchOutcome::Truncated`] | the step bound `n` ran out while `E(S)` was still non-empty | ⚠ NEITHER — see below |
+//! | [`BranchOutcome::Truncated`] | the step bound `n` ran out while `E(S)` was still non-empty | `success`, as a running branch |
 //! | [`BranchOutcome::Aborted`] | the reduction raised (`abort`, out of phlogistons, any error) | `failure` |
 //!
 //! A truncated branch is **not** an abort and **not** a completed normal form.
@@ -208,23 +208,16 @@
 //! the leaves, keep the best `n`, run forward from those" *is* resuming `n`
 //! truncated handles.
 //!
-//! This is why the FIPS leaf is a **handle to a retained configuration** rather
-//! than a reified process: a process alone loses randomness provenance — a
-//! datum's `Blake2b512Random` and a continuation's `Produce`/`Consume` source
-//! are not expressible as a `Par` — so a branch resumed from a reified process
-//! would mint different unforgeable names than the branch that was truncated.
-//! The handle keeps the `HotStoreState`, which keeps both.
+//! The FIPS reply's `success` name holds the quiescent branches and the running
+//! ones, and the last node of each trace is the continuation of that branch. A
+//! reified process loses randomness provenance — a datum's `Blake2b512Random`
+//! and a continuation's `Produce`/`Consume` source are not expressible as a
+//! `Par` — so a branch continued from its reified last node continues it up to
+//! the unforgeable names minted after the cut. The handle keeps the
+//! `HotStoreState`, which keeps both, and is the exact internal resume.
 //!
-//! ⚠ **Open point for the `PathMap` stage, stated rather than silently
-//! resolved:** the FIPS specifies two maps, `success` and `failure`. A truncated
-//! branch belongs in neither — putting it in `failure` alongside genuine errors
-//! would make "did this abort?" unanswerable, and putting it in `success` would
-//! claim a normal form that was not reached. The proposal is a **third map**,
-//! `truncated`, keyed by the same trace, whose leaf is the resumable handle; the
-//! alternative is a marked leaf in `success`, which is cheaper on the surface
-//! syntax but makes every consumer of `success` responsible for checking the
-//! mark. This module implements the distinction and leaves the surface choice to
-//! the stage that owns the surface.
+//! The three-way classification stays internal: the v1 bare API,
+//! `^spec-truncated` and `^spec-delivery` publish it.
 //!
 //! ## The f1r3node surface this uses
 //!
@@ -1035,15 +1028,18 @@ pub struct CheckedGuestConfiguration {
     pub public_configuration: Par,
 }
 
-/// A **handle to a retained configuration** — the FIPS leaf, and what a
-/// truncated branch returns.
+/// A **handle to a retained configuration** — what a truncated branch returns
+/// host-side, for the exact internal resume.
 ///
 /// It is a handle rather than a reified process on purpose. A `Par` cannot
 /// express a datum's `Blake2b512Random`, nor a continuation's `Consume` source,
-/// nor a datum's `Produce` source; a branch resumed from a reified process would
-/// therefore mint different unforgeable names than the branch that was
-/// truncated, and the resumption would not be a continuation of anything. The
-/// `HotStoreState` keeps all three. Installed branches also retain their exact
+/// nor a datum's `Produce` source. A branch continued from its reified last
+/// node therefore continues the branch up to two differences. The names minted
+/// after the cut can differ. The data or the continuations of one channel can
+/// change places, because [`reify`](crate::speculation::delivery::reify)
+/// orders them by their `Produce` and `Consume` hashes, which cover the random
+/// state. The `HotStoreState` keeps all three, so the handle keeps the exact
+/// state. Installed branches also retain their exact
 /// guest slots and the matching public composite configuration.
 #[derive(Clone, Debug)]
 pub struct ResumableBranch {
@@ -1064,8 +1060,8 @@ pub struct ResumableBranch {
 /// How a speculative branch ended. Three cases, kept apart because a consumer
 /// has to be able to tell them apart.
 ///
-/// See the module header for why truncation belongs in neither of the FIPS's two
-/// maps, and for the third-map proposal.
+/// See the module header for how the FIPS reply publishes each case: a
+/// truncated branch is a running member of `success`.
 ///
 /// Not `Clone`: the aborted arm carries a [`SpeculationError`], which wraps
 /// f1r3node's `InterpreterError` and `RSpaceError` — neither of which is

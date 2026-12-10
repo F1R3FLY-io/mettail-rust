@@ -1,6 +1,7 @@
 # Lookahead traces as a PathMap
 
-**Status:** implemented integration report, re-derived 2026-08-04
+**Status:** implemented integration report, re-derived 2026-08-04; revised 2026-12-09 for the
+bounded-lookahead ruling
 
 **MeTTaIL baseline:** `51d84ae3`
 
@@ -25,10 +26,10 @@ obsolete. This page records the current process-trace, search, and PathMap deliv
 | **EPM1** | EPathMap format, version 1; F1r3node's canonical trie snapshot |
 | **EPathMap** | homogeneous `Empty | Set(PathMap<()>) | Map(PathMap<Par>)` Rholang path trie |
 | **trace** | the complete root-to-leaf process/configuration sequence for one branch |
-| **step** | one selected COMM and the configuration that exists after it |
+| **step** | one rewrite transition — one COMM of the source program, or one guest rewrite — and the configuration that exists after it; the COMMs that a lowering adds to realize one transition are administrative and are not steps |
 | **leaf** | a quiescent, truncated, or aborted branch result |
 | $`E(S)`$ | the enabled rendezvous set in store configuration $`S`$ |
-| $`D`$ | maximum explored COMM depth |
+| $`D`$ | maximum explored step depth |
 | $`E`$, $`L`$ | the explored edge count and delivered leaf count |
 
 ---
@@ -36,30 +37,64 @@ obsolete. This page records the current process-trace, search, and PathMap deliv
 ## 2. Required semantic shape
 
 For `x!(P)[n]`, the proposal requires every result to retain the trace, not merely a digest that
-names it. The current implementation publishes:
+names it. A served request in the surface form — a v2 or v3 request — puts **one datum** on `x`.
+The datum carries two set-mode EPathMap values, the names `success` and `failure`:
 
 ```text
-process-trace   ::= [input, saturated-initial, state1, ..., terminal]
-success-entry   ::= process-trace
-truncated-entry ::= process-trace ++ [(handle, frontier)]
-failure-entry   ::= process-prefix ++ [[code, message]]
+process-trace ::= [input, saturated-initial, (proof-marker?, state)..., last]
+success-entry ::= process-trace
+failure-entry ::= process-prefix ++ [[code, message]]
 ```
 
-`handle` is a 32-byte digest used to resume host-retained state. It names the complete path but
-does not replace a process node. `frontier` is $`|E(S)|`$ at the truncation point. Failure appends
-the two-element error list required by the proposal and does not pretend that a failed step fired.
+| Name | Members |
+|---|---|
+| `success` | the trace of every branch that finished before step $`n`$, and the trace of every branch that still runs at step $`n`$ |
+| `failure` | the trace of every branch that aborted, followed by the two-element error list that the proposal requires |
 
-Three collections are published:
+A **step** is one rewrite transition: one COMM of the source program, or one guest rewrite.
+Administrative reduction is saturated to quiescence between steps and is not a step, and the COMMs
+that a lowering adds to realize one transition are administrative and are not steps. A host COMM adds
+its successor configuration to the trace; a guest rewrite adds its public proof marker and then its
+successor. ⚠ A registered (in-Rho) guest runs its evaluator network as host processes in the
+sandbox, and the explorer counts each COMM of that network as one step. A failure entry ends with
+the configuration before the aborted step and does not pretend that the failed step fired.
 
-| Collection | Branch condition | Terminal information |
-|---|---|---|
-| `success` | $`E(S) = \varnothing`$ | reified quiescent configuration |
-| `truncated` | the requested depth ended and $`E(S) \ne \varnothing`$ | resumable handle and frontier size |
-| `failure` | reduction or resource refusal | stable error code and bounded message |
+The bound has two boundary cases:
 
-Truncation is neither success nor failure. Keeping a third collection makes that distinction
-machine-readable and allows beam search to resume a selected subset without reconstructing random
-state from a `Par`.
+- `[0]` fires no step and gives the single trace `[P, S]`, where `S` is `P` after administrative
+  reduction. `trace.nth(0)` is exactly the submitted `P`.
+- `[*]` has no step bound, so the last node of every `success` trace is a quiescent configuration.
+
+**The last node is the continuation.** The last node of a `success` trace is the reified
+configuration that its branch reached. A program continues the branch when it runs that process, or
+when it sends it again as `x!(state)[k]`. In the EveryTrace mode, `[k]` from the last node of each
+`success` trace `t` of `[n]`, with each continued trace `u` spliced as `t ++ u[2..]`, gives the
+traces of `[n + k]`, and each failure of `[n]` passes through unchanged. This is
+`LookaheadBoundedTraces.continuation_law` in
+[`formal/rocq/runtime_grammar/theories/LookaheadBoundedTraces.v`](../../../formal/rocq/runtime_grammar/theories/LookaheadBoundedTraces.v).
+Its re-rooting hypothesis, `saturate (view f) = inl f`, holds for a reified state with two
+differences:
+
+1. A body that runs `new` after the cut mints other unforgeable names, because a `Par` cannot carry
+   the `Blake2b512Random` state of a datum or of a continuation.
+2. The data of one channel, and the continuations of one channel, can appear in another order,
+   because `reify` orders them by their `Produce` and `Consume` hashes and those hashes cover the
+   random state.
+
+A continued trace is therefore a trace of the branch up to the names minted after the cut and up to
+the order of parallel components.
+
+The search classifies each branch three ways, and that classification stays internal:
+
+| Collection | Branch condition | Terminal information | Published on |
+|---|---|---|---|
+| `success` | $`E(S) = \varnothing`$ | reified quiescent configuration | the v1 bare API reply, `^spec-success`, `^spec-delivery` |
+| `truncated` | the bound ended and $`E(S) \ne \varnothing`$ | `(handle, frontier)` after the trace | `^spec-truncated` as `[trace, handle, frontier]`, `^spec-delivery` |
+| `failure` | reduction or resource refusal | stable error code and bounded message | the reply on `x`, `^spec-failure`, `^spec-delivery` |
+
+`handle` is a 32-byte digest that names the host-retained `ResumableBranch`. It is only the exact
+internal resume, which also keeps the random state; it never replaces a process node. `frontier` is
+$`|E(S)|`$ at the cut. The reply has no third collection: a running branch is a `success` member.
 
 ![Figure 1 — current trace path from shared in-memory history to set-mode EPathMap](figures/lookahead-trace-shape.svg)
 
@@ -75,7 +110,7 @@ canonical order, deduplication, prefix compression, and EPM1 serialization. Sour
 
 - an `Arc<[Par]>` root containing the input and saturated initial configuration;
 - an optional `Arc<TraceLink>` tail;
-- a COMM count;
+- a step count;
 - a rolling content digest.
 
 Each `TraceLink` points to its parent and owns the structured rendezvous name plus the reified
@@ -161,14 +196,20 @@ execution.
 
 ## 5. Trie-native delivery
 
-`rholang-runtime/src/speculation/delivery.rs` constructs all three results as set-mode
-EPathMaps. `EPathMap::from_set_iter` encodes each completed trace entry directly into
-`PathMap<()>`; the target retains neither a `Vec<Par>` member list nor a redundant value copy.
+`rholang-runtime/src/speculation/delivery.rs` builds four set-mode EPathMaps from one
+exploration. The reply on `x` uses two of them: the `success` name, which holds the finished and
+the running traces, and `failure`. The legacy aggregate on `^spec-delivery` publishes the internal
+classification `[success, truncated, failure]`, in which `success` holds only the quiescent traces
+and each `truncated` entry is a running trace followed by its `(handle, frontier)` tuple.
+`EPathMap::from_set_iter` encodes each completed trace entry directly into `PathMap<()>`; the
+target retains neither a `Vec<Par>` member list nor a redundant value copy.
 
-The three temporary vectors inside `deliver` provide failure-atomic construction: every success and
-truncated leaf is reified and checked before any result is returned. They are input staging for a
-new trie, not a projection of an existing EPathMap, and disappear after construction. The completed
-collections retain only PathMap topology and metadata.
+The four temporary vectors inside `deliver` — the quiescent, running, truncated, and failure
+entries — provide failure-atomic construction: every success and truncated leaf is reified and
+checked before any result is returned. The running entry and the truncated entry of one branch share
+its reified trace nodes. The vectors are input staging for new tries, not a projection of an
+existing EPathMap, and disappear after construction. The completed collections retain only PathMap
+topology and metadata.
 
 Set mode is important here:
 
@@ -183,10 +224,13 @@ member; it cannot decide that two differently ordered process representations me
 `reify` and `resting_on` therefore sort store-owned collections by content-derived keys before
 creating a process path.
 
-![Figure 3 — deterministic delivery into three homogeneous PathMap sets](figures/lookahead-groundness-and-ordering.svg)
+![Figure 3 — deterministic delivery into the two reply PathMaps and the internal classification](figures/lookahead-groundness-and-ordering.svg)
 
 *Figure 3. Reification canonicalizes each path member, and PathMap canonicalizes the unordered
-collection of members. Both stages are required for scheduler-invariant output. Source:
+collection of members. The reply datum on `x` holds the `success` set of finished and running
+traces and the `failure` set. The internal classification holds the quiescent `success` set and the
+`truncated` set, and shares the `failure` set. Both canonicalization stages are required for
+scheduler-invariant output. Source:
 [lookahead-groundness-and-ordering.puml](figures/lookahead-groundness-and-ordering.puml).*
 
 ### 5.1 Cost-authority boundary for reification
@@ -249,11 +293,21 @@ The following distinctions are load-bearing:
 1. A trace digest is order-sensitive and names one process path.
 2. A content fingerprint is insensitive to store enumeration order and identifies a configuration.
 3. An EPathMap is an unordered set of complete canonical paths.
-4. Randomness and store indices are host state; a reified process is inspectable but is not a
-   substitute for a resumable handle.
+4. A reified state continues its branch up to the names minted after the cut and up to the order
+   of parallel components. The host-side handle keeps the exact state, its randomness included.
 
 The current verification surface includes:
 
+- `formal/rocq/runtime_grammar/theories/LookaheadBoundedTraces.v` for the zero bound, the
+  `success` and `failure` members of a bound, composition, the continuation law, and the unbounded
+  form; `formal/rocq/runtime_grammar/property-maps/LookaheadBoundedTraces.json` maps each law to
+  the Rust tests that carry it;
+- `rholang-runtime/src/speculation/search/continuation_tests.rs` for the generated continuation,
+  re-rooting, resume-bridge, and metering properties;
+- `rholang-runtime/src/speculation/server.rs` unit cells for the zero bound, the finished and running
+  members of a bound, and the EveryTrace mode of versioned requests;
+- the F1r3node public-route tests `public_lookahead_continues_a_returned_state` and
+  `public_zero_bound_returns_the_subject_trace` in `node/src/rust/api/repl_grpc_service.rs`;
 - `rholang-runtime/tests/x8_publication_is_scheduler_invariant.rs` for scheduler-width invariance;
 - `rholang-runtime/tests/s2_speculative_branching.rs` for three-outcome branching and PathMap
   delivery;
@@ -276,8 +330,12 @@ mode, canonicalization order, PathMap mode, EPM1 bytes, host charging, or resuma
 
 These are not missing EPathMap integration:
 
-- whether the normative proposal adopts the implemented third `truncated` collection;
-- which trace mode should be the user-facing default for each guest;
+- Settled by owner ruling Q2-FIPS (2026-12-09): the reply has no third public collection. Running
+  branches are `success` members, and the last node of each trace is its continuation.
+- The public route and every v2 and v3 request explore in the EveryTrace mode, and installed guests
+  always do. IndependenceReduced, the engine default, remains only for v1 bare API requests without
+  an installed guest — host processes and registered in-Rho guests — and the continuation law does
+  not hold there.
 - whether RSpace eventually adopts a persistent `HotStoreState` representation;
 - whether result construction should replace its three failure-atomic staging vectors with a
   transactional trie builder after profiling shows a material benefit.

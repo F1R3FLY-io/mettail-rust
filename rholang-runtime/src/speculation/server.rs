@@ -91,13 +91,16 @@
 //!
 //! ## What is published, and where
 //!
-//! The v1 channels retain their original bare-result replies and companion
-//! reports. A v2 request uses the same exploration and delivers one atomic
-//! `(successPathMap, failurePathMap)` datum on `x`. An internal
-//! `^spec-truncated-v2` report carries `[2, truncatedPathMap]`; it does not
-//! change the approved two-payload reply. The existing companion reports and
-//! aggregate delivery remain available for both request versions.
+//! A v2 or v3 request (the surface `x!(P)[n]` and `x!(P)[*]`) delivers one
+//! atomic `(successPathMap, failurePathMap)` datum on `x`. `success` holds the
+//! branches that finished before the bound and the branches still running at
+//! it; the last node of each trace is the continuation of that branch.
+//! `failure` holds the branches that aborted. Every versioned request explores
+//! under [`TraceMode::EveryTrace`]. The companion reports and the aggregate
+//! delivery remain available for every request version.
 //!
+//! The v1 channels are the explicit bare API. They keep their bare-result
+//! replies (one projected term per quiescent branch) and the companion reports.
 //! The v1 publication path is:
 //!
 //! ```text
@@ -182,7 +185,7 @@ use crate::lookahead::{
     spec_channel_par, SPEC_ALL_CHANNEL, SPEC_ALL_V2_CHANNEL, SPEC_ALL_V3_CHANNEL,
     SPEC_DELIVERY_CHANNEL, SPEC_ERR_CHANNEL, SPEC_FAILURE_CHANNEL, SPEC_LEAF_CHANNEL,
     SPEC_N_CHANNEL, SPEC_N_V2_CHANNEL, SPEC_N_V3_CHANNEL, SPEC_SUCCESS_CHANNEL,
-    SPEC_TRUNCATED_CHANNEL, SPEC_TRUNCATED_V2_CHANNEL,
+    SPEC_TRUNCATED_CHANNEL,
 };
 use crate::native_contract::private_name_tag;
 use crate::observation::render_par_text;
@@ -416,7 +419,11 @@ impl LookaheadEngine {
         self
     }
 
-    /// The search mode every request is served under.
+    /// The search mode of the v1 bare API (`^spec-all`, `^spec-n`).
+    ///
+    /// Every v2 and v3 request explores under [`TraceMode::EveryTrace`], whatever this mode
+    /// is: the FIPS reply and its continuation law need every trace. Installed guests also
+    /// force [`TraceMode::EveryTrace`].
     ///
     /// [`TraceMode::IndependenceReduced`] (the default) is the only mode in which a guest
     /// whose driver fans out over many independent receivers is tractable at all: the λ
@@ -1166,7 +1173,10 @@ impl LookaheadEngine {
                     .with_projection(LeafProjection::Configuration),
             }
         }
-        .with_trace_mode(self.trace_mode);
+        .with_trace_mode(match versioned {
+            true => TraceMode::EveryTrace,
+            false => self.trace_mode,
+        });
 
         // ── the exploration ──────────────────────────────────────────────
         let attempt = if bound_host.is_standalone() {
@@ -1242,9 +1252,10 @@ impl LookaheadEngine {
         } = response;
 
         // A v2 reply is ONE RSpace produce with two PathMap payloads in the
-        // approved order. The complete delivery was assembled before this
-        // point; a service-level rendering refusal cannot leak a partial
-        // success/failure answer onto the public channel. V1 retains its
+        // approved order: the finished and running branches, then the aborted
+        // ones. The complete delivery was assembled before this point; a
+        // service-level rendering refusal cannot leak a partial success/failure
+        // answer onto the public channel. V1, the explicit bare API, retains its
         // original one-bare-term-per-success ABI for existing programs.
         let published = if versioned {
             if let Some(datum) = error.as_ref() {
@@ -1265,18 +1276,6 @@ impl LookaheadEngine {
             }
             published
         };
-
-        if versioned {
-            publisher
-                .publish(
-                    ground_list(vec![
-                        new_gint_par(2, Vec::new(), false),
-                        delivery.truncated.clone(),
-                    ]),
-                    &spec(SPEC_TRUNCATED_V2_CHANNEL),
-                )
-                .await?;
-        }
 
         // The trace-keyed per-branch provenance.
         for report in success.iter() {
@@ -1859,6 +1858,49 @@ mod tests {
         map.len()
     }
 
+    /// The trace entries of one reply PathMap, in canonical trie order.
+    fn trace_entries(value: &Par) -> Vec<Par> {
+        let Some(ExprInstance::EPathmapBody(map)) = exact_expr(value) else {
+            panic!("reply payload must be a PathMap");
+        };
+        map.entry_trie().entries_owned()
+    }
+
+    /// The nodes of one trace entry.
+    fn trace_nodes(trace: &Par) -> &[Par] {
+        exact_list(trace).expect("a trace entry is a list")
+    }
+
+    /// The encoded nodes of one trace entry, each node with its top-level sends and receives
+    /// in encoding order. `reify` orders the data of one channel by their `Produce` hashes and
+    /// the continuations of one channel group by their `Consume` hashes. Both hashes cover the
+    /// random state, so two requests can publish the same configuration with its components
+    /// in another order.
+    fn canonical_nodes(trace: &Par) -> Vec<Vec<u8>> {
+        use prost::Message;
+
+        let nodes = trace_nodes(trace);
+        let mut canonical = Vec::with_capacity(nodes.len());
+        for node in nodes.iter() {
+            let mut node = node.clone();
+            node.sends.sort_by_cached_key(|send| send.encode_to_vec());
+            node.receives
+                .sort_by_cached_key(|receive| receive.encode_to_vec());
+            canonical.push(node.encode_to_vec());
+        }
+        canonical
+    }
+
+    /// The sorted node counts of the traces in one reply PathMap.
+    fn trace_lengths(value: &Par) -> Vec<usize> {
+        let mut lengths: Vec<usize> = trace_entries(value)
+            .iter()
+            .map(|trace| trace_nodes(trace).len())
+            .collect();
+        lengths.sort_unstable();
+        lengths
+    }
+
     #[test]
     fn authored_native_owner_request_matches_the_versioned_builder() {
         use crate::lookahead::{spec_all_request_v2, LookaheadOwnerBinding};
@@ -1911,13 +1953,7 @@ mod tests {
         let rest = crate::run_normalized_par_with_lookahead_engine(
             &request.append(receiver),
             &LookaheadEngine::new(),
-            &[
-                "reply",
-                "seen-success",
-                "seen-failure",
-                SPEC_TRUNCATED_V2_CHANNEL,
-                SPEC_ERR_CHANNEL,
-            ],
+            &["reply", "seen-success", "seen-failure", SPEC_ERR_CHANNEL],
         )
         .await
         .expect("versioned lookahead runs in the same RSpace as its receiver");
@@ -1928,39 +1964,119 @@ mod tests {
         assert_eq!(pathmap_length(&rest["seen-success"][0]), 1);
         assert_eq!(pathmap_length(&rest["seen-failure"][0]), 0);
         assert!(rest[SPEC_ERR_CHANNEL].is_empty());
-
-        let reports = &rest[SPEC_TRUNCATED_V2_CHANNEL];
-        assert_eq!(reports.len(), 1, "one typed extension per v2 request");
-        let fields = exact_list(&reports[0]).expect("typed truncation is a list");
-        assert_eq!(fields.len(), 2);
-        assert!(matches!(exact_expr(&fields[0]), Some(ExprInstance::GInt(2))));
-        assert_eq!(pathmap_length(&fields[1]), 0);
     }
 
+    /// `x!(P)[0]` fires no step and returns the single trace `[P, S]`, where `S` is `P` after
+    /// administrative reduction. The internal classification still calls the branch truncated.
     #[tokio::test]
-    async fn versioned_bound_keeps_truncation_off_the_public_reply() {
+    async fn versioned_zero_bound_returns_the_subject_trace() {
         use crate::lookahead::spec_n_request_v2;
 
         let subject = lower_plain(r#"@"tick"!(1) | for (@value <- @"tick") { @"OUT"!(value) }"#);
-        let request = spec_n_request_v2(subject, 0, Vec::new(), spec_channel_par("reply"));
-        let rest = crate::run_normalized_par_with_lookahead_engine(
+        let request = spec_n_request_v2(subject.clone(), 0, Vec::new(), spec_channel_par("reply"));
+        let rest = crate::run_normalized_par_with_standalone_lookahead_engine(
             &request,
             &LookaheadEngine::new(),
-            &["reply", SPEC_TRUNCATED_V2_CHANNEL, SPEC_ERR_CHANNEL],
+            &["reply", SPEC_TRUNCATED_CHANNEL, SPEC_ERR_CHANNEL],
         )
         .await
         .expect("bounded versioned lookahead runs");
 
         assert_eq!(rest["reply"].len(), 2, "x has exactly the approved two map payloads");
-        assert_eq!(pathmap_length(&rest["reply"][0]), 0);
+        assert_eq!(pathmap_length(&rest["reply"][0]), 1, "[0] returns one trace");
+        let traces = trace_entries(&rest["reply"][0]);
+        let nodes = trace_nodes(&traces[0]);
+        assert_eq!(nodes.len(), 2, "the trace is [P, S]");
+        assert_eq!(nodes[0], subject, "the first node is the subject itself");
         assert_eq!(pathmap_length(&rest["reply"][1]), 0);
+        assert_eq!(rest[SPEC_TRUNCATED_CHANNEL].len(), 1, "the provenance report stays");
         assert!(rest[SPEC_ERR_CHANNEL].is_empty());
-        let reports = &rest[SPEC_TRUNCATED_V2_CHANNEL];
-        assert_eq!(reports.len(), 1);
-        let fields = exact_list(&reports[0]).expect("typed truncation is a list");
-        assert_eq!(fields.len(), 2);
-        assert!(matches!(exact_expr(&fields[0]), Some(ExprInstance::GInt(2))));
-        assert!(pathmap_length(&fields[1]) > 0, "the cut branch remains queryable");
+    }
+
+    /// The v2 `success` name holds the branches that finished before the bound and the branches
+    /// still running at it. `[*]` holds the finished branch of `[1]` and the completion of the
+    /// running one. The two requests run under different random states, and the two receives
+    /// on `@"a"` can change places, so the traces are compared with [`canonical_nodes`].
+    #[tokio::test]
+    async fn versioned_bound_includes_finished_and_running_branches() {
+        use crate::lookahead::{spec_all_request_v2, spec_n_request_v2};
+
+        let subject = lower_plain(
+            r#"@"a"!(0) | for (_ <- @"a") { Nil } |
+               for (_ <- @"a") { @"b"!(0) | for (_ <- @"b") { Nil } }"#,
+        );
+        let bounded =
+            spec_n_request_v2(subject.clone(), 1, Vec::new(), spec_channel_par("bounded"));
+        let unbounded = spec_all_request_v2(subject, Vec::new(), spec_channel_par("unbounded"));
+        let rest = crate::run_normalized_par_with_standalone_lookahead_engine(
+            &bounded.append(unbounded),
+            &LookaheadEngine::new(),
+            &["bounded", "unbounded", SPEC_ERR_CHANNEL],
+        )
+        .await
+        .expect("versioned lookahead runs");
+
+        assert!(rest[SPEC_ERR_CHANNEL].is_empty());
+        assert_eq!(rest["bounded"].len(), 2);
+        assert_eq!(rest["unbounded"].len(), 2);
+        assert_eq!(trace_lengths(&rest["bounded"][0]), vec![3, 3]);
+        assert_eq!(pathmap_length(&rest["bounded"][1]), 0);
+        assert_eq!(trace_lengths(&rest["unbounded"][0]), vec![3, 4]);
+        assert_eq!(pathmap_length(&rest["unbounded"][1]), 0);
+
+        let bounded: Vec<Vec<Vec<u8>>> = trace_entries(&rest["bounded"][0])
+            .iter()
+            .map(canonical_nodes)
+            .collect();
+        let unbounded: Vec<Vec<Vec<u8>>> = trace_entries(&rest["unbounded"][0])
+            .iter()
+            .map(canonical_nodes)
+            .collect();
+        let finished = unbounded
+            .iter()
+            .find(|trace| trace.len() == 3)
+            .expect("the branch that finishes in one step");
+        let completed = unbounded
+            .iter()
+            .find(|trace| trace.len() == 4)
+            .expect("the branch that finishes in two steps");
+        assert!(bounded.contains(finished), "[1] holds the finished branch");
+        let running = bounded
+            .iter()
+            .find(|trace| *trace != finished)
+            .expect("[1] holds a running branch");
+        assert!(
+            running.as_slice() == &completed[..3],
+            "the running branch is the first step of the branch that [*] completes"
+        );
+    }
+
+    /// Every versioned request explores every trace, whatever the engine's v1 mode is. Two
+    /// independent COMMs have two interleavings; the v1 bare API under the default
+    /// independence-reduced mode reports their one shared final configuration once.
+    #[tokio::test]
+    async fn versioned_requests_use_every_trace() {
+        use crate::lookahead::{spec_all_request, spec_all_request_v2};
+
+        let subject = lower_plain(
+            r#"@"left"!(1) | for (_ <- @"left") { Nil } |
+               @"right"!(2) | for (_ <- @"right") { Nil }"#,
+        );
+        let versioned = spec_all_request_v2(subject.clone(), Vec::new(), spec_channel_par("v2"));
+        let bare = spec_all_request(subject, spec_channel_par("v1"));
+        let rest = crate::run_normalized_par_with_standalone_lookahead_engine(
+            &versioned.append(bare),
+            &LookaheadEngine::new(),
+            &["v2", "v1", SPEC_ERR_CHANNEL],
+        )
+        .await
+        .expect("versioned and bare lookahead run");
+
+        assert!(rest[SPEC_ERR_CHANNEL].is_empty());
+        assert_eq!(rest["v2"].len(), 2);
+        assert_eq!(trace_lengths(&rest["v2"][0]), vec![4, 4], "both interleavings");
+        assert_eq!(pathmap_length(&rest["v2"][1]), 0);
+        assert_eq!(rest["v1"].len(), 1, "the v1 bare API keeps the default reduced mode");
     }
 
     #[tokio::test]
@@ -2744,7 +2860,6 @@ mod tests {
                             SPEC_SUCCESS_CHANNEL,
                             SPEC_FAILURE_CHANNEL,
                             SPEC_TRUNCATED_CHANNEL,
-                            SPEC_TRUNCATED_V2_CHANNEL,
                             SPEC_DELIVERY_CHANNEL,
                             SPEC_ERR_CHANNEL,
                         ] {
@@ -2765,14 +2880,6 @@ mod tests {
                             prop_assert_eq!(stored.len(), 1);
                             prop_assert_eq!(&stored[0].a.pars, &expected);
                         }
-                        prop_assert_eq!(
-                            raw_space
-                                .get_data(&spec_channel_par(SPEC_TRUNCATED_V2_CHANNEL))
-                                .await
-                                .expect("truncation extension")
-                                .len(),
-                            1
-                        );
                         prop_assert!(raw_space
                             .get_data(&spec_channel_par(SPEC_ERR_CHANNEL))
                             .await

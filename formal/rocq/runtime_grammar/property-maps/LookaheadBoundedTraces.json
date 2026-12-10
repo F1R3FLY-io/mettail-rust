@@ -1,0 +1,286 @@
+{
+  "task": 12029,
+  "plan_notes": [
+    32737,
+    32738
+  ],
+  "implementation_revision": "uncommitted working tree on 156842594f0798d2dff80f7db096a9ae707e82e4; the sha256 values identify the sources",
+  "tested_revision": "uncommitted working tree on 156842594f0798d2dff80f7db096a9ae707e82e4; the sha256 values identify the sources",
+  "production_changes": [
+    {
+      "path": "rholang-runtime/src/speculation/delivery.rs",
+      "sha256": "0e223d9530b81b3d53a5a44ba708d62fbd8ddf83b6ca8cf3e40e90b96c557121",
+      "symbol": "SpeculationDelivery::fips_success, SpeculationDelivery::fips_reply, running_entry, deliver",
+      "change": "The reply name success holds the trace of every quiescent branch and of every branch that still runs at the bound. The last node of a running trace is the reified retained state. The internal success, truncated and failure collections of ^spec-delivery do not change."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "21d96403c9dee729afbbc2703915030ff899b05063b4f642f14b32985ac143ca",
+      "symbol": "LookaheadEngine::serve, LookaheadEngine::publish_response, LookaheadEngine::with_trace_mode",
+      "change": "Every v2 and v3 request explores in TraceMode::EveryTrace. The configured trace mode applies to the v1 bare API only. The ^spec-truncated-v2 publication is retired."
+    },
+    {
+      "path": "rholang-runtime/src/lookahead.rs",
+      "sha256": "9b8b762a651edff6691341fd856b2db62fb6e33a34d42114abd83784bb38d506",
+      "symbol": "SPEC_TRUNCATED_V2_CHANNEL",
+      "change": "Retired with its publication."
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast.rs",
+      "sha256": "1d2d8e2f33be2db230f9ce040f1aa98d51836182adccb85d298260b31119e7c7",
+      "symbol": "Kont::SpecAll and Kont::SpecN of the lowering machine",
+      "change": "The surface x!(P)[*] and x!(P)[n] without an installed FLT lower to spec_all_request_v2 and spec_n_request_v2 with no owner bindings. The v1 ^spec-all and ^spec-n requests stay the explicit bare API."
+    }
+  ],
+  "new_theorems": 37,
+  "routes": [
+    {
+      "path": "rholang-runtime/src/speculation/search.rs",
+      "sha256": "7720510c2d0a3c681bfea54a93a6062211df8e00b96fbd84694751f95bc8d02a",
+      "symbol": "Explorer::explore",
+      "route": "load the empty state -> saturate the subject (an abort is one failure [P]) -> reify the root -> trace [P, view root] -> bounded every-trace search"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/search.rs",
+      "sha256": "7720510c2d0a3c681bfea54a93a6062211df8e00b96fbd84694751f95bc8d02a",
+      "symbol": "Explorer::resume",
+      "route": "retained ResumableBranch -> k more steps from the exact retained state"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/delivery.rs",
+      "sha256": "0e223d9530b81b3d53a5a44ba708d62fbd8ddf83b6ca8cf3e40e90b96c557121",
+      "symbol": "deliver, running_entry, SpeculationDelivery::fips_reply",
+      "route": "quiescent leaves and running leaves -> one success PathMap; aborted leaves -> failure PathMap; any refusal refuses the whole delivery"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/delivery.rs",
+      "sha256": "0e223d9530b81b3d53a5a44ba708d62fbd8ddf83b6ca8cf3e40e90b96c557121",
+      "symbol": "reify",
+      "route": "configuration -> process; the view function of the model"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "21d96403c9dee729afbbc2703915030ff899b05063b4f642f14b32985ac143ca",
+      "symbol": "LookaheadEngine::serve",
+      "route": "v2 or v3 request -> admission -> EveryTrace exploration -> deliver"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "21d96403c9dee729afbbc2703915030ff899b05063b4f642f14b32985ac143ca",
+      "symbol": "LookaheadEngine::publish_response",
+      "route": "one (success, failure) datum on the reply channel and the provenance reports"
+    },
+    {
+      "path": "rholang-runtime/src/lookahead.rs",
+      "sha256": "9b8b762a651edff6691341fd856b2db62fb6e33a34d42114abd83784bb38d506",
+      "symbol": "spec_all_request_v2, spec_n_request_v2",
+      "route": "the v2 envelope [2, subject, bindings] on ^spec-all-v2 and ^spec-n-v2"
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast.rs",
+      "sha256": "1d2d8e2f33be2db230f9ce040f1aa98d51836182adccb85d298260b31119e7c7",
+      "symbol": "Kont::SpecAll, Kont::SpecN",
+      "route": "surface x!(P)[*] and x!(P)[n] -> v2 envelope (v3 for a top-level installed FLT)"
+    }
+  ],
+  "models": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/LookaheadBoundedTraces.v",
+      "sha256": "240fdff76441686e624ea086465719556653c829e8eb185eddbef4ac7c54a50a",
+      "receipt": "formal/rocq/runtime_grammar/evidence/20261209-lookahead-bounded-traces-r1/model-check.json",
+      "zero_admission": "formal/rocq/runtime_grammar/evidence/20261209-lookahead-bounded-traces-r1/zero-admission.json"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v",
+      "sha256": "b6c8a0a70513589b1dd6b68a9e3ab11f0a656417560a14143f4719da7b5c2572",
+      "receipt": "formal/rocq/runtime_grammar/evidence/20261209-lookahead-bounded-traces-r1/model-check.json",
+      "zero_admission": "formal/rocq/runtime_grammar/evidence/20261209-lookahead-bounded-traces-r1/zero-admission.json"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/LookaheadTraceDelivery.v",
+      "sha256": "bfe87394627ab82d352787757f0babcc2f1d69bf2db5a1ea2894fa5dfcbea129",
+      "receipt": "formal/rocq/runtime_grammar/evidence/20261209-lookahead-bounded-traces-r1/model-check.json",
+      "zero_admission": "formal/rocq/runtime_grammar/evidence/20261209-lookahead-bounded-traces-r1/zero-admission.json"
+    }
+  ],
+  "correspondence": [
+    {
+      "boundary": "Law 1. The zero bound fires no step and gives the one trace [P, S]. S is P after administrative reduction, and the head of the trace is exactly P.",
+      "models": [
+        "LookaheadBoundedTraces.zero_bound_is_one_saturated_trace",
+        "LookaheadBoundedTraces.zero_bound_first_node_is_the_subject",
+        "InstalledLookaheadEveryTrace.zero_step_publishes_its_root_trace",
+        "InstalledLookaheadEveryTrace.zero_step_enabled_roster_is_truncated"
+      ],
+      "tests": [
+        "speculation::server::tests::versioned_zero_bound_returns_the_subject_trace",
+        "speculation::search::continuation_tests::generated_reified_state_reroots_to_itself",
+        "s2_speculative_branching::the_three_collections_are_separate_and_complete",
+        "node rust::api::repl_grpc_service::prepared_route_tests::public_zero_bound_returns_the_subject_trace",
+        "node rust::api::repl_grpc_service::prepared_route_tests::actual_regex_application_uses_shared_provider_public_route"
+      ],
+      "scope": "The Regex test checks forkYes[0] = {[forkYes, forkYes]}. For a closed installed root, S is the reflected term itself."
+    },
+    {
+      "boundary": "Law 2. A subject that administrative reduction aborts gives one failure [P, [code, message]] for every bound.",
+      "models": [
+        "LookaheadBoundedTraces.unsaturable_subject_is_one_failure"
+      ],
+      "tests": [
+        "speculation::search::continuation_tests::unsaturable_subject_is_one_failure_for_every_bound"
+      ],
+      "scope": "The subject @\"c0\"!(1 + \"a\") aborts its saturation with the interpreter code under the bounds 0, 1, 2 and *. The failure trace is [P]."
+    },
+    {
+      "boundary": "Law 3. A success member is a run of at most n steps that used the whole bound or ends in a quiescent configuration. The reply success holds both kinds, and the reply is one datum with two PathMap names.",
+      "models": [
+        "LookaheadBoundedTraces.success_is_running_or_quiescent",
+        "LookaheadBoundedTraces.success_traces_are_running_or_quiescent",
+        "InstalledLookaheadEveryTrace.publish_success",
+        "InstalledLookaheadEveryTrace.truncated_traces_publish_as_success",
+        "LookaheadTraceDelivery.publish_reply",
+        "LookaheadTraceDelivery.published_reply_has_exactly_two_pathmap_names",
+        "LookaheadTraceDelivery.published_reply_contains_every_prepared_branch",
+        "LookaheadTraceDelivery.render_all_preserves_branch_count"
+      ],
+      "tests": [
+        "speculation::delivery::reify_tests::generated_delivery_preserves_complete_rosters_and_refuses_late_invalid_leaves",
+        "speculation::server::tests::versioned_bound_includes_finished_and_running_branches",
+        "speculation::server::tests::versioned_reply_is_one_two_pathmap_datum",
+        "x7_lookahead_end_to_end::surface_lookahead_delivers_one_fips_pair",
+        "node rust::api::repl_grpc_service::prepared_route_tests::actual_regex_application_uses_shared_provider_public_route"
+      ],
+      "property": "generated_delivery_preserves_complete_rosters_and_refuses_late_invalid_leaves",
+      "scope": "The Regex test checks forkYes[1]: two traces of four nodes, one ending in doneBool(yes) and one still running, ending in nullable(a?)."
+    },
+    {
+      "boundary": "Law 4. A failure member is a run of fewer than n steps followed by one aborting edge. Exhausted phlogiston is a failure. A refusal and an incomplete roster publish no reply.",
+      "models": [
+        "LookaheadBoundedTraces.failure_is_one_aborted_edge",
+        "LookaheadBoundedTraces.failure_entries_are_aborted_edges",
+        "InstalledLookaheadEveryTrace.refusal_and_incomplete_never_publish_success",
+        "InstalledLookaheadEveryTrace.failed_roster_never_publishes_a_partial_prefix",
+        "LookaheadTraceDelivery.failed_render_publishes_no_reply",
+        "LookaheadTraceDelivery.refused_guard_publishes_no_reply"
+      ],
+      "tests": [
+        "speculation::search::error_code_tests::both_out_of_phlogistons_spellings_are_budget_failures",
+        "speculation::search::checked_guest_search_tests::full_unsigned_bounds_preserve_finite_search_and_funding_refusal",
+        "s2_speculative_branching::an_exhausted_budget_aborts_rather_than_hangs",
+        "speculation::delivery::reify_tests::generated_delivery_preserves_complete_rosters_and_refuses_late_invalid_leaves"
+      ]
+    },
+    {
+      "boundary": "Law 5. bound + extra steps are bound steps, then extra more steps from each success leaf. Failures pass through. The internal resume of a retained branch realizes the second part.",
+      "models": [
+        "LookaheadBoundedTraces.grow_compose",
+        "LookaheadBoundedTraces.grow_relabel"
+      ],
+      "tests": [
+        "speculation::search::continuation_tests::continuation_matches_handle_resume_up_to_fresh_names",
+        "s2_speculative_branching::two_bounded_rounds_equal_one_double_bounded_round",
+        "s2_speculative_branching::a_truncated_branch_resumes_to_the_unbroken_result"
+      ],
+      "property": "continuation_matches_handle_resume_up_to_fresh_names",
+      "generated_cases": 32
+    },
+    {
+      "boundary": "Law 6. Each trace starts with [P, view initial]. The last node of each success trace is the reified last configuration, which is the continuation.",
+      "models": [
+        "LookaheadBoundedTraces.leaf_trace_extends_start",
+        "LookaheadBoundedTraces.reached_trace_ends_in_view",
+        "LookaheadBoundedTraces.reached_trace_last_is_view",
+        "LookaheadBoundedTraces.explored_success_ends_in_view"
+      ],
+      "tests": [
+        "speculation::server::tests::versioned_zero_bound_returns_the_subject_trace",
+        "speculation::search::continuation_tests::generated_host_continuation_composes",
+        "node rust::api::repl_grpc_service::prepared_route_tests::public_lookahead_continues_a_returned_state"
+      ]
+    },
+    {
+      "boundary": "Law 7. The program sends the last node of each success trace of [n] again with [k] and splices each result as t ++ u[2..]. This gives the result of [n + k]. Failures pass through.",
+      "models": [
+        "LookaheadBoundedTraces.continuation_law",
+        "LookaheadBoundedTraces.splice_relabel",
+        "LookaheadBoundedTraces.grow_from_root_pair"
+      ],
+      "tests": [
+        "speculation::search::continuation_tests::generated_host_continuation_composes",
+        "speculation::search::continuation_tests::generated_host_continuation_composes_up_to_fresh_names",
+        "node rust::api::repl_grpc_service::prepared_route_tests::public_lookahead_continues_a_returned_state",
+        "node rust::api::repl_grpc_service::prepared_route_tests::actual_regex_application_uses_shared_provider_public_route"
+      ],
+      "property": "generated_host_continuation_composes",
+      "generated_cases": 32,
+      "scope": "Host programs on string channels with bounds n and k in 0..=2. Each comparison sorts the top-level sends and receives of each node. The fresh-name variant also numbers each unforgeable name by its first occurrence. The Regex test continues forkYes[1] with [*] and gets the two forkYes[*] traces."
+    },
+    {
+      "boundary": "The re-rooting hypothesis of law 7: saturate (view f) = inl f. [0] on a returned state s gives the one trace [s, s'], and s' denotes the configuration of s. s' has the same components as s, but the data or the receives of one channel can be in another order.",
+      "models": [
+        "LookaheadBoundedTraces.continuation_law"
+      ],
+      "tests": [
+        "speculation::search::continuation_tests::generated_reified_state_reroots_to_itself",
+        "node rust::api::repl_grpc_service::prepared_route_tests::public_lookahead_continues_a_returned_state"
+      ],
+      "property": "generated_reified_state_reroots_to_itself",
+      "generated_cases": 32,
+      "scope": "The property checks that the first node is s byte for byte and that s' equals s after the top-level sends and receives of each are sorted. The node test has at most one datum and one receive on each channel, so it compares bytes."
+    },
+    {
+      "boundary": "Law 8. [*] is [n] at a bound where every branch has settled. Its success members are quiescent.",
+      "models": [
+        "LookaheadBoundedTraces.grow_stable",
+        "LookaheadBoundedTraces.explore_stable",
+        "LookaheadBoundedTraces.explore_all_is_functional",
+        "LookaheadBoundedTraces.explore_all_is_each_settled_bound",
+        "LookaheadBoundedTraces.explore_all_success_is_quiescent"
+      ],
+      "tests": [
+        "speculation::search::checked_guest_search_tests::full_unsigned_bounds_preserve_finite_search_and_funding_refusal",
+        "speculation::server::tests::versioned_bound_includes_finished_and_running_branches",
+        "s2_speculative_branching::a_truncated_branch_resumes_to_the_unbroken_result"
+      ]
+    },
+    {
+      "boundary": "The versioned route. Every v2 and v3 request explores in EveryTrace, and the surface forms lower to v2. The reply is one atomic (success, failure) datum, and the retained handle stays a host-side name.",
+      "models": [
+        "LookaheadTraceDelivery.published_reply_has_exactly_two_pathmap_names",
+        "LookaheadTraceDelivery.truncated_handle_is_a_name_not_a_trace_node"
+      ],
+      "tests": [
+        "speculation::server::tests::versioned_requests_use_every_trace",
+        "speculation::server::tests::versioned_reply_is_one_two_pathmap_datum",
+        "rholang_ast::session::tests::generated_lookahead_source_bounds_preserve_range_and_wire",
+        "x5_lookahead_lowering::ordinary_lookahead_uses_the_v2_request_shape",
+        "x5_lookahead_lowering::composite_payload_with_a_lexical_flt_uses_v2_without_binding",
+        "node rust::api::repl_grpc_service::prepared_route_tests::public_host_only_lookahead_keeps_both_interleavings"
+      ]
+    },
+    {
+      "boundary": "Metering. [n + k] spends what [n] spends plus what [k] spends from the last node of each [n] branch. A fired COMM costs one unit, and staging is free (DR-131).",
+      "models": [],
+      "tests": [
+        "speculation::search::continuation_tests::generated_continuation_consumption_adds_per_branch"
+      ],
+      "property": "generated_continuation_consumption_adds_per_branch",
+      "generated_cases": 32,
+      "scope": "The models have no cost. The sum runs over the branches. A sum over the published traces fails for @\"c0\"!(0) | @\"c0\"!(0) | for (_ <- @\"c0\") { @\"c1\"!(0) | for (_ <- @\"c1\") { Nil } } with n = 1 and k = 1: two branches publish one trace, and [2] spends 4 units while [1] plus [1] from the one published trace spends 3."
+    }
+  ],
+  "reused_maps": [
+    "docs/design/audits/installed-lookahead-demo-proof-property-map.md",
+    "docs/design/audits/installed-lookahead-demo-proof-property-evidence.json"
+  ],
+  "limits": [
+    "Step granularity, owner ruling OQ10 of 2026-12-09: a step is one rewrite transition, that is, one COMM of the source program or one guest rewrite. COMMs that a lowering adds to realize one transition are administrative and are not steps. The step counting in the code is unchanged. Today no COMM that the lowering of an installed FLT adds reaches the explorer as a step. A registered in-Rho guest differs today: the COMMs of its evaluator network are steps, and x7_lookahead_end_to_end::a_bounded_lookahead_truncates_and_says_so cuts plus 2 3 after three of them.",
+    "Fresh names: a continued trace mints other unforgeable names for each new that runs after the cut, because a Par cannot carry the random state of a datum or of a continuation. Law 7 holds up to these names.",
+    "Order: reify orders the data of one channel by their Produce hashes and the continuations of one channel group by their Consume hashes, and both hashes cover the random state. A re-rooted or continued state can therefore list these components in another order, and the properties compare each node with its top-level sends and receives sorted. The header of LookaheadBoundedTraces.v calls the fresh names exactly the gap between the re-rooting hypothesis and the bytes of a runtime. The order of these components is a second gap.",
+    "Metering: the sum law holds per branch and not per published trace. See the metering row.",
+    "An installed FLT state needs an explicit owner binding in a v2 request when a program sends it again. The surface form x!(state)[k] has no owner binding for a received value, and the node refuses that request.",
+    "The v1 bare API keeps the configured trace mode, which can be IndependenceReduced. The merge modes drop traces, so the laws are not claimed for them.",
+    "The models prove the shape of the reply. The atomic publication of the one (success, failure) datum is not proved.",
+    "In lookahead, a receive or new body that holds an installed FLT with a run-time selector does not run, because the sandbox has no construct service."
+  ]
+}

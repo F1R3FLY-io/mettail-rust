@@ -713,7 +713,8 @@ async fn the_host_is_charged_one_per_comm() {
 // ══════════════════════════════════════════════════════════════════════════
 
 /// The three collections assemble as set-mode `EPathMap`s with one entry per branch, and a
-/// truncated branch is never folded into `failure`.
+/// truncated branch is never folded into `failure`. The FIPS `success` name holds the
+/// truncated branch as a running branch.
 #[tokio::test]
 async fn the_three_collections_are_separate_and_complete() {
     let exploration = explore_with(
@@ -726,6 +727,7 @@ async fn the_three_collections_are_separate_and_complete() {
     assert_eq!(pathmap_len(&delivery.success), 0, "nothing finished under `[0]`");
     assert_eq!(pathmap_len(&delivery.truncated), 1, "one truncated entry");
     assert_eq!(pathmap_len(&delivery.failure), 0, "and it is NOT a failure");
+    assert_eq!(pathmap_len(&delivery.fips_success), 1, "the FIPS success holds the running one");
 
     let finished = explore(send("c", 1).append(send("c", 2)).append(forward("c", OUT))).await;
     let delivered = deliver(&finished).expect("reify");
@@ -817,6 +819,6 @@ async fn a_truncated_leaf_reifies_the_work_that_remains() {
         process.encode_to_vec(),
         "★ reversing the order of the two data ON ONE CHANNEL changed the reified bytes. That \
          order is the scheduler's — `HotStore` prepends — and this process is published inside \
-         `^spec-truncated` and the FIPS `truncated` collection."
+         `^spec-truncated`, the aggregate `truncated` collection and the FIPS `success` name."
     );
 }

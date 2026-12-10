@@ -512,7 +512,7 @@ new install(`rho:mettail:install`), observe(`rho:mettail:flt:observe-relation`),
       handlePipe!(installed.get("ok").get("exports_by_name").get("Regex"))
     } |
     for(regex <- handlePipe) {
-      new observeRegex, displayRegex, values, nullable, derived, matched, searched, firstReplaced, replaced, lookaheadNullable, lookaheadChoices, lookaheadZero, lookaheadOne, lookaheadTwins, lookaheadMixed, patternForLookahead, lookaheadHole, lookaheadReceived, lookaheadNative in {
+      new observeRegex, displayRegex, values, nullable, derived, matched, searched, firstReplaced, replaced, lookaheadNullable, lookaheadChoices, lookaheadZero, lookaheadOne, lookaheadTwins, lookaheadMixed, patternForLookahead, lookaheadHole, lookaheadReceived, lookaheadNative, lookaheadOneTraces, lookaheadContinued in {
         for(@[judgment, term, reply] <= observeRegex) {
           observe!([2, *regex, "Computation", judgment, "TerminalVerdict", term, [], reply])
         } |
@@ -548,7 +548,15 @@ new install(`rho:mettail:install`), observe(`rho:mettail:flt:observe-relation`),
         } |
         for(@success, @failure <- lookaheadOne) {
           @"regex.lookahead.one.success"!(success) |
-          @"regex.lookahead.one.failure"!(failure)
+          @"regex.lookahead.one.failure"!(failure) |
+          lookaheadOneTraces!(success.keys().toList())
+        } |
+        for(@[first, second] <- lookaheadOneTraces) {
+          @"^spec-all-v2"!([2, first.last(), [[[], *regex, "Computation", 0]]], *lookaheadContinued) |
+          @"^spec-all-v2"!([2, second.last(), [[[], *regex, "Computation", 0]]], *lookaheadContinued)
+        } |
+        for(@s, @f <= lookaheadContinued) {
+          @"regex.lookahead.continued"!([s, f])
         } |
         for(@success, @failure <- lookaheadTwins) {
           @"regex.lookahead.twins.success"!(success) |

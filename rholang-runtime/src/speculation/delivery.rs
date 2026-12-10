@@ -13,9 +13,15 @@
 //!   collection      ::= EPathMap::Set(PathMap<()>)
 //!   public-trace    ::= [input, initial, (proof-marker?, state₁), …, terminal]
 //!   success-entry   ::= public-trace
+//!   running-entry   ::= public-trace
 //!   truncated-entry ::= public-trace ++ [(handle, frontier)]
 //!   failure-entry   ::= public-prefix ++ [[code, message]]
 //! ```
+//!
+//! The reply `success` name is the set union `success-entry ∪ running-entry`:
+//! the branches that finished before the bound and the branches still running
+//! at it ([`SpeculationDelivery::fips_success`]). A running entry is the public
+//! trace of a truncated branch, without the `(handle, frontier)` tuple.
 //!
 //! The trace starts with the submitted input and saturated configuration. Each
 //! host COMM adds its successor; each guest rewrite adds a proof marker and its
@@ -57,15 +63,21 @@
 //! | `truncated` | `(handle, frontier)` after the terminal configuration | the USER decision: the leaf is a **handle to a retained configuration**, resumable — `handle` names it and `frontier` is `\|E(S)\|` at the cut (how many ways it could have continued); the preceding trace node is the inspectable configuration |
 //! | `failure` | `[code, message]` | the FIPS verbatim: *"a two-element list containing an error code for the failure and a message"* |
 //!
+//! These three maps are the internal three-way classification. The v1 bare
+//! API, `^spec-truncated` and `^spec-delivery` publish them. The versioned
+//! reply publishes `success ∪ running` and `failure`.
+//!
 //! ⚠ The truncated leaf's handle is a **name**, not the resumable state itself.
 //! A `Par` cannot express a datum's `Blake2b512Random`, a continuation's
-//! `Consume` source, or a datum's `Produce` source, so a branch resumed from a
-//! reified process would mint different unforgeable names than the branch that
-//! was truncated — the resumption would not be a continuation of anything. The
-//! retained `HotStoreState` stays host-side in the [`ResumableBranch`]; the
-//! delivered handle is how a program names which one it wants. The reified
-//! configuration in the same tuple is for *inspection* (ranking, in beam
-//! search), not for resumption.
+//! `Consume` source, or a datum's `Produce` source. A reified last node still
+//! continues its branch: run as a process, or submitted again with `[k]`, it
+//! follows the same steps from the same configuration, so the continued traces
+//! are the traces of the branch up to the unforgeable names minted after the
+//! cut and up to the order of the data or the continuations of one channel:
+//! [`reify`] orders them by their `Produce` and `Consume` hashes, and those
+//! hashes cover the random state. The retained `HotStoreState` stays host-side
+//! in the [`ResumableBranch`]; the handle is the exact host-side name for the
+//! internal resume, which also keeps those names.
 //!
 //! ## Reification: a configuration as a process
 //!
@@ -397,19 +409,28 @@ mod reify_tests {
                 success: Vec::new(), truncated: Vec::new(), failure: Vec::new(),
                 stats: ExplorationStats::default(),
             };
-            let mut expected_success = Vec::new();
-            let mut expected_truncated = Vec::new();
-            let mut expected_failure = Vec::new();
+            let mut expected_success = Vec::with_capacity(values.len());
+            let mut expected_running = Vec::with_capacity(values.len());
+            let mut expected_truncated = Vec::with_capacity(values.len());
+            let mut expected_failure = Vec::with_capacity(values.len());
             for (index, value) in values.iter().copied().enumerate() {
                 let input = ground_list(vec![
                     new_gint_par(index as i64, Vec::new(), false),
                     new_gint_par(i64::from(value), Vec::new(), false),
                 ]);
+                let running_input = ground_list(vec![
+                    new_gint_par(index as i64, Vec::new(), false),
+                    new_gint_par(i64::from(value), Vec::new(), false),
+                    new_gstring_par("running".into(), Vec::new(), false),
+                ]);
                 let trace = ReductionTrace::from_input_and_configuration(input.clone(), Par::default());
+                let running_trace =
+                    ReductionTrace::from_input_and_configuration(running_input.clone(), Par::default());
                 let frontier = index + 1;
                 expected_success.push(ground_list(vec![input.clone(), Par::default()]));
-                expected_truncated.push(ground_list(vec![input.clone(), Par::default(), new_etuple_par(vec![
-                    new_gbytearray_par(trace_digest(&trace).bytes(), Vec::new(), false),
+                expected_running.push(ground_list(vec![running_input.clone(), Par::default()]));
+                expected_truncated.push(ground_list(vec![running_input, Par::default(), new_etuple_par(vec![
+                    new_gbytearray_par(trace_digest(&running_trace).bytes(), Vec::new(), false),
                     new_gint_par(frontier as i64, Vec::new(), false),
                 ])]));
                 expected_failure.push(ground_list(vec![input, Par::default(), ground_list(vec![
@@ -420,20 +441,25 @@ mod reify_tests {
                     trace: trace.clone(), state: SpeculativeState::default(), guest: None,
                 });
                 exploration.truncated.push(TruncatedLeaf { branch: ResumableBranch {
-                    trace: trace.clone(), state: SpeculativeState::default(), guest: None, frontier,
+                    trace: running_trace, state: SpeculativeState::default(), guest: None, frontier,
                 }});
                 exploration.failure.push(AbortedLeaf {
                     trace, code: ErrorCode::NotFired, message: value.to_string(),
                 });
             }
+            let mut expected_fips_success =
+                Vec::with_capacity(expected_success.len() + expected_running.len());
+            expected_fips_success.extend(expected_success.iter().cloned());
+            expected_fips_success.extend(expected_running.iter().cloned());
             let complete = deliver(&exploration).expect("complete valid roster");
             let [public_success, public_failure] = complete.fips_reply();
-            prop_assert_eq!(public_success, &complete.success);
+            prop_assert_eq!(public_success, &complete.fips_success);
             prop_assert_eq!(public_failure, &complete.failure);
             for (collection, expected) in [
                 (&complete.success, &expected_success),
                 (&complete.truncated, &expected_truncated),
                 (&complete.failure, &expected_failure),
+                (&complete.fips_success, &expected_fips_success),
             ] {
                 let Some(ExprInstance::EPathmapBody(map)) = collection.exprs.first()
                     .and_then(|expr| expr.expr_instance.as_ref()) else {
@@ -1939,8 +1965,9 @@ pub fn reify(state: &SpeculativeState) -> Result<Par, ReificationError> {
 // The three delivered collections
 // ══════════════════════════════════════════════════════════════════════════
 
-/// The three assembled collections: the approved `success` and `failure`
-/// names are the two v2 reply payloads; `truncated` is reported separately.
+/// The assembled collections. `success`, `truncated` and `failure` are the
+/// internal three-way classification that the v1 bare API and the companion
+/// reports publish. The versioned reply publishes `fips_success` and `failure`.
 ///
 /// Each is a homogeneous set-mode `EPathMap` whose members are `EList` trace
 /// paths. Prefixes are shared by PathMap's trie rather than duplicated in a
@@ -1956,14 +1983,18 @@ pub struct SpeculationDelivery {
     /// Branches that raised. Entry:
     /// `[input, initial, state₁, …, [code, message]]`.
     pub failure: Par,
+    /// The FIPS `success` name: the branches that finished before the bound
+    /// and the branches still running at it. Entry:
+    /// `[input, initial, state₁, …, state]`. The last node is the
+    /// continuation of the branch.
+    pub fips_success: Par,
 }
 
 impl SpeculationDelivery {
-    /// The approved reply payloads in their exact wire order. Both names are
-    /// produced in one RSpace datum; truncation remains on a separate,
-    /// explicitly versioned internal report channel.
+    /// The approved reply payloads in their exact wire order:
+    /// `(fips_success, failure)`. Both names are produced in one RSpace datum.
     pub fn fips_reply(&self) -> [&Par; 2] {
-        [&self.success, &self.failure]
+        [&self.fips_success, &self.failure]
     }
 
     /// The legacy aggregate order for the `^spec-delivery` channel.
@@ -2033,14 +2064,14 @@ pub fn success_entry(leaf: &QuiescentLeaf) -> Result<Par, ReificationError> {
     Ok(ground_list(elements))
 }
 
-/// One `truncated` entry: `[input, initial, …, ⟦configuration⟧,
-/// (handle, frontier)]`.
+/// The public trace of a branch the bound cut short:
+/// `[input, initial, …, ⟦configuration⟧]`.
 ///
-/// `handle` is [`trace_digest`] of the branch's trace — the name a program uses
-/// to say which branch to resume; `frontier` is `|E(S)|` at the cut, i.e. how
-/// many ways this branch could have continued.
-pub fn truncated_entry(leaf: &TruncatedLeaf) -> Result<Par, ReificationError> {
-    let mut elements = trace_pars(&leaf.branch.trace);
+/// Reifies the retained configuration once more as an integrity assertion: the
+/// retained state and the last trace node must denote the same published
+/// configuration.
+fn running_elements(leaf: &TruncatedLeaf) -> Result<Vec<Par>, ReificationError> {
+    let elements = trace_pars(&leaf.branch.trace);
     let terminal = match &leaf.branch.guest {
         Some(guest) => guest.public_configuration.clone(),
         None => reify(&leaf.branch.state)?,
@@ -2048,10 +2079,33 @@ pub fn truncated_entry(leaf: &TruncatedLeaf) -> Result<Par, ReificationError> {
     if elements.last() != Some(&terminal) {
         return Err(ReificationError::TraceTerminalMismatch);
     }
-    elements.push(new_etuple_par(vec![
+    Ok(elements)
+}
+
+/// The `(handle, frontier)` tuple of a branch the bound cut short.
+///
+/// `handle` is [`trace_digest`] of the branch's trace — the host-side name of
+/// the retained configuration for the internal resume; `frontier` is `|E(S)|`
+/// at the cut, i.e. how many ways this branch could have continued.
+fn resume_handle(leaf: &TruncatedLeaf) -> Par {
+    new_etuple_par(vec![
         new_gbytearray_par(trace_digest(&leaf.branch.trace).bytes(), Vec::new(), false),
         new_gint_par(leaf.branch.frontier as i64, Vec::new(), false),
-    ]));
+    ])
+}
+
+/// One running entry of the FIPS `success` name:
+/// `[input, initial, …, ⟦configuration⟧]`. The last node is the continuation
+/// of the branch.
+pub fn running_entry(leaf: &TruncatedLeaf) -> Result<Par, ReificationError> {
+    Ok(ground_list(running_elements(leaf)?))
+}
+
+/// One `truncated` entry: `[input, initial, …, ⟦configuration⟧,
+/// (handle, frontier)]` — the running entry with the resume handle appended.
+pub fn truncated_entry(leaf: &TruncatedLeaf) -> Result<Par, ReificationError> {
+    let mut elements = running_elements(leaf)?;
+    elements.push(resume_handle(leaf));
     Ok(ground_list(elements))
 }
 
@@ -2067,7 +2121,10 @@ pub fn failure_entry(leaf: &AbortedLeaf) -> Par {
     ground_list(elements)
 }
 
-/// **Assemble the three collections.**
+/// **Assemble the collections.**
+///
+/// Each truncated branch's configuration is reified once; the running entry
+/// and the truncated entry share those trace nodes.
 ///
 /// Fails closed if any leaf's configuration cannot be reified
 /// ([`ReificationError`]) rather than delivering a partial `success` set — a
@@ -2078,17 +2135,25 @@ pub fn deliver(exploration: &Exploration) -> Result<SpeculationDelivery, Reifica
     for leaf in exploration.success.iter() {
         success.push(success_entry(leaf)?);
     }
+    let mut running = Vec::with_capacity(exploration.truncated.len());
     let mut truncated = Vec::with_capacity(exploration.truncated.len());
     for leaf in exploration.truncated.iter() {
-        truncated.push(truncated_entry(leaf)?);
+        let elements = running_elements(leaf)?;
+        let mut cut = Vec::with_capacity(elements.len() + 1);
+        cut.extend(elements.iter().cloned());
+        cut.push(resume_handle(leaf));
+        truncated.push(ground_list(cut));
+        running.push(ground_list(elements));
     }
     let mut failure = Vec::with_capacity(exploration.failure.len());
     failure.extend(exploration.failure.iter().map(failure_entry));
 
+    let fips_success = trace_pathmap(success.iter().cloned().chain(running));
     Ok(SpeculationDelivery {
         success: trace_pathmap(success),
         truncated: trace_pathmap(truncated),
         failure: trace_pathmap(failure),
+        fips_success,
     })
 }
 

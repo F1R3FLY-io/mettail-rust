@@ -9,26 +9,38 @@ skinparam rectangle {
   BorderColor #1F2937
   FontColor #111827
 }
+skinparam package {
+  BorderColor #6B7280
+  FontColor #111827
+}
 
 rectangle "HotStoreState leaf" as Store #FEE2E2
 rectangle "Producer canonicalization\nreify and resting_on sort\nstore-owned collections by content" as Canon #FEF3C7
 rectangle "Complete process path\ncanonical Par member" as Member #DBEAFE
 
-rectangle "success\nPathMap<()>" as Success #DCFCE7
-rectangle "truncated\nPathMap<()>" as Truncated #EDE9FE
-rectangle "failure\nPathMap<()>" as Failure #FCE7F3
+package "Reply datum on x (v2 and v3 requests)" #F0FDF4 {
+  rectangle "success\nPathMap<()>\nfinished and running traces" as Reply #DCFCE7
+  rectangle "failure\nPathMap<()>\nprefix ++ ~[~[code, message~]~]\nalso on ^spec-failure and ^spec-delivery" as Failure #FCE7F3
+}
+
+package "Internal classification (v1 bare API, ^spec-truncated, ^spec-delivery)" #F5F3FF {
+  rectangle "success\nPathMap<()>\nquiescent traces" as Quiescent #E0E7FF
+  rectangle "truncated\nPathMap<()>\ntrace ++ [(handle, frontier)]" as Truncated #EDE9FE
+}
 
 rectangle "EPM1 field 9\ncanonical set-trie bytes" as Epm #D1FAE5
 rectangle "scheduler-width invariant\npost-state-visible result" as Gate #CFFAFE
 
 Store --> Canon
 Canon --> Member
-Member --> Success : quiescent
-Member --> Truncated : depth cut
+Member --> Reply : quiescent or depth cut
 Member --> Failure : refusal
-Success --> Epm
-Truncated --> Epm
+Member --> Quiescent : quiescent
+Member --> Truncated : depth cut
+Reply --> Epm
 Failure --> Epm
+Quiescent --> Epm
+Truncated --> Epm
 Epm --> Gate
 
 note bottom of Member #F9FAFB

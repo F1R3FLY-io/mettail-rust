@@ -41,14 +41,22 @@ under a second.
 ## The operator
 
 ```
-x!(P)[*]   ≡   explore every execution path of P, deliver each path's terminal term to x
+@"^spec-all"!(P, "x")   ≡   explore every execution path of P, deliver the terminal term of
+                            each path that reaches quiescence to @"x"
 ```
 
-`[*]` lowers to a **request**, not a send — the subject is never deposited on the channel. An
-installed system process consumes the request, funds a fresh speculative tuplespace from this
-deploy's phlogiston, injects the λ guest's own installed Rho-net program alongside a seed, and
-enumerates every enabled rendezvous breadth-first until each branch reaches quiescence. Only
-computed terminal terms ever rest on the channel.
+The beats use the **explicit bare lookahead API**. A send on the reserved channel `^spec-all` is a
+**request**, not a send of `P` — the subject is never deposited on the channel. An installed
+system process consumes the request, funds a fresh speculative tuplespace from this deploy's
+phlogiston, injects the λ guest's own installed Rho-net program alongside a seed, and enumerates
+every enabled rendezvous breadth-first until each branch reaches quiescence. Only computed
+terminal terms ever rest on the channel, as **bare** terms that an ordinary Foreign Language Term
+receive pattern matches.
+
+The surface form `x!(P)[*]` asks the same question and returns the FIPS answer instead: **one**
+datum on `x` with two trace-set PathMaps, `(success, failure)`. Each trace starts with `P` and ends
+with the state its branch reached. These beats filter bare terms with receive patterns, so they
+write the `^spec-all` request directly.
 
 If the engine were missing, the request would **rest** and the interpreter would say so. It cannot
 quietly publish nothing, and it cannot publish the subject back as an "answer".
@@ -134,9 +142,9 @@ for(@lambda:Term`${r}` <- @"results" where lambda:Term`${r}` == lambda:Term`lam 
 
 ### …and the same answer collected a second way
 
-**Two observations, one value.** A served `[*]` publishes each branch twice — the bare term on the
-reply channel, and a provenance pair `[trace, [term…]]` on `@"^spec-success"` — so this beat asks
-the *same* predicate on the *other* channel and republishes what it finds:
+**Two observations, one value.** A served `^spec-all` request publishes each branch twice — the
+bare term on the reply channel, and a provenance pair `[trace, [term…]]` on `@"^spec-success"` — so
+this beat asks the *same* predicate on the *other* channel and republishes what it finds:
 
 ```
 for(@[trace, [term]] <- @"^spec-success" where term == lambda:Term`lam t. lam f. f`) {
@@ -157,7 +165,7 @@ necessarily consumes it.
 
 ⚠ `@"^spec-success"` is **one channel for the whole run**, not a per-request channel. It carries no
 field naming the reply channel a request answered on, so the correspondence with `@"results"` holds
-here only because every `[*]` in the file targets `@"results"`.
+here only because every request in the file targets `@"results"`.
 
 **Beats 2 and 3 together are the argument.** Same computed pool; one selects by structure and gets
 a numeral, the other selects by predicate and gets a boolean. A filter that admitted everything, or
@@ -218,9 +226,10 @@ widths (1, 2, 8, 32 worker threads all agree), and the whole transcript is asser
 - **The results are computed.** No numeral or boolean literal appears in any of these files.
   Beat 1's success trace is 403 enumerated communications.
 - **The refused results rest.** They are not consumed and not destroyed.
-- **`[*]` genuinely enumerates.** It routes through the branching engine, not the single-path
-  driver — there is a test asserting the single-path seed is *absent* from the lowering, because
-  λ's confluence would make that shortcut invisible in its own output.
+- **The lookahead genuinely enumerates.** The bare `^spec-all` request and the surface `[*]` both
+  route through the branching engine, not the single-path driver — there is a test asserting the
+  single-path seed is *absent* from the `[*]` lowering, because λ's confluence would make that
+  shortcut invisible in its own output.
 - **Determinism.** All three commands, three runs, freshly built binary, byte-identical.
 
 ## Scope — what this does not show

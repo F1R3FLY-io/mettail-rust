@@ -189,9 +189,11 @@ use super::{
 /// The FIPS gives `n` as *"either a uint64 or an asterisk `*`"* and says the
 /// feature *"is isomorphic to the current semantics when `n = 0`"*: with zero
 /// steps no COMM fires, so the single leaf is `P` administratively saturated —
-/// exactly what an ordinary `x!(P)` leaves behind — and it is reported
-/// [`BranchOutcome::Truncated`] if anything was still enabled, which is the
-/// honest statement that a normal form was not reached.
+/// exactly what an ordinary `x!(P)` leaves behind — and it is classified
+/// [`BranchOutcome::Truncated`] internally if anything was still enabled, which
+/// is the honest statement that a normal form was not reached. The FIPS reply
+/// puts that leaf in `success`: `[0]` returns the one trace `[P, ⟦S⟧]`, whose
+/// last node is the continuation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Lookahead {
     /// `x!(P)[n]` — at most `n` stratified steps along every path. A `u64`
@@ -2264,6 +2266,11 @@ mod checked_guest_search_tests {
         );
     }
 }
+
+/// Generated laws of the bounded lookahead and of its continuation
+/// (`LookaheadBoundedTraces.v`).
+#[cfg(test)]
+mod continuation_tests;
 
 #[cfg(test)]
 mod error_code_tests {

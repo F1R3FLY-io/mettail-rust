@@ -29,7 +29,7 @@
   "models": [
     {
       "source": "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v",
-      "sha256": "f2769a9841a8bfcb3de5719ab9439c80f6aefec95d460492e927f336c1b3d219",
+      "sha256": "b6c8a0a70513589b1dd6b68a9e3ab11f0a656417560a14143f4719da7b5c2572",
       "declarations": [
         "path_eqb_eq",
         "legacy_installed_subject_is_never_authorized",
@@ -74,7 +74,9 @@
         "incomplete_roster_cannot_certify_success_or_no_successor",
         "failed_roster_never_publishes_a_partial_prefix",
         "published_traces_rechecked_live",
-        "refusal_and_truncation_never_publish_success",
+        "refusal_and_incomplete_never_publish_success",
+        "truncated_traces_publish_as_success",
+        "zero_step_publishes_its_root_trace",
         "revoked_at_publication_discards_complete_traces",
         "process_path_retains_every_successor",
         "equal_target_different_rule_counterexample",
@@ -92,7 +94,7 @@
     },
     {
       "source": "formal/rocq/rho_bridge/theories/LookaheadTraceDelivery.v",
-      "sha256": "a1d8df11edd914d3d6bba119b863b6cef7280e68478a9f13f6bf1520a2c01b23",
+      "sha256": "bfe87394627ab82d352787757f0babcc2f1d69bf2db5a1ea2894fa5dfcbea129",
       "declarations": [
         "published_trace_starts_with_submitted_input",
         "last_map_nonempty",
@@ -107,8 +109,7 @@
         "published_reply_has_exactly_two_pathmap_names",
         "failed_render_publishes_no_reply",
         "refused_guard_publishes_no_reply",
-        "published_reply_contains_every_prepared_branch",
-        "internal_truncation_does_not_change_public_reply"
+        "published_reply_contains_every_prepared_branch"
       ]
     },
     {

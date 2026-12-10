@@ -1,27 +1,33 @@
 //! # X7 — ★★ `[*]` END TO END: the acceptance program
 //!
 //! The two halves of the lookahead feature were built and measured separately — the SURFACE
-//! (`x5_lookahead_lowering.rs`: `x!(P)[*] ⟿ @"^spec-all"!(⟦P⟧, x)`, and the fail-closed
-//! resting request when nothing serves it) and the ENGINE (`s2_lookahead_service.rs`:
+//! (`x5_lookahead_lowering.rs`: `x!(P)[*] ⟿ @"^spec-all-v2"!([2, ⟦P⟧, bindings], x)`, and the
+//! fail-closed resting request when nothing serves it) and the ENGINE (`s2_lookahead_service.rs`:
 // Changed by the merge of feature/cost-accounted-rho: was "`LookaheadService::serve` over a
 // genuine tuplespace conflict). Neither of them makes a". The s2 engine tests now take the
 // standalone path, because the node refuses a resting commit outside CostV2.
 //! `LookaheadService::serve_local` over a genuine tuplespace conflict). Neither of them makes a
-//! `[*]` in a running program *do* anything. This file is the bolt, and its central cell is
+//! lookahead in a running program *do* anything. This file is the bolt, and its central cell is
 //! the acceptance program:
 //!
 //! ```text
-//! @"results"!(lambda:Term`plus two three`)[*] |
-//! @"results"!(lambda:Term`mult two three`)[*] |
+//! @"^spec-all"!(lambda:Term`plus two three`, "results") |
+//! @"^spec-all"!(lambda:Term`mult two three`, "results") |
 //! for(@lambda:Term`lam f. lam x. ${body}` <- @"results") { @"OUT"!(lambda:Term`${body}`) }
 //! ```
+//!
+//! The λ cells write the request channels of the explicit bare API (`^spec-all`, `^spec-n`)
+//! by hand. That API delivers one bare term per quiescent branch, which an ordinary FLT receive
+//! matches verbatim. The surface `x!(P)[*]` is the FIPS request instead: it delivers ONE datum
+//! with the two PathMap names `(success, failure)`
+//! ([`surface_lookahead_delivers_one_fips_pair`]).
 //!
 //! ★ **The payloads on `@"results"` are normal forms the MACHINE computed.** Nothing in the
 //! source spells out a Church numeral; `plus 2 3` and `mult 2 3` are β-reduced inside a
 //! speculative sandbox, one enumerated COMM at a time, and the results arrive on `@"results"`
-//! *because `[*]` drove them*. A demo whose inputs are transcribed constants proves nothing
-//! about the machine, which is exactly why `demos/flt-lambda-lab/04-desk.rho` — whose three
-//! numerals ARE transcribed — is not this.
+//! *because the lookahead drove them*. A demo whose inputs are transcribed constants proves
+//! nothing about the machine, which is exactly why `demos/flt-lambda-lab/04-desk.rho` — whose
+//! three numerals ARE transcribed — is not this.
 //!
 //! ## What each cell holds down
 //!
@@ -29,8 +35,9 @@
 //! |---|---|
 //! | [`the_acceptance_program_runs`] | the whole bolt: request → server → engine → reply → an ordinary FLT receive, in ONE round |
 //! | [`both_delivery_forms_are_published`] | the bare term AND the trace-keyed provenance AND the FIPS collections — "both forms are wanted, this is not either/or" |
-//! | [`two_independent_lookaheads_do_not_collide`] | one installed continuation serves `n` requests; two `[*]`s in one program deliver two different answers |
-//! | [`a_bounded_lookahead_truncates_and_says_so`] | `[n]` publishes a resumable handle rather than an empty answer |
+//! | [`two_independent_lookaheads_do_not_collide`] | one installed continuation serves `n` requests; two requests in one program deliver two different answers |
+//! | [`a_bounded_lookahead_truncates_and_says_so`] | a bare `^spec-n` request publishes a resumable handle rather than an empty answer |
+//! | [`surface_lookahead_delivers_one_fips_pair`] | the surface `x!(P)[*]` delivers one `(success, failure)` datum, not bare terms |
 //! | [`an_unregistered_guest_is_refused_loudly`] | ★ a foreign subject with no evaluator is a typed refusal, NOT an inert exploration that hands the subject back as a "normal form" |
 //! | [`omega_reports_the_guest_evaluator_giving_up`] | a branch that reached quiescence WITHOUT computing is a trace-keyed FAILURE, not silence |
 //! | [`installing_the_server_changes_nothing_a_lookahead_free_program_observes`] | ★ the server is INERT for a program that contains no `[*]` — two installed continuations on channels nothing sends to |
@@ -49,7 +56,7 @@ use mettail_rholang_codegen::{
 };
 use mettail_rholang_runtime::lookahead::{
     SPEC_ALL_CHANNEL, SPEC_DELIVERY_CHANNEL, SPEC_ERR_CHANNEL, SPEC_FAILURE_CHANNEL,
-    SPEC_LEAF_CHANNEL, SPEC_N_CHANNEL, SPEC_SUCCESS_CHANNEL, SPEC_TRUNCATED_CHANNEL,
+    SPEC_LEAF_CHANNEL, SPEC_REQUEST_CHANNELS, SPEC_SUCCESS_CHANNEL, SPEC_TRUNCATED_CHANNEL,
 };
 use mettail_rholang_runtime::run_normalized_par_with_standalone_lookahead_engine;
 use mettail_rholang_runtime::speculation::search::ErrorCode;
@@ -130,9 +137,11 @@ fn lower(source: &str) -> Par {
         .unwrap_or_else(|err| panic!("X7 source must lower: {source}\n{err:?}"))
 }
 
-/// Every channel a lookahead-bearing run has anything to say on.
+/// Every channel a lookahead-bearing run has anything to say on, every request channel
+/// included.
 fn observed() -> Vec<&'static str> {
-    vec![
+    let mut channels = Vec::with_capacity(7 + SPEC_REQUEST_CHANNELS.len());
+    channels.extend_from_slice(&[
         "OUT",
         "results",
         SPEC_SUCCESS_CHANNEL,
@@ -140,9 +149,9 @@ fn observed() -> Vec<&'static str> {
         SPEC_TRUNCATED_CHANNEL,
         SPEC_ERR_CHANNEL,
         SPEC_DELIVERY_CHANNEL,
-        SPEC_ALL_CHANNEL,
-        SPEC_N_CHANNEL,
-    ]
+    ]);
+    channels.extend_from_slice(SPEC_REQUEST_CHANNELS);
+    channels
 }
 
 async fn run(source: &str) -> HashMap<String, Vec<Par>> {
@@ -192,7 +201,7 @@ fn application_depth(rendered: &str) -> usize {
 /// The request channels must be EMPTY: a request still resting means nothing served it, and
 /// `crate::lookahead::unserved_requests` exists to make exactly that loud.
 fn assert_every_request_was_served(rest: &HashMap<String, Vec<Par>>) {
-    for channel in [SPEC_ALL_CHANNEL, SPEC_N_CHANNEL] {
+    for channel in SPEC_REQUEST_CHANNELS {
         assert!(
             on(rest, channel).is_empty(),
             "★ a lookahead request RESTED on {channel}: nothing served it. {:?}",
@@ -210,18 +219,19 @@ fn assert_every_request_was_served(rest: &HashMap<String, Vec<Par>>) {
 // ★★ THE ACCEPTANCE PROGRAM
 // ══════════════════════════════════════════════════════════════════════════
 
-/// ★★ Two `[*]` sends and one collecting FLT receive, in one program, in one round.
+/// ★★ Two bare `^spec-all` requests and one collecting FLT receive, in one program, in one
+/// round.
 ///
 /// The receive's pattern `lambda\`lam f. lam x. ${body}\`` is an ORDINARY Foreign Language
 /// Term pattern — nothing about it knows a speculation produced the datum it matched. That is
-/// the point of putting the bare terminal term on the reply channel rather than a tuple: a
-/// program filters over values the machine computed with the same syntax it filters over
-/// values someone sent.
+/// the point of the bare API putting the bare terminal term on the reply channel rather than a
+/// tuple: a program filters over values the machine computed with the same syntax it filters
+/// over values someone sent.
 #[tokio::test]
 async fn the_acceptance_program_runs() {
     let rest = run(&format!(
-        r#"@"results"!({PLUS_TWO_THREE})[*] |
-           @"results"!({MULT_TWO_THREE})[*] |
+        r#"@"^spec-all"!({PLUS_TWO_THREE}, "results") |
+           @"^spec-all"!({MULT_TWO_THREE}, "results") |
            for(@lambda:Term`lam f. lam x. ${{body}}` <- @"results") {{ @"OUT"!(lambda:Term`${{body}}`) }}"#
     ))
     .await;
@@ -272,7 +282,7 @@ async fn the_acceptance_program_runs() {
 /// FIPS's own three collections — from one exploration. Both forms are wanted.
 #[tokio::test]
 async fn both_delivery_forms_are_published() {
-    let rest = run(&format!(r#"@"results"!({PLUS_TWO_THREE})[*]"#)).await;
+    let rest = run(&format!(r#"@"^spec-all"!({PLUS_TWO_THREE}, "results")"#)).await;
     assert_every_request_was_served(&rest);
 
     // 1. The bare terminal term, on the send's own channel.
@@ -397,13 +407,13 @@ async fn both_delivery_forms_are_published() {
 // Independence, bounds, and the two loud failure modes
 // ══════════════════════════════════════════════════════════════════════════
 
-/// Two independent `[*]` sends in one program are both served — the installed continuation is
-/// persistent, so `n` requests need no arrangement by the caller — and they deliver two
-/// DIFFERENT answers, so one delivery cannot masquerade as two.
+/// Two independent bare `^spec-all` requests in one program are both served — the installed
+/// continuation is persistent, so `n` requests need no arrangement by the caller — and they
+/// deliver two DIFFERENT answers, so one delivery cannot masquerade as two.
 #[tokio::test]
 async fn two_independent_lookaheads_do_not_collide() {
     let rest = run(&format!(
-        r#"@"results"!({PLUS_TWO_THREE})[*] | @"results"!({MULT_TWO_THREE})[*]"#
+        r#"@"^spec-all"!({PLUS_TWO_THREE}, "results") | @"^spec-all"!({MULT_TWO_THREE}, "results")"#
     ))
     .await;
     assert_every_request_was_served(&rest);
@@ -426,12 +436,12 @@ async fn two_independent_lookaheads_do_not_collide() {
     );
 }
 
-/// `[n]` cuts the exploration short and publishes a RESUMABLE handle rather than an empty
-/// answer: `[trace, handle, |E(S)|]` on the truncated channel, and nothing on the reply
-/// channel, because no branch reached a normal form.
+/// A bare `^spec-n` request cuts the exploration short and publishes a RESUMABLE handle rather
+/// than an empty answer: `[trace, handle, |E(S)|]` on the truncated channel, and nothing on the
+/// reply channel, because the bare API delivers only normal forms and no branch reached one.
 #[tokio::test]
 async fn a_bounded_lookahead_truncates_and_says_so() {
-    let rest = run(&format!(r#"@"results"!({PLUS_TWO_THREE})[3]"#)).await;
+    let rest = run(&format!(r#"@"^spec-n"!({PLUS_TWO_THREE}, 3, "results")"#)).await;
     assert_every_request_was_served(&rest);
 
     assert!(
@@ -468,6 +478,63 @@ async fn a_bounded_lookahead_truncates_and_says_so() {
     eprintln!("[X7] the `[3]` cut left a frontier of {frontier}");
 }
 
+/// A delivered FIPS name, read as the PathMap it is.
+fn pathmap(par: &Par) -> &models::rhoapi::EPathMap {
+    use models::rhoapi::expr::ExprInstance;
+    match par
+        .exprs
+        .first()
+        .and_then(|expr| expr.expr_instance.as_ref())
+    {
+        Some(ExprInstance::EPathmapBody(map)) => map,
+        other => panic!("a FIPS reply payload must be an EPathMap, got {other:?}"),
+    }
+}
+
+/// The surface `x!(P)[*]` is the FIPS request: it delivers ONE datum on `x` with the two
+/// PathMap names `(success, failure)`, which a binary receive consumes whole. The subject is
+/// host-only, so no guest evaluator runs.
+#[tokio::test]
+async fn surface_lookahead_delivers_one_fips_pair() {
+    let program = lower(
+        r#"@"results"!(@"x7.tick"!(1) | for (@value <- @"x7.tick") { @"x7.out"!(value) })[*] |
+           for (@success, @failure <- @"results") {
+             @"x7.success"!(success) | @"x7.failure"!(failure)
+           }"#,
+    );
+    let mut channels = Vec::with_capacity(6 + SPEC_REQUEST_CHANNELS.len());
+    channels.extend_from_slice(&[
+        "results",
+        "x7.success",
+        "x7.failure",
+        "x7.tick",
+        "x7.out",
+        SPEC_ERR_CHANNEL,
+    ]);
+    channels.extend_from_slice(SPEC_REQUEST_CHANNELS);
+    let rest = run_normalized_par_with_standalone_lookahead_engine(
+        &program,
+        &LookaheadEngine::new(),
+        &channels,
+    )
+    .await
+    .expect("the surface lookahead program must run to rest");
+    assert_every_request_was_served(&rest);
+
+    assert!(
+        on(&rest, "results").is_empty(),
+        "the binary receive consumed the one reply datum"
+    );
+    let success = on(&rest, "x7.success");
+    let failure = on(&rest, "x7.failure");
+    assert_eq!(success.len(), 1, "one `success` name");
+    assert_eq!(failure.len(), 1, "one `failure` name");
+    assert_eq!(pathmap(&success[0]).len(), 1, "one quiescent trace");
+    assert_eq!(pathmap(&failure[0]).len(), 0, "nothing aborted");
+    assert!(on(&rest, "x7.tick").is_empty(), "the subject ran in the sandbox only");
+    assert!(on(&rest, "x7.out").is_empty(), "the subject ran in the sandbox only");
+}
+
 /// ★ A reflected foreign subject with NO registered evaluator is refused on `^spec-err`, and
 /// **nothing is delivered**.
 ///
@@ -477,7 +544,7 @@ async fn a_bounded_lookahead_truncates_and_says_so() {
 /// program would look correct and would be reporting its own input back to itself.
 #[tokio::test]
 async fn an_unregistered_guest_is_refused_loudly() {
-    let program = lower(&format!(r#"@"results"!({PLUS_TWO_THREE})[*]"#));
+    let program = lower(&format!(r#"@"^spec-all"!({PLUS_TWO_THREE}, "results")"#));
     // An engine with NO guests — the Lambda prelude is deliberately not registered.
     let engine = LookaheadEngine::new();
     let rest = run_normalized_par_with_lookahead_engine(&program, &engine, &observed())
@@ -602,7 +669,7 @@ async fn installing_the_server_changes_nothing_a_lookahead_free_program_observes
 /// "no answer exists" and "I gave up" would be unobservable.
 #[tokio::test]
 async fn omega_reports_the_guest_evaluator_giving_up() {
-    let rest = run(&format!(r#"@"results"!({OMEGA})[*]"#)).await;
+    let rest = run(&format!(r#"@"^spec-all"!({OMEGA}, "results")"#)).await;
     assert!(
         on(&rest, SPEC_ALL_CHANNEL).is_empty(),
         "the request was served — Ω is an answer, not an unserved request"

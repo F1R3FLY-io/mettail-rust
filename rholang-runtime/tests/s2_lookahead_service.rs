@@ -6,8 +6,11 @@
 //! the contract between them, measured: given a request's operands it must
 //! produce, in `Par` form, exactly what each report channel carries.
 //!
+//! The cells use the explicit bare API `@"^spec-all"!(⟦P⟧, x)`. The surface form `x!(P)[*]`
+//! lowers to `^spec-all-v2` instead, whose reply is one `(success, failure)` datum.
+//!
 //! ```text
-//!   x!(P)[*]  ⟿  @"^spec-all"!( ⟦P⟧ , x )
+//!   bare v1:     @"^spec-all"!( ⟦P⟧ , x )
 //!                        │
 //!                        ▼            LookaheadService::serve_local
 //!                 ┌──────────────────────────────────────────────┐

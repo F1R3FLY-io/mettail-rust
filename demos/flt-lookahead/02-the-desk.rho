@@ -11,12 +11,14 @@
 // the body to be an application of the OUTER binder, which every numeral ≥ 1 is and no
 // boolean is. The booleans are refused structurally and left resting.
 //
-// Nothing below spells an answer. Every payload arrives because `[*]` explored the program.
+// Nothing below spells an answer. Every payload arrives because a `^spec-all` request of the
+// explicit bare lookahead API explored the program and delivered each quiescent branch's bare
+// term. (The surface `x!(P)[*]` would deliver one (success, failure) PathMap pair instead.)
 
-@"results"!(lambda:Term`((lam m. lam n. lam f. lam x. ((m, f), ((n, f), x)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`)[*] |
-@"results"!(lambda:Term`((lam m. lam n. lam f. (m, (n, f)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`)[*] |
-@"results"!(lambda:Term`(lam b. ((b, lam t. lam f. f), lam t. lam f. t), lam t. lam f. t)`)[*] |
-@"results"!(lambda:Term`((lam p. lam q. ((p, q), p), lam t. lam f. t), lam t. lam f. t)`)[*] |
+@"^spec-all"!(lambda:Term`((lam m. lam n. lam f. lam x. ((m, f), ((n, f), x)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`, "results") |
+@"^spec-all"!(lambda:Term`((lam m. lam n. lam f. (m, (n, f)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`, "results") |
+@"^spec-all"!(lambda:Term`(lam b. ((b, lam t. lam f. f), lam t. lam f. t), lam t. lam f. t)`, "results") |
+@"^spec-all"!(lambda:Term`((lam p. lam q. ((p, q), p), lam t. lam f. t), lam t. lam f. t)`, "results") |
 
 for(@lambda:Term`lam f. lam x. (f, ${rest})` <- @"results") {
   @"OUT"!(lambda:Term`${rest}`)

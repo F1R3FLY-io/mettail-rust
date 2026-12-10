@@ -35,8 +35,20 @@
 //! ## The wire shape
 //!
 //! ```text
-//!   x!(P)[*]   ⟿   @"^spec-all"!( ⟦P⟧, x )
-//!   x!(P)[n]   ⟿   @"^spec-n"!( ⟦P⟧, n, x )
+//!   x!(P)[*]   ⟿   @"^spec-all-v2"!( [2, ⟦P⟧, bindings], x )
+//!   x!(P)[n]   ⟿   @"^spec-n-v2"!( [2, ⟦P⟧, bindings], n, x )
+//! ```
+//!
+//! `bindings` holds the owner binding of a direct installed-FLT subject and is
+//! empty for every other subject. A top-level installed FLT beside host
+//! processes lowers to the v3 channels ([`SPEC_ALL_V3_CHANNEL`],
+//! [`SPEC_N_V3_CHANNEL`]) with the envelope `[3, ⟦P⟧, [[["expr", index], owner,
+//! category, 0]]]`. The explicit bare API is written by hand and is never a
+//! lowering:
+//!
+//! ```text
+//!   @"^spec-all"!( ⟦P⟧, x )
+//!   @"^spec-n"!( ⟦P⟧, n, x )
 //! ```
 //!
 //! `⟦P⟧` is the **reflected** subject — for an FLT payload this is the guest term produced by
@@ -48,34 +60,33 @@
 //! ## The result shape
 //!
 //! The versioned request places one datum with two trace-set `EPathMap` payloads
-//! on the send's reply channel `x`: `(success, failure)`. A receiving program can
-//! bind both names and query their trace entries through the PathMap API. The
-//! original v1 request channels retain their bare-term reply ABI for existing
-//! programs and demonstrations. A nonempty trace set has native `Set` mode;
-//! an empty one has native `Empty` mode.
+//! on the send's reply channel `x`: `(success, failure)`. `success` holds the
+//! branches that finished before the bound and the branches still running at
+//! it; the last node of each trace is the continuation of that branch.
+//! `failure` holds the branches that aborted. A receiving program can bind both
+//! names and query their trace entries through the PathMap API. A nonempty
+//! trace set has native `Set` mode; an empty one has native `Empty` mode.
 //!
 //! | what | where | datum |
 //! |---|---|---|
-//! | v2 FIPS reply | the send's own channel `x` | one datum `(successPathMap, failurePathMap)` |
-//! | v1 legacy reply | the send's own channel `x` | one bare projected term per success branch |
+//! | v2/v3 FIPS reply | the send's own channel `x` | one datum `(successPathMap, failurePathMap)`; success = finished ∪ running |
+//! | v1 reply (explicit bare API, quiescent only) | the send's own channel `x` | one bare projected term per quiescent branch |
 //! | success provenance | [`SPEC_SUCCESS_CHANNEL`] | `[trace, term]` |
 //! | each ABORTED branch | [`SPEC_FAILURE_CHANNEL`] | `[trace, reason]` |
 //! | each TRUNCATED branch (`[n]` only) | [`SPEC_TRUNCATED_CHANNEL`] | `[trace, handle, frontier]` |
-//! | v2 internal truncation extension | [`SPEC_TRUNCATED_V2_CHANNEL`] | `[2, truncatedPathMap]` |
-//! | the request was never served | [`SPEC_ALL_CHANNEL`] / [`SPEC_N_CHANNEL`] | the request itself, resting |
+//! | the request was never served | the request channel ([`SPEC_REQUEST_CHANNELS`]) | the request itself, resting |
 //!
 //! The two v2 payloads are one RSpace produce, so a receiver cannot observe
-//! only one of the two maps. The versioned truncation datum is separate and
-//! never adds a third payload to the approved reply.
+//! only one of the two maps.
 //!
-//! ## Truncation is a THIRD outcome, not a failure
+//! ## Running branches are `success` members
 //!
-//! `[n]` has three outcomes — **quiescent**, **truncated-and-resumable**, **aborted** — and a
-//! truncated branch is not an error: it is a branch whose exploration hit the step bound with
-//! work remaining. It returns a **handle to a retained configuration**, resumable, bounded by
-//! the remaining token budget. Truncated results go on their own channel and are never folded
-//! into the failure side, because "I stopped early, here is where to resume" and "this branch
-//! died" are different facts and a consumer must be able to tell them apart.
+//! The engine classifies each branch internally as **quiescent**,
+//! **truncated-and-resumable** or **aborted**. That classification feeds the v1
+//! bare API, [`SPEC_TRUNCATED_CHANNEL`] and [`SPEC_DELIVERY_CHANNEL`]. The FIPS
+//! reply puts each truncated branch in `success`, as a running branch: its last
+//! node is the continuation, which a program runs or submits again with `[k]`.
+//! Aborted branches alone go to `failure`.
 
 use models::rhoapi::Par;
 use models::rust::utils::{new_gint_par, new_gstring_par};
@@ -114,14 +125,8 @@ pub const SPEC_SUCCESS_CHANNEL: &str = "^spec-success";
 /// One datum per ABORTED branch: `[trace, reason]`.
 pub const SPEC_FAILURE_CHANNEL: &str = "^spec-failure";
 
-/// One datum per TRUNCATED-and-resumable branch: `[trace, handle]`. `[n]` only.
+/// One datum per TRUNCATED-and-resumable branch: `[trace, handle, frontier]`. `[n]` only.
 pub const SPEC_TRUNCATED_CHANNEL: &str = "^spec-truncated";
-
-/// Internal v2 truncation extension: one datum `[2, truncatedPathMap]` per
-/// bounded request. The approved public reply remains exactly the success and
-/// failure PathMap payloads on the send's channel; this channel is not part of
-/// that FIPS wire. The old per-branch `^spec-truncated` reports remain intact.
-pub const SPEC_TRUNCATED_V2_CHANNEL: &str = "^spec-truncated-v2";
 
 /// Typed engine-side failures (a subject the enumerator cannot speculate over, an exhausted
 /// budget, a not-yet-implemented capability). Distinct from [`SPEC_FAILURE_CHANNEL`], which is
@@ -142,8 +147,9 @@ pub const SPEC_ERR_CHANNEL: &str = "^spec-err";
 /// | the trace-keyed per-branch datum | [`SPEC_SUCCESS_CHANNEL`] & co. | the projected term | *"which branch computed it, and how did it get there?"* |
 /// | the aggregate collection | this channel | the reified terminal **configuration** | *"what is the whole path set?"* — one legacy value with all three outcomes |
 ///
-/// The v2 public reply uses the `success` and `failure` PathMaps directly on
-/// `x`. This aggregate remains for existing consumers.
+/// The v2/v3 public reply carries `success ∪ truncated` (finished and running
+/// branches) and `failure` directly on `x`. This aggregate keeps the internal
+/// three-way classification for existing consumers.
 pub const SPEC_DELIVERY_CHANNEL: &str = "^spec-delivery";
 
 /// ⚠ **Sandbox-internal, never host-visible.** The channel a guest's in-Rho quiescence driver
@@ -180,8 +186,9 @@ pub const SPEC_REPORT_CHANNELS: &[&str] = &[
 // The seed builders — what the lowering emits
 // ════════════════════════════════════════════════════════════════════════════════════════════
 
-/// The `[*]` request: explore **every** path of `subject`, delivering each branch's terminal
-/// term to `reply_channel`.
+/// The v1 `[*]` request of the explicit bare API: explore **every** path of `subject`,
+/// delivering each quiescent branch's terminal term to `reply_channel`. The surface
+/// `x!(P)[*]` lowers to [`spec_all_request_v2`] instead.
 ///
 /// `subject` is the reflected term (`⟦P⟧`); `reply_channel` is the lowered `Par` of the send's
 /// channel, so both quoted-string and `new`-bound unforgeable channels are supported.
@@ -189,13 +196,18 @@ pub fn spec_all_request(subject: Par, reply_channel: Par) -> Par {
     send_to(SPEC_ALL_CHANNEL, vec![subject, reply_channel])
 }
 
-/// The `[n]` request: explore `subject` for at most `bound` steps, where a **step is one COMM**
-/// (the stratified-choice model of [`crate::speculation`] — administrative reduction is
-/// saturated to quiescence between steps and is not counted).
+/// The v1 `[n]` request of the explicit bare API: explore `subject` for at most `bound` steps.
+/// A **step is one rewrite transition**: one COMM of the source program, or one guest rewrite
+/// (the stratified-choice model of [`crate::speculation`]). Administrative reduction is
+/// saturated to quiescence between steps and is not counted, and the COMMs that a lowering adds
+/// to realize one transition are administrative and are not steps. ⚠ A registered (in-Rho)
+/// guest runs its evaluator network as host processes in the sandbox, and the explorer counts
+/// each COMM of that network as one step. The surface `x!(P)[n]` lowers to
+/// [`spec_n_request_v2`] instead.
 ///
-/// A branch that reaches quiescence within the bound is a success; a branch still enabled at the
-/// bound is **truncated**, and its retained configuration handle is published on
-/// [`SPEC_TRUNCATED_CHANNEL`] so it can be resumed.
+/// A branch that reaches quiescence within the bound is a success and sends its bare term to
+/// `reply_channel`; a branch still enabled at the bound is **truncated**, sends no bare term,
+/// and its retained configuration handle is published on [`SPEC_TRUNCATED_CHANNEL`].
 pub fn spec_n_request(subject: Par, bound: i64, reply_channel: Par) -> Par {
     send_to(
         SPEC_N_CHANNEL,

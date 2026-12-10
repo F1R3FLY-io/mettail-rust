@@ -510,8 +510,8 @@ fn lower_proc(proc: &Proc, env: &BoundEnv) -> Result<Par, RholangAstLowerError> 
         //
         // These do NOT lower to a send. `x!(P)[*]` is not "send P on x, and also explore": it is
         // an EXPLORATION whose results are delivered on `x`. So the lowering emits a speculation
-        // REQUEST and no send at all; the data that eventually rest on `x` are the terminal terms
-        // the engine computed.
+        // REQUEST and no send at all; the datum that eventually rests on `x` is the
+        // `(success, failure)` trace-set pair the engine computed.
         Proc::PLookaheadAll(subject) => lower_arm_p_lookahead_all(subject, env),
         Proc::PLookahead(subject, bound) => lower_arm_p_lookahead(subject, bound, env),
         // `for(...)` receive. Each `;`-separated row nests as the continuation of the previous one;
@@ -738,7 +738,7 @@ fn lower_arm_p_lookahead_all(
     env: &BoundEnv,
 ) -> Result<Par, RholangAstLowerError> {
     let (channel, payload) = lower_lookahead_operand(subject.as_ref(), env)?;
-    Ok(crate::lookahead::spec_all_request(payload, channel))
+    Ok(crate::lookahead::spec_all_request_v2(payload, Vec::new(), channel))
 }
 
 #[inline(never)]
@@ -749,10 +749,7 @@ fn lower_arm_p_lookahead(
 ) -> Result<Par, RholangAstLowerError> {
     let (channel, payload) = lower_lookahead_operand(subject.as_ref(), env)?;
     let bound = lookahead_bound(bound.as_ref())?;
-    Ok(match i64::try_from(bound) {
-        Ok(signed_bound) => crate::lookahead::spec_n_request(payload, signed_bound, channel),
-        Err(_) => crate::lookahead::spec_n_request_v2(payload, bound, Vec::new(), channel),
-    })
+    Ok(crate::lookahead::spec_n_request_v2(payload, bound, Vec::new(), channel))
 }
 
 #[inline(never)]

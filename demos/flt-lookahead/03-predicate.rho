@@ -69,11 +69,15 @@
 //
 // EXPECT: @"OUT" carries ⟦λ.λ.0⟧ and the run reports `lookahead: 4 request(s) served`,
 // `^spec-failure: 0`, `^spec-truncated: 0`.
+//
+// The four requests use the explicit bare lookahead API, `@"^spec-all"!(P, "results")`, which
+// delivers each quiescent branch's BARE term so the receive pattern below can match it. The
+// surface `x!(P)[*]` would deliver one (success, failure) trace-set PathMap pair instead.
 
-@"results"!(lambda:Term`((lam m. lam n. lam f. lam x. ((m, f), ((n, f), x)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`)[*] |
-@"results"!(lambda:Term`((lam m. lam n. lam f. (m, (n, f)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`)[*] |
-@"results"!(lambda:Term`(lam b. ((b, lam t. lam f. f), lam t. lam f. t), lam t. lam f. t)`)[*] |
-@"results"!(lambda:Term`((lam p. lam q. ((p, q), p), lam t. lam f. t), lam t. lam f. t)`)[*] |
+@"^spec-all"!(lambda:Term`((lam m. lam n. lam f. lam x. ((m, f), ((n, f), x)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`, "results") |
+@"^spec-all"!(lambda:Term`((lam m. lam n. lam f. (m, (n, f)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`, "results") |
+@"^spec-all"!(lambda:Term`(lam b. ((b, lam t. lam f. f), lam t. lam f. t), lam t. lam f. t)`, "results") |
+@"^spec-all"!(lambda:Term`((lam p. lam q. ((p, q), p), lam t. lam f. t), lam t. lam f. t)`, "results") |
 
 for(@lambda:Term`${r}` <= @"results") {
   @"OUT"!(lambda:Term`${r}`)

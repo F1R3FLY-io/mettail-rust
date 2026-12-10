@@ -16,10 +16,10 @@
 //! | [`LookaheadResponse`] field | `crate::lookahead` channel |
 //! |---|---|
 //! | [`reply`](LookaheadResponse::reply) | v1 `x` — one bare datum per success branch |
-//! | [`delivery`](LookaheadResponse::delivery) | v2 `x` — one datum with the success and failure PathMap names |
+//! | [`delivery`](LookaheadResponse::delivery) | v2/v3 `x` — one datum with the success name (finished and running branches) and the failure name |
 //! | [`success`](LookaheadResponse::success) | `SPEC_SUCCESS_CHANNEL` — `[trace, term]` per branch |
 //! | [`failure`](LookaheadResponse::failure) | `SPEC_FAILURE_CHANNEL` — `[trace, [code, message]]` per branch |
-//! | [`truncated`](LookaheadResponse::truncated) | `SPEC_TRUNCATED_CHANNEL` — `[trace, handle]` per branch |
+//! | [`truncated`](LookaheadResponse::truncated) | `SPEC_TRUNCATED_CHANNEL` — `[trace, handle, frontier]` per branch |
 //! | [`error`](LookaheadResponse::error) | `SPEC_ERR_CHANNEL` — a typed *request*-level refusal, distinct from a branch failure |
 //!
 //! A trace rides the wire as an `EList`: input, saturated initial configuration,
@@ -267,7 +267,7 @@ pub struct LookaheadResponse {
     pub success: Vec<BranchReport>,
     /// `[trace, [code, message]]` per branch that raised.
     pub failure: Vec<Par>,
-    /// `[trace, handle]` per branch the bound cut short.
+    /// `[trace, handle, frontier]` per branch the bound cut short.
     pub truncated: Vec<Par>,
     /// A typed **request**-level refusal — the subject could not be reified, or
     /// the exploration could not be started. Distinct from a branch failure:
@@ -275,12 +275,12 @@ pub struct LookaheadResponse {
     pub error: Option<Par>,
     /// The resumable handles, keyed by the same digests
     /// [`truncated`](Self::truncated) publishes. Held host-side because a `Par`
-    /// cannot carry a datum's `Blake2b512Random` or a continuation's source, so
-    /// a branch resumed from a reified process would mint different unforgeable
-    /// names.
+    /// cannot carry a datum's `Blake2b512Random` or a continuation's source. A
+    /// reified last node continues its branch up to the unforgeable names
+    /// minted after the cut; the handle keeps the exact state.
     pub handles: Vec<(Vec<u8>, ResumableBranch)>,
-    /// The FIPS three-collection delivery of the same exploration, for a
-    /// consumer that wants one value rather than data on channels.
+    /// The delivered collections of the same exploration: the v2/v3 reply
+    /// names and the three-way classification published on `^spec-delivery`.
     pub delivery: SpeculationDelivery,
     /// The exploration itself — counters, leaves, root.
     pub exploration: Exploration,

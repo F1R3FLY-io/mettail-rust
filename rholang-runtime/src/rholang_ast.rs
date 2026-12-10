@@ -4318,7 +4318,7 @@ impl<'a> Drive<'a> {
                             )
                         },
                     },
-                    None => crate::lookahead::spec_all_request(payload, channel),
+                    None => crate::lookahead::spec_all_request_v2(payload, Vec::new(), channel),
                 };
                 self.stacks.value(request)?;
             },
@@ -4348,13 +4348,8 @@ impl<'a> Drive<'a> {
                             )
                         },
                     },
-                    None => match i64::try_from(bound) {
-                        Ok(signed_bound) => {
-                            crate::lookahead::spec_n_request(payload, signed_bound, channel)
-                        },
-                        Err(_) => {
-                            crate::lookahead::spec_n_request_v2(payload, bound, Vec::new(), channel)
-                        },
+                    None => {
+                        crate::lookahead::spec_n_request_v2(payload, bound, Vec::new(), channel)
                     },
                 };
                 self.stacks.value(request)?;

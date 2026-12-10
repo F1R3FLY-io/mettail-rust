@@ -25,9 +25,8 @@ use mettail_languages::lambda::LambdaLanguage;
 use mettail_languages::rholang::Proc;
 use mettail_rholang_codegen::{FltRegistry, FltResolve};
 use mettail_rholang_runtime::lookahead::{
-    spec_all_request, spec_channel_par, spec_n_request, spec_n_request_v2, SPEC_ALL_CHANNEL,
-    SPEC_ALL_V2_CHANNEL, SPEC_ALL_V3_CHANNEL, SPEC_N_CHANNEL, SPEC_N_V2_CHANNEL,
-    SPEC_REQUEST_CHANNELS,
+    spec_all_request_v2, spec_channel_par, spec_n_request_v2, SPEC_ALL_CHANNEL,
+    SPEC_ALL_V2_CHANNEL, SPEC_ALL_V3_CHANNEL, SPEC_N_V2_CHANNEL, SPEC_REQUEST_CHANNELS,
 };
 use mettail_rholang_runtime::{
     lower_rholang_proc_with_resolver,
@@ -102,8 +101,9 @@ fn list_items(par: &Par) -> &[Par] {
 // 1. The request shapes
 // ════════════════════════════════════════════════════════════════════════════════════════════
 
-/// `x!(P)[*]` lowers to the unbounded request, carrying the SAME reflected subject an ordinary
-/// send of `P` would carry, and the send's own channel as the reply channel.
+/// `x!(P)[*]` lowers to the unbounded v2 request, carrying the SAME reflected subject an
+/// ordinary send of `P` would carry, and the send's own channel as the reply channel. A
+/// registered guest needs no owner binding, so the binding list is empty.
 #[test]
 fn lookahead_all_lowers_to_the_unbounded_speculation_request() {
     let ordinary = lower_ok(r#"@"results"!(lambda:Term`(lam x. x, lam a. lam b. a)`)"#);
@@ -112,12 +112,12 @@ fn lookahead_all_lowers_to_the_unbounded_speculation_request() {
     let speculated = lower_ok(r#"@"results"!(lambda:Term`(lam x. x, lam a. lam b. a)`)[*]"#);
     assert_eq!(
         speculated,
-        spec_all_request(subject, channel),
-        "`[*]` must lower to the `{SPEC_ALL_CHANNEL}` request over the reflected subject"
+        spec_all_request_v2(subject, vec![], channel),
+        "`[*]` must lower to the `{SPEC_ALL_V2_CHANNEL}` request over the reflected subject"
     );
 }
 
-/// `x!(P)[n]` lowers to the bounded request, carrying the step bound.
+/// `x!(P)[n]` lowers to the bounded v2 request, carrying the step bound.
 #[test]
 fn bounded_lookahead_lowers_to_the_bounded_speculation_request() {
     let ordinary = lower_ok(r#"@"results"!(lambda:Term`(lam x. x, lam a. a)`)"#);
@@ -126,8 +126,8 @@ fn bounded_lookahead_lowers_to_the_bounded_speculation_request() {
     let speculated = lower_ok(r#"@"results"!(lambda:Term`(lam x. x, lam a. a)`)[7]"#);
     assert_eq!(
         speculated,
-        spec_n_request(subject, 7, channel),
-        "`[7]` must lower to the `{SPEC_N_CHANNEL}` request with bound 7"
+        spec_n_request_v2(subject, 7, vec![], channel),
+        "`[7]` must lower to the `{SPEC_N_V2_CHANNEL}` request with bound 7"
     );
 }
 
@@ -172,18 +172,25 @@ fn bounded_direct_lexical_flt_lookahead_uses_v2() {
     assert_eq!(list_items(&envelope[2]).len(), 1);
 }
 
+/// A lexical FLT nested in a composite payload has no direct owner position, so the request is
+/// v2 with an empty binding list. The server refuses it on `^spec-err` because the bindings do
+/// not cover the installed FLT.
 #[test]
-fn composite_payload_with_a_lexical_flt_keeps_v1() {
+fn composite_payload_with_a_lexical_flt_uses_v2_without_binding() {
     let lowered = lower_ok(
         r#"for(lambda <- @"HANDLE"){
              @"results"!([lambda:Term`lam x. x`])[*]
            }"#,
     );
-    let requests = request_data(&lowered, SPEC_ALL_CHANNEL);
+    assert!(request_data(&lowered, SPEC_ALL_CHANNEL).is_empty(), "no v1 request");
+    let requests = request_data(&lowered, SPEC_ALL_V2_CHANNEL);
     assert_eq!(requests.len(), 1);
     assert_eq!(requests[0].len(), 2);
-    let payload = list_items(&requests[0][0]);
-    assert_eq!(payload, [new_boundvar_par(0, Vec::new(), false)]);
+    let envelope = list_items(&requests[0][0]);
+    assert_eq!(envelope.len(), 3);
+    assert_eq!(envelope[0], new_gint_par(2, Vec::new(), false));
+    assert_eq!(list_items(&envelope[1]), [new_boundvar_par(0, Vec::new(), false)]);
+    assert!(list_items(&envelope[2]).is_empty(), "a composite payload carries no binding");
 }
 
 #[test]
@@ -210,19 +217,24 @@ fn parallel_payload_with_one_direct_flt_carries_a_typed_expression_locator() {
     assert_eq!(claim[2], new_gstring_par("Term".into(), Vec::new(), false));
 }
 
+/// A host-only subject lowers to the v2 request with an empty binding list. The v1 channels are
+/// the explicit bare API and are never a lowering.
 #[test]
-fn ordinary_lookahead_keeps_the_v1_request_shape() {
+fn ordinary_lookahead_uses_the_v2_request_shape() {
     assert_eq!(
         lower_ok(r#"@"results"!(Nil)[*]"#),
-        spec_all_request(Par::default(), spec_channel_par("results")),
+        spec_all_request_v2(Par::default(), Vec::new(), spec_channel_par("results")),
     );
 }
 
-/// `[0]` is admitted and is the identity of the bounded family — it explores nothing.
+/// `[0]` is admitted and is the identity of the bounded family — it fires no step.
 #[test]
 fn a_zero_bound_is_admitted() {
-    let lowered = lower_ok(r#"@"r"!(Nil)[0]"#);
-    assert!(format!("{lowered:?}").contains(SPEC_N_CHANNEL), "a `[0]` bound must lower");
+    assert_eq!(
+        lower_ok(r#"@"r"!(Nil)[0]"#),
+        spec_n_request_v2(Par::default(), 0, Vec::new(), spec_channel_par("r")),
+        "a `[0]` bound must lower to the `{SPEC_N_V2_CHANNEL}` request"
+    );
 }
 
 #[test]
@@ -278,8 +290,9 @@ fn lookahead_does_not_lower_onto_the_single_path_drive() {
     );
 }
 
-/// A lookahead is NOT also an ordinary send: `x!(P)[*]` must not deposit `P` on `x`. The data
-/// that eventually rest on `x` are the terminal terms the engine computed, never the subject.
+/// A lookahead is NOT also an ordinary send: `x!(P)[*]` must not deposit `P` on `x`. The datum
+/// that eventually rests on `x` is the `(success, failure)` trace-set pair the engine computed,
+/// never the subject.
 #[test]
 fn a_lookahead_does_not_also_send_the_subject_on_the_channel() {
     let lowered = lower_ok(r#"@"results"!(lambda:Term`(lam x. x, lam a. lam b. a)`)[*]"#);
@@ -298,11 +311,11 @@ fn a_lookahead_does_not_also_send_the_subject_on_the_channel() {
         "the ONLY send a lookahead emits is the request; it must not also send on the reply \
          channel. Channel was: {rendered}"
     );
-    // The request is binary: the reflected subject, then the reply channel.
+    // The request is binary: the envelope with the reflected subject, then the reply channel.
     assert_eq!(
         lowered.sends[0].data.len(),
         2,
-        "the `[*]` request carries (subject, replyChannel)"
+        "the `[*]` request carries ([2, subject, bindings], replyChannel)"
     );
 }
 
@@ -380,11 +393,12 @@ async fn an_unserved_lookahead_request_rests_and_is_reported() {
          a single-path drive would publish a plausible answer here and the demo would look correct"
     );
     // The readback yields one value per DATA ELEMENT of the resting send, and the `[*]` request
-    // is binary — `(subject, replyChannel)` — so one unserved request surfaces as two values.
+    // is binary — `([2, subject, bindings], replyChannel)` — so one unserved request surfaces as
+    // two values.
     assert_eq!(
-        on(SPEC_ALL_CHANNEL),
+        on(SPEC_ALL_V2_CHANNEL),
         2,
-        "the unserved request must REST on {SPEC_ALL_CHANNEL} where the caller can report it \
-         (2 values = the one binary request's subject + reply channel)"
+        "the unserved request must REST on {SPEC_ALL_V2_CHANNEL} where the caller can report it \
+         (2 values = the one binary request's envelope + reply channel)"
     );
 }

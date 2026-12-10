@@ -165,8 +165,8 @@ fn the_demo_reports_that_the_lookahead_ran() {
     let rendered = transcript(&rholang(PROGRAM));
     assert!(
         rendered.contains("lookahead: 2 request(s) served"),
-        "both `[*]` sends must be served — an unserved one would be reported and would fail \
-         the run:\n{rendered}"
+        "both `^spec-all` requests must be served — an unserved one would be reported and \
+         would fail the run:\n{rendered}"
     );
     assert!(
         rendered.contains("^spec-success: 2"),
@@ -174,8 +174,8 @@ fn the_demo_reports_that_the_lookahead_ran() {
     );
     assert!(
         rendered.contains("^spec-failure: 0 · ^spec-truncated: 0"),
-        "`[*]` over a terminating λ term runs to quiescence with nothing dead and nothing \
-         cut short:\n{rendered}"
+        "an unbounded lookahead over a terminating λ term runs to quiescence with nothing \
+         dead and nothing cut short:\n{rendered}"
     );
 }
 
@@ -479,11 +479,12 @@ fn the_demo_source_contains_no_transcribed_answer() {
         program.contains("lam m. lam n. lam f. (m, (n, f))"),
         "the program must still contain `mult`:\n{program}"
     );
-    // Both sends carry the lookahead suffix; without it they are ordinary sends of inert terms.
+    // Both subjects ride a bare-API lookahead request; without it they are ordinary sends of
+    // inert terms.
     assert_eq!(
-        program.matches(")[*]").count(),
+        program.matches(r#"@"^spec-all"!("#).count(),
         2,
-        "both sends must carry the `[*]` suffix:\n{program}"
+        "both subjects must be sent on the `^spec-all` request channel:\n{program}"
     );
 }
 

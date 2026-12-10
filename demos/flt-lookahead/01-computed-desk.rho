@@ -5,14 +5,19 @@
 // program proves that the FLT pattern matcher works, and proves nothing at all about the
 // machine's ability to compute the thing being matched.
 //
-// This program removes the transcription. The `[*]` suffix on a send says:
+// This program removes the transcription. A request on the explicit bare lookahead API says:
 //
-//     x!(P)[*]   ≡   explore EVERY execution path of P, and deliver each path's terminal
-//                    term to the channel x
+//     @"^spec-all"!(P, "x")   ≡   explore EVERY execution path of P, and deliver the terminal
+//                                 term of each path that reaches quiescence to the channel @"x"
 //
 // so the payloads that arrive on @"results" are normal forms the f1r3node machine β-reduced,
 // one enumerated communication at a time, inside a speculative tuplespace. Nothing below
 // spells out an answer.
+//
+// The surface form `x!(P)[*]` asks the same question and gives the FIPS answer instead: ONE
+// datum on x with the two trace-set PathMaps (success, failure). This desk filters BARE terms
+// with an ordinary Foreign Language Term receive pattern, so it writes the bare API's request
+// channel `^spec-all` directly.
 //
 //   plus ≡ λm.λn.λf.λx. m f (n f x)     two ≡ λf.λx. f (f x)     three ≡ λf.λx. f (f (f x))
 //   mult ≡ λm.λn.λf. m (n f)
@@ -26,18 +31,18 @@
 //
 // WHAT HAPPENS, IN ONE ROUND
 // ──────────────────────────
-//   1. each `[*]` lowers to a speculation REQUEST — `@"^spec-all"!(⟦P⟧, @"results")` — and
-//      NOT to a send of P on @"results". The subject is never deposited; only computed
-//      terminal terms ever rest there;
+//   1. each `@"^spec-all"!(⟦P⟧, "results")` is a speculation REQUEST and NOT a send of P on
+//      @"results". The subject is never deposited; only computed terminal terms ever rest
+//      there;
 //   2. an installed system process on `^spec-all` consumes the request, funds a fresh
 //      speculative sandbox from this deploy's phlogiston, injects the λ guest's own installed
 //      Rho-net program alongside a seed over ⟦P⟧, and enumerates every enabled rendezvous
 //      breadth-first until the branch reaches quiescence;
-//   3. each branch's terminal term is produced back onto @"results" — as a BARE term, so the
-//      ordinary Foreign Language Term receive pattern below matches it verbatim;
+//   3. each quiescent branch's terminal term is produced back onto @"results" — as a BARE
+//      term, so the ordinary Foreign Language Term receive pattern below matches it verbatim;
 //   4. the `for` matches in the SAME reduction round. There is no second pass.
 //
-// The two `[*]` sends are independent, so both are served; the single `for` consumes one of
+// The two requests are independent, so both are served; the single `for` consumes one of
 // the two results and the other is left resting, exactly as it would be for two ordinary
 // sends of two ordinary values.
 //
@@ -46,8 +51,8 @@
 // request would REST on ^spec-all and the interpreter would say so; it can never quietly
 // degrade to publishing nothing, and it can never publish the subject back as an "answer".
 
-@"results"!(lambda:Term`((lam m. lam n. lam f. lam x. ((m, f), ((n, f), x)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`)[*] |
-@"results"!(lambda:Term`((lam m. lam n. lam f. (m, (n, f)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`)[*] |
+@"^spec-all"!(lambda:Term`((lam m. lam n. lam f. lam x. ((m, f), ((n, f), x)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`, "results") |
+@"^spec-all"!(lambda:Term`((lam m. lam n. lam f. (m, (n, f)), lam f. lam x. (f, (f, x))), lam f. lam x. (f, (f, (f, x))))`, "results") |
 
 for(@lambda:Term`lam f. lam x. ${body}` <- @"results") {
   @"OUT"!(lambda:Term`${body}`)
