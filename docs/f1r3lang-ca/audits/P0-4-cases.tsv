@@ -1,0 +1,84 @@
+id	construct	input	rholang_rs_00708d1	mettail_dd3bc6c
+C01	signed term {% P %}[s]	{% Nil %}[alice]	accepts (`signed_term`)	accepts
+C02	signed term with phlo limit [s; n]	{% Nil %}[alice; 100]	accepts (`signed_term`)	rejects
+C03	signature: hash # P	{% Nil %}[#Nil]	accepts (`signed_term`)	accepts
+C04	signature: compound (*)	{% Nil %}[alice (*) bob]	accepts (`signed_term`)	accepts
+C05	signature: transfer -o	{% Nil %}[alice -o bob]	accepts (`signed_term`)	accepts
+C06	signature: parenthesised group	{% Nil %}[(alice (*) bob) -o carol]	rejects	accepts
+C07	token stack s :: ()	alice :: ()	accepts (`token_stack`)	accepts
+C08	token stack, two layers	alice :: #Nil :: ()	accepts (`token_stack`)	accepts
+C09	located stacks in parallel	alice :: () | bob :: ()	accepts (`par`)	accepts
+C10	signed bind {% y <- x %}[s]	for({% y <- x %}[alice]){ Nil }	accepts (`input`)	accepts
+C11	signed bind, no names	for({% <- x %}[alice]){ Nil }	accepts (`input`)	accepts
+C12	signed bind joined with plain bind	for(a <- c & {% y <- x %}[alice]){ Nil }	accepts (`input`)	accepts
+C13	signed continuation for(..){% P %}	for(y <- x){% Nil %}	accepts (`input`)	accepts
+C14	where on a receipt	for(y <- x where y == 1){ Nil }	accepts (`input`)	accepts
+C15	where on a joined receipt	for(a <- c1 & b <- c2 where a > 1 and b > 2){ Nil }	accepts (`input`)	accepts
+C16	where guard that is itself a signed term	for(y <- x where {% y == 1 %}[t1]){ Nil }	accepts (`input`)	accepts
+C17	normative form (decision 2026-12-10)	{% for(y <- x where {% y == 1 %}[t1]){% Nil %}[t2] %}[s]	rejects	DIFFERS
+C17b	normative form without [t2] on the body	{% for(y <- x where {% y == 1 %}[t1]){% Nil %} %}[s]	accepts (`signed_term`)	accepts
+C17c	normative form, body a block holding a signed term	{% for(y <- x where {% y == 1 %}[t1]){ {% Nil %}[t2] } %}[s]	accepts (`signed_term`)	accepts
+C18	sequential receipts ;	for(a <- c1 ; b <- c2){ Nil }	accepts (`input`)	accepts
+C19	repeated bind <=	for(y <= x){ Nil }	accepts (`input`)	accepts
+C20	peek bind <<-	for(y <<- x){ Nil }	accepts (`input`)	rejects
+C21	source x?!	for(y <- x?!){ Nil }	accepts (`input`)	rejects
+C22	source x!?(args)	for(y <- x!?(1)){ Nil }	accepts (`input`)	accepts
+C23	source method sugar x!m(args)	for(y <- x!m(1)){ Nil }	accepts (`input`)	rejects
+C24	name remainder ...@rest	for(a, ...@rest <- x){ Nil }	accepts (`input`)	rejects
+C25	select	select { y <- x => { Nil } }	accepts (`choice`)	rejects
+C26	select branch with where	select { y <- x where y == 1 => { Nil } }	accepts (`choice`)	rejects
+C27	match	match x { 1 => Nil _ => Nil }	accepts (`match`)	rejects
+C28	match case with where	match x { y where y > 1 => Nil _ => Nil }	accepts (`match`)	rejects
+C29	foreach / yield	foreach (a <- xs) yield (r) { Nil }	accepts (`foreach`)	rejects
+C30	foreach with & and where	foreach (a <- xs & b <- ys where a == b) yield (r) { Nil }	accepts (`foreach`)	rejects
+C31	if / else	if (true) { Nil } else { Nil }	accepts (`ifElse`)	rejects
+C32	let (linear)	let x <- 1 in { Nil }	accepts (`let`)	rejects
+C33	let var decl x = P	let x = 1 in { Nil }	accepts (`let`)	rejects
+C34	contract	contract c(x) = { Nil }	accepts (`contract`)	rejects
+C35	bundle	bundle+{ Nil }	accepts (`bundle`)	rejects
+C36	new	new x in { Nil }	accepts (`new`)	accepts
+C37	new without braces	new x in x!(1)	accepts (`new`)	rejects
+C38	new with uri	new x(`rho:io:stdout`) in { Nil }	accepts (`new`)	accepts
+C39	send	x!(1)	accepts (`send`)	accepts
+C40	persistent send	x!!(1)	accepts (`send`)	accepts
+C41	send, many args	x!(1, 2, 3)	accepts (`send`)	accepts
+C42	sync send, empty cont	x!?(1).	accepts (`send_sync`)	rejects
+C43	sync send, cont	x!?(1); Nil	accepts (`send_sync`)	rejects
+C44	method send sugar	x!m(1).	accepts (`send_method`)	rejects
+C45	par	Nil | Nil	accepts (`par`)	accepts
+C46	for body unbraced is rejected / block required	for(y <- x){ y!(1) }	accepts (`input`)	accepts
+C47	eval *x	*x	accepts (`eval`)	accepts
+C48	quote @P	@Nil!(1)	accepts (`send`)	accepts
+C49	agent block	agent a { constructor(x) { Nil } | method m(y) { Nil } }	accepts (`agent_block`)	rejects
+C50	try / catch	try @v <- x { Nil } catch @e { Nil }	accepts (`try_block`)	rejects
+C51	lambda	(x) => x	accepts (`lambda`)	rejects
+C52	application f(args)	f(1)	accepts (`app`)	rejects
+C53	Pi type	(x: Int) -> Int	accepts (`pi`)	rejects
+C54	var ref =x	match x { =y => Nil }	accepts (`match`)	rejects
+C55	connectives /\ \/ ~	for(@{Int /\ ~Nil} <- x){ Nil }	accepts (`input`)	rejects
+C56	simple type in pattern	for(@Int <- x){ Nil }	accepts (`input`)	DIFFERS
+C57	FixedPoint pattern	for(@FixedPoint(2) <- x){ Nil }	accepts (`input`)	rejects
+C58	arithmetic / comparison / boolean	1 + 2 * 3 == 7 and not false or true	accepts (`or`)	accepts
+C59	++ and --	[1] ++ [2] -- [1]	accepts (`diff`)	partial
+C60	interpolation %%	"a${x}" %% {"x": 1}	accepts (`interpolation`)	rejects
+C61	method call	x.length()	accepts (`method`)	accepts
+C62	matches	x matches 1	accepts (`matches`)	accepts
+C63	list / tuple / set / map / pathmap	[1, 2] | (1, 2) | Set(1, 2) | {1: 2} | {| 1, 2 |}	accepts (`par`)	partial
+C64	collection remainder ...r	for(@[a, ...r] <- x){ Nil }	accepts (`input`)	rejects
+C65	unit ()	()	accepts (`unit`)	accepts
+C66	wildcard _	for(_ <- x){ Nil }	accepts (`input`)	accepts
+C67	sized ints 1i8 / 1u8	1i8 + 2i8 | 1u8	accepts (`par`)	rejects
+C68	bigint / bigrat	1n | 1r	accepts (`par`)	accepts
+C69	float suffix f64 / fixed 1.5p1	1.5f64 | 1.5p1	accepts (`par`)	accepts
+C70	string / uri / bool literal	"s" | `rho:io:stdout` | true	accepts (`par`)	partial
+C71	comments	// c\n/* d */ Nil	accepts (`nil`)	accepts
+C72	unsuffixed float 1.5	1.5	rejects	accepts
+C73	hex int 0x1F	0x1F	rejects as one construct (reads 2 juxtaposed processes)	accepts
+C74	byte literal b"0a"	b"0a"	rejects as one construct (reads 2 juxtaposed processes)	accepts
+C75	bag literal #{ a | b }#	#{ 1 | 2 }#	rejects	accepts
+C76	FLT quasi-quote lang:Sort`..`	x!(calc:Int`1 + 2`)	rejects	accepts
+C77	Module declaration	Module M { Nil }	rejects as one construct (reads 3 juxtaposed processes)	accepts
+C78	Theory declaration	Theory T() { Empty }	rejects as one construct (reads 3 juxtaposed processes)	accepts
+C79	implies / bitand / bitor / bitnot	true implies false | 1 bitand 2 | bitnot 1	rejects as one construct (reads 6 juxtaposed processes)	accepts
+C80	lookahead p[n]	x[1]	rejects as one construct (reads 2 juxtaposed processes)	accepts
+C81	error literal	error	accepts (`var`)	accepts
