@@ -1,0 +1,11 @@
+new bel, prey, wall in {
+  bel!( (1, 0.5) ) |                    // (n, s): one unit of prior evidence
+
+  // the two branches race for the belief and the specimen
+  for( @(n,s) <- bel ; @spec <- prey  where  Chi(spec) ) {
+    Break!(spec) | bel!( revise(n, s, spec) )
+  } |
+  for( @(n,s) <- bel ; @spec <- prey  where  g ) {
+    Graze!(*wall) | bel!( (n, s) )
+  }
+}

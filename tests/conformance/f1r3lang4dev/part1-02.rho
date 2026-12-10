@@ -1,0 +1,3 @@
+for( @spec <- prey where Chi(spec) ) {
+  Break!(spec)
+}

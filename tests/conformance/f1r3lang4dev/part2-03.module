@@ -1,0 +1,4 @@
+Rewrites {
+    Beta     : (App (Lam ^x.body) arg) ~> (subst ^x.body arg);
+    AppCongL : if M0 ~> M1 then (App M0 N) ~> (App M1 N);
+}

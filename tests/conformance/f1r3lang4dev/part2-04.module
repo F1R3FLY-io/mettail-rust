@@ -1,0 +1,28 @@
+Theory EmptySet() {
+    Types { Elem; }
+    Exports { Elem; }
+}
+
+Theory Monoid(s: EmptySet) {
+    s
+      Terms {
+        One  . |- "1" : Elem;
+        Mult . x:Elem, y:Elem |- "(" x "*" y ")" : Elem;
+      }
+      Equations {
+        (Mult (Mult x y) z) == (Mult x (Mult y z));
+        (Mult x (One)) == x;
+        (Mult (One) x) == x;
+      }
+}
+
+Theory CommutativeMonoid(m: Monoid) {
+    m
+      Replacements {
+        One  => Zero . |- "0" : Elem;
+        Mult => Plus . x:Elem, y:Elem |- "(" x "+" y ")" : Elem;
+      }
+      Equations {
+        (Plus x y) == (Plus y x);
+      }
+}

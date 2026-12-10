@@ -1,0 +1,28 @@
+import "UnivAlg.module" as u
+import Monoid from "UnivAlg.module"
+
+Module Rholang {
+
+    Theory ParMonoid(cm: u.CommutativeMonoid) { ... }
+    Theory QuoteDropCalc(pm: ParMonoid)       { ... }
+    Theory RhoCalc(qd: QuoteDropCalc)         { ... }
+    Theory NewReplCalc(qd: QuoteDropCalc)     { ... }
+
+    Theory Rholang(nr: NewReplCalc, rc: RhoCalc) {
+        nr \/ rc
+    }
+
+    Theory FreeRholang() {
+        let s  = u.EmptySet() in (
+        let m  = u.Monoid(s) in (
+        let cm = u.CommutativeMonoid(m) in (
+        let pm = ParMonoid(cm) in (
+        let qd = QuoteDropCalc(pm) in (
+        let nr = NewReplCalc(qd) in (
+        let rc = RhoCalc(qd) in (
+        Rholang(nr, rc)
+        )))))))
+    }
+
+    theory FreeRholang()
+}

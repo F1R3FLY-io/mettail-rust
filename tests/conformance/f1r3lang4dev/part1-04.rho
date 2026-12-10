@@ -1,0 +1,3 @@
+for( ptrn_11 <- chan_11 & ... & ptrn_1n <- chan_1n  where cond_1 ;
+     ...                                                         ;
+     ptrn_k1 <- chan_k1 & ... & ptrn_km <- chan_km  where cond_k ) P

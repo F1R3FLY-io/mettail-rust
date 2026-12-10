@@ -1,0 +1,3 @@
+Equations {
+    (NQuote (PDrop N)) == N;
+}

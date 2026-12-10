@@ -1,0 +1,287 @@
+{
+  "source_repository": "F1R3FLY-io/publications",
+  "source_commit": "f3c7bf4c9b34b24e1e53c4a07498936c153a6600",
+  "note": "Each file is the text between \\begin{lstlisting} and \\end{lstlisting}, byte for byte, with a final newline. Line numbers are 1-based and inclusive. environment_lines includes the \\begin and \\end lines; content_lines does not.",
+  "listings": [
+    {
+      "id": "part1-01",
+      "file": "part1-01.sql",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part1.tex",
+      "environment_lines": [
+        10,
+        14
+      ],
+      "content_lines": [
+        11,
+        13
+      ],
+      "listing_language": "SQL",
+      "listing_options": "language=SQL,morekeywords={SELECT,FROM,WHERE}",
+      "kind": "pseudocode",
+      "description": "SQL, shown as an analogy; not f1r3lang.",
+      "needs": null,
+      "sha256": "e2ce66eff8ef9936294300ec5bb244b04cb981709b5d04c5b449ce98503b8555",
+      "blake3": "17e3300f1863bfba47629b71a0750b1cb7011509552949a56ee71f853deeaabb"
+    },
+    {
+      "id": "part1-02",
+      "file": "part1-02.rho",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part1.tex",
+      "environment_lines": [
+        74,
+        78
+      ],
+      "content_lines": [
+        75,
+        77
+      ],
+      "listing_language": "rholang",
+      "listing_options": "",
+      "kind": "fragment",
+      "description": "A receive with a where clause.",
+      "needs": "Bindings for the free names `prey` and `Break`, and a definition of the predicate `Chi`.",
+      "sha256": "6a0d6faaa1455d89430a3a65726cce722a231f28513c674bf641511ace033972",
+      "blake3": "36132fc6244e10b84d49ae70170d8df612b92782489a79f57c5a8ae9a34c87ed"
+    },
+    {
+      "id": "part1-03",
+      "file": "part1-03.rho",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part1.tex",
+      "environment_lines": [
+        116,
+        118
+      ],
+      "content_lines": [
+        117,
+        117
+      ],
+      "listing_language": "rholang",
+      "listing_options": "",
+      "kind": "fragment",
+      "description": "A send.",
+      "needs": "Bindings for the free names `prey` and `spec`.",
+      "sha256": "6bc0cf1d322cc1ebac6d108fa711b4784d51ebe6ced86dc5ae959fa520e0c07c",
+      "blake3": "fbdec3cec5da60a232f5f735cc58ca75a25bf67ca4510ea9443c0abe5d40a3aa"
+    },
+    {
+      "id": "part1-04",
+      "file": "part1-04.rho",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part1.tex",
+      "environment_lines": [
+        196,
+        200
+      ],
+      "content_lines": [
+        197,
+        199
+      ],
+      "listing_language": "rholang",
+      "listing_options": "",
+      "kind": "pseudocode",
+      "description": "Schema of a joined, grouped receive with metavariables and ellipses.",
+      "needs": null,
+      "sha256": "6c5614d10b53e49e851e3a49dcdaabe0f3228e5808bfc674a0b6c4989dc63187",
+      "blake3": "d7671d3df9a2049922530568462aca9a3e950ca9f92d91a79cf2e75a5ced3276"
+    },
+    {
+      "id": "part1-05",
+      "file": "part1-05.module",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part1.tex",
+      "environment_lines": [
+        233,
+        236
+      ],
+      "content_lines": [
+        234,
+        235
+      ],
+      "listing_language": "mettail",
+      "listing_options": "language=mettail",
+      "kind": "fragment",
+      "description": "The body of a rewrite rule (the COMM rule), without a label.",
+      "needs": "A rule label, an enclosing `Rewrites` block and a `Theory` declaring PPar, PInput, POutput and NQuote, inside a `Module` (it is the rule RComm of part2-01).",
+      "sha256": "b953161bf9127827e984a5796598a947073250b0150503c299951b54f934a38c",
+      "blake3": "c49135f838535177a9c775e1e79be60490c8f4095db5646a60f0f2a469865e5d"
+    },
+    {
+      "id": "part1-06",
+      "file": "part1-06.rho",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part1.tex",
+      "environment_lines": [
+        264,
+        276
+      ],
+      "content_lines": [
+        265,
+        275
+      ],
+      "listing_language": "rholang",
+      "listing_options": "",
+      "kind": "whole-program",
+      "description": "The shipped where-guard example; a closed process.",
+      "needs": null,
+      "sha256": "d9c7bedde79f57d5aac98a77f07060885f4213b24cc6cc7f44f7b1d767d9c28e",
+      "blake3": "dba03986e53d6031990d21a0a85f52fae7fdb304559bef09916cb90a66de70c6"
+    },
+    {
+      "id": "part1-07",
+      "file": "part1-07.rho",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part1.tex",
+      "environment_lines": [
+        306,
+        318
+      ],
+      "content_lines": [
+        307,
+        317
+      ],
+      "listing_language": "rholang",
+      "listing_options": "",
+      "kind": "fragment",
+      "description": "The forager; closed under `new` for bel, prey and wall.",
+      "needs": "Bindings for the free names `Break` and `Graze`, and definitions of `Chi`, `revise` and the condition `g`.",
+      "sha256": "64cca6e06899f1d657c39c3fe0f87aac935e118a757205d31c24d02e03500b9e",
+      "blake3": "7a1910d5fb7f41dc5d66e203751f070dd9fff57a066ac73311deaaec62946708"
+    },
+    {
+      "id": "part2-01",
+      "file": "part2-01.module",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part2.tex",
+      "environment_lines": [
+        26,
+        50
+      ],
+      "content_lines": [
+        27,
+        49
+      ],
+      "listing_language": "mettail",
+      "listing_options": "language=mettail",
+      "kind": "whole-program",
+      "description": "A complete `Theory` declaration (RhoCalc). Self-contained. The document says theories are declared inside a Module (part2.tex ll. 285-287) and this listing has none; whether the frontend accepts it without one is what the test records.",
+      "needs": null,
+      "sha256": "53e8126aea752940b11ff4cb38e4c6f77f833879b4734473d50292906a8c31c6",
+      "blake3": "27b2b7edeb314440d0b2ddb3195ae5329b27f287c407b892d66ecc9129588aa4"
+    },
+    {
+      "id": "part2-02",
+      "file": "part2-02.module",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part2.tex",
+      "environment_lines": [
+        132,
+        136
+      ],
+      "content_lines": [
+        133,
+        135
+      ],
+      "listing_language": "mettail",
+      "listing_options": "language=mettail",
+      "kind": "fragment",
+      "description": "An `Equations` block.",
+      "needs": "An enclosing `Theory` declaring NQuote and PDrop, inside a `Module`.",
+      "sha256": "d30545c6a1bb3abf9346a9e02545f7e61308aecc4a39b6dd367ec6c64b707ccf",
+      "blake3": "c464c0a97588eb3fc389680244f276a48567f3506b9d7145a057a03bde71c56c"
+    },
+    {
+      "id": "part2-03",
+      "file": "part2-03.module",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part2.tex",
+      "environment_lines": [
+        163,
+        168
+      ],
+      "content_lines": [
+        164,
+        167
+      ],
+      "listing_language": "mettail",
+      "listing_options": "language=mettail",
+      "kind": "fragment",
+      "description": "A `Rewrites` block for the lambda calculus.",
+      "needs": "An enclosing `Theory` declaring App and Lam, inside a `Module`.",
+      "sha256": "68582895ff2808bec9357be907a82e621852965deceb2cd76b8820c4e0bb1d08",
+      "blake3": "99aa3e85e2cd81f6bb2932eb651df80bb4cccfd9af7de6efc034b78e1cfab22a"
+    },
+    {
+      "id": "part2-04",
+      "file": "part2-04.module",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part2.tex",
+      "environment_lines": [
+        200,
+        229
+      ],
+      "content_lines": [
+        201,
+        228
+      ],
+      "listing_language": "mettail",
+      "listing_options": "language=mettail",
+      "kind": "whole-program",
+      "description": "Three complete `Theory` declarations (EmptySet, Monoid, CommutativeMonoid). Self-contained. The document says theories are declared inside a Module (part2.tex ll. 285-287) and this listing has none; whether the frontend accepts it without one is what the test records.",
+      "needs": null,
+      "sha256": "5a289f3a2583ad5cfc6dc783332c97ab8b88409973408da5fdb6fdf1f80f4549",
+      "blake3": "165233c1e18e76d8770342d7cfcbd79ef6fa7669a3d2877c5359c8ab77fc567a"
+    },
+    {
+      "id": "part2-05",
+      "file": "part2-05.module",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part2.tex",
+      "environment_lines": [
+        252,
+        266
+      ],
+      "content_lines": [
+        253,
+        265
+      ],
+      "listing_language": "mettail",
+      "listing_options": "language=mettail",
+      "kind": "fragment",
+      "description": "A complete `Theory` declaration (ParMonoid) with a qualified parameter.",
+      "needs": "An enclosing `Module`, the import `\"UnivAlg.module\" as u`, and that module.",
+      "sha256": "9b42bf406473dda66c1b2d5dbe2ff6933bb4f8af0e4ec3b2e98eeb8548e805a4",
+      "blake3": "e034685774a487063f634489f82f5d286a299f6a367280338bcb7c33212df78a"
+    },
+    {
+      "id": "part2-06",
+      "file": "part2-06.module",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part2.tex",
+      "environment_lines": [
+        289,
+        318
+      ],
+      "content_lines": [
+        290,
+        317
+      ],
+      "listing_language": "mettail",
+      "listing_options": "language=mettail",
+      "kind": "fragment",
+      "description": "A module skeleton; four theory bodies are elided as `{ ... }`.",
+      "needs": "The four elided bodies and the imported UnivAlg.module. Otherwise a whole entry module.",
+      "sha256": "4af8599e50ca01a7dad3acedebb70b45de6f9bba4048e4d24f9b0f664b10211d",
+      "blake3": "5a6c51b13b7808dd7c00adbea8f42c9c13d06e531e8403a15c5d31da90cbd192"
+    },
+    {
+      "id": "part2-07",
+      "file": "part2-07.module",
+      "source_file": "MeTTaIL4WorkingDev/f1r3lang4dev/part2.tex",
+      "environment_lines": [
+        482,
+        499
+      ],
+      "content_lines": [
+        483,
+        498
+      ],
+      "listing_language": "mettail",
+      "listing_options": "language=mettail",
+      "kind": "fragment",
+      "description": "A complete `Theory` declaration (PricedPFLam) extending a parameter.",
+      "needs": "An enclosing `Module` and a theory `PFLam` declaring the categories Term and HoleId.",
+      "sha256": "9a66fae91511266d32a049de48057dc32a7647904f0c2985692045b67bf8137d",
+      "blake3": "b2c1312a8cb5ee28749dc09b2ea4e4815f8a603f8a855f287281da7e3cb15926"
+    }
+  ]
+}

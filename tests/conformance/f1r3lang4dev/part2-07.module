@@ -1,0 +1,16 @@
+Theory PricedPFLam(pf: PFLam) {
+    pf
+      Types {
+        Price;       // an element of the preference quantale
+        Obsv;        // a time-varying observable
+      }
+      Terms {
+        Priced . h:HoleId, ty:Term, p:Price
+               |- "?" h ":" ty "@" p                  : Term;
+        Scale  . o:Obsv, c:Term |- "scale" "(" o "," c ")" : Term;
+        Give   . c:Term         |- "give" "(" c ")"        : Term;
+      }
+      Equations {
+        (Give (Give c)) == c;
+      }
+}

@@ -1,0 +1,13 @@
+Theory ParMonoid(cm: u.CommutativeMonoid) {
+    cm
+      Exports {
+        Elem => Proc;
+      }
+      Replacements {
+        Zero => PZero . |- "0" : Proc;
+        Plus => PPar  . ps:HashBag(Proc) |- "{" ps.*sep("|") "}" : Proc;
+      }
+      Rewrites {
+        RPar : if S ~> T then (PPar {S, ...rest}) ~> (PPar {T, ...rest});
+      }
+}
