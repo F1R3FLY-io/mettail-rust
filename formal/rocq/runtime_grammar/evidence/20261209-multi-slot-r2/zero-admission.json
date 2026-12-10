@@ -1,0 +1,513 @@
+{
+  "receipt": "zero-admission",
+  "task_id": 14836,
+  "public_id": "mettail-m1-multi-slot-lookahead",
+  "agent_id": "claude-proof-lane-m0bde",
+  "epic_id": 5996,
+  "milestone_id": 7397,
+  "design": "[WORKSPACE_ROOT]/f1r3node-rust-f1r3lang/docs/work-logs/f1r3lang-m1-takeover-20261209-25-multi-slot-holes-pathmap-design.md",
+  "design_scope": "Revision r2 of the M0b model: the reuse audit of 2026-12-10 of LookaheadMultiSlot.v (design 25 section 2.2). No statement of a law changes. InstalledLookaheadEveryTrace.v, the other source of revision r1, did not change; its receipt is evidence/20261209-multi-slot-r1.",
+  "rulings": {
+    "OQ1": "v4 grants. A grant is a language handle, and a slot needs exactly one grant. An unclaimed root takes the one request grant with its fingerprint. Two different handles for one fingerprint need claims, and a Data occurrence with that fingerprint is refused.",
+    "OQ3": "A failed host COMM or a failed guest rewrite aborts the branch.",
+    "OQ13": "No slot limit beyond phlogiston. The model has no slot limit.",
+    "OQ14": "Pattern roots are never slots or claims. Slots come only from top-level expressions.",
+    "Q2-FIPS": "x!(P)[n] returns every branch that still runs at step n, plus the finished ones. The last state of each trace is the continuation. The model uses Bounded.explore of design 23.",
+    "ZERO-BOUND": "x!(P)[0] returns the single trace [P, S]; zero_bound_returns_accepted_composite states it for the composite.",
+    "D9": "Model F1R3Lang language semantics only. Reification, saturation, the kernel roster, the RSpace COMM and the Rust sandbox are section variables, and each Rust fact that a law needs is an explicit section hypothesis, never an axiom.",
+    "REUSE": "Owner directive of 2026-12-10, verbatim: \"we're not designing this from scratch! do not make any assumptions, check everything relevant before asking questions or implementing anything! pgmcp is your friend, it has semantically indexed the whole workspace!\" The audit task replaces a definition or lemma only where an existing one states the same concept."
+  },
+  "status": "passed",
+  "head": "b9fc92aa2c976bf2dca8377969f2ee3698e7dc17",
+  "working_tree": "The checked sources are uncommitted. Their sha256 values identify them.",
+  "sources": {
+    "formal/rocq/runtime_grammar/theories/LookaheadMultiSlot.v": "c2a517a736d22e83bae6401a16d3811b4d9fa9b51d854c338c7569985d007419"
+  },
+  "source_unchanged": true,
+  "toolchain": {
+    "rocq": "The Rocq Prover, version 9.1.1 (OCaml 5.4.1)",
+    "rocqchk": "The Rocq Proof Checker, version 9.1.1"
+  },
+  "resource_policy": {
+    "runner": "systemd-run --user --pipe --wait --collect",
+    "memory.accounting": "yes",
+    "memory.max": "17179869184",
+    "memory.high": "15032385536",
+    "memory.swap.max": "0",
+    "tasks.max": "128"
+  },
+  "path_placeholders": {
+    "[WORKSPACE_ROOT]": "The directory that holds the campaign checkouts.",
+    "[HOME]": "The home directory of the user who ran the checks."
+  },
+  "log_directory": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs",
+  "generator": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/make_receipts.py",
+  "generator_sha256": "8e1e6799293a9d2a636ec170417cb6fce1b6aaed8032bb932289b9e379ef46b2",
+  "declarations": [
+    "RuntimeGrammar.LookaheadMultiSlot.flat_map_app_split",
+    "RuntimeGrammar.LookaheadMultiSlot.flat_map_permutation_pointwise",
+    "RuntimeGrammar.LookaheadMultiSlot.nodup_singleton",
+    "RuntimeGrammar.LookaheadMultiSlot.length_replace_nth",
+    "RuntimeGrammar.LookaheadMultiSlot.nth_error_replace_nth_other",
+    "RuntimeGrammar.LookaheadMultiSlot.in_replace_nth",
+    "RuntimeGrammar.LookaheadMultiSlot.remove_at_found",
+    "RuntimeGrammar.LookaheadMultiSlot.remove_at_keeps_lower",
+    "RuntimeGrammar.LookaheadMultiSlot.remove_at_shrinks",
+    "RuntimeGrammar.LookaheadMultiSlot.remove_at_after_prefix",
+    "RuntimeGrammar.LookaheadMultiSlot.multi_split_rejoin",
+    "RuntimeGrammar.LookaheadMultiSlot.remove_all_keeps_lower",
+    "RuntimeGrammar.LookaheadMultiSlot.multi_split_picks_positions",
+    "RuntimeGrammar.LookaheadMultiSlot.remove_all_suffix",
+    "RuntimeGrammar.LookaheadMultiSlot.edges_split",
+    "RuntimeGrammar.LookaheadMultiSlot.node_grow_succ_split",
+    "RuntimeGrammar.LookaheadMultiSlot.every_trace_is_grow",
+    "RuntimeGrammar.LookaheadMultiSlot.every_trace_explore_is_explore",
+    "RuntimeGrammar.LookaheadMultiSlot.every_trace_order_differs_from_grow",
+    "RuntimeGrammar.LookaheadMultiSlot.continuation_law_resent",
+    "RuntimeGrammar.LookaheadMultiSlot.grow_reached_invariant",
+    "RuntimeGrammar.LookaheadMultiSlot.explore_reached_invariant",
+    "RuntimeGrammar.LookaheadMultiSlot.in_matching_grants",
+    "RuntimeGrammar.LookaheadMultiSlot.grant_selects_unique_handle",
+    "RuntimeGrammar.LookaheadMultiSlot.ambiguous_fingerprint_selects_nothing",
+    "RuntimeGrammar.LookaheadMultiSlot.select_grant_reads_the_set",
+    "RuntimeGrammar.LookaheadMultiSlot.equal_handles_count_once",
+    "RuntimeGrammar.LookaheadMultiSlot.slot_eta",
+    "RuntimeGrammar.LookaheadMultiSlot.in_slot_roster_from",
+    "RuntimeGrammar.LookaheadMultiSlot.slot_roster_from_length",
+    "RuntimeGrammar.LookaheadMultiSlot.slot_roster_from_no_duplicates",
+    "RuntimeGrammar.LookaheadMultiSlot.insert_at_permutation",
+    "RuntimeGrammar.LookaheadMultiSlot.canonical_insert_permutation",
+    "RuntimeGrammar.LookaheadMultiSlot.canonical_insert_all_permutation",
+    "RuntimeGrammar.LookaheadMultiSlot.par_eta",
+    "RuntimeGrammar.LookaheadMultiSlot.roster_is_union",
+    "RuntimeGrammar.LookaheadMultiSlot.roster_lists_each_proof_once",
+    "RuntimeGrammar.LookaheadMultiSlot.multi_step_cases",
+    "RuntimeGrammar.LookaheadMultiSlot.host_step_preserves_slots",
+    "RuntimeGrammar.LookaheadMultiSlot.guest_step_frame",
+    "RuntimeGrammar.LookaheadMultiSlot.slot_dispatch_under_own_handle",
+    "RuntimeGrammar.LookaheadMultiSlot.every_trace_multi",
+    "RuntimeGrammar.LookaheadMultiSlot.zero_bound_returns_accepted_composite",
+    "RuntimeGrammar.LookaheadMultiSlot.inadmissible_subject_is_one_failure",
+    "RuntimeGrammar.LookaheadMultiSlot.accept_success",
+    "RuntimeGrammar.LookaheadMultiSlot.accept_roots_pointwise",
+    "RuntimeGrammar.LookaheadMultiSlot.accept_roots_from_pointwise",
+    "RuntimeGrammar.LookaheadMultiSlot.accept_root_spec",
+    "RuntimeGrammar.LookaheadMultiSlot.check_data_none",
+    "RuntimeGrammar.LookaheadMultiSlot.accepted_slot_authority",
+    "RuntimeGrammar.LookaheadMultiSlot.admission_makes_one_slot_per_root",
+    "RuntimeGrammar.LookaheadMultiSlot.roots_from_bounds",
+    "RuntimeGrammar.LookaheadMultiSlot.roots_from_found",
+    "RuntimeGrammar.LookaheadMultiSlot.picked_are_root_exprs",
+    "RuntimeGrammar.LookaheadMultiSlot.accept_roots_terms",
+    "RuntimeGrammar.LookaheadMultiSlot.admission_split_is_exact",
+    "RuntimeGrammar.LookaheadMultiSlot.roots_from_app_rootless",
+    "RuntimeGrammar.LookaheadMultiSlot.roots_from_slot_exprs",
+    "RuntimeGrammar.LookaheadMultiSlot.composite_roots",
+    "RuntimeGrammar.LookaheadMultiSlot.slot_roots_positions",
+    "RuntimeGrammar.LookaheadMultiSlot.slot_roots_length",
+    "RuntimeGrammar.LookaheadMultiSlot.slot_roots_nth",
+    "RuntimeGrammar.LookaheadMultiSlot.claims_from_positions",
+    "RuntimeGrammar.LookaheadMultiSlot.claim_at_claims_from",
+    "RuntimeGrammar.LookaheadMultiSlot.claims_from_well_placed",
+    "RuntimeGrammar.LookaheadMultiSlot.accept_composite",
+    "RuntimeGrammar.LookaheadMultiSlot.reroot_roundtrip",
+    "RuntimeGrammar.LookaheadMultiSlot.reroot_roundtrip_claimed",
+    "RuntimeGrammar.LookaheadMultiSlot.accept_roots_granted",
+    "RuntimeGrammar.LookaheadMultiSlot.accept_roots_claim_free_selected",
+    "RuntimeGrammar.LookaheadMultiSlot.admission_well_formed",
+    "RuntimeGrammar.LookaheadMultiSlot.claim_free_admission_selects",
+    "RuntimeGrammar.LookaheadMultiSlot.unambiguous_grants_select_every_slot",
+    "RuntimeGrammar.LookaheadMultiSlot.multi_step_preserves_well_formed",
+    "RuntimeGrammar.LookaheadMultiSlot.multi_step_preserves_selection",
+    "RuntimeGrammar.LookaheadMultiSlot.reached_well_formed",
+    "RuntimeGrammar.LookaheadMultiSlot.reached_selected",
+    "RuntimeGrammar.LookaheadMultiSlot.continuation_law_multi",
+    "RuntimeGrammar.LookaheadMultiSlot.continuation_law_multi_claimed",
+    "RuntimeGrammar.LookaheadMultiSlot.data_occurrence_never_fires",
+    "RuntimeGrammar.LookaheadMultiSlot.data_occurrence_keeps_live_grant",
+    "RuntimeGrammar.LookaheadMultiSlot.ambiguous_data_grant_refuses"
+  ],
+  "closed_assumptions": 82,
+  "closed_assumptions_scope": "The separate Print Assumptions run m0b-r2-02-multi-slot-assumptions, one command for each proved declaration of the checked sources.",
+  "print_assumptions": [
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.flat_map_app_split",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.flat_map_permutation_pointwise",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.nodup_singleton",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.length_replace_nth",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.nth_error_replace_nth_other",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.in_replace_nth",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.remove_at_found",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.remove_at_keeps_lower",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.remove_at_shrinks",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.remove_at_after_prefix",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.multi_split_rejoin",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.remove_all_keeps_lower",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.multi_split_picks_positions",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.remove_all_suffix",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.edges_split",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.node_grow_succ_split",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.every_trace_is_grow",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.every_trace_explore_is_explore",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.every_trace_order_differs_from_grow",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.continuation_law_resent",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.grow_reached_invariant",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.explore_reached_invariant",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.in_matching_grants",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.grant_selects_unique_handle",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.ambiguous_fingerprint_selects_nothing",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.select_grant_reads_the_set",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.equal_handles_count_once",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.slot_eta",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.in_slot_roster_from",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.slot_roster_from_length",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.slot_roster_from_no_duplicates",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.insert_at_permutation",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.canonical_insert_permutation",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.canonical_insert_all_permutation",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.par_eta",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.roster_is_union",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.roster_lists_each_proof_once",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.multi_step_cases",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.host_step_preserves_slots",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.guest_step_frame",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.slot_dispatch_under_own_handle",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.every_trace_multi",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.zero_bound_returns_accepted_composite",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.inadmissible_subject_is_one_failure",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accept_success",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accept_roots_pointwise",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accept_roots_from_pointwise",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accept_root_spec",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.check_data_none",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accepted_slot_authority",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.admission_makes_one_slot_per_root",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.roots_from_bounds",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.roots_from_found",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.picked_are_root_exprs",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accept_roots_terms",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.admission_split_is_exact",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.roots_from_app_rootless",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.roots_from_slot_exprs",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.composite_roots",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.slot_roots_positions",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.slot_roots_length",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.slot_roots_nth",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.claims_from_positions",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.claim_at_claims_from",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.claims_from_well_placed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accept_composite",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.reroot_roundtrip",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.reroot_roundtrip_claimed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accept_roots_granted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.accept_roots_claim_free_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.admission_well_formed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.claim_free_admission_selects",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.unambiguous_grants_select_every_slot",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.multi_step_preserves_well_formed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.multi_step_preserves_selection",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.reached_well_formed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.reached_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.continuation_law_multi",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.continuation_law_multi_claimed",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.data_occurrence_never_fires",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.data_occurrence_keeps_live_grant",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadMultiSlot.ambiguous_data_grant_refuses",
+      "print_assumptions": "Closed under the global context"
+    }
+  ],
+  "local_axioms": [],
+  "stdlib_axioms": [],
+  "checked_at": "2026-12-10T05:06:57Z",
+  "scanner": "formal/scripts/check_rocq_zero_admission.py",
+  "scanner_sha256": "0473b0926c55a89933df2ec18cf337817ae0c38bc0c87a2c255c9be7c4569e11",
+  "scanner_bans": "Axiom, Conjecture, Parameter and Parameters commands at the start of a line, also after Local, Global, Polymorphic or Monomorphic. Admitted. at the start of a line. The admit. tactic anywhere. The scanner removes Rocq comments first.",
+  "coverage": {
+    "formal/rocq/runtime_grammar/theories/LookaheadMultiSlot.v": "Registered in formal/rocq/runtime_grammar/_CoqProject, so step m0b-r2-04 scans it. Step m0b-r2-05 scans it by name. Step m0b-r2-04 reports 691 sources for 688 distinct files: the scanner does not normalize '..', so three PrattailWpdaRuntime sources that runtime_grammar/_CoqProject lists count twice."
+  },
+  "commands": [
+    {
+      "step": "m0b-r2-04-critical-zero-admission",
+      "role": "zero-admission-gate",
+      "purpose": "Capped gate rocq-critical-zero-admission: the scanner self-test, then the scan of all registered and critical Rocq sources.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-critical-zero-admission",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-10T05:06:55Z",
+      "finished_at": "2026-12-10T05:06:57Z",
+      "seconds": 2,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0b-r2-04-critical-zero-admission.log",
+      "log_sha256": "6196205df66986cb9b9ee41c35a763a1638c39c8e2ea6345e4ba2229d6b1ad82",
+      "output": "Rocq zero-admission check passed: 691 registered/critical sources"
+    },
+    {
+      "step": "m0b-r2-05-zero-admission-source",
+      "role": "zero-admission",
+      "purpose": "Zero-admission scan of exactly the changed source.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "python3",
+        "formal/scripts/check_rocq_zero_admission.py",
+        "formal/rocq/runtime_grammar/theories/LookaheadMultiSlot.v"
+      ],
+      "started_at": "2026-12-10T05:06:57Z",
+      "finished_at": "2026-12-10T05:06:57Z",
+      "seconds": 0,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0bde/logs/m0b-r2-05-zero-admission-source.log",
+      "log_sha256": "30be22c55ef6e68272a32cf5b97ef164051fc6fe19ff773961437529a53e17fb",
+      "output": "Rocq zero-admission check passed: 1 registered/critical sources"
+    }
+  ]
+}

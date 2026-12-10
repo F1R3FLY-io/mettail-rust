@@ -94,10 +94,36 @@
     - The continuation of a claim-free re-send needs one grant for each slot
       fingerprint ([continuation_law_multi]).  If two request grants share
       a fingerprint, the re-send must carry claims
-      ([continuation_law_multi_claimed]). *)
+      ([continuation_law_multi_claimed]).
+
+    ** Reuse audit (revision r2)
+
+    Revision r1 was written before the owner directive of 2026-12-10 to
+    search for existing definitions and lemmas before writing new ones.
+    Revision r2 is that audit: each definition and lemma of r1 was searched
+    for in the formal tree of R (pgmcp) and in the Rocq standard library
+    ([Search]).  Two lemmas of r1 restated standard-library lemmas, so r2
+    uses those and no longer states its own copies:
+    - [no_duplicates_app] was [NoDup_app] of the standard library, with the
+      same premises in the same order;
+    - [no_duplicates_map_injective] was [FinFun.Injective_map_NoDup]: its
+      premise [forall x y, f x = f y -> x = y] is [FinFun.Injective f].
+    The formal tree states the second lemma again in packages that the
+    lookahead models do not import ([SymbolOnceInjective.nodup_map_inj] and
+    [LadderReadingCount.nodup_map_injective], and the generalization
+    [PurePackingPreservation.nodup_map_injective_on]); the standard-library
+    form needs no new dependency.  No other definition or lemma has an existing statement:
+    [replace_nth] has only [Installed.nth_error_replace_nth], and
+    [remove_at] and [insert_at] only [Installed.exact_split_rejoin]; design
+    23 has [continuation_law] with a premise at every configuration, which
+    [continuation_law_resent] weakens to the reached configurations; the
+    grant selection, the claims, the admission, the slot roster, the
+    breadth-first search and the composite records have no other
+    definition.  No statement of a law changes in r2. *)
 
 From Stdlib Require Import List Lia PeanoNat Bool Permutation.
 From Stdlib Require Import Sorting.Sorted.
+From Stdlib Require Vectors.FinFun.
 From RuntimeGrammar Require Import LookaheadBoundedTraces InstalledLookaheadEveryTrace.
 Import ListNotations.
 
@@ -129,34 +155,6 @@ Proof.
   apply Permutation_app.
   - apply Hsame. left. reflexivity.
   - apply IH. intros other Hother. apply Hsame. right. exact Hother.
-Qed.
-
-Lemma no_duplicates_app :
-  forall (A : Type) (left right : list A),
-    NoDup left -> NoDup right ->
-    (forall item, In item left -> ~ In item right) ->
-    NoDup (left ++ right).
-Proof.
-  intros A left right Hleft Hright.
-  induction Hleft as [|item rest Hfresh Hrest IH]; intros Hdisjoint; simpl;
-    [exact Hright|].
-  constructor.
-  - rewrite in_app_iff. intros [Hin|Hin]; [exact (Hfresh Hin)|].
-    exact (Hdisjoint item (or_introl eq_refl) Hin).
-  - apply IH. intros other Hother. apply Hdisjoint. right. exact Hother.
-Qed.
-
-Lemma no_duplicates_map_injective :
-  forall (A B : Type) (convert : A -> B) (items : list A),
-    (forall left right, convert left = convert right -> left = right) ->
-    NoDup items -> NoDup (map convert items).
-Proof.
-  intros A B convert items Hinjective Hnodup.
-  induction Hnodup as [|item rest Hfresh Hrest IH]; simpl.
-  - constructor.
-  - constructor; [|exact IH].
-    intros Hin. apply in_map_iff in Hin. destruct Hin as [other [Hsame Hother]].
-    apply Hinjective in Hsame. subst other. exact (Hfresh Hother).
 Qed.
 
 Lemma nodup_singleton :
@@ -871,8 +869,8 @@ Section GuestRoster.
   Proof.
     induction slots as [|slot later IH]; intros offset Hnodup; simpl;
       [constructor|].
-    apply no_duplicates_app.
-    - apply no_duplicates_map_injective;
+    apply NoDup_app.
+    - apply FinFun.Injective_map_NoDup;
         [|apply Hnodup; left; reflexivity].
       intros left right Hsame. congruence.
     - apply IH. intros other Hother. apply Hnodup. right. exact Hother.
@@ -1302,10 +1300,10 @@ Section MultiSlot.
     intros configuration. split.
     - unfold multi_roster, slot_roster.
       rewrite length_app, !length_map, slot_roster_from_length. reflexivity.
-    - intros Hhost Hguest. unfold multi_roster. apply no_duplicates_app.
-      + apply no_duplicates_map_injective; [|exact Hhost].
+    - intros Hhost Hguest. unfold multi_roster. apply NoDup_app.
+      + apply FinFun.Injective_map_NoDup; [|exact Hhost].
         intros left right Hsame. congruence.
-      + apply no_duplicates_map_injective.
+      + apply FinFun.Injective_map_NoDup.
         * intros left right Hsame. congruence.
         * unfold slot_roster. apply slot_roster_from_no_duplicates. exact Hguest.
       + intros edge Hhost_edge Hguest_edge.

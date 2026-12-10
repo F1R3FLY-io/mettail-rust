@@ -8,10 +8,39 @@
     becomes a running slot when the host evaluator puts it in process
     position.
 
+    ** Revision r2: the grant checks of the inert roots
+
+    Revision r1 checked no inert root of the subject: its admission took
+    no Data occurrence and no Latent occurrence into account, and it had
+    no v2 claim.  Revision r2 adds the checks of design 27 sections 4.1
+    and 5.6 (the refusal matrix that the owner decided on 2026-12-09):
+    - "Data root | inert under a grant.  It activates under that grant
+      when a body evaluates it."  The subject admission keeps the check of
+      M0b ([Multi.check_data]): one grant selected by the fingerprint
+      (OQ1 (b)), and that grant live; else [DataGrantNotUnique] or
+      [DataGrantNotLive].
+    - "Latent root that the scan finds in a body | inert under a v2 claim
+      or a v4 grant."  A Latent root without a v2 claim gets the same
+      check.  A Latent root under a v2 claim is admitted as inert ("An
+      inert Latent occurrence needs only a live grant"), and the handle of
+      the claim joins the grants of the activations (section 4.1, "v2
+      claims").
+    - A v2 claim may also name a Data occurrence.  Report 25 section 3.1
+      (record 12034, test [v2_key_claim_is_inert_data]) admits a claimed
+      Data occurrence as inert data.  It is admitted exactly as a claimed
+      Latent occurrence, and its handle joins the same grants.  A Pattern
+      occurrence is never claimable (OQ14).
+    - The activation rules do not change: an activation without exactly
+      one grant aborts, and an activation under a grant without the Reduce
+      right stays inert (OQ19).
+    The statements that change are listed under "Restatements of revision
+    r1" below.
+
     Owner rulings that apply:
     - OQ1 and OQ11 (2026-12-09): explicit v4 grants.  A grant is a language
       handle.  A slot and an activation each need exactly one grant of the
-      request.
+      request.  OQ1 (b): the fingerprint of a root selects its grant
+      ([Multi.select_grant]).
     - OQ3: a failure aborts the branch.  An activation that the admission
       refuses aborts the host edge that activates it, as one failure leaf.
     - OQ10, in the words of the owner: "Option 1, each lookead step
@@ -58,24 +87,43 @@
       of LookaheadOccurrencePaths) follow the explicit rule.  The rest is
       the host part [host_part], which is the second part of the exact split
       of M0b ([host_part_is_the_split]).  The roots that [inject] and
-      [host_edges] report are [Latent] occurrences that a step puts in
-      process position.
+      [host_edges] report are inert roots that a step puts in process
+      position: [Latent] occurrences, and [Data] occurrences that a body
+      evaluates (design 27 section 5.6).
     - The admission [accept grants root] of one root has three results
       ([RootAdmission]): a slot under the one selected grant; [RootInert
       handle], when the selected grant [handle] is live and lacks the Reduce
       right (OQ19); or a refusal (no unique grant, a dead owner, or a failed
       check of design 27 section 5.3).
+    - A request has v4 grants and v2 claims (revision r2).  A
+      [LatentClaim] names a Data or a Latent occurrence by its child path
+      (the path of a v2 owner binding, [Installed.BindingPath]) and names
+      a handle.  The identifier keeps the name of its first use.
+      All selections of one request read one list,
+      [activation_grants grants claims]: the handles of the claims, then
+      the v4 grants.  Without claims it is the v4 grants
+      ([activation_grants_without_claims]).
     - The explicit rule [accept_top]: each top-level root must become a
       slot.  An inert result is the capability error [TopLevelLacksReduce],
       and a refusal is [TopLevelRefused].
+    - The inert-root check [inert_roots_check] of the host part (revision
+      r2): the claim paths are canonical and each claim names a claimable
+      occurrence (a Data or a Latent occurrence, [claimable_occurrences]),
+      else [LatentClaimsMalformed]; each claimed occurrence needs a live
+      claimed handle with its fingerprint, else [LatentClaimRefused]; each
+      unclaimed Data or Latent occurrence needs the check
+      [Multi.check_data] of M0b, else [InertRootRefused] with
+      [DataGrantNotUnique] or [DataGrantNotLive].
     - The activation rule [accept_all]: a slot joins the configuration, an
       inert root adds nothing, and a refusal refuses the whole list.
     - A configuration is a host state and a list of slots, as in M0b.  The
       public configuration is the view of M0b: [reify host] with the slot
       expressions appended ([Par::append]).
-    - [saturate grants subject] admits the top-level roots, injects the host
-      part, admits the activated roots, and inserts all slots in canonical
-      order.
+    - [saturate grants claims subject] admits the top-level roots, checks
+      the inert roots of the host part, injects the host part, admits the
+      activated roots, and inserts all slots in canonical order.  The order
+      is the order of M0b: the roots and the Data check before the host
+      saturation.
     - [dynamic_roster c] lists every host edge, then every guest edge of
       every slot under its own handle.  Nothing is pruned (EveryTrace).
     - A host edge admits its activated roots and inserts the slots.  Its
@@ -108,6 +156,14 @@
     OQ19: [inert_activation_is_ignored], [inert_activations_keep_slots],
     [top_level_root_without_reduce_fails] and
     [top_level_root_without_reduce_refuses].
+    Revision r2 (design 27 sections 4.1 and 5.6, report 25 section 3.1):
+    [data_root_needs_live_grant], [unclaimed_latent_root_needs_live_grant],
+    [claimed_occurrence_is_inert], [claimed_latent_root_is_inert],
+    [claimed_data_root_is_inert], [refused_claim_refuses],
+    [misplaced_claim_refuses], [claim_handles_are_checked],
+    [inert_refusal_is_one_failure], [inert_roots_check_none],
+    [check_data_refuses_first], [slot_grant_is_grant_or_claim] and
+    [inert_fingerprint_keeps_live_grant].
 
     ** Restatements of the design text
 
@@ -160,6 +216,77 @@
       The run-time confinement check is a Rust fact (D9) for the tests of
       batch L1.
 
+    ** Restatements of revision r1
+
+    Every statement that names [saturate], [lookahead] or
+    [every_trace_lookahead] now takes the claims of the request and reads
+    [activation_grants grants claims] where r1 read [grants].  For a
+    request without claims the two lists are equal
+    ([activation_grants_without_claims]).  These r1 statements are false
+    in revision r2, and the counterexamples are computed in Part 6:
+    - [saturate_failure] and [host_projection_of_failure] (theorem 4): a
+      refused inert root is a fifth kind of subject failure.
+      Counterexample [witness_data_root_without_grant_refuses]: no grant
+      and no claim, and a host part with one Data root of fingerprint 2.
+      The top-level rule and the injection succeed, no activation is
+      refused, and the request is the one failure
+      [InertRootRefused (DataGrantNotUnique 2)].  Restated: a new
+      disjunct for a refused inert-root check.
+    - [host_projection_complete] (theorem 5): the same counterexample with
+      the empty ordinary run.  Restated: the second outcome also covers a
+      refused inert-root check.
+    - [refused_subject_is_one_failure] and
+      [inadmissible_subject_activation_is_one_failure] (theorem 8): the
+      inert-root check comes before the activations.  Counterexample
+      [witness_inert_check_precedes_activation]: the activation of the
+      subject is refused, and the failure is the refused Data root.
+      Restated with the premise that the inert-root check passes.
+    - [zero_bound_activates_administrative_roots] (theorem 9): the same
+      counterexample as for theorem 4 gives a failure, not a trace.
+      Restated with the premise that the inert-root check passes.
+    - [slot_grant_in_request] (theorem 7), "the grant of each slot is a
+      request grant": a slot can hold the handle of a claim.
+      Counterexample [witness_claimed_latent_root_is_inert]: no v4 grant,
+      one claim with the handle 4, and a reached slot under the handle 4.
+      Restated: the handle is in [activation_grants grants claims], that
+      is a v4 grant or the handle of a claim
+      ([slot_grant_is_grant_or_claim]), and each claimed handle is checked
+      ([claim_handles_are_checked]).
+    - [reroot_roundtrip_dynamic] (theorem 10) and
+      [continuation_law_dynamic] (theorem 11), when the continuation
+      re-sends the grants and the claims of the first request: the claims
+      name paths of the first subject.  Counterexample
+      [witness_claim_paths_do_not_survive]: after one host step the claim
+      names no Latent occurrence of the view, so re-rooting refuses with
+      [LatentClaimsMalformed].  Restated: the continuation re-sends the
+      view with the grants of the activations and no claim (design 27
+      section 5.4, C1), under the premise [claims = [] \/
+      grants_unambiguous (activation_grants grants claims)].  The premise
+      is needed: in [witness_ambiguous_claims_break_reroot] two claims
+      with two handles of one fingerprint pass, and re-rooting without the
+      claims finds no unique grant.  Theorems 10 and 11 also need two new
+      section hypotheses ([inject_forges_no_fingerprint] and
+      [host_edge_forges_no_fingerprint], the M0b hypotheses for Data
+      occurrences read on both classes): [forged_data_root_breaks_reroot]
+      shows a host step that makes a Data root without a grant, after
+      which re-rooting refuses.
+
+    ** Model choices of revision r2
+
+    - One grant list for the whole request: the top-level rule, the
+      inert-root check and the activations all select in
+      [activation_grants grants claims].  Then a Data root activates under
+      the grant that the check selected (section 5.6).  A wire request is
+      v2 (claims) or v4 (grants), so the two lists never mix there; the
+      model allows both.
+    - A claim names a handle and a path.  The category of a claim matters
+      when its root activates (section 4.1, Category); the activation
+      admission [accept] is a section variable, so the claim does not
+      carry a category here.
+    - A Pattern occurrence is never claimable (OQ14): the scans report no
+      Pattern occurrence, so a claim on one names no claimable occurrence
+      and refuses the request ([misplaced_claim_refuses]).
+
     ** Reuse (owner directive of 2026-12-10)
 
     The file reuses M0b: [Multi.view], [Multi.slot_locator],
@@ -176,7 +303,17 @@
     [flat_map_app].  The searches of the proof lane found no existing
     statement of [RootAdmission], of the host part, of the two-rule
     admission, of the strip lemma of Part 2, or of the [Forall2] lemmas of
-    Part 1, except the mirror of [forall2_in_left] that Part 1 names. *)
+    Part 1, except the mirror of [forall2_in_left] that Part 1 names.
+    Revision r2 reuses the grant selection of M0b ([Multi.select_grant],
+    [Multi.fingerprint_matches], [Multi.grant_selects_unique_handle]), the
+    Data check of M0b ([Multi.check_data], [Multi.check_data_none],
+    [Multi.data_granted], [Multi.AdmissionError]) and
+    [Multi.grants_unambiguous], the v2 binding paths of
+    InstalledLookaheadEveryTrace ([Installed.BindingPath],
+    [Installed.path_eqb], [Installed.path_eqb_eq] and
+    [Installed.canonical_paths]), and [find_some] of the standard
+    library.  [path_eqb_refl] is new: the formal tree proves only the
+    other direction of [path_eqb]. *)
 
 From Stdlib Require Import List Lia PeanoNat Bool Permutation Relations.
 From RuntimeGrammar Require Import LookaheadBoundedTraces InstalledLookaheadEveryTrace.
@@ -188,9 +325,9 @@ Module Installed := InstalledLookaheadEveryTrace.InstalledLookaheadEveryTrace.
 Module Locator := Installed.CompositeLocator.
 Module Multi := LookaheadMultiSlot.
 
-(** ** Part 1. Three lemmas on [Forall2]
+(** ** Part 1. Three lemmas on [Forall2], and one on binding paths
 
-    The Rocq standard library has no lemma for these three facts (searches
+    The Rocq standard library has no lemma for the three [Forall2] facts (searches
     dev-17, dev-19 and dev-21 of the proof lane).  In the formal tree, only
     [SourceEquationSection.forall2_right_member] states the mirror of
     [forall2_in_left] (membership in the right list).  This file does not
@@ -247,6 +384,16 @@ Proof.
       apply (IH index item next Hnth).
       intros other Hother Hrelated.
       apply (Hstep other); [simpl; exact Hother|exact Hrelated].
+Qed.
+
+(** [Installed.path_eqb] is reflexive (revision r2).  The formal tree
+    proves only the other direction, [Installed.path_eqb_eq] (search of
+    the proof lane over the formal tree). *)
+Lemma path_eqb_refl :
+  forall path, Installed.path_eqb path path = true.
+Proof.
+  induction path as [|index rest IH]; simpl; [reflexivity|].
+  rewrite Nat.eqb_refl, IH. reflexivity.
 Qed.
 
 (** ** Part 2. The administrative closure (ruling OQ10, theorem 13)
@@ -478,21 +625,41 @@ Arguments RootSlot {Slot Handle ActivationError} _.
 Arguments RootInert {Slot Handle ActivationError} _.
 Arguments RootRefused {Slot Handle ActivationError} _.
 
-(** The failures of a request.  The first two are the explicit rule for the
-    top-level roots of the subject, at the position of the root. *)
-Inductive ActivationFailure (Handle HostError ActivationError GuestError : Type) :=
+(** A v2 claim on a Latent occurrence (design 27 section 4.1, revision
+    r2): the child path of the occurrence in the subject, as a v2 owner
+    binding names it ([Installed.BindingPath]), and the handle that the
+    claim names. *)
+Record LatentClaim (Handle : Type) := mkLatentClaim {
+  latent_claim_path : Installed.BindingPath;
+  latent_claim_handle : Handle
+}.
+Arguments mkLatentClaim {Handle} _ _.
+Arguments latent_claim_path {Handle} _.
+Arguments latent_claim_handle {Handle} _.
+
+(** The failures of a request.  The first five refuse the subject: the
+    explicit rule for its top-level roots, at the position of the root,
+    and the check of its inert roots (revision r2).  [InertRootRefused]
+    carries the reason of the Data check of M0b. *)
+Inductive ActivationFailure (Handle Fingerprint HostError ActivationError GuestError : Type) :=
 | TopLevelRefused (position : nat) (reason : ActivationError)
 | TopLevelLacksReduce (position : nat) (handle : Handle)
+| LatentClaimsMalformed
+| LatentClaimRefused (path : Installed.BindingPath)
+| InertRootRefused (reason : Multi.AdmissionError Fingerprint)
 | InjectFailed (error : HostError)
 | ActivationRefused (reason : ActivationError)
 | HostCommFailed (error : HostError)
 | GuestRewriteFailed (slot : nat) (error : GuestError).
-Arguments TopLevelRefused {Handle HostError ActivationError GuestError} _ _.
-Arguments TopLevelLacksReduce {Handle HostError ActivationError GuestError} _ _.
-Arguments InjectFailed {Handle HostError ActivationError GuestError} _.
-Arguments ActivationRefused {Handle HostError ActivationError GuestError} _.
-Arguments HostCommFailed {Handle HostError ActivationError GuestError} _.
-Arguments GuestRewriteFailed {Handle HostError ActivationError GuestError} _ _.
+Arguments TopLevelRefused {Handle Fingerprint HostError ActivationError GuestError} _ _.
+Arguments TopLevelLacksReduce {Handle Fingerprint HostError ActivationError GuestError} _ _.
+Arguments LatentClaimsMalformed {Handle Fingerprint HostError ActivationError GuestError}.
+Arguments LatentClaimRefused {Handle Fingerprint HostError ActivationError GuestError} _.
+Arguments InertRootRefused {Handle Fingerprint HostError ActivationError GuestError} _.
+Arguments InjectFailed {Handle Fingerprint HostError ActivationError GuestError} _.
+Arguments ActivationRefused {Handle Fingerprint HostError ActivationError GuestError} _.
+Arguments HostCommFailed {Handle Fingerprint HostError ActivationError GuestError} _.
+Arguments GuestRewriteFailed {Handle Fingerprint HostError ActivationError GuestError} _ _.
 
 (** A roster entry: a host COMM with the roots that it activates, or a guest
     edge of one slot. *)
@@ -513,7 +680,7 @@ Arguments GuestStep {Host Root Term Proof} _ _ _.
 (** ** Part 4. Latent activation *)
 
 Section LatentActivation.
-  Context {Host Body Expr Root Term Handle Proof HostError GuestError
+  Context {Host Body Expr Root Term Handle Fingerprint Proof HostError GuestError
            ActivationError : Type}.
 
   Local Notation ParT := (Multi.Par Body Expr).
@@ -521,8 +688,10 @@ Section LatentActivation.
   Local Notation ConfigurationT := (Multi.Configuration Host Term Handle).
   Local Notation OutcomeT := (Multi.GuestOutcome Term Proof GuestError).
   Local Notation AdmissionT := (RootAdmission SlotT Handle ActivationError).
+  Local Notation LatentClaimT := (LatentClaim Handle).
+  Local Notation OccurrenceT := (Installed.BindingPath * Fingerprint)%type.
   Local Notation FailureT :=
-    (ActivationFailure Handle HostError ActivationError GuestError).
+    (ActivationFailure Handle Fingerprint HostError ActivationError GuestError).
   Local Notation DynamicEdgeT :=
     (DynamicEdge Host Root HostError Term Handle Proof GuestError).
   Local Notation StepT := (DynamicStep Host Root Term Proof).
@@ -554,10 +723,44 @@ Section LatentActivation.
   Context (guest_edges : Handle -> Term -> list OutcomeT)
           (guest_marker : Locator.Locator -> Handle -> Proof -> ParT)
           (position : list SlotT -> SlotT -> nat).
+  (** Revision r2.  The grant selection of M0b (OQ1 (b)): the fingerprint
+      of a handle, decidable equality, and whether the owner of a handle
+      is live. *)
+  Context (handle_fingerprint : Handle -> Fingerprint)
+          (handle_eq_dec : forall first second : Handle, {first = second} + {first <> second})
+          (fingerprint_eq_dec :
+             forall first second : Fingerprint, {first = second} + {first <> second})
+          (grant_live : Handle -> bool).
+  (** Revision r2.  The occurrence scan of LookaheadOccurrencePaths on a
+      host part: its Data occurrences and its Latent occurrences, each with
+      its child path and the fingerprint of its root.  The scan reports no
+      Pattern occurrence (OQ14). *)
+  Context (data_occurrences : ParT -> list OccurrenceT)
+          (latent_occurrences : ParT -> list OccurrenceT).
 
   (** The public configuration and the locator of a slot are those of M0b. *)
   Local Notation view := (Multi.view reify embed).
   Local Notation slot_locator := (Multi.slot_locator reify).
+  (** The grant selection and the Data check of M0b. *)
+  Local Notation select :=
+    (Multi.select_grant handle_fingerprint handle_eq_dec fingerprint_eq_dec).
+  Local Notation check_data :=
+    (Multi.check_data handle_fingerprint handle_eq_dec fingerprint_eq_dec grant_live).
+
+  (** The fingerprints of the Data occurrences of a host part (the
+      [data_fingerprints] of M0b). *)
+  Definition data_fingerprints (part : ParT) : list Fingerprint :=
+    map snd (data_occurrences part).
+
+  (** The occurrences that a v2 claim may name: the Data occurrences (report
+      25 section 3.1) and the Latent occurrences (design 27 section 4.1). *)
+  Definition claimable_occurrences (part : ParT) : list OccurrenceT :=
+    data_occurrences part ++ latent_occurrences part.
+
+  (** The fingerprints of the inert roots of a host part: its Data
+      occurrences and its Latent occurrences. *)
+  Definition inert_fingerprints (part : ParT) : list Fingerprint :=
+    data_fingerprints part ++ map snd (latent_occurrences part).
 
   (** The codec facts of M0b ([flt_root_slot_expr] and
       [reify_holds_no_root]): the codec decodes what it encodes, and a
@@ -595,6 +798,21 @@ Section LatentActivation.
   Hypothesis host_edge_settles :
     forall host next roots,
       In (inl (next, roots)) (host_edges host) -> inject (reify next) = inl (next, []).
+  (** Revision r2.  The reserved FLT tags are unforgeable (ruling 9290), as
+      in M0b ([saturation_forges_no_data] and [host_edge_forges_no_data]),
+      read on the Data and the Latent occurrences: the administrative
+      reduction and a host step make no inert root with a new
+      fingerprint.  Only re-rooting (theorems 10 and 11) uses them. *)
+  Hypothesis inject_forges_no_fingerprint :
+    forall part host roots fingerprint,
+      inject part = inl (host, roots) ->
+      In fingerprint (inert_fingerprints (reify host)) ->
+      In fingerprint (inert_fingerprints part).
+  Hypothesis host_edge_forges_no_fingerprint :
+    forall host next roots fingerprint,
+      In (inl (next, roots)) (host_edges host) ->
+      In fingerprint (inert_fingerprints (reify next)) ->
+      In fingerprint (inert_fingerprints (reify host)).
 
   (** A slot list is in canonical order when the canonical insert of its
       slots, one by one, rebuilds it. *)
@@ -948,6 +1166,332 @@ Section LatentActivation.
     intros other Hother. apply Hstable. right. exact Hother.
   Qed.
 
+  (** *** Grants and v2 claims (revision r2)
+
+      One request selects its grants in one list: the handle of each v2
+      claim on a Latent occurrence, then the v4 grants (design 27 section
+      4.1: "its handle joins the activation grants").  Selection reads the
+      set ([Multi.select_grant_reads_the_set]), and the provider sorts the
+      grants and removes duplicates (section 4.1, Grant normalization), so
+      the order of the list carries no meaning. *)
+  Definition activation_grants (grants : list Handle) (claims : list LatentClaimT)
+      : list Handle :=
+    map latent_claim_handle claims ++ grants.
+
+  Lemma activation_grants_without_claims :
+    forall grants, activation_grants grants [] = grants.
+  Proof. intros grants. reflexivity. Qed.
+
+  Lemma in_activation_grants :
+    forall grants claims handle,
+      In handle (activation_grants grants claims) <->
+      In handle grants \/
+      exists claim, In claim claims /\ latent_claim_handle claim = handle.
+  Proof.
+    intros grants claims handle. unfold activation_grants.
+    rewrite in_app_iff, in_map_iff. split.
+    - intros [[claim [Hhandle Hin]]|Hgrant].
+      + right. exists claim. split; [exact Hin|exact Hhandle].
+      + left. exact Hgrant.
+    - intros [Hgrant|[claim [Hin Hhandle]]].
+      + right. exact Hgrant.
+      + left. exists claim. split; [exact Hhandle|exact Hin].
+  Qed.
+
+  (** The claim on the occurrence at [path], if any. *)
+  Definition latent_claim_at (claims : list LatentClaimT) (path : Installed.BindingPath)
+      : option LatentClaimT :=
+    find (fun claim => Installed.path_eqb (latent_claim_path claim) path) claims.
+
+  Lemma latent_claim_at_some :
+    forall claims path claim,
+      latent_claim_at claims path = Some claim ->
+      In claim claims /\ latent_claim_path claim = path.
+  Proof.
+    intros claims path claim Hat. unfold latent_claim_at in Hat.
+    apply find_some in Hat. destruct Hat as [Hin Hpath].
+    split; [exact Hin|exact (Installed.path_eqb_eq _ _ Hpath)].
+  Qed.
+
+  (** With distinct claim paths, the claim at the path of a claim is that
+      claim. *)
+  Lemma latent_claim_at_member :
+    forall claims claim,
+      Installed.distinct_paths (map latent_claim_path claims) = true ->
+      In claim claims ->
+      latent_claim_at claims (latent_claim_path claim) = Some claim.
+  Proof.
+    intros claims claim Hdistinct Hin.
+    induction claims as [|first rest IH]; [destruct Hin|].
+    cbn [map Installed.distinct_paths] in Hdistinct.
+    apply andb_true_iff in Hdistinct. destruct Hdistinct as [Hfresh Hrest].
+    unfold latent_claim_at. cbn [find].
+    destruct Hin as [Hsame|Hin].
+    - subst first. rewrite path_eqb_refl. reflexivity.
+    - assert (Hdiffer :
+        Installed.path_eqb (latent_claim_path first) (latent_claim_path claim) = false).
+      { rewrite forallb_forall in Hfresh.
+        pose proof (Hfresh (latent_claim_path claim) (in_map _ _ _ Hin)) as Hnot.
+        cbv beta in Hnot.
+        destruct (Installed.path_eqb (latent_claim_path first) (latent_claim_path claim));
+          [cbn in Hnot; discriminate Hnot|reflexivity]. }
+      rewrite Hdiffer. exact (IH Hrest Hin).
+  Qed.
+
+  (** The rules of the v2 envelope (InstalledLookaheadEveryTrace) for the
+      claims: the claim paths are canonical, and each claim names one of the
+      given occurrences ([claimable_occurrences] in [inert_roots_check]). *)
+  Definition latent_claims_well_placed (claims : list LatentClaimT)
+      (occurrences : list OccurrenceT) : bool :=
+    Installed.canonical_paths (map latent_claim_path claims) &&
+    forallb (fun claim =>
+               existsb (fun occurrence =>
+                          Installed.path_eqb (fst occurrence) (latent_claim_path claim))
+                 occurrences) claims.
+
+  (** "An inert Latent occurrence needs only a live grant" (design 27
+      section 4.1), and so does a claimed Data occurrence (report 25 section
+      3.1): the claimed handle is live, and it carries the fingerprint of
+      the occurrence. *)
+  Definition latent_claim_accepts (claim : LatentClaimT) (fingerprint : Fingerprint)
+      : bool :=
+    grant_live (latent_claim_handle claim) &&
+    Multi.fingerprint_matches handle_fingerprint fingerprint_eq_dec fingerprint
+      (latent_claim_handle claim).
+
+  Lemma latent_claim_accepts_spec :
+    forall claim fingerprint,
+      latent_claim_accepts claim fingerprint = true <->
+      grant_live (latent_claim_handle claim) = true /\
+      handle_fingerprint (latent_claim_handle claim) = fingerprint.
+  Proof.
+    intros claim fingerprint. unfold latent_claim_accepts, Multi.fingerprint_matches.
+    rewrite andb_true_iff.
+    destruct (fingerprint_eq_dec (handle_fingerprint (latent_claim_handle claim)) fingerprint)
+      as [Hsame|Hdiffer].
+    - split.
+      + intros [Hlive _]. split; [exact Hlive|exact Hsame].
+      + intros [Hlive _]. split; [exact Hlive|reflexivity].
+    - split.
+      + intros [_ Hmatch]. discriminate Hmatch.
+      + intros [_ Hsame]. contradiction.
+  Qed.
+
+  (** The path of the first claimed occurrence whose claim fails. *)
+  Fixpoint first_refused_claim (claims : list LatentClaimT)
+      (occurrences : list OccurrenceT) : option Installed.BindingPath :=
+    match occurrences with
+    | [] => None
+    | occurrence :: later =>
+        match latent_claim_at claims (fst occurrence) with
+        | Some claim =>
+            if latent_claim_accepts claim (snd occurrence)
+            then first_refused_claim claims later
+            else Some (fst occurrence)
+        | None => first_refused_claim claims later
+        end
+    end.
+
+  Lemma first_refused_claim_none :
+    forall claims occurrences,
+      first_refused_claim claims occurrences = None <->
+      (forall path fingerprint claim,
+         In (path, fingerprint) occurrences ->
+         latent_claim_at claims path = Some claim ->
+         latent_claim_accepts claim fingerprint = true).
+  Proof.
+    intros claims occurrences.
+    induction occurrences as [|[path fingerprint] later IH];
+      cbn [first_refused_claim fst snd].
+    - split; [intros _ path fingerprint claim []|intros _; reflexivity].
+    - destruct (latent_claim_at claims path) as [claim|] eqn:Hat.
+      + destruct (latent_claim_accepts claim fingerprint) eqn:Haccepts.
+        * rewrite IH. split.
+          -- intros Hlater other_path other_fingerprint other_claim [Hsame|Hin] Hother.
+             ++ injection Hsame as Hpath Hfingerprint.
+                subst other_path other_fingerprint.
+                rewrite Hat in Hother. injection Hother as Hclaim. subst other_claim.
+                exact Haccepts.
+             ++ exact (Hlater other_path other_fingerprint other_claim Hin Hother).
+          -- intros Hall other_path other_fingerprint other_claim Hin Hother.
+             exact (Hall other_path other_fingerprint other_claim (or_intror Hin) Hother).
+        * split; [intros Hnone; discriminate Hnone|].
+          intros Hall.
+          rewrite (Hall path fingerprint claim (or_introl eq_refl) Hat) in Haccepts.
+          discriminate Haccepts.
+      + rewrite IH. split.
+        * intros Hlater other_path other_fingerprint other_claim [Hsame|Hin] Hother.
+          -- injection Hsame as Hpath Hfingerprint. subst other_path other_fingerprint.
+             rewrite Hat in Hother. discriminate Hother.
+          -- exact (Hlater other_path other_fingerprint other_claim Hin Hother).
+        * intros Hall other_path other_fingerprint other_claim Hin Hother.
+          exact (Hall other_path other_fingerprint other_claim (or_intror Hin) Hother).
+  Qed.
+
+  Definition unclaimed (claims : list LatentClaimT) (occurrence : OccurrenceT) : bool :=
+    match latent_claim_at claims (fst occurrence) with
+    | Some _ => false
+    | None => true
+    end.
+
+  (** The fingerprints of the Latent occurrences that no claim names. *)
+  Definition unclaimed_fingerprints (claims : list LatentClaimT)
+      (occurrences : list OccurrenceT) : list Fingerprint :=
+    map snd (filter (unclaimed claims) occurrences).
+
+  Lemma in_unclaimed_fingerprints :
+    forall claims occurrences fingerprint,
+      In fingerprint (unclaimed_fingerprints claims occurrences) <->
+      exists path, In (path, fingerprint) occurrences /\ latent_claim_at claims path = None.
+  Proof.
+    intros claims occurrences fingerprint. unfold unclaimed_fingerprints.
+    rewrite in_map_iff. split.
+    - intros [[path found] [Hfound Hin]]. cbn [snd] in Hfound. subst found.
+      apply filter_In in Hin. destruct Hin as [Hin Hunclaimed].
+      exists path. split; [exact Hin|].
+      unfold unclaimed in Hunclaimed. cbn [fst] in Hunclaimed.
+      destruct (latent_claim_at claims path); [discriminate Hunclaimed|reflexivity].
+    - intros [path [Hin Hat]]. exists (path, fingerprint). split; [reflexivity|].
+      apply filter_In. split; [exact Hin|].
+      unfold unclaimed. cbn [fst]. rewrite Hat. reflexivity.
+  Qed.
+
+  (** The fingerprints that need a grant: the unclaimed Data and Latent
+      occurrences of a host part. *)
+  Definition granted_fingerprints (claims : list LatentClaimT) (part : ParT)
+      : list Fingerprint :=
+    unclaimed_fingerprints claims (claimable_occurrences part).
+
+  (** The check of the inert roots of a host part (design 27 sections 4.1
+      and 5.6, report 25 section 3.1).  The claims must be well placed: each
+      names a Data or a Latent occurrence.  Each claimed occurrence needs
+      its claim.  Each unclaimed Data or Latent occurrence needs the Data
+      check of M0b: one grant selected by its fingerprint, and that grant
+      live. *)
+  Definition inert_roots_check (grants : list Handle) (claims : list LatentClaimT)
+      (part : ParT) : option FailureT :=
+    if latent_claims_well_placed claims (claimable_occurrences part) then
+      match first_refused_claim claims (claimable_occurrences part) with
+      | Some path => Some (LatentClaimRefused path)
+      | None =>
+          match check_data grants (granted_fingerprints claims part) with
+          | Some reason => Some (InertRootRefused reason)
+          | None => None
+          end
+      end
+    else Some LatentClaimsMalformed.
+
+  Lemma inert_roots_check_none :
+    forall grants claims part,
+      inert_roots_check grants claims part = None <->
+      latent_claims_well_placed claims (claimable_occurrences part) = true /\
+      (forall path fingerprint claim,
+         In (path, fingerprint) (claimable_occurrences part) ->
+         latent_claim_at claims path = Some claim ->
+         grant_live (latent_claim_handle claim) = true /\
+         handle_fingerprint (latent_claim_handle claim) = fingerprint) /\
+      (forall fingerprint,
+         In fingerprint (granted_fingerprints claims part) ->
+         exists handle, select grants fingerprint = Some handle /\ grant_live handle = true).
+  Proof.
+    intros grants claims part. unfold inert_roots_check.
+    destruct (latent_claims_well_placed claims (claimable_occurrences part)) eqn:Hplaced.
+    - destruct (first_refused_claim claims (claimable_occurrences part)) as [path|] eqn:Hclaims.
+      + split; [intros Hnone; discriminate Hnone|].
+        intros [_ [Hall _]].
+        assert (Hnone : first_refused_claim claims (claimable_occurrences part) = None).
+        { apply first_refused_claim_none. intros other_path fingerprint claim Hin Hat.
+          apply (proj2 (latent_claim_accepts_spec claim fingerprint)).
+          exact (Hall other_path fingerprint claim Hin Hat). }
+        rewrite Hnone in Hclaims. discriminate Hclaims.
+      + pose proof (proj1 (first_refused_claim_none claims (claimable_occurrences part)) Hclaims)
+          as Haccepted.
+        destruct (check_data grants (granted_fingerprints claims part)) as [reason|] eqn:Hcheck.
+        * split; [intros Hnone; discriminate Hnone|].
+          intros [_ [_ Hgranted]].
+          rewrite (proj2 (Multi.check_data_none handle_fingerprint handle_eq_dec
+                            fingerprint_eq_dec grant_live grants _) Hgranted) in Hcheck.
+          discriminate Hcheck.
+        * split; [|intros _; reflexivity].
+          intros _. split; [reflexivity|]. split.
+          -- intros path fingerprint claim Hin Hat.
+             apply (proj1 (latent_claim_accepts_spec claim fingerprint)).
+             exact (Haccepted path fingerprint claim Hin Hat).
+          -- apply (Multi.check_data_none handle_fingerprint handle_eq_dec fingerprint_eq_dec
+                      grant_live grants _). exact Hcheck.
+    - split; [intros Hnone; discriminate Hnone|].
+      intros [Hfalse _]. discriminate Hfalse.
+  Qed.
+
+  (** Without claims the check selects a grant for every inert root. *)
+  Lemma inert_roots_check_without_claims :
+    forall grants part,
+      Multi.data_granted handle_fingerprint handle_eq_dec fingerprint_eq_dec grant_live
+        inert_fingerprints grants part ->
+      inert_roots_check grants [] part = None.
+  Proof.
+    intros grants part Hgranted. apply inert_roots_check_none.
+    split; [unfold latent_claims_well_placed; reflexivity|].
+    split.
+    - intros path fingerprint claim _ Hat.
+      unfold latent_claim_at in Hat. cbn in Hat. discriminate Hat.
+    - intros fingerprint Hin. apply Hgranted.
+      unfold granted_fingerprints in Hin.
+      apply in_unclaimed_fingerprints in Hin. destruct Hin as [path [Hin _]].
+      unfold claimable_occurrences in Hin. unfold inert_fingerprints, data_fingerprints.
+      apply in_app_or in Hin. apply in_or_app.
+      destruct Hin as [Hdata|Hlatent].
+      + left. apply in_map_iff. exists (path, fingerprint). split; [reflexivity|exact Hdata].
+      + right. apply in_map_iff. exists (path, fingerprint).
+        split; [reflexivity|exact Hlatent].
+  Qed.
+
+  (** The reason of a refused Data check of M0b: the first fingerprint
+      without one live grant gives [DataGrantNotUnique] when no unique grant
+      has its fingerprint, and [DataGrantNotLive] when that grant is not
+      live. *)
+  Lemma check_data_refuses_first :
+    forall grants fingerprints reason,
+      check_data grants fingerprints = Some reason <->
+      exists prefix fingerprint later,
+        fingerprints = prefix ++ fingerprint :: later /\
+        check_data grants prefix = None /\
+        ((select grants fingerprint = None /\
+          reason = Multi.DataGrantNotUnique fingerprint) \/
+         (exists handle,
+            select grants fingerprint = Some handle /\ grant_live handle = false /\
+            reason = Multi.DataGrantNotLive fingerprint)).
+  Proof.
+    intros grants fingerprints reason. split.
+    - induction fingerprints as [|fingerprint later IH]; cbn [Multi.check_data].
+      + intros Hcheck. discriminate Hcheck.
+      + destruct (select grants fingerprint) as [handle|] eqn:Hselect; cbv beta iota.
+        * destruct (grant_live handle) eqn:Hlive; cbv beta iota; intros Hcheck.
+          -- destruct (IH Hcheck) as [prefix [found [rest [Hsplit [Hprefix Hcases]]]]].
+             exists (fingerprint :: prefix), found, rest.
+             split; [rewrite Hsplit; reflexivity|].
+             split; [|exact Hcases].
+             cbn [Multi.check_data]. rewrite Hselect. cbv beta iota. rewrite Hlive.
+             exact Hprefix.
+          -- injection Hcheck as Hreason. subst reason.
+             exists [], fingerprint, later. split; [reflexivity|].
+             split; [reflexivity|].
+             right. exists handle. split; [exact Hselect|]. split; [exact Hlive|reflexivity].
+        * intros Hcheck. injection Hcheck as Hreason. subst reason.
+          exists [], fingerprint, later. split; [reflexivity|]. split; [reflexivity|].
+          left. split; [exact Hselect|reflexivity].
+    - intros [prefix [fingerprint [later [Hsplit [Hprefix Hcases]]]]]. subst fingerprints.
+      induction prefix as [|head prefix IH]; cbn [app Multi.check_data] in *.
+      + destruct Hcases as [[Hselect Hreason]|[handle [Hselect [Hlive Hreason]]]];
+          subst reason; rewrite Hselect; cbv beta iota;
+          [reflexivity|rewrite Hlive; reflexivity].
+      + destruct (select grants head) as [handle|] eqn:Hhead; rewrite ?Hhead in Hprefix;
+          cbv beta iota in Hprefix |- *; [|discriminate Hprefix].
+        destruct (grant_live handle) eqn:Hlive; rewrite ?Hlive in Hprefix;
+          cbv beta iota in Hprefix |- *; [|discriminate Hprefix].
+        exact (IH Hprefix).
+  Qed.
+
   (** *** Configurations *)
 
   Definition initial_configuration (host : Host) (slots : list SlotT)
@@ -967,81 +1511,119 @@ Section LatentActivation.
          (Multi.configuration_slots configuration)).
 
   (** Admission and administrative reduction of a request: the explicit
-      rule for the top-level roots, then the activation rule for the roots
-      of the host part. *)
-  Definition saturate (grants : list Handle) (subject : ParT)
+      rule for the top-level roots, the check of the inert roots of the host
+      part (revision r2), then the activation rule for the roots that the
+      administrative reduction of the host part activates.  Every rule
+      selects in [activation_grants grants claims]. *)
+  Definition saturate (grants : list Handle) (claims : list LatentClaimT) (subject : ParT)
       : ConfigurationT + FailureT :=
-    match accept_top grants (Multi.top_level_roots flt_root subject) with
+    match accept_top (activation_grants grants claims)
+            (Multi.top_level_roots flt_root subject) with
     | inr failure => inr failure
     | inl top_slots =>
-        match inject (host_part subject) with
-        | inr error => inr (InjectFailed error)
-        | inl (host, roots) =>
-            match accept_all grants roots with
-            | inr reason => inr (ActivationRefused reason)
-            | inl added => inl (initial_configuration host (top_slots ++ added))
+        match inert_roots_check (activation_grants grants claims) claims
+                (host_part subject) with
+        | Some failure => inr failure
+        | None =>
+            match inject (host_part subject) with
+            | inr error => inr (InjectFailed error)
+            | inl (host, roots) =>
+                match accept_all (activation_grants grants claims) roots with
+                | inr reason => inr (ActivationRefused reason)
+                | inl added => inl (initial_configuration host (top_slots ++ added))
+                end
             end
         end
     end.
 
   Lemma saturate_success :
-    forall grants subject configuration,
-      saturate grants subject = inl configuration ->
+    forall grants claims subject configuration,
+      saturate grants claims subject = inl configuration ->
       exists top_slots host roots,
-        accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots /\
+        accept_top (activation_grants grants claims)
+          (Multi.top_level_roots flt_root subject) = inl top_slots /\
+        inert_roots_check (activation_grants grants claims) claims (host_part subject) =
+          None /\
         inject (host_part subject) = inl (host, roots) /\
-        Forall (fun root => not_refused (accept grants root)) roots /\
+        Forall (fun root => not_refused (accept (activation_grants grants claims) root))
+          roots /\
         configuration =
-          initial_configuration host (top_slots ++ accepted_activations grants roots).
+          initial_configuration host
+            (top_slots ++ accepted_activations (activation_grants grants claims) roots).
   Proof.
-    intros grants subject configuration Hsaturate. unfold saturate in Hsaturate.
-    destruct (accept_top grants (Multi.top_level_roots flt_root subject))
+    intros grants claims subject configuration Hsaturate. unfold saturate in Hsaturate.
+    destruct (accept_top (activation_grants grants claims)
+                (Multi.top_level_roots flt_root subject))
       as [top_slots|failure] eqn:Htop; [|discriminate Hsaturate].
+    destruct (inert_roots_check (activation_grants grants claims) claims (host_part subject))
+      as [failure|] eqn:Hinert; [discriminate Hsaturate|].
     destruct (inject (host_part subject)) as [[host roots]|error] eqn:Hinject;
       [|discriminate Hsaturate].
-    destruct (accept_all grants roots) as [added|reason] eqn:Hall;
+    destruct (accept_all (activation_grants grants claims) roots) as [added|reason] eqn:Hall;
       [|discriminate Hsaturate].
     injection Hsaturate as Hconfiguration. subst configuration.
-    destruct (proj1 (accept_all_success grants roots added)
+    destruct (proj1 (accept_all_success (activation_grants grants claims) roots added)
                 ltac:(first [exact Hall|reflexivity])) as [Hforall Hadded].
     subst added.
     exists top_slots, host, roots.
     split; [first [exact Htop|reflexivity]|].
+    split; [first [exact Hinert|reflexivity]|].
     split; [first [exact Hinject|reflexivity]|].
     split; [exact Hforall|reflexivity].
   Qed.
 
   Lemma saturate_failure :
-    forall grants subject failure,
-      saturate grants subject = inr failure ->
-      accept_top grants (Multi.top_level_roots flt_root subject) = inr failure \/
+    forall grants claims subject failure,
+      saturate grants claims subject = inr failure ->
+      accept_top (activation_grants grants claims) (Multi.top_level_roots flt_root subject) =
+        inr failure \/
+      (exists top_slots,
+         accept_top (activation_grants grants claims)
+           (Multi.top_level_roots flt_root subject) = inl top_slots /\
+         inert_roots_check (activation_grants grants claims) claims (host_part subject) =
+           Some failure) \/
       (exists top_slots error,
-         accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots /\
+         accept_top (activation_grants grants claims)
+           (Multi.top_level_roots flt_root subject) = inl top_slots /\
+         inert_roots_check (activation_grants grants claims) claims (host_part subject) =
+           None /\
          inject (host_part subject) = inr error /\
          failure = InjectFailed error) \/
       (exists top_slots host roots reason,
-         accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots /\
+         accept_top (activation_grants grants claims)
+           (Multi.top_level_roots flt_root subject) = inl top_slots /\
+         inert_roots_check (activation_grants grants claims) claims (host_part subject) =
+           None /\
          inject (host_part subject) = inl (host, roots) /\
-         accept_all grants roots = inr reason /\
+         accept_all (activation_grants grants claims) roots = inr reason /\
          failure = ActivationRefused reason).
   Proof.
-    intros grants subject failure Hsaturate. unfold saturate in Hsaturate.
-    destruct (accept_top grants (Multi.top_level_roots flt_root subject))
+    intros grants claims subject failure Hsaturate. unfold saturate in Hsaturate.
+    destruct (accept_top (activation_grants grants claims)
+                (Multi.top_level_roots flt_root subject))
       as [top_slots|refusal] eqn:Htop.
     2: { left. injection Hsaturate as Hfailure. subst refusal.
          first [exact Htop|reflexivity]. }
     right.
+    destruct (inert_roots_check (activation_grants grants claims) claims (host_part subject))
+      as [refusal|] eqn:Hinert.
+    { left. injection Hsaturate as Hfailure. subst refusal.
+      exists top_slots. split; [first [exact Htop|reflexivity]|].
+      first [exact Hinert|reflexivity]. }
+    right.
     destruct (inject (host_part subject)) as [[host roots]|error] eqn:Hinject.
-    - destruct (accept_all grants roots) as [added|reason] eqn:Hall;
+    - destruct (accept_all (activation_grants grants claims) roots) as [added|reason] eqn:Hall;
         [discriminate Hsaturate|].
       injection Hsaturate as Hfailure. subst failure.
       right. exists top_slots, host, roots, reason.
       split; [first [exact Htop|reflexivity]|].
+      split; [first [exact Hinert|reflexivity]|].
       split; [first [exact Hinject|reflexivity]|].
       split; [first [exact Hall|reflexivity]|reflexivity].
     - injection Hsaturate as Hfailure. subst failure.
       left. exists top_slots, error.
       split; [first [exact Htop|reflexivity]|].
+      split; [first [exact Hinert|reflexivity]|].
       split; [first [exact Hinject|reflexivity]|reflexivity].
   Qed.
 
@@ -1072,16 +1654,19 @@ Section LatentActivation.
       : list EdgeT :=
     map (fire grants configuration) (dynamic_roster configuration).
 
-  (** [x!(subject)[bound]] with the v4 grants [grants]. *)
-  Definition lookahead (grants : list Handle) (bound : nat) (subject : ParT)
-      : list LeafT :=
-    Bounded.explore (saturate grants) (dynamic_steps grants) view bound subject.
+  (** [x!(subject)[bound]] with the v4 grants [grants] and the v2 claims
+      [claims].  The host edges admit their activations under
+      [activation_grants grants claims]. *)
+  Definition lookahead (grants : list Handle) (claims : list LatentClaimT) (bound : nat)
+      (subject : ParT) : list LeafT :=
+    Bounded.explore (saturate grants claims)
+      (dynamic_steps (activation_grants grants claims)) view bound subject.
 
   (** The breadth-first EveryTrace search of the same request. *)
-  Definition every_trace_lookahead (grants : list Handle) (bound : nat)
-      (subject : ParT) : list LeafT :=
-    Multi.every_trace_explore (dynamic_steps grants) view (saturate grants)
-      bound subject.
+  Definition every_trace_lookahead (grants : list Handle) (claims : list LatentClaimT)
+      (bound : nat) (subject : ParT) : list LeafT :=
+    Multi.every_trace_explore (dynamic_steps (activation_grants grants claims)) view
+      (saturate grants claims) bound subject.
 
   Theorem dynamic_roster_is_union :
     forall configuration edge,
@@ -1362,42 +1947,281 @@ Section LatentActivation.
       roots before it are slots, the request is one failure leaf with that
       error. *)
   Theorem top_level_root_without_reduce_fails :
-    forall grants bound subject prefix root_position term later top_slots handle,
+    forall grants claims bound subject prefix root_position term later top_slots handle,
       Multi.top_level_roots flt_root subject = prefix ++ (root_position, term) :: later ->
-      accept_top grants prefix = inl top_slots ->
-      accept grants (term_root term) = RootInert handle ->
-      lookahead grants bound subject =
+      accept_top (activation_grants grants claims) prefix = inl top_slots ->
+      accept (activation_grants grants claims) (term_root term) = RootInert handle ->
+      lookahead grants claims bound subject =
         [Bounded.Failed [subject] (TopLevelLacksReduce root_position handle)].
   Proof.
-    intros grants bound subject prefix root_position term later top_slots handle
+    intros grants claims bound subject prefix root_position term later top_slots handle
       Hroots Hprefix Hinert.
     unfold lookahead. apply Bounded.unsaturable_subject_is_one_failure.
     unfold saturate. rewrite Hroots.
-    rewrite (accept_top_after_prefix grants prefix ((root_position, term) :: later)
-               top_slots Hprefix).
+    rewrite (accept_top_after_prefix (activation_grants grants claims) prefix
+               ((root_position, term) :: later) top_slots Hprefix).
     cbn [accept_top fst snd]. rewrite Hinert. reflexivity.
   Qed.
 
   (** Any top-level root without the Reduce right refuses the request, as
       one failure leaf. *)
   Corollary top_level_root_without_reduce_refuses :
-    forall grants bound subject root_position term handle,
+    forall grants claims bound subject root_position term handle,
       In (root_position, term) (Multi.top_level_roots flt_root subject) ->
-      accept grants (term_root term) = RootInert handle ->
+      accept (activation_grants grants claims) (term_root term) = RootInert handle ->
       exists failure,
-        accept_top grants (Multi.top_level_roots flt_root subject) = inr failure /\
-        lookahead grants bound subject = [Bounded.Failed [subject] failure].
+        accept_top (activation_grants grants claims)
+          (Multi.top_level_roots flt_root subject) = inr failure /\
+        lookahead grants claims bound subject = [Bounded.Failed [subject] failure].
   Proof.
-    intros grants bound subject root_position term handle Hin Hinert.
+    intros grants claims bound subject root_position term handle Hin Hinert.
     assert (Hnot : forall slot,
-               accept grants (term_root (snd (root_position, term))) <> RootSlot slot).
+               accept (activation_grants grants claims) (term_root (snd (root_position, term)))
+                 <> RootSlot slot).
     { intros slot Hslot. cbn [snd] in Hslot. rewrite Hinert in Hslot.
       discriminate Hslot. }
-    destruct (accept_top_fails_member grants (Multi.top_level_roots flt_root subject)
-                (root_position, term) Hin Hnot) as [failure Htop].
+    destruct (accept_top_fails_member (activation_grants grants claims)
+                (Multi.top_level_roots flt_root subject) (root_position, term) Hin Hnot)
+      as [failure Htop].
     exists failure. split; [exact Htop|].
     unfold lookahead. apply Bounded.unsaturable_subject_is_one_failure.
     unfold saturate. rewrite Htop. reflexivity.
+  Qed.
+
+  (** *** The inert roots of the subject (revision r2) *)
+
+  (** A subject that the admission refuses is one failure leaf. *)
+  Lemma subject_refused_is_one_failure :
+    forall grants claims bound subject,
+      (forall configuration, saturate grants claims subject <> inl configuration) ->
+      exists failure,
+        lookahead grants claims bound subject = [Bounded.Failed [subject] failure].
+  Proof.
+    intros grants claims bound subject Hrefused.
+    destruct (saturate grants claims subject) as [configuration|failure] eqn:Hsaturate.
+    - (* The destruct also rewrote [saturate grants claims subject] in
+         [Hrefused]. *)
+      exfalso. apply (Hrefused configuration). first [exact Hsaturate|reflexivity].
+    - exists failure. unfold lookahead.
+      apply Bounded.unsaturable_subject_is_one_failure. exact Hsaturate.
+  Qed.
+
+  (** A refused check of the inert roots is one failure leaf, with the
+      failure of the check. *)
+  Theorem inert_refusal_is_one_failure :
+    forall grants claims bound subject top_slots failure,
+      accept_top (activation_grants grants claims) (Multi.top_level_roots flt_root subject) =
+        inl top_slots ->
+      inert_roots_check (activation_grants grants claims) claims (host_part subject) =
+        Some failure ->
+      lookahead grants claims bound subject = [Bounded.Failed [subject] failure].
+  Proof.
+    intros grants claims bound subject top_slots failure Htop Hinert.
+    unfold lookahead. apply Bounded.unsaturable_subject_is_one_failure.
+    unfold saturate. rewrite Htop. cbn beta iota. rewrite Hinert. reflexivity.
+  Qed.
+
+  (** Design 27 section 5.6, "Data root | inert under a grant": a Data root
+      that no claim names needs the one grant that its fingerprint selects,
+      and that grant live.  Without it the admission refuses the subject,
+      and the request is one failure leaf.  A claimed Data root needs only
+      its claim ([claimed_data_root_is_inert]). *)
+  Theorem data_root_needs_live_grant :
+    forall grants claims bound subject path fingerprint,
+      In (path, fingerprint) (data_occurrences (host_part subject)) ->
+      latent_claim_at claims path = None ->
+      (forall handle,
+         select (activation_grants grants claims) fingerprint = Some handle ->
+         grant_live handle = false) ->
+      (forall configuration, saturate grants claims subject <> inl configuration) /\
+      exists failure,
+        lookahead grants claims bound subject = [Bounded.Failed [subject] failure].
+  Proof.
+    intros grants claims bound subject path fingerprint Hdata Hunclaimed Hnot.
+    assert (Hrefused : forall configuration, saturate grants claims subject <> inl configuration).
+    { intros configuration Hsaturate.
+      destruct (saturate_success grants claims subject configuration Hsaturate)
+        as [top_slots [host [roots [_ [Hinert _]]]]].
+      apply inert_roots_check_none in Hinert. destruct Hinert as [_ [_ Hgranted]].
+      destruct (Hgranted fingerprint) as [handle [Hselect Hlive]].
+      - unfold granted_fingerprints. apply in_unclaimed_fingerprints. exists path.
+        split; [|exact Hunclaimed].
+        unfold claimable_occurrences. apply in_or_app. left. exact Hdata.
+      - rewrite (Hnot handle Hselect) in Hlive. discriminate Hlive. }
+    split; [exact Hrefused|].
+    exact (subject_refused_is_one_failure grants claims bound subject Hrefused).
+  Qed.
+
+  (** Design 27 section 5.6, "Latent root ... | inert under a v2 claim or a
+      v4 grant": a Latent root that no claim names gets the same check. *)
+  Theorem unclaimed_latent_root_needs_live_grant :
+    forall grants claims bound subject path fingerprint,
+      In (path, fingerprint) (latent_occurrences (host_part subject)) ->
+      latent_claim_at claims path = None ->
+      (forall handle,
+         select (activation_grants grants claims) fingerprint = Some handle ->
+         grant_live handle = false) ->
+      (forall configuration, saturate grants claims subject <> inl configuration) /\
+      exists failure,
+        lookahead grants claims bound subject = [Bounded.Failed [subject] failure].
+  Proof.
+    intros grants claims bound subject path fingerprint Hlatent Hunclaimed Hnot.
+    assert (Hrefused : forall configuration, saturate grants claims subject <> inl configuration).
+    { intros configuration Hsaturate.
+      destruct (saturate_success grants claims subject configuration Hsaturate)
+        as [top_slots [host [roots [_ [Hinert _]]]]].
+      apply inert_roots_check_none in Hinert. destruct Hinert as [_ [_ Hgranted]].
+      destruct (Hgranted fingerprint) as [handle [Hselect Hlive]].
+      - unfold granted_fingerprints. apply in_unclaimed_fingerprints. exists path.
+        split; [|exact Hunclaimed].
+        unfold claimable_occurrences. apply in_or_app. right. exact Hlatent.
+      - rewrite (Hnot handle Hselect) in Hlive. discriminate Hlive. }
+    split; [exact Hrefused|].
+    exact (subject_refused_is_one_failure grants claims bound subject Hrefused).
+  Qed.
+
+  (** Design 27 section 4.1, "v2 claims", and report 25 section 3.1: a
+      claim admits its Data or Latent occurrence as inert.  The claimed
+      handle is live, it carries the fingerprint of the occurrence, and it
+      is one of the grants of the activations.  No v4 grant is needed for
+      the occurrence ([witness_claimed_latent_root_is_inert] and
+      [witness_claimed_data_root_is_inert]). *)
+  Theorem claimed_occurrence_is_inert :
+    forall grants claims subject configuration path fingerprint claim,
+      saturate grants claims subject = inl configuration ->
+      In (path, fingerprint) (claimable_occurrences (host_part subject)) ->
+      latent_claim_at claims path = Some claim ->
+      grant_live (latent_claim_handle claim) = true /\
+      handle_fingerprint (latent_claim_handle claim) = fingerprint /\
+      In (latent_claim_handle claim) (activation_grants grants claims).
+  Proof.
+    intros grants claims subject configuration path fingerprint claim Hsaturate Hclaimable
+      Hat.
+    destruct (saturate_success grants claims subject configuration Hsaturate)
+      as [top_slots [host [roots [_ [Hinert _]]]]].
+    apply inert_roots_check_none in Hinert. destruct Hinert as [_ [Haccepted _]].
+    destruct (Haccepted path fingerprint claim Hclaimable Hat) as [Hlive Hprint].
+    split; [exact Hlive|]. split; [exact Hprint|].
+    apply in_activation_grants. right. exists claim.
+    split; [exact (proj1 (latent_claim_at_some claims path claim Hat))|reflexivity].
+  Qed.
+
+  Corollary claimed_latent_root_is_inert :
+    forall grants claims subject configuration path fingerprint claim,
+      saturate grants claims subject = inl configuration ->
+      In (path, fingerprint) (latent_occurrences (host_part subject)) ->
+      latent_claim_at claims path = Some claim ->
+      grant_live (latent_claim_handle claim) = true /\
+      handle_fingerprint (latent_claim_handle claim) = fingerprint /\
+      In (latent_claim_handle claim) (activation_grants grants claims).
+  Proof.
+    intros grants claims subject configuration path fingerprint claim Hsaturate Hlatent Hat.
+    apply (claimed_occurrence_is_inert grants claims subject configuration path fingerprint
+             claim Hsaturate); [|exact Hat].
+    unfold claimable_occurrences. apply in_or_app. right. exact Hlatent.
+  Qed.
+
+  (** Report 25 section 3.1: a claimed Data occurrence is inert data. *)
+  Corollary claimed_data_root_is_inert :
+    forall grants claims subject configuration path fingerprint claim,
+      saturate grants claims subject = inl configuration ->
+      In (path, fingerprint) (data_occurrences (host_part subject)) ->
+      latent_claim_at claims path = Some claim ->
+      grant_live (latent_claim_handle claim) = true /\
+      handle_fingerprint (latent_claim_handle claim) = fingerprint /\
+      In (latent_claim_handle claim) (activation_grants grants claims).
+  Proof.
+    intros grants claims subject configuration path fingerprint claim Hsaturate Hdata Hat.
+    apply (claimed_occurrence_is_inert grants claims subject configuration path fingerprint
+             claim Hsaturate); [|exact Hat].
+    unfold claimable_occurrences. apply in_or_app. left. exact Hdata.
+  Qed.
+
+  (** A claim whose handle is not live, or carries another fingerprint than
+      its Data or Latent occurrence, refuses the request. *)
+  Theorem refused_claim_refuses :
+    forall grants claims bound subject path fingerprint claim,
+      In (path, fingerprint) (claimable_occurrences (host_part subject)) ->
+      latent_claim_at claims path = Some claim ->
+      grant_live (latent_claim_handle claim) = false \/
+      handle_fingerprint (latent_claim_handle claim) <> fingerprint ->
+      (forall configuration, saturate grants claims subject <> inl configuration) /\
+      exists failure,
+        lookahead grants claims bound subject = [Bounded.Failed [subject] failure].
+  Proof.
+    intros grants claims bound subject path fingerprint claim Hclaimable Hat Hbad.
+    assert (Hrefused : forall configuration, saturate grants claims subject <> inl configuration).
+    { intros configuration Hsaturate.
+      destruct (claimed_occurrence_is_inert grants claims subject configuration path
+                  fingerprint claim Hsaturate Hclaimable Hat) as [Hlive [Hprint _]].
+      destruct Hbad as [Hdead|Hother].
+      - rewrite Hdead in Hlive. discriminate Hlive.
+      - exact (Hother Hprint). }
+    split; [exact Hrefused|].
+    exact (subject_refused_is_one_failure grants claims bound subject Hrefused).
+  Qed.
+
+  (** Each claim names a Data or a Latent occurrence of the host part.  A
+      claim that names none, a claim on a Pattern occurrence (OQ14)
+      included, refuses the request. *)
+  Theorem misplaced_claim_refuses :
+    forall grants claims bound subject claim,
+      In claim claims ->
+      (forall fingerprint,
+         ~ In (latent_claim_path claim, fingerprint)
+             (claimable_occurrences (host_part subject))) ->
+      (forall configuration, saturate grants claims subject <> inl configuration) /\
+      exists failure,
+        lookahead grants claims bound subject = [Bounded.Failed [subject] failure].
+  Proof.
+    intros grants claims bound subject claim Hclaim Hnone.
+    assert (Hrefused : forall configuration, saturate grants claims subject <> inl configuration).
+    { intros configuration Hsaturate.
+      destruct (saturate_success grants claims subject configuration Hsaturate)
+        as [top_slots [host [roots [_ [Hinert _]]]]].
+      apply inert_roots_check_none in Hinert. destruct Hinert as [Hplaced _].
+      unfold latent_claims_well_placed in Hplaced.
+      apply andb_true_iff in Hplaced. destruct Hplaced as [_ Hnamed].
+      rewrite forallb_forall in Hnamed.
+      pose proof (Hnamed claim Hclaim) as Hexists. cbv beta in Hexists.
+      apply existsb_exists in Hexists.
+      destruct Hexists as [[found_path found_fingerprint] [Hin Hpath]].
+      cbn [fst] in Hpath. apply Installed.path_eqb_eq in Hpath. subst found_path.
+      exact (Hnone found_fingerprint Hin). }
+    split; [exact Hrefused|].
+    exact (subject_refused_is_one_failure grants claims bound subject Hrefused).
+  Qed.
+
+  (** Every handle that a claim adds to the grants of the activations is
+      checked: it is live, and it carries the fingerprint of the Data or
+      Latent occurrence that the claim names. *)
+  Theorem claim_handles_are_checked :
+    forall grants claims subject configuration claim,
+      saturate grants claims subject = inl configuration ->
+      In claim claims ->
+      grant_live (latent_claim_handle claim) = true /\
+      exists fingerprint,
+        In (latent_claim_path claim, fingerprint)
+          (claimable_occurrences (host_part subject)) /\
+        handle_fingerprint (latent_claim_handle claim) = fingerprint.
+  Proof.
+    intros grants claims subject configuration claim Hsaturate Hclaim.
+    destruct (saturate_success grants claims subject configuration Hsaturate)
+      as [top_slots [host [roots [_ [Hinert _]]]]].
+    pose proof Hinert as Hcheck.
+    apply inert_roots_check_none in Hcheck. destruct Hcheck as [Hplaced [Haccepted _]].
+    unfold latent_claims_well_placed in Hplaced.
+    apply andb_true_iff in Hplaced. destruct Hplaced as [Hcanonical Hnamed].
+    unfold Installed.canonical_paths in Hcanonical.
+    apply andb_true_iff in Hcanonical. destruct Hcanonical as [_ Hdistinct].
+    rewrite forallb_forall in Hnamed.
+    pose proof (Hnamed claim Hclaim) as Hexists. cbv beta in Hexists.
+    apply existsb_exists in Hexists.
+    destruct Hexists as [[found_path fingerprint] [Hin Hpath]].
+    cbn [fst] in Hpath. apply Installed.path_eqb_eq in Hpath. subst found_path.
+    destruct (Haccepted (latent_claim_path claim) fingerprint claim Hin
+                (latent_claim_at_member claims claim Hdistinct Hclaim)) as [Hlive Hprint].
+    split; [exact Hlive|]. exists fingerprint. split; [exact Hin|exact Hprint].
   Qed.
 
   (** *** Runs *)
@@ -1469,30 +2293,36 @@ Section LatentActivation.
   Qed.
 
   Lemma reached_run :
-    forall grants bound subject trace final,
-      In (Bounded.Reached trace final) (lookahead grants bound subject) ->
+    forall grants claims bound subject trace final,
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       exists top_slots host roots steps,
-        accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots /\
+        accept_top (activation_grants grants claims)
+          (Multi.top_level_roots flt_root subject) = inl top_slots /\
+        inert_roots_check (activation_grants grants claims) claims (host_part subject) =
+          None /\
         inject (host_part subject) = inl (host, roots) /\
-        Forall (fun root => not_refused (accept grants root)) roots /\
-        dynamic_run grants
-          (initial_configuration host (top_slots ++ accepted_activations grants roots))
+        Forall (fun root => not_refused (accept (activation_grants grants claims) root))
+          roots /\
+        dynamic_run (activation_grants grants claims)
+          (initial_configuration host
+             (top_slots ++ accepted_activations (activation_grants grants claims) roots))
           steps final /\
         length steps <= bound.
   Proof.
-    intros grants bound subject trace final Hin.
+    intros grants claims bound subject trace final Hin.
     unfold lookahead, Bounded.explore in Hin.
-    destruct (saturate grants subject) as [configuration|failure] eqn:Hsaturate;
+    destruct (saturate grants claims subject) as [configuration|failure] eqn:Hsaturate;
       [|destruct Hin as [Hleaf|[]]; discriminate Hleaf].
-    destruct (saturate_success grants subject configuration Hsaturate)
-      as [top_slots [host [roots [Htop [Hinject [Hforall Hconfiguration]]]]]].
+    destruct (saturate_success grants claims subject configuration Hsaturate)
+      as [top_slots [host [roots [Htop [Hinert [Hinject [Hforall Hconfiguration]]]]]]].
     subst configuration.
     apply Bounded.success_is_running_or_quiescent in Hin.
     destruct Hin as [depth [Hdepth [Hpath _]]].
-    destruct (path_run_dynamic_run grants _ _ _ _ _ Hpath) as [steps [Hlength Hrun]].
+    destruct (path_run_dynamic_run (activation_grants grants claims) _ _ _ _ _ Hpath)
+      as [steps [Hlength Hrun]].
     exists top_slots, host, roots, steps.
-    split; [exact Htop|]. split; [exact Hinject|]. split; [exact Hforall|].
-    split; [exact Hrun|lia].
+    split; [exact Htop|]. split; [exact Hinert|]. split; [exact Hinject|].
+    split; [exact Hforall|]. split; [exact Hrun|lia].
   Qed.
 
   (** *** Law 3: each slot comes from an admitted root *)
@@ -1585,41 +2415,47 @@ Section LatentActivation.
       order, descend one by one to the slots.  So every slot comes from an
       admitted root, and no admitted root is lost. *)
   Theorem slots_come_from_activations :
-    forall grants bound subject trace final,
-      In (Bounded.Reached trace final) (lookahead grants bound subject) ->
+    forall grants claims bound subject trace final,
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       exists top_slots host roots steps arranged,
-        accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots /\
+        accept_top (activation_grants grants claims)
+          (Multi.top_level_roots flt_root subject) = inl top_slots /\
         inject (host_part subject) = inl (host, roots) /\
-        dynamic_run grants
-          (initial_configuration host (top_slots ++ accepted_activations grants roots))
+        dynamic_run (activation_grants grants claims)
+          (initial_configuration host
+             (top_slots ++ accepted_activations (activation_grants grants claims) roots))
           steps final /\
         length steps <= bound /\
         Permutation arranged
-          (top_slots ++ accepted_activations grants (roots ++ run_roots steps)) /\
+          (top_slots ++
+           accepted_activations (activation_grants grants claims) (roots ++ run_roots steps)) /\
         Forall2 (fun slot origin => slot_descends origin slot)
           (Multi.configuration_slots final) arranged.
   Proof.
-    intros grants bound subject trace final Hin.
-    destruct (reached_run grants bound subject trace final Hin)
-      as [top_slots [host [roots [steps [Htop [Hinject [_ [Hrun Hlength]]]]]]]].
+    intros grants claims bound subject trace final Hin.
+    destruct (reached_run grants claims bound subject trace final Hin)
+      as [top_slots [host [roots [steps [Htop [_ [Hinject [_ [Hrun Hlength]]]]]]]]].
     assert (Hstart :
       Permutation
         (Multi.canonical_insert_all position []
-           (top_slots ++ accepted_activations grants roots))
-        (top_slots ++ accepted_activations grants roots)).
+           (top_slots ++ accepted_activations (activation_grants grants claims) roots))
+        (top_slots ++ accepted_activations (activation_grants grants claims) roots)).
     { pose proof (Multi.canonical_insert_all_permutation _ _ position
-                    (top_slots ++ accepted_activations grants roots) []) as Hperm.
+                    (top_slots ++ accepted_activations (activation_grants grants claims) roots)
+                    []) as Hperm.
       rewrite app_nil_r in Hperm. exact Hperm. }
     assert (Hreflexive :
       Forall2 (fun slot origin => slot_descends origin slot)
         (Multi.configuration_slots
-           (initial_configuration host (top_slots ++ accepted_activations grants roots)))
+           (initial_configuration host
+              (top_slots ++ accepted_activations (activation_grants grants claims) roots)))
         (Multi.canonical_insert_all position []
-           (top_slots ++ accepted_activations grants roots))).
+           (top_slots ++ accepted_activations (activation_grants grants claims) roots))).
     { cbn [initial_configuration Multi.configuration_slots].
       apply forall2_reflexive. intros slot. cbv beta. unfold slot_descends.
       apply rtn1_refl. }
-    destruct (dynamic_run_descends grants _ steps final Hrun _ _ Hstart Hreflexive)
+    destruct (dynamic_run_descends (activation_grants grants claims) _ steps final Hrun _ _
+                Hstart Hreflexive)
       as [arranged [Hperm Hdescends]].
     exists top_slots, host, roots, steps, arranged.
     split; [exact Htop|]. split; [exact Hinject|]. split; [exact Hrun|].
@@ -1632,29 +2468,34 @@ Section LatentActivation.
       configuration descends from the admission of a top-level root, or of
       a root that [inject] or a fired host edge activated. *)
   Corollary latent_root_stays_inert :
-    forall grants bound subject trace final slot,
-      In (Bounded.Reached trace final) (lookahead grants bound subject) ->
+    forall grants claims bound subject trace final slot,
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       In slot (Multi.configuration_slots final) ->
       exists top_slots host roots steps origin,
-        accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots /\
+        accept_top (activation_grants grants claims)
+          (Multi.top_level_roots flt_root subject) = inl top_slots /\
         inject (host_part subject) = inl (host, roots) /\
-        dynamic_run grants
-          (initial_configuration host (top_slots ++ accepted_activations grants roots))
+        dynamic_run (activation_grants grants claims)
+          (initial_configuration host
+             (top_slots ++ accepted_activations (activation_grants grants claims) roots))
           steps final /\
         ((exists root, In root (Multi.top_level_roots flt_root subject) /\
-            accept grants (term_root (snd root)) = RootSlot origin) \/
+            accept (activation_grants grants claims) (term_root (snd root)) =
+              RootSlot origin) \/
          (exists root, (In root roots \/ In root (run_roots steps)) /\
-            accept grants root = RootSlot origin)) /\
+            accept (activation_grants grants claims) root = RootSlot origin)) /\
         slot_descends origin slot.
   Proof.
-    intros grants bound subject trace final slot Hin Hslot.
-    destruct (slots_come_from_activations grants bound subject trace final Hin)
+    intros grants claims bound subject trace final slot Hin Hslot.
+    destruct (slots_come_from_activations grants claims bound subject trace final Hin)
       as [top_slots [host [roots [steps [arranged
            [Htop [Hinject [Hrun [_ [Hperm Hdescends]]]]]]]]]].
     destruct (forall2_in_left _ _ _ _ _ slot Hdescends Hslot)
       as [origin [Horigin Hdescends_origin]].
     assert (Haccepted :
-      In origin (top_slots ++ accepted_activations grants (roots ++ run_roots steps)))
+      In origin (top_slots ++
+                 accepted_activations (activation_grants grants claims)
+                   (roots ++ run_roots steps)))
       by (eapply Permutation_in; [exact Hperm|exact Horigin]).
     exists top_slots, host, roots, steps, origin.
     split; [exact Htop|]. split; [exact Hinject|]. split; [exact Hrun|].
@@ -1662,7 +2503,8 @@ Section LatentActivation.
     apply in_app_or in Haccepted. destruct Haccepted as [Htop_slot|Hlater].
     - left.
       destruct (forall2_in_left _ _ _ _ _ origin
-                  (accept_top_pointwise grants _ top_slots Htop) Htop_slot)
+                  (accept_top_pointwise (activation_grants grants claims) _ top_slots Htop)
+                  Htop_slot)
         as [root [Hroot Haccept]].
       exists root. split; [exact Hroot|exact Haccept].
     - right. apply accepted_activations_member in Hlater.
@@ -1706,30 +2548,35 @@ Section LatentActivation.
       activation that the admission makes a slot.  An inert activation adds
       no slot (OQ19). *)
   Theorem one_slot_per_activation :
-    forall grants bound subject trace final,
-      In (Bounded.Reached trace final) (lookahead grants bound subject) ->
+    forall grants claims bound subject trace final,
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       exists top_slots host roots steps,
-        accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots /\
+        accept_top (activation_grants grants claims)
+          (Multi.top_level_roots flt_root subject) = inl top_slots /\
         inject (host_part subject) = inl (host, roots) /\
-        dynamic_run grants
-          (initial_configuration host (top_slots ++ accepted_activations grants roots))
+        dynamic_run (activation_grants grants claims)
+          (initial_configuration host
+             (top_slots ++ accepted_activations (activation_grants grants claims) roots))
           steps final /\
         length (Multi.configuration_slots final) =
           length (Multi.top_level_roots flt_root subject) +
-          length (accepted_activations grants (roots ++ run_roots steps)).
+          length (accepted_activations (activation_grants grants claims)
+                    (roots ++ run_roots steps)).
   Proof.
-    intros grants bound subject trace final Hin.
-    destruct (reached_run grants bound subject trace final Hin)
-      as [top_slots [host [roots [steps [Htop [Hinject [_ [Hrun _]]]]]]]].
+    intros grants claims bound subject trace final Hin.
+    destruct (reached_run grants claims bound subject trace final Hin)
+      as [top_slots [host [roots [steps [Htop [_ [Hinject [_ [Hrun _]]]]]]]]].
     exists top_slots, host, roots, steps.
     split; [exact Htop|]. split; [exact Hinject|]. split; [exact Hrun|].
-    rewrite (dynamic_run_slot_count grants _ steps final Hrun).
+    rewrite (dynamic_run_slot_count (activation_grants grants claims) _ steps final Hrun).
     cbn [initial_configuration Multi.configuration_slots].
     rewrite (Permutation_length
                (Multi.canonical_insert_all_permutation _ _ position
-                  (top_slots ++ accepted_activations grants roots) [])).
+                  (top_slots ++ accepted_activations (activation_grants grants claims) roots)
+                  [])).
     rewrite app_nil_r, length_app.
-    rewrite (Forall2_length (accept_top_pointwise grants _ top_slots Htop)).
+    rewrite (Forall2_length
+               (accept_top_pointwise (activation_grants grants claims) _ top_slots Htop)).
     unfold accepted_activations. rewrite flat_map_app, length_app. lia.
   Qed.
 
@@ -1801,17 +2648,18 @@ Section LatentActivation.
 
   (** Design 27 theorem 4. *)
   Theorem host_projection_sound :
-    forall grants bound subject trace final,
-      In (Bounded.Reached trace final) (lookahead grants bound subject) ->
+    forall grants claims bound subject trace final,
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       exists host_count ordinary_trace,
         host_count <= bound /\
         In (Bounded.Reached ordinary_trace (Multi.configuration_host final))
           (ordinary_explore host_count subject).
   Proof.
-    intros grants bound subject trace final Hin.
-    destruct (reached_run grants bound subject trace final Hin)
-      as [top_slots [host [roots [steps [Htop [Hinject [_ [Hrun Hlength]]]]]]]].
-    pose proof (dynamic_run_projects grants _ steps final Hrun) as Hordinary.
+    intros grants claims bound subject trace final Hin.
+    destruct (reached_run grants claims bound subject trace final Hin)
+      as [top_slots [host [roots [steps [Htop [_ [Hinject [_ [Hrun Hlength]]]]]]]]].
+    pose proof (dynamic_run_projects (activation_grants grants claims) _ steps final Hrun)
+      as Hordinary.
     cbn [initial_configuration Multi.configuration_host] in Hordinary.
     destruct (ordinary_run_path _ _ _ [subject; reify host] Hordinary)
       as [ordinary_trace Hpath].
@@ -1826,15 +2674,23 @@ Section LatentActivation.
     - unfold ordinary_saturate. rewrite Hinject. reflexivity.
   Qed.
 
-  (** The failures: a top-level root that is not a slot refuses the request
-      at once; a failed injection fails in ordinary evaluation too; a failed
-      host COMM fails there after the same host run; an activation refusal
-      or a guest abort ends a branch whose host part is an ordinary run. *)
+  (** The failures: a top-level root that is not a slot, or a refused check
+      of the inert roots (revision r2), refuses the request at once; a
+      failed injection fails in ordinary evaluation too; a failed host COMM
+      fails there after the same host run; an activation refusal or a guest
+      abort ends a branch whose host part is an ordinary run. *)
   Theorem host_projection_of_failure :
-    forall grants bound subject trace failure,
-      In (Bounded.Failed trace failure) (lookahead grants bound subject) ->
+    forall grants claims bound subject trace failure,
+      In (Bounded.Failed trace failure) (lookahead grants claims bound subject) ->
       (trace = [subject] /\
-       accept_top grants (Multi.top_level_roots flt_root subject) = inr failure) \/
+       accept_top (activation_grants grants claims)
+         (Multi.top_level_roots flt_root subject) = inr failure) \/
+      (trace = [subject] /\
+       exists top_slots,
+         accept_top (activation_grants grants claims)
+           (Multi.top_level_roots flt_root subject) = inl top_slots /\
+         inert_roots_check (activation_grants grants claims) claims (host_part subject) =
+           Some failure) \/
       (exists error,
          failure = InjectFailed error /\
          ordinary_explore bound subject = [Bounded.Failed [subject] error]) \/
@@ -1848,23 +2704,25 @@ Section LatentActivation.
           (exists reason, failure = ActivationRefused reason) \/
           (exists index error, failure = GuestRewriteFailed index error))).
   Proof.
-    intros grants bound subject trace failure Hin.
+    intros grants claims bound subject trace failure Hin.
     unfold lookahead, Bounded.explore in Hin.
-    destruct (saturate grants subject) as [initial|refusal] eqn:Hsaturate.
-    - destruct (saturate_success grants subject initial Hsaturate)
-        as [top_slots [host [roots [Htop [Hinject [Hforall Hinitial]]]]]].
+    destruct (saturate grants claims subject) as [initial|refusal] eqn:Hsaturate.
+    - destruct (saturate_success grants claims subject initial Hsaturate)
+        as [top_slots [host [roots [Htop [Hinert [Hinject [Hforall Hinitial]]]]]]].
       subst initial.
       apply Bounded.failure_is_one_aborted_edge in Hin.
       destruct Hin as [depth [final [Hdepth [Hpath Habort]]]].
-      destruct (path_run_dynamic_run grants _ _ _ _ _ Hpath) as [steps [Hlength Hrun]].
-      pose proof (dynamic_run_projects grants _ steps final Hrun) as Hordinary.
+      destruct (path_run_dynamic_run (activation_grants grants claims) _ _ _ _ _ Hpath)
+        as [steps [Hlength Hrun]].
+      pose proof (dynamic_run_projects (activation_grants grants claims) _ steps final Hrun)
+        as Hordinary.
       cbn [initial_configuration Multi.configuration_host] in Hordinary.
       destruct (ordinary_run_path _ _ _ [subject; reify host] Hordinary)
         as [ordinary_trace Hordinary_path].
       pose proof (run_hosts_length steps) as Hcount.
       assert (Hordinary_saturate : ordinary_saturate subject = inl host).
       { unfold ordinary_saturate. rewrite Hinject. reflexivity. }
-      right. right. exists (length (run_hosts steps)), ordinary_trace,
+      right. right. right. exists (length (run_hosts steps)), ordinary_trace,
         (Multi.configuration_host final).
       split; [lia|]. split.
       + unfold ordinary_explore.
@@ -1873,7 +2731,7 @@ Section LatentActivation.
         apply Bounded.success_is_running_or_quiescent.
         exists (length (run_hosts steps)). split; [lia|].
         split; [exact Hordinary_path|left; reflexivity].
-      + destruct (aborted_cases grants final failure Habort) as
+      + destruct (aborted_cases (activation_grants grants claims) final failure Habort) as
           [[next [found_roots [reason [_ [_ Hfailure]]]]]|
            [[error [Hhost Hfailure]]|[index [slot [error [_ [_ Hfailure]]]]]]];
           subst failure.
@@ -1890,14 +2748,18 @@ Section LatentActivation.
         * right. right. exists index, error. reflexivity.
     - destruct Hin as [Hleaf|[]]. injection Hleaf as Htrace Hfailure.
       subst trace failure.
-      destruct (saturate_failure grants subject refusal Hsaturate) as
-        [Htop|[[top_slots [error [Htop [Hinject Hrefusal]]]]|
-               [top_slots [host [roots [reason [Htop [Hinject [Hall Hrefusal]]]]]]]]].
+      destruct (saturate_failure grants claims subject refusal Hsaturate) as
+        [Htop|[[top_slots [Htop Hinert]]|
+               [[top_slots [error [Htop [Hinert [Hinject Hrefusal]]]]]|
+                [top_slots [host [roots [reason
+                  [Htop [Hinert [Hinject [Hall Hrefusal]]]]]]]]]]].
       + left. split; [reflexivity|exact Htop].
-      + subst refusal. right. left. exists error. split; [reflexivity|].
+      + right. left. split; [reflexivity|].
+        exists top_slots. split; [exact Htop|exact Hinert].
+      + subst refusal. right. right. left. exists error. split; [reflexivity|].
         unfold ordinary_explore. apply Bounded.unsaturable_subject_is_one_failure.
         unfold ordinary_saturate. rewrite Hinject. reflexivity.
-      + subst refusal. right. right. exists 0, [subject; reify host], host.
+      + subst refusal. right. right. right. exists 0, [subject; reify host], host.
         split; [lia|]. split.
         * unfold ordinary_explore.
           rewrite (Bounded.zero_bound_is_one_saturated_trace ordinary_saturate
@@ -1961,38 +2823,45 @@ Section LatentActivation.
   (** *** Law 8: a refused activation (OQ3) *)
 
   Lemma refused_subject_is_one_failure :
-    forall grants bound subject top_slots host roots reason,
-      accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots ->
+    forall grants claims bound subject top_slots host roots reason,
+      accept_top (activation_grants grants claims) (Multi.top_level_roots flt_root subject) =
+        inl top_slots ->
+      inert_roots_check (activation_grants grants claims) claims (host_part subject) = None ->
       inject (host_part subject) = inl (host, roots) ->
-      accept_all grants roots = inr reason ->
-      lookahead grants bound subject =
+      accept_all (activation_grants grants claims) roots = inr reason ->
+      lookahead grants claims bound subject =
         [Bounded.Failed [subject] (ActivationRefused reason)].
   Proof.
-    intros grants bound subject top_slots host roots reason Htop Hinject Hall.
+    intros grants claims bound subject top_slots host roots reason Htop Hinert Hinject Hall.
     unfold lookahead. apply Bounded.unsaturable_subject_is_one_failure.
-    unfold saturate. rewrite Htop, Hinject. cbn beta iota. rewrite Hall. reflexivity.
+    unfold saturate. rewrite Htop. cbn beta iota. rewrite Hinert, Hinject. cbn beta iota.
+    rewrite Hall. reflexivity.
   Qed.
 
   (** A refused activated root of the subject: the request is one failure,
-      with the reason of the first refused root. *)
+      with the reason of the first refused root.  Revision r2: the check of
+      the inert roots comes first, so it must pass. *)
   Theorem inadmissible_subject_activation_is_one_failure :
-    forall grants bound subject top_slots host roots root refusal,
-      accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots ->
+    forall grants claims bound subject top_slots host roots root refusal,
+      accept_top (activation_grants grants claims) (Multi.top_level_roots flt_root subject) =
+        inl top_slots ->
+      inert_roots_check (activation_grants grants claims) claims (host_part subject) = None ->
       inject (host_part subject) = inl (host, roots) ->
       In root roots ->
-      accept grants root = RootRefused refusal ->
+      accept (activation_grants grants claims) root = RootRefused refusal ->
       exists reason,
-        first_refusal grants roots reason /\
-        lookahead grants bound subject =
+        first_refusal (activation_grants grants claims) roots reason /\
+        lookahead grants claims bound subject =
           [Bounded.Failed [subject] (ActivationRefused reason)].
   Proof.
-    intros grants bound subject top_slots host roots root refusal Htop Hinject Hroot
-      Hrefused.
-    destruct (accept_all_refuses_member grants roots root refusal Hroot Hrefused)
+    intros grants claims bound subject top_slots host roots root refusal Htop Hinert
+      Hinject Hroot Hrefused.
+    destruct (accept_all_refuses_member (activation_grants grants claims) roots root refusal
+                Hroot Hrefused)
       as [reason Hall].
     exists reason. split; [apply accept_all_refuses_first; exact Hall|].
-    exact (refused_subject_is_one_failure grants bound subject top_slots host roots
-             reason Htop Hinject Hall).
+    exact (refused_subject_is_one_failure grants claims bound subject top_slots host roots
+             reason Htop Hinert Hinject Hall).
   Qed.
 
   (** Design 27 theorem 8: a host edge that activates a refused root never
@@ -2028,42 +2897,60 @@ Section LatentActivation.
 
   (** Design 27 theorem 5. *)
   Theorem host_projection_complete :
-    forall grants subject host roots hosts final_host,
+    forall grants claims subject host roots hosts final_host,
       inject (host_part subject) = inl (host, roots) ->
       ordinary_run host hosts final_host ->
       (exists trace final,
-         In (Bounded.Reached trace final) (lookahead grants (length hosts) subject) /\
+         In (Bounded.Reached trace final) (lookahead grants claims (length hosts) subject) /\
          Multi.configuration_host final = final_host) \/
       (exists failure,
-         lookahead grants (length hosts) subject = [Bounded.Failed [subject] failure] /\
-         (accept_top grants (Multi.top_level_roots flt_root subject) = inr failure \/
+         lookahead grants claims (length hosts) subject =
+           [Bounded.Failed [subject] failure] /\
+         (accept_top (activation_grants grants claims)
+            (Multi.top_level_roots flt_root subject) = inr failure \/
+          (exists top_slots,
+             accept_top (activation_grants grants claims)
+               (Multi.top_level_roots flt_root subject) = inl top_slots /\
+             inert_roots_check (activation_grants grants claims) claims (host_part subject) =
+               Some failure) \/
           exists reason,
-            failure = ActivationRefused reason /\ first_refusal grants roots reason)) \/
+            failure = ActivationRefused reason /\
+            first_refusal (activation_grants grants claims) roots reason)) \/
       (exists prefix next later trace (final : ConfigurationT) edge_roots reason,
          hosts = prefix ++ next :: later /\
          ordinary_run host prefix (Multi.configuration_host final) /\
          In (inl (next, edge_roots)) (host_edges (Multi.configuration_host final)) /\
-         first_refusal grants edge_roots reason /\
+         first_refusal (activation_grants grants claims) edge_roots reason /\
          In (Bounded.Failed trace (ActivationRefused reason))
-           (lookahead grants (length hosts) subject)).
+           (lookahead grants claims (length hosts) subject)).
   Proof.
-    intros grants subject host roots hosts final_host Hinject Hrun.
-    destruct (accept_top grants (Multi.top_level_roots flt_root subject))
+    intros grants claims subject host roots hosts final_host Hinject Hrun.
+    destruct (accept_top (activation_grants grants claims)
+                (Multi.top_level_roots flt_root subject))
       as [top_slots|failure] eqn:Htop.
     2: { right. left. exists failure.
          split; [|left; first [exact Htop|reflexivity]].
          unfold lookahead. apply Bounded.unsaturable_subject_is_one_failure.
          unfold saturate. rewrite Htop. reflexivity. }
-    destruct (accept_all grants roots) as [added|reason] eqn:Hall.
+    destruct (inert_roots_check (activation_grants grants claims) claims (host_part subject))
+      as [failure|] eqn:Hinert.
+    { right. left. exists failure. split.
+      - exact (inert_refusal_is_one_failure grants claims (length hosts) subject top_slots
+                 failure ltac:(first [exact Htop|reflexivity]) Hinert).
+      - right. left. exists top_slots.
+        split; [first [exact Htop|reflexivity]|first [exact Hinert|reflexivity]]. }
+    destruct (accept_all (activation_grants grants claims) roots) as [added|reason] eqn:Hall.
     - assert (Hsaturate :
-        saturate grants subject = inl (initial_configuration host (top_slots ++ added))).
-      { unfold saturate. rewrite Htop, Hinject. cbn beta iota. rewrite Hall.
-        reflexivity. }
+        saturate grants claims subject =
+          inl (initial_configuration host (top_slots ++ added))).
+      { unfold saturate. rewrite Htop. cbn beta iota. rewrite Hinert, Hinject.
+        cbn beta iota. rewrite Hall. reflexivity. }
       unfold lookahead.
-      rewrite (Bounded.explore_saturated (saturate grants) (dynamic_steps grants) view
+      rewrite (Bounded.explore_saturated (saturate grants claims)
+                 (dynamic_steps (activation_grants grants claims)) view
                  (length hosts) subject (initial_configuration host (top_slots ++ added))
                  Hsaturate).
-      destruct (ordinary_run_lifts grants host hosts final_host Hrun
+      destruct (ordinary_run_lifts (activation_grants grants claims) host hosts final_host Hrun
                   (initial_configuration host (top_slots ++ added))
                   [subject; view (initial_configuration host (top_slots ++ added))]
                   eq_refl)
@@ -2081,12 +2968,12 @@ Section LatentActivation.
         exists (length prefix), final. split.
         * rewrite Hhosts, length_app. cbn [length]. lia.
         * split; [exact Hpath|].
-          exact (refused_edge_is_listed grants final next edge_roots reason
-                   Hedge Hrefused).
+          exact (refused_edge_is_listed (activation_grants grants claims) final next
+                   edge_roots reason Hedge Hrefused).
     - right. left. exists (ActivationRefused reason). split.
-      + exact (refused_subject_is_one_failure grants (length hosts) subject top_slots
-                 host roots reason ltac:(first [exact Htop|reflexivity]) Hinject Hall).
-      + right. exists reason. split; [reflexivity|].
+      + exact (refused_subject_is_one_failure grants claims (length hosts) subject top_slots
+                 host roots reason ltac:(first [exact Htop|reflexivity]) Hinert Hinject Hall).
+      + right. right. exists reason. split; [reflexivity|].
         apply accept_all_refuses_first. exact Hall.
   Qed.
 
@@ -2095,31 +2982,38 @@ Section LatentActivation.
   (** Design 27 theorem 9: [x!(P)[0]] returns [[P; S]], and [S] already
       holds the slots of the top-level roots and of the roots that
       administrative reduction activates and the admission makes slots, for
-      example in a [new] body. *)
+      example in a [new] body.  Revision r2: the check of the inert roots
+      must pass. *)
   Theorem zero_bound_activates_administrative_roots :
-    forall grants subject top_slots host roots,
-      accept_top grants (Multi.top_level_roots flt_root subject) = inl top_slots ->
+    forall grants claims subject top_slots host roots,
+      accept_top (activation_grants grants claims) (Multi.top_level_roots flt_root subject) =
+        inl top_slots ->
+      inert_roots_check (activation_grants grants claims) claims (host_part subject) = None ->
       inject (host_part subject) = inl (host, roots) ->
-      Forall (fun root => not_refused (accept grants root)) roots ->
-      lookahead grants 0 subject =
+      Forall (fun root => not_refused (accept (activation_grants grants claims) root)) roots ->
+      lookahead grants claims 0 subject =
         [Bounded.Reached
            [subject;
             view (initial_configuration host
-                    (top_slots ++ accepted_activations grants roots))]
-           (initial_configuration host (top_slots ++ accepted_activations grants roots))] /\
+                    (top_slots ++ accepted_activations (activation_grants grants claims) roots))]
+           (initial_configuration host
+              (top_slots ++ accepted_activations (activation_grants grants claims) roots))] /\
       Permutation
         (Multi.configuration_slots
-           (initial_configuration host (top_slots ++ accepted_activations grants roots)))
-        (top_slots ++ accepted_activations grants roots).
+           (initial_configuration host
+              (top_slots ++ accepted_activations (activation_grants grants claims) roots)))
+        (top_slots ++ accepted_activations (activation_grants grants claims) roots).
   Proof.
-    intros grants subject top_slots host roots Htop Hinject Hforall. split.
+    intros grants claims subject top_slots host roots Htop Hinert Hinject Hforall. split.
     - unfold lookahead. apply Bounded.zero_bound_is_one_saturated_trace.
-      unfold saturate. rewrite Htop, Hinject. cbn beta iota.
-      rewrite (proj2 (accept_all_success grants roots _) (conj Hforall eq_refl)).
+      unfold saturate. rewrite Htop. cbn beta iota. rewrite Hinert, Hinject. cbn beta iota.
+      rewrite (proj2 (accept_all_success (activation_grants grants claims) roots _)
+                 (conj Hforall eq_refl)).
       reflexivity.
     - cbn [initial_configuration Multi.configuration_slots].
       pose proof (Multi.canonical_insert_all_permutation _ _ position
-                    (top_slots ++ accepted_activations grants roots) []) as Hperm.
+                    (top_slots ++ accepted_activations (activation_grants grants claims) roots)
+                    []) as Hperm.
       rewrite app_nil_r in Hperm. exact Hperm.
   Qed.
 
@@ -2143,30 +3037,34 @@ Section LatentActivation.
        accept grants (term_root (Multi.slot_term slot)) = RootSlot slot).
 
   Lemma settled_initial :
-    forall grants subject configuration,
-      saturate grants subject = inl configuration -> settled grants configuration.
+    forall grants claims subject configuration,
+      saturate grants claims subject = inl configuration ->
+      settled (activation_grants grants claims) configuration.
   Proof.
-    intros grants subject configuration Hsaturate.
-    destruct (saturate_success grants subject configuration Hsaturate)
-      as [top_slots [host [roots [Htop [Hinject [_ Hconfiguration]]]]]].
+    intros grants claims subject configuration Hsaturate.
+    destruct (saturate_success grants claims subject configuration Hsaturate)
+      as [top_slots [host [roots [Htop [_ [Hinject [_ Hconfiguration]]]]]]].
     subst configuration. unfold settled.
     cbn [initial_configuration Multi.configuration_host Multi.configuration_slots].
     split; [exact (inject_settles _ host roots Hinject)|].
     split; [apply canonical_insert_all_keeps_order; reflexivity|].
     intros slot Hslot.
-    assert (Hboth : In slot (top_slots ++ accepted_activations grants roots)).
+    assert (Hboth :
+      In slot (top_slots ++ accepted_activations (activation_grants grants claims) roots)).
     { pose proof (Multi.canonical_insert_all_permutation _ _ position
-                    (top_slots ++ accepted_activations grants roots) []) as Hperm.
+                    (top_slots ++ accepted_activations (activation_grants grants claims) roots)
+                    []) as Hperm.
       rewrite app_nil_r in Hperm. eapply Permutation_in; [exact Hperm|exact Hslot]. }
     apply in_app_or in Hboth. destruct Hboth as [Htop_slot|Hadded].
     - destruct (forall2_in_left _ _ _ _ _ slot
-                  (accept_top_pointwise grants _ top_slots Htop) Htop_slot)
+                  (accept_top_pointwise (activation_grants grants claims) _ top_slots Htop)
+                  Htop_slot)
         as [root [_ Hroot]].
       cbv beta in Hroot.
-      exact (accepted_slot_accepts_again grants _ slot Hroot).
+      exact (accepted_slot_accepts_again (activation_grants grants claims) _ slot Hroot).
     - apply accepted_activations_member in Hadded.
       destruct Hadded as [root [_ Hroot]].
-      exact (accepted_slot_accepts_again grants root slot Hroot).
+      exact (accepted_slot_accepts_again (activation_grants grants claims) root slot Hroot).
   Qed.
 
   Lemma settled_step :
@@ -2208,80 +3106,228 @@ Section LatentActivation.
   Qed.
 
   Lemma reached_settled :
-    forall grants bound subject trace final,
-      In (Bounded.Reached trace final) (lookahead grants bound subject) ->
-      settled grants final.
+    forall grants claims bound subject trace final,
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
+      settled (activation_grants grants claims) final.
   Proof.
-    intros grants bound subject trace final Hin.
-    exact (Multi.explore_reached_invariant (dynamic_steps grants) view
-             (saturate grants) (settled grants) bound subject
-             (fun initial Hsaturate => settled_initial grants subject initial Hsaturate)
+    intros grants claims bound subject trace final Hin.
+    exact (Multi.explore_reached_invariant (dynamic_steps (activation_grants grants claims))
+             view (saturate grants claims) (settled (activation_grants grants claims))
+             bound subject
+             (fun initial Hsaturate =>
+                settled_initial grants claims subject initial Hsaturate)
              (fun configuration label next Hsettled Hstep =>
-                settled_step grants configuration label next Hsettled Hstep)
+                settled_step (activation_grants grants claims) configuration label next
+                  Hsettled Hstep)
              trace final Hin).
   Qed.
 
-  (** Design 27 theorem 7. *)
+  (** Design 27 theorem 7.  Revision r2: the handle of a slot is in the
+      grant list of the request, [activation_grants grants claims]. *)
   Theorem slot_grant_in_request :
-    forall grants bound subject trace final slot,
-      In (Bounded.Reached trace final) (lookahead grants bound subject) ->
+    forall grants claims bound subject trace final slot,
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       In slot (Multi.configuration_slots final) ->
-      In (Multi.slot_handle slot) grants.
+      In (Multi.slot_handle slot) (activation_grants grants claims).
   Proof.
-    intros grants bound subject trace final slot Hin Hslot.
-    pose proof (reached_settled grants bound subject trace final Hin) as Hsettled.
+    intros grants claims bound subject trace final slot Hin Hslot.
+    pose proof (reached_settled grants claims bound subject trace final Hin) as Hsettled.
     unfold settled in Hsettled. destruct Hsettled as [_ [_ Hstable]].
-    exact (accept_carries_request_grant grants _ slot (Hstable slot Hslot)).
+    exact (accept_carries_request_grant (activation_grants grants claims) _ slot
+             (Hstable slot Hslot)).
+  Qed.
+
+  (** The handle of a slot is a v4 grant or the handle of a v2 claim.  The
+      handle of a claim is checked ([claim_handles_are_checked]). *)
+  Corollary slot_grant_is_grant_or_claim :
+    forall grants claims bound subject trace final slot,
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
+      In slot (Multi.configuration_slots final) ->
+      In (Multi.slot_handle slot) grants \/
+      exists claim, In claim claims /\ latent_claim_handle claim = Multi.slot_handle slot.
+  Proof.
+    intros grants claims bound subject trace final slot Hin Hslot.
+    apply in_activation_grants.
+    exact (slot_grant_in_request grants claims bound subject trace final slot Hin Hslot).
+  Qed.
+
+  (** Revision r2: the inert roots of the host of a configuration each keep
+      one live grant.  This is the predicate [Multi.data_granted] of M0b,
+      read on the Data and the Latent fingerprints. *)
+  Definition host_granted (grants : list Handle) (configuration : ConfigurationT) : Prop :=
+    Multi.data_granted handle_fingerprint handle_eq_dec fingerprint_eq_dec grant_live
+      inert_fingerprints grants (reify (Multi.configuration_host configuration)).
+
+  (** At admission each inert root has one live grant: the check of the
+      unclaimed Data and Latent roots selects it, and a claimed Data or
+      Latent root selects the handle of its claim when the grant list of the
+      request has no second handle with its fingerprint. *)
+  Lemma host_granted_initial :
+    forall grants claims subject configuration,
+      claims = [] \/
+      Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      saturate grants claims subject = inl configuration ->
+      host_granted (activation_grants grants claims) configuration.
+  Proof.
+    intros grants claims subject configuration Hclaims Hsaturate.
+    destruct (saturate_success grants claims subject configuration Hsaturate)
+      as [top_slots [host [roots [_ [Hinert [Hinject [_ Hconfiguration]]]]]]].
+    subst configuration.
+    apply inert_roots_check_none in Hinert. destruct Hinert as [_ [Haccepted Hgranted]].
+    unfold host_granted, Multi.data_granted.
+    cbn [initial_configuration Multi.configuration_host].
+    intros fingerprint Hfingerprint.
+    pose proof (inject_forges_no_fingerprint _ host roots fingerprint Hinject Hfingerprint)
+      as Hpart.
+    assert (Hclaimable :
+      exists path, In (path, fingerprint) (claimable_occurrences (host_part subject))).
+    { unfold inert_fingerprints, data_fingerprints in Hpart.
+      unfold claimable_occurrences.
+      apply in_app_or in Hpart. destruct Hpart as [Hdata|Hlatent].
+      - apply in_map_iff in Hdata. destruct Hdata as [[path found] [Hfound Hin]].
+        cbn [snd] in Hfound. subst found. exists path. apply in_or_app. left. exact Hin.
+      - apply in_map_iff in Hlatent. destruct Hlatent as [[path found] [Hfound Hin]].
+        cbn [snd] in Hfound. subst found. exists path. apply in_or_app. right. exact Hin. }
+    destruct Hclaimable as [path Hin].
+    destruct (latent_claim_at claims path) as [claim|] eqn:Hat.
+    - destruct (Haccepted path fingerprint claim Hin Hat) as [Hlive Hprint].
+      destruct (latent_claim_at_some claims path claim Hat) as [Hclaim _].
+      assert (Hgrant : In (latent_claim_handle claim) (activation_grants grants claims)).
+      { apply in_activation_grants. right. exists claim. split; [exact Hclaim|reflexivity]. }
+      exists (latent_claim_handle claim). split; [|exact Hlive].
+      apply Multi.grant_selects_unique_handle.
+      split; [exact Hgrant|]. split; [exact Hprint|].
+      intros other Hother Hother_print.
+      destruct Hclaims as [Hnone|Hunambiguous].
+      + subst claims. destruct Hclaim.
+      + apply Hunambiguous; [exact Hother|exact Hgrant|].
+        rewrite Hother_print, Hprint. reflexivity.
+    - apply Hgranted. unfold granted_fingerprints.
+      apply in_unclaimed_fingerprints. exists path. split; [exact Hin|exact Hat].
+  Qed.
+
+  Lemma host_granted_step :
+    forall grants configuration label next,
+      host_granted grants configuration ->
+      In (Bounded.Fired label next) (dynamic_steps grants configuration) ->
+      host_granted grants next.
+  Proof.
+    intros grants configuration label next Hgranted Hin.
+    unfold host_granted, Multi.data_granted in *.
+    destruct (fired_cases grants configuration label next Hin) as
+      [[next_host [roots [Hhost [_ [_ Hnext]]]]]|
+       [index [slot [proof [term [_ [_ [_ Hnext]]]]]]]];
+      subst next.
+    - cbn [host_successor Multi.configuration_host].
+      intros fingerprint Hfingerprint. apply Hgranted.
+      exact (host_edge_forges_no_fingerprint _ next_host roots fingerprint Hhost
+               Hfingerprint).
+    - cbn [guest_successor Multi.configuration_host]. exact Hgranted.
+  Qed.
+
+  Lemma reached_host_granted :
+    forall grants claims bound subject trace final,
+      claims = [] \/
+      Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
+      host_granted (activation_grants grants claims) final.
+  Proof.
+    intros grants claims bound subject trace final Hclaims Hin.
+    exact (Multi.explore_reached_invariant (dynamic_steps (activation_grants grants claims))
+             view (saturate grants claims) (host_granted (activation_grants grants claims))
+             bound subject
+             (fun initial Hsaturate =>
+                host_granted_initial grants claims subject initial Hclaims Hsaturate)
+             (fun configuration label next Hgranted Hstep =>
+                host_granted_step (activation_grants grants claims) configuration label next
+                  Hgranted Hstep)
+             trace final Hin).
+  Qed.
+
+  (** Revision r2: along every run, each Data and Latent fingerprint of the
+      host keeps one live grant (the M0b law [data_occurrence_keeps_live_grant]
+      for both classes). *)
+  Theorem inert_fingerprint_keeps_live_grant :
+    forall grants claims bound subject trace final fingerprint,
+      claims = [] \/
+      Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
+      In fingerprint (inert_fingerprints (reify (Multi.configuration_host final))) ->
+      exists handle,
+        select (activation_grants grants claims) fingerprint = Some handle /\
+        grant_live handle = true.
+  Proof.
+    intros grants claims bound subject trace final fingerprint Hclaims Hin Hfingerprint.
+    exact (reached_host_granted grants claims bound subject trace final Hclaims Hin
+             fingerprint Hfingerprint).
   Qed.
 
   Lemma reroot_of_settled :
     forall grants configuration,
       settled grants configuration ->
-      saturate grants (view configuration) = inl configuration.
+      host_granted grants configuration ->
+      saturate grants [] (view configuration) = inl configuration.
   Proof.
-    intros grants [host slots] Hsettled.
+    intros grants [host slots] Hsettled Hgranted.
     unfold settled in Hsettled.
     cbn [Multi.configuration_host Multi.configuration_slots] in Hsettled.
     destruct Hsettled as [Hinject [Hcanonical Hstable]].
+    unfold host_granted in Hgranted. cbn [Multi.configuration_host] in Hgranted.
     unfold canonical in Hcanonical.
-    unfold saturate.
+    unfold saturate. rewrite activation_grants_without_claims.
     rewrite (Multi.composite_roots reify flt_root embed flt_root_embed
                reify_holds_no_root host slots).
     rewrite (accept_top_of_settled grants slots (Multi.host_expr_count reify host)
                Hstable).
-    rewrite host_part_of_view, Hinject.
+    cbn beta iota.
+    rewrite host_part_of_view.
+    rewrite (inert_roots_check_without_claims grants (reify host) Hgranted).
+    rewrite Hinject.
     cbn [accept_all]. rewrite app_nil_r.
     unfold initial_configuration. rewrite Hcanonical. reflexivity.
   Qed.
 
-  (** Design 27 theorem 10. *)
+  (** Design 27 theorem 10.  Revision r2: the continuation re-sends the
+      view with the grants of the activations and no claim (design 27
+      section 5.4, C1: "A continuation must pass the grants of activated
+      slots").  With claims, the grant list must give one handle for each
+      fingerprint ([witness_ambiguous_claims_break_reroot]). *)
   Theorem reroot_roundtrip_dynamic :
-    forall grants bound subject trace final,
-      In (Bounded.Reached trace final) (lookahead grants bound subject) ->
-      saturate grants (view final) = inl final.
+    forall grants claims bound subject trace final,
+      claims = [] \/
+      Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
+      saturate (activation_grants grants claims) [] (view final) = inl final.
   Proof.
-    intros grants bound subject trace final Hin.
-    exact (reroot_of_settled grants final
-             (reached_settled grants bound subject trace final Hin)).
+    intros grants claims bound subject trace final Hclaims Hin.
+    apply reroot_of_settled.
+    - exact (reached_settled grants claims bound subject trace final Hin).
+    - exact (reached_host_granted grants claims bound subject trace final Hclaims Hin).
   Qed.
 
   (** Design 27 theorem 11: [[n]] followed by [[k]] is [[n + k]].  The
-      continuation re-sends the last state with the same grants. *)
+      continuation re-sends the last state with the grants of the
+      activations and no claim. *)
   Theorem continuation_law_dynamic :
-    forall grants bound extra subject,
-      lookahead grants (bound + extra) subject =
+    forall grants claims bound extra subject,
+      claims = [] \/
+      Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      lookahead grants claims (bound + extra) subject =
         flat_map (fun leaf =>
           match leaf with
           | Bounded.Reached trace _ =>
-              map (Bounded.splice trace) (lookahead grants extra (last trace subject))
+              map (Bounded.splice trace)
+                (lookahead (activation_grants grants claims) [] extra (last trace subject))
           | Bounded.Failed trace error => [Bounded.Failed trace error]
-          end) (lookahead grants bound subject).
+          end) (lookahead grants claims bound subject).
   Proof.
-    intros grants bound extra subject. unfold lookahead.
-    apply (Multi.continuation_law_resent (dynamic_steps grants) view (saturate grants)
-             (fun _ => saturate grants) bound extra subject).
+    intros grants claims bound extra subject Hclaims. unfold lookahead.
+    rewrite activation_grants_without_claims.
+    apply (Multi.continuation_law_resent (dynamic_steps (activation_grants grants claims))
+             view (saturate grants claims)
+             (fun _ => saturate (activation_grants grants claims) []) bound extra subject).
     intros trace final Hin.
-    exact (reroot_roundtrip_dynamic grants bound subject trace final Hin).
+    exact (reroot_roundtrip_dynamic grants claims bound subject trace final Hclaims Hin).
   Qed.
 
   (** *** Law 12: EveryTrace *)
@@ -2289,13 +3335,13 @@ Section LatentActivation.
   (** Design 27 theorem 12: the search lists the leaves of [grow] over the
       host and guest edges, in breadth-first order, with no pruning. *)
   Theorem every_trace_dynamic :
-    forall grants bound subject,
-      Permutation (every_trace_lookahead grants bound subject)
-        (lookahead grants bound subject).
+    forall grants claims bound subject,
+      Permutation (every_trace_lookahead grants claims bound subject)
+        (lookahead grants claims bound subject).
   Proof.
-    intros grants bound subject.
-    exact (Multi.every_trace_explore_is_explore (dynamic_steps grants) view
-             (saturate grants) bound subject).
+    intros grants claims bound subject.
+    exact (Multi.every_trace_explore_is_explore (dynamic_steps (activation_grants grants claims))
+             view (saturate grants claims) bound subject).
   Qed.
 End LatentActivation.
 
@@ -2310,28 +3356,36 @@ Example front_insert_breaks_rebuild :
   [Multi.mkSlot 0 2; Multi.mkSlot 0 1].
 Proof. reflexivity. Qed.
 
-(** ** Part 6. The section hypotheses are satisfiable
+(** ** Part 6. The section hypotheses are satisfiable, and the restatements
 
     One small instance satisfies every hypothesis of [LatentActivation], so
-    the laws are not vacuous.  The host is a list of numbers.  An expression
-    is [Some term] (a root) or [None] (a host process).  The injection
-    activates the root 1 for each host process of the host part, and each
-    host COMM adds one datum and activates the root 1.  The first grant
-    decides the admission: the grant 0 stands for a live grant without the
-    Reduce right, so its roots are inert; another grant makes every root a
-    slot; no grant refuses.  A guest rewrite increments its term, and the
-    comparator appends. *)
+    the laws are not vacuous.  A host is a list of entries: [None] is a
+    host datum, [Some (true, fingerprint)] is a Data root and
+    [Some (false, fingerprint)] is a Latent root; the child path of an
+    entry is its position.  An expression is [Some term] (a top-level root)
+    or [None] (a host process).  The injection activates the root 1 for
+    each host process of the host part, and each host COMM adds one datum
+    and activates the root 1.  The first grant decides the admission: the
+    grant 0 stands for a live grant without the Reduce right, so its roots
+    are inert; another grant makes every root a slot; no grant refuses.
+    The fingerprint of a handle is half the handle (so the handles 4 and 5
+    share the fingerprint 2), and only the handle 3 is dead.  A guest
+    rewrite increments its term, and the comparator appends.  After the
+    hypotheses, the examples compute the counterexamples that the header
+    names. *)
 
-Definition witness_reify (host : list nat) : Multi.Par (list nat) (option nat) :=
+Definition WitnessHost : Type := list (option (bool * nat)).
+
+Definition witness_reify (host : WitnessHost) : Multi.Par WitnessHost (option nat) :=
   Multi.mkPar host [].
 
-Definition witness_inject (subject : Multi.Par (list nat) (option nat))
-    : (list nat * list nat) + unit :=
+Definition witness_inject (subject : Multi.Par WitnessHost (option nat))
+    : (WitnessHost * list nat) + unit :=
   inl (Multi.par_body subject, map (fun _ => 1) (Multi.par_exprs subject)).
 
-Definition witness_host_edges (host : list nat)
-    : list ((list nat * list nat) + unit) :=
-  [inl (0 :: host, [1])].
+Definition witness_host_edges (host : WitnessHost)
+    : list ((WitnessHost * list nat) + unit) :=
+  [inl (None :: host, [1])].
 
 Definition witness_flt_root (expr : option nat) : option nat := expr.
 
@@ -2353,12 +3407,49 @@ Definition witness_guest_edges (handle term : nat)
   [Multi.GuestFired tt (S term)].
 
 Definition witness_marker (_ : Locator.Locator) (_ : nat) (_ : unit)
-    : Multi.Par (list nat) (option nat) :=
+    : Multi.Par WitnessHost (option nat) :=
   Multi.mkPar [] [].
 
 Definition witness_position (slots : list (Multi.Slot nat nat))
     (_ : Multi.Slot nat nat) : nat :=
   length slots.
+
+Definition witness_handle_fingerprint (handle : nat) : nat := Nat.div2 handle.
+
+Definition witness_grant_live (handle : nat) : bool := negb (Nat.eqb handle 3).
+
+(** The entries of one class with their child paths: [data = true] gives
+    the Data roots, [data = false] the Latent roots. *)
+Fixpoint witness_entries (data : bool) (index : nat) (host : WitnessHost)
+    : list (Installed.BindingPath * nat) :=
+  match host with
+  | [] => []
+  | Some (class, fingerprint) :: later =>
+      if Bool.eqb class data
+      then ([index], fingerprint) :: witness_entries data (S index) later
+      else witness_entries data (S index) later
+  | None :: later => witness_entries data (S index) later
+  end.
+
+Definition witness_data_occurrences (part : Multi.Par WitnessHost (option nat))
+    : list (Installed.BindingPath * nat) :=
+  witness_entries true 0 (Multi.par_body part).
+
+Definition witness_latent_occurrences (part : Multi.Par WitnessHost (option nat))
+    : list (Installed.BindingPath * nat) :=
+  witness_entries false 0 (Multi.par_body part).
+
+Lemma witness_entries_fingerprints :
+  forall data first second host,
+    map snd (witness_entries data first host) = map snd (witness_entries data second host).
+Proof.
+  intros data first second host. revert first second.
+  induction host as [|[[class fingerprint]|] later IH]; intros first second; simpl.
+  - reflexivity.
+  - destruct (Bool.eqb class data); simpl; [rewrite (IH (S first) (S second))|];
+      [reflexivity|apply IH].
+  - apply IH.
+Qed.
 
 Lemma witness_insert_appends :
   forall (slots : list (Multi.Slot nat nat)) slot,
@@ -2442,6 +3533,37 @@ Example witness_host_edge_settles :
     witness_inject (witness_reify next) = inl (next, []).
 Proof. intros host next roots _. reflexivity. Qed.
 
+Example witness_inject_forges_no_fingerprint :
+  forall part host (roots : list nat) fingerprint,
+    witness_inject part = inl (host, roots) ->
+    In fingerprint (inert_fingerprints witness_data_occurrences witness_latent_occurrences
+                      (witness_reify host)) ->
+    In fingerprint (inert_fingerprints witness_data_occurrences witness_latent_occurrences
+                      part).
+Proof.
+  intros part host roots fingerprint Hinject Hin.
+  unfold witness_inject in Hinject. injection Hinject as Hhost _. subst host.
+  exact Hin.
+Qed.
+
+Example witness_host_edge_forges_no_fingerprint :
+  forall host next (roots : list nat) fingerprint,
+    In (inl (next, roots)) (witness_host_edges host) ->
+    In fingerprint (inert_fingerprints witness_data_occurrences witness_latent_occurrences
+                      (witness_reify next)) ->
+    In fingerprint (inert_fingerprints witness_data_occurrences witness_latent_occurrences
+                      (witness_reify host)).
+Proof.
+  intros host next roots fingerprint Hedge Hin.
+  destruct Hedge as [Hedge|[]]. injection Hedge as Hnext _. subst next.
+  unfold inert_fingerprints, data_fingerprints, witness_data_occurrences,
+    witness_latent_occurrences in *.
+  cbn [witness_reify Multi.par_body witness_entries] in Hin |- *.
+  rewrite (witness_entries_fingerprints true 1 0 host),
+          (witness_entries_fingerprints false 1 0 host) in Hin.
+  exact Hin.
+Qed.
+
 Example witness_canonical_insert_keeps_order :
   forall slots slot,
     Multi.canonical_insert_all witness_position [] slots = slots ->
@@ -2463,17 +3585,25 @@ Proof.
   intros slots index slot term _ _. rewrite witness_insert_all_appends. reflexivity.
 Qed.
 
-(** The lookahead of the instance. *)
-Definition witness_lookahead (grants : list nat) (bound : nat)
-    (subject : Multi.Par (list nat) (option nat)) :=
+(** The lookahead and the admission of the instance. *)
+Definition witness_lookahead (grants : list nat) (claims : list (LatentClaim nat))
+    (bound : nat) (subject : Multi.Par WitnessHost (option nat)) :=
   lookahead witness_reify witness_inject witness_host_edges witness_flt_root
     witness_embed witness_accept witness_term_root witness_guest_edges witness_marker
-    witness_position grants bound subject.
+    witness_position witness_handle_fingerprint Nat.eq_dec Nat.eq_dec witness_grant_live
+    witness_data_occurrences witness_latent_occurrences grants claims bound subject.
+
+Definition witness_saturate (grants : list nat) (claims : list (LatentClaim nat))
+    (subject : Multi.Par WitnessHost (option nat)) :=
+  saturate (GuestError := unit) witness_inject witness_flt_root witness_accept
+    witness_term_root witness_position witness_handle_fingerprint Nat.eq_dec Nat.eq_dec
+    witness_grant_live witness_data_occurrences witness_latent_occurrences
+    grants claims subject.
 
 (** OQ19, explicit rule: a top-level root under the grant 0 is a capability
     error, and the request is one failure leaf. *)
 Example witness_top_level_root_without_reduce :
-  witness_lookahead [0] 3 (Multi.mkPar [] [Some 5]) =
+  witness_lookahead [0] [] 3 (Multi.mkPar [] [Some 5]) =
     [Bounded.Failed [Multi.mkPar [] [Some 5]] (TopLevelLacksReduce 0 0)].
 Proof. reflexivity. Qed.
 
@@ -2481,75 +3611,264 @@ Proof. reflexivity. Qed.
     grant 0.  The root stays inert, and the branch continues with no
     slot. *)
 Example witness_inert_activation_continues :
-  witness_lookahead [0] 1 (Multi.mkPar [] []) =
-    [Bounded.Reached [Multi.mkPar [] []; Multi.mkPar [] []; Multi.mkPar [0] []]
-       (Multi.mkConfiguration [0] [])].
+  witness_lookahead [0] [] 1 (Multi.mkPar [] []) =
+    [Bounded.Reached [Multi.mkPar [] []; Multi.mkPar [] []; Multi.mkPar [None] []]
+       (Multi.mkConfiguration [None] [])].
 Proof. reflexivity. Qed.
 
 (** The same activation under the grant 1 becomes a slot. *)
 Example witness_activation_becomes_slot :
-  witness_lookahead [1] 1 (Multi.mkPar [] []) =
-    [Bounded.Reached [Multi.mkPar [] []; Multi.mkPar [] []; Multi.mkPar [0] [Some 1]]
-       (Multi.mkConfiguration [0] [Multi.mkSlot 1 1])].
+  witness_lookahead [1] [] 1 (Multi.mkPar [] []) =
+    [Bounded.Reached [Multi.mkPar [] []; Multi.mkPar [] []; Multi.mkPar [None] [Some 1]]
+       (Multi.mkConfiguration [None] [Multi.mkSlot 1 1])].
 Proof. reflexivity. Qed.
 
 (** With no grant the admission refuses the activation, and the host edge
     aborts as one failure leaf (OQ3). *)
 Example witness_activation_without_grant_aborts :
-  witness_lookahead [] 1 (Multi.mkPar [] []) =
+  witness_lookahead [] [] 1 (Multi.mkPar [] []) =
     [Bounded.Failed [Multi.mkPar [] []; Multi.mkPar [] []] (ActivationRefused tt)].
 Proof. reflexivity. Qed.
+
+(** Revision r2.  A Data root of fingerprint 2 and no grant: the subject is
+    refused with [DataGrantNotUnique 2].  The top-level rule and the
+    injection succeed and no activation is refused, so this is the
+    counterexample to the r1 statements of [saturate_failure],
+    [host_projection_of_failure], [host_projection_complete] and
+    [zero_bound_activates_administrative_roots]. *)
+Example witness_data_root_without_grant_refuses :
+  witness_lookahead [] [] 0 (Multi.mkPar [Some (true, 2)] []) =
+    [Bounded.Failed [Multi.mkPar [Some (true, 2)] []]
+       (InertRootRefused (Multi.DataGrantNotUnique 2))].
+Proof. reflexivity. Qed.
+
+(** The grant 3 has the fingerprint 1 and is dead: [DataGrantNotLive 1]. *)
+Example witness_data_root_with_dead_grant_refuses :
+  witness_lookahead [3] [] 0 (Multi.mkPar [Some (true, 1)] []) =
+    [Bounded.Failed [Multi.mkPar [Some (true, 1)] []]
+       (InertRootRefused (Multi.DataGrantNotLive 1))].
+Proof. reflexivity. Qed.
+
+(** The live grant 4 has the fingerprint 2: the Data root is inert under
+    it, and the request runs. *)
+Example witness_data_root_with_live_grant_runs :
+  witness_lookahead [4] [] 0 (Multi.mkPar [Some (true, 2)] []) =
+    [Bounded.Reached [Multi.mkPar [Some (true, 2)] []; Multi.mkPar [Some (true, 2)] []]
+       (Multi.mkConfiguration [Some (true, 2)] [])].
+Proof. reflexivity. Qed.
+
+(** A Latent root without a claim gets the same check. *)
+Example witness_unclaimed_latent_root_needs_grant :
+  witness_lookahead [] [] 0 (Multi.mkPar [Some (false, 2)] []) =
+    [Bounded.Failed [Multi.mkPar [Some (false, 2)] []]
+       (InertRootRefused (Multi.DataGrantNotUnique 2))].
+Proof. reflexivity. Qed.
+
+(** The counterexample to the r1 statements of
+    [refused_subject_is_one_failure] and
+    [inadmissible_subject_activation_is_one_failure]: the host process of
+    the subject activates the root 1, which no grant admits, and the
+    request fails with the refused Data root, not with the refused
+    activation. *)
+Example witness_inert_check_precedes_activation :
+  witness_accept [] 1 = RootRefused tt /\
+  witness_lookahead [] [] 1 (Multi.mkPar [Some (true, 2)] [None]) =
+    [Bounded.Failed [Multi.mkPar [Some (true, 2)] [None]]
+       (InertRootRefused (Multi.DataGrantNotUnique 2))].
+Proof. split; reflexivity. Qed.
+
+(** A v2 claim with the live handle 4 (fingerprint 2) admits the Latent
+    root at the path [[0]] as inert, with no v4 grant.  The handle joins
+    the grants of the activations, and the activation of the host COMM
+    becomes a slot under it.  The handle 4 is no v4 grant: this is the
+    counterexample to the r1 statement of [slot_grant_in_request]. *)
+Example witness_claimed_latent_root_is_inert :
+  witness_lookahead [] [mkLatentClaim [0] 4] 1 (Multi.mkPar [Some (false, 2)] []) =
+    [Bounded.Reached
+       [Multi.mkPar [Some (false, 2)] []; Multi.mkPar [Some (false, 2)] [];
+        Multi.mkPar [None; Some (false, 2)] [Some 1]]
+       (Multi.mkConfiguration [None; Some (false, 2)] [Multi.mkSlot 4 1])].
+Proof. reflexivity. Qed.
+
+(** Report 25 section 3.1: a v2 claim with the live handle 4 (fingerprint
+    2) admits the Data root at the path [[0]] as inert data, with no v4
+    grant.  The handle joins the grants of the activations, and the
+    activation of the host COMM becomes a slot under it. *)
+Example witness_claimed_data_root_is_inert :
+  witness_lookahead [] [mkLatentClaim [0] 4] 1 (Multi.mkPar [Some (true, 2)] []) =
+    [Bounded.Reached
+       [Multi.mkPar [Some (true, 2)] []; Multi.mkPar [Some (true, 2)] [];
+        Multi.mkPar [None; Some (true, 2)] [Some 1]]
+       (Multi.mkConfiguration [None; Some (true, 2)] [Multi.mkSlot 4 1])].
+Proof. reflexivity. Qed.
+
+(** A claim on a Data root is checked as a claim on a Latent root: the
+    handle 6 carries the fingerprint 3, not 2. *)
+Example witness_claim_on_data_with_foreign_handle_refuses :
+  witness_lookahead [] [mkLatentClaim [0] 6] 0 (Multi.mkPar [Some (true, 2)] []) =
+    [Bounded.Failed [Multi.mkPar [Some (true, 2)] []] (LatentClaimRefused [0])].
+Proof. reflexivity. Qed.
+
+(** The handle 6 carries the fingerprint 3, not 2: the claim is
+    refused. *)
+Example witness_claim_with_foreign_handle_refuses :
+  witness_lookahead [] [mkLatentClaim [0] 6] 0 (Multi.mkPar [Some (false, 2)] []) =
+    [Bounded.Failed [Multi.mkPar [Some (false, 2)] []] (LatentClaimRefused [0])].
+Proof. reflexivity. Qed.
+
+(** The handle 3 is dead: the claim is refused. *)
+Example witness_claim_with_dead_handle_refuses :
+  witness_lookahead [] [mkLatentClaim [0] 3] 0 (Multi.mkPar [Some (false, 1)] []) =
+    [Bounded.Failed [Multi.mkPar [Some (false, 1)] []] (LatentClaimRefused [0])].
+Proof. reflexivity. Qed.
+
+(** A claim on the path [[1]], where the host part holds no Latent root,
+    refuses the request. *)
+Example witness_misplaced_claim_refuses :
+  witness_lookahead [] [mkLatentClaim [1] 4] 0 (Multi.mkPar [Some (false, 2)] []) =
+    [Bounded.Failed [Multi.mkPar [Some (false, 2)] []] LatentClaimsMalformed].
+Proof. reflexivity. Qed.
+
+(** The counterexample to the r1 statement of [reroot_roundtrip_dynamic]
+    with claims: after the host step of [witness_claimed_latent_root_is_inert]
+    the Latent root sits at the path [[1]], so re-sending the claim refuses
+    the view.  Re-sending the view with the grants of the activations and
+    no claim, as the r2 statement does, gives the configuration back. *)
+Example witness_claim_paths_do_not_survive :
+  witness_saturate [] [mkLatentClaim [0] 4]
+    (Multi.view witness_reify witness_embed
+       (Multi.mkConfiguration [None; Some (false, 2)] [Multi.mkSlot 4 1])) =
+    inr LatentClaimsMalformed /\
+  witness_saturate (activation_grants [] [mkLatentClaim [0] 4]) []
+    (Multi.view witness_reify witness_embed
+       (Multi.mkConfiguration [None; Some (false, 2)] [Multi.mkSlot 4 1])) =
+    inl (Multi.mkConfiguration [None; Some (false, 2)] [Multi.mkSlot 4 1]).
+Proof. split; reflexivity. Qed.
+
+(** The premise of the r2 statements of theorems 10 and 11 is needed: two
+    claims with the live handles 4 and 5, which share the fingerprint 2,
+    admit two Latent roots.  Re-rooting with the grants of the activations
+    and no claim finds no unique grant for the fingerprint 2. *)
+Example witness_ambiguous_claims_break_reroot :
+  witness_lookahead [] [mkLatentClaim [0] 4; mkLatentClaim [1] 5] 0
+    (Multi.mkPar [Some (false, 2); Some (false, 2)] []) =
+    [Bounded.Reached
+       [Multi.mkPar [Some (false, 2); Some (false, 2)] [];
+        Multi.mkPar [Some (false, 2); Some (false, 2)] []]
+       (Multi.mkConfiguration [Some (false, 2); Some (false, 2)] [])] /\
+  witness_saturate (activation_grants [] [mkLatentClaim [0] 4; mkLatentClaim [1] 5]) []
+    (Multi.view witness_reify witness_embed
+       (Multi.mkConfiguration [Some (false, 2); Some (false, 2)]
+          ([] : list (Multi.Slot nat nat)))) =
+    inr (InertRootRefused (Multi.DataGrantNotUnique 2)).
+Proof. split; reflexivity. Qed.
+
+(** The two new section hypotheses are real premises of theorems 10 and
+    11: with a host COMM that makes a Data root of fingerprint 2 (which
+    [host_edge_forges_no_fingerprint] excludes), the run reaches the new
+    host, and re-rooting its view refuses. *)
+Definition forging_host_edges (host : WitnessHost)
+    : list ((WitnessHost * list nat) + unit) :=
+  [inl (Some (true, 2) :: host, [])].
+
+Example forged_data_root_breaks_reroot :
+  lookahead witness_reify witness_inject forging_host_edges witness_flt_root
+    witness_embed witness_accept witness_term_root witness_guest_edges witness_marker
+    witness_position witness_handle_fingerprint Nat.eq_dec Nat.eq_dec witness_grant_live
+    witness_data_occurrences witness_latent_occurrences [] [] 1 (Multi.mkPar [] []) =
+    [Bounded.Reached [Multi.mkPar [] []; Multi.mkPar [] []; Multi.mkPar [Some (true, 2)] []]
+       (Multi.mkConfiguration [Some (true, 2)] [])] /\
+  witness_saturate [] []
+    (Multi.view witness_reify witness_embed
+       (Multi.mkConfiguration [Some (true, 2)] ([] : list (Multi.Slot nat nat)))) =
+    inr (InertRootRefused (Multi.DataGrantNotUnique 2)).
+Proof. split; reflexivity. Qed.
 
 (** The laws apply to the instance.  Each application below type-checks
     only if the examples above have the types of the section hypotheses. *)
 Example witness_slot_grant_in_request :
-  forall grants bound subject trace final slot,
-    In (Bounded.Reached trace final) (witness_lookahead grants bound subject) ->
+  forall grants claims bound subject trace final slot,
+    In (Bounded.Reached trace final) (witness_lookahead grants claims bound subject) ->
     In slot (Multi.configuration_slots final) ->
-    In (Multi.slot_handle slot) grants.
+    In (Multi.slot_handle slot) (activation_grants grants claims).
 Proof.
-  intros grants bound subject trace final slot Hin Hslot.
+  intros grants claims bound subject trace final slot Hin Hslot.
   exact (slot_grant_in_request witness_reify witness_inject witness_host_edges
            witness_flt_root witness_embed witness_accept witness_term_root
-           witness_guest_edges witness_marker witness_position
+           witness_guest_edges witness_marker witness_position witness_handle_fingerprint
+           Nat.eq_dec Nat.eq_dec witness_grant_live witness_data_occurrences
+           witness_latent_occurrences
            witness_accept_carries_request_grant witness_accepted_slot_accepts_again
            witness_guest_rewrite_accepts_again witness_inject_settles
            witness_host_edge_settles witness_canonical_insert_keeps_order
            witness_canonical_order_ignores_terms
-           grants bound subject trace final slot Hin Hslot).
+           grants claims bound subject trace final slot Hin Hslot).
 Qed.
 
 Example witness_reroot_roundtrip :
   forall grants bound subject trace final,
-    In (Bounded.Reached trace final) (witness_lookahead grants bound subject) ->
-    saturate (GuestError := unit) witness_inject witness_flt_root witness_accept
-      witness_term_root witness_position grants
-      (Multi.view witness_reify witness_embed final) = inl final.
+    In (Bounded.Reached trace final) (witness_lookahead grants [] bound subject) ->
+    witness_saturate grants [] (Multi.view witness_reify witness_embed final) = inl final.
 Proof.
   intros grants bound subject trace final Hin.
   exact (reroot_roundtrip_dynamic witness_reify witness_inject witness_host_edges
            witness_flt_root witness_embed witness_accept witness_term_root
-           witness_guest_edges witness_marker witness_position
+           witness_guest_edges witness_marker witness_position witness_handle_fingerprint
+           Nat.eq_dec Nat.eq_dec witness_grant_live witness_data_occurrences
+           witness_latent_occurrences
            witness_flt_root_embed witness_reify_holds_no_root
            witness_accepted_slot_accepts_again witness_guest_rewrite_accepts_again
            witness_inject_settles witness_host_edge_settles
+           witness_inject_forges_no_fingerprint witness_host_edge_forges_no_fingerprint
            witness_canonical_insert_keeps_order witness_canonical_order_ignores_terms
-           grants bound subject trace final Hin).
+           grants [] bound subject trace final (or_introl eq_refl) Hin).
+Qed.
+
+(** The same law with a claim: the grant list [[4]] of the request has one
+    handle for each fingerprint. *)
+Example witness_reroot_roundtrip_claimed :
+  forall bound trace final,
+    In (Bounded.Reached trace final)
+      (witness_lookahead [] [mkLatentClaim [0] 4] bound
+         (Multi.mkPar [Some (false, 2)] [])) ->
+    witness_saturate [4] [] (Multi.view witness_reify witness_embed final) = inl final.
+Proof.
+  intros bound trace final Hin.
+  assert (Hunambiguous :
+    Multi.grants_unambiguous witness_handle_fingerprint
+      (activation_grants [] [mkLatentClaim [0] 4])).
+  { intros first second Hfirst Hsecond _.
+    unfold activation_grants in Hfirst, Hsecond. cbn in Hfirst, Hsecond.
+    destruct Hfirst as [Hfirst|[]]. destruct Hsecond as [Hsecond|[]].
+    subst first second. reflexivity. }
+  exact (reroot_roundtrip_dynamic witness_reify witness_inject witness_host_edges
+           witness_flt_root witness_embed witness_accept witness_term_root
+           witness_guest_edges witness_marker witness_position witness_handle_fingerprint
+           Nat.eq_dec Nat.eq_dec witness_grant_live witness_data_occurrences
+           witness_latent_occurrences
+           witness_flt_root_embed witness_reify_holds_no_root
+           witness_accepted_slot_accepts_again witness_guest_rewrite_accepts_again
+           witness_inject_settles witness_host_edge_settles
+           witness_inject_forges_no_fingerprint witness_host_edge_forges_no_fingerprint
+           witness_canonical_insert_keeps_order witness_canonical_order_ignores_terms
+           [] [mkLatentClaim [0] 4] bound (Multi.mkPar [Some (false, 2)] []) trace final
+           (or_intror Hunambiguous) Hin).
 Qed.
 
 Example witness_inert_root_is_ignored :
-  forall (configuration : Multi.Configuration (list nat) nat nat) next
+  forall (configuration : Multi.Configuration WitnessHost nat nat) next
          (prefix later : list nat),
     In 0 [0] /\
-    fire (HostError := unit) (GuestError := unit) witness_reify witness_accept
-      witness_marker witness_position [0] configuration
+    fire (Fingerprint := nat) (HostError := unit) (GuestError := unit) witness_reify
+      witness_accept witness_marker witness_position [0] configuration
       (DynamicHost (inl (next, prefix ++ 1 :: later))) =
-    fire (HostError := unit) (GuestError := unit) witness_reify witness_accept
-      witness_marker witness_position [0] configuration
+    fire (Fingerprint := nat) (HostError := unit) (GuestError := unit) witness_reify
+      witness_accept witness_marker witness_position [0] configuration
       (DynamicHost (inl (next, prefix ++ later))).
 Proof.
   intros configuration next prefix later.
-  exact (inert_activation_is_ignored witness_reify witness_accept witness_marker
+  exact (inert_activation_is_ignored (Fingerprint := nat) (HostError := unit)
+           (GuestError := unit) witness_reify witness_accept witness_marker
            witness_position witness_inert_carries_request_grant [0] configuration next
            prefix 1 later 0 eq_refl).
 Qed.
@@ -2557,6 +3876,7 @@ Qed.
 Print Assumptions forall2_reflexive.
 Print Assumptions forall2_in_left.
 Print Assumptions forall2_replace_nth_left.
+Print Assumptions path_eqb_refl.
 Print Assumptions administrative_strip.
 Print Assumptions administrative_confluent.
 Print Assumptions quiescent_star.
@@ -2578,6 +3898,16 @@ Print Assumptions accept_top_pointwise.
 Print Assumptions accept_top_after_prefix.
 Print Assumptions accept_top_fails_member.
 Print Assumptions accept_top_of_settled.
+Print Assumptions activation_grants_without_claims.
+Print Assumptions in_activation_grants.
+Print Assumptions latent_claim_at_some.
+Print Assumptions latent_claim_at_member.
+Print Assumptions latent_claim_accepts_spec.
+Print Assumptions first_refused_claim_none.
+Print Assumptions in_unclaimed_fingerprints.
+Print Assumptions inert_roots_check_none.
+Print Assumptions inert_roots_check_without_claims.
+Print Assumptions check_data_refuses_first.
 Print Assumptions saturate_success.
 Print Assumptions saturate_failure.
 Print Assumptions dynamic_roster_is_union.
@@ -2593,6 +3923,16 @@ Print Assumptions inert_activation_is_ignored.
 Print Assumptions inert_activations_keep_slots.
 Print Assumptions top_level_root_without_reduce_fails.
 Print Assumptions top_level_root_without_reduce_refuses.
+Print Assumptions subject_refused_is_one_failure.
+Print Assumptions inert_refusal_is_one_failure.
+Print Assumptions data_root_needs_live_grant.
+Print Assumptions unclaimed_latent_root_needs_live_grant.
+Print Assumptions claimed_occurrence_is_inert.
+Print Assumptions claimed_latent_root_is_inert.
+Print Assumptions claimed_data_root_is_inert.
+Print Assumptions refused_claim_refuses.
+Print Assumptions misplaced_claim_refuses.
+Print Assumptions claim_handles_are_checked.
 Print Assumptions run_hosts_length.
 Print Assumptions path_run_dynamic_run.
 Print Assumptions reached_run.
@@ -2617,11 +3957,17 @@ Print Assumptions settled_initial.
 Print Assumptions settled_step.
 Print Assumptions reached_settled.
 Print Assumptions slot_grant_in_request.
+Print Assumptions slot_grant_is_grant_or_claim.
+Print Assumptions host_granted_initial.
+Print Assumptions host_granted_step.
+Print Assumptions reached_host_granted.
+Print Assumptions inert_fingerprint_keeps_live_grant.
 Print Assumptions reroot_of_settled.
 Print Assumptions reroot_roundtrip_dynamic.
 Print Assumptions continuation_law_dynamic.
 Print Assumptions every_trace_dynamic.
 Print Assumptions front_insert_breaks_rebuild.
+Print Assumptions witness_entries_fingerprints.
 Print Assumptions witness_insert_appends.
 Print Assumptions witness_insert_all_appends.
 Print Assumptions witness_flt_root_embed.
@@ -2632,12 +3978,29 @@ Print Assumptions witness_accepted_slot_accepts_again.
 Print Assumptions witness_guest_rewrite_accepts_again.
 Print Assumptions witness_inject_settles.
 Print Assumptions witness_host_edge_settles.
+Print Assumptions witness_inject_forges_no_fingerprint.
+Print Assumptions witness_host_edge_forges_no_fingerprint.
 Print Assumptions witness_canonical_insert_keeps_order.
 Print Assumptions witness_canonical_order_ignores_terms.
 Print Assumptions witness_top_level_root_without_reduce.
 Print Assumptions witness_inert_activation_continues.
 Print Assumptions witness_activation_becomes_slot.
 Print Assumptions witness_activation_without_grant_aborts.
+Print Assumptions witness_data_root_without_grant_refuses.
+Print Assumptions witness_data_root_with_dead_grant_refuses.
+Print Assumptions witness_data_root_with_live_grant_runs.
+Print Assumptions witness_unclaimed_latent_root_needs_grant.
+Print Assumptions witness_inert_check_precedes_activation.
+Print Assumptions witness_claimed_latent_root_is_inert.
+Print Assumptions witness_claimed_data_root_is_inert.
+Print Assumptions witness_claim_on_data_with_foreign_handle_refuses.
+Print Assumptions witness_claim_with_foreign_handle_refuses.
+Print Assumptions witness_claim_with_dead_handle_refuses.
+Print Assumptions witness_misplaced_claim_refuses.
+Print Assumptions witness_claim_paths_do_not_survive.
+Print Assumptions witness_ambiguous_claims_break_reroot.
+Print Assumptions forged_data_root_breaks_reroot.
 Print Assumptions witness_slot_grant_in_request.
 Print Assumptions witness_reroot_roundtrip.
+Print Assumptions witness_reroot_roundtrip_claimed.
 Print Assumptions witness_inert_root_is_ignored.
