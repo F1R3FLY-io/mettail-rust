@@ -260,7 +260,9 @@
         "macros/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::a_multiple_scope_fails_closed"
+      ]
     },
     {
       "kind": "Theorem",
@@ -482,7 +484,9 @@
         "macros/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::stored_beta_opens_the_function_scope_with_the_argument"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteFunctionFieldControls",
@@ -614,7 +618,10 @@
         "macros/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::stored_beta_opens_the_function_scope_with_the_argument",
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_stored_beta_is_moniker_instantiation"
+      ]
     },
     {
       "module": "IntegratedRewrite.TypedRewriteContext",
@@ -636,7 +643,9 @@
         "macros/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_stored_beta_is_moniker_instantiation"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteEvidenceSupport",

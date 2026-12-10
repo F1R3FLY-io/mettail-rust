@@ -1,0 +1,37 @@
+@startuml scope-bridge-flow
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Helvetica
+skinparam sequenceArrowThickness 1.5
+title Installed reduce with a scoped rule (one frame and one premise frame)
+
+actor "Rholang application" as App #E1BEE7
+participant "Reduce service\n(rholang-runtime)" as Svc #D1C4E9
+participant "Installed adapter\n(installed_flt.rs)" as Adapter #C5CAE9
+participant "Action executor\n(kernel)" as Exec #BBDEFB
+participant "Horn matcher\n(kernel)" as Horn #B3E5FC
+participant "Scope bridge\n(scope_bridge.rs)" as Bridge #FFE0B2
+participant "Template construction\n(instantiate_rule_term)" as Build #C8E6C9
+
+App -> Svc : reduce(action, term)
+Svc -> Adapter : reflected term
+Adapter -> Exec : e-graph with Scope, Bound, Free
+Exec -> Horn : match rule at redex
+loop until a pass records no request
+  Horn -> Bridge : Abstraction meets Scope?
+  Bridge --> Horn : opened body and atom, or a request
+  Horn -> Bridge : materialize requests (mutable graph)
+end
+Horn -> Bridge : admits_dependencies (check_dependency_bound)
+Bridge --> Horn : admitted or refused
+Horn --> Exec : matches
+Exec -> Horn : premise frame on the opened body
+Horn --> Exec : child derivations
+Exec -> Build : right side
+Build -> Bridge : close atoms, allocate local binders, beta
+Bridge --> Build : stored scopes
+Exec -> Bridge : output_escapes
+Bridge --> Exec : no escape, or refuse the branch
+Exec --> Adapter : outputs and receipts
+Adapter --> Svc : reflected outputs
+Svc --> App : reply
+@enduml

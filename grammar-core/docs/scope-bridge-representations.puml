@@ -1,0 +1,36 @@
+@startuml scope-bridge-representations
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Helvetica
+skinparam objectBorderColor #37474F
+title One binder, two representations
+
+package "Rule program (nominal)" #E3F2FD {
+  object "Apply Constructor(New)" as RN #BBDEFB
+  object "Apply Abstraction{[Name -> Proc]}\nslots: [x]" as RA #90CAF9
+  object "Apply Constructor(Use)" as RU #BBDEFB
+  object "Slot(x)" as RX #64B5F6
+  RN --> RA
+  RA --> RU : body
+  RU --> RX
+}
+
+package "Installed term (locally nameless)" #E8F5E9 {
+  object "Outer or Constructor(New)" as IN #C8E6C9
+  object "Scope{[Name -> Proc], false, 1}" as IS #A5D6A7
+  object "Constructor(Use)" as IU #C8E6C9
+  object "Bound{Name, depth 0, slot 0}" as IB #81C784
+  IN --> IS
+  IS --> IU : body
+  IU --> IB
+}
+
+package "Opened body (inside the bridge)" #FFF3E0 {
+  object "Constructor(Use)" as OU #FFE0B2
+  object "Free{Name}[identity a, Absent]\n(atom)" as OA #FFB74D
+  OU --> OA
+}
+
+RA ..> IS : unify through open
+IS ..> OU : open with atom a
+OU ..> IS : close atom a
+@enduml

@@ -22,6 +22,7 @@ fn evaluator<'a, C: FnMut() -> bool>(
         comprehension_states: Vec::new(),
         derived_collections: Vec::new(),
         next_activation: 0,
+        scope_openings: Default::default(),
     }
 }
 

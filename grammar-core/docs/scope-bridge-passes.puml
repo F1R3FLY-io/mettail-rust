@@ -1,0 +1,34 @@
+@startuml scope-bridge-passes
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Helvetica
+skinparam ActivityBackgroundColor #E3F2FD
+skinparam ActivityBorderColor #1565C0
+skinparam ActivityDiamondBackgroundColor #FFF9C4
+title Multi-pass Horn matching of one rule against one redex
+
+start
+:table := ScopeOpenings::enabled();
+repeat
+  #BBDEFB:build HornEvaluator with table;
+  #BBDEFB:unify(left side, redex);
+  note right
+    Abstraction vs Scope:
+      table has (scope, binder) -> equations
+      otherwise -> request, drop branch
+    (eval q x) vs value with x an atom:
+      table has (value, atom) -> equation
+      otherwise -> request, drop branch
+  end note
+  #C8E6C9:project substitutions;
+  :table := evaluator.scope_openings;
+  if (table has requests?) then (yes)
+    #FFE0B2:materialize: allocate atoms from floor(redex),\nopen scopes, close bodies;
+  else (no)
+    break
+  endif
+repeat while (next pass)
+#C8E6C9:materialize synthetic terms;
+#FFCCBC:admits_dependencies for each match;
+:publish admitted matches;
+stop
+@enduml

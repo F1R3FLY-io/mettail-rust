@@ -92,7 +92,9 @@
         "dovetail-runtime/src/semantic_transition_kernel.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "scope_bridge_slice::scope_and_body_step_a_child_under_one_and_two_binders"
+      ]
     },
     {
       "kind": "Theorem",
@@ -353,7 +355,9 @@
         "dovetail-runtime/src/semantic_transition_kernel.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::two_nested_binders_open_over_three_passes_with_distinct_atoms"
+      ]
     },
     {
       "kind": "Theorem",
@@ -461,7 +465,9 @@
         "dovetail-runtime/src/semantic_transition_kernel.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::a_premise_source_may_depend_on_its_enclosing_binder"
+      ]
     },
     {
       "kind": "Theorem",
@@ -482,7 +488,10 @@
         "dovetail-runtime/src/semantic_transition_kernel.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_output_escapes_exactly_when_it_keeps_the_frame_atom",
+        "scope_bridge_slice::capture_and_escape_are_refused_and_their_controls_step"
+      ]
     },
     {
       "kind": "Theorem",
@@ -596,7 +605,10 @@
         "mettail-elab/src/theory_compile/rewrite_family.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "scope_bridge_slice::scope_and_body_step_a_child_under_one_and_two_binders",
+        "scope_bridge_slice::the_graph_step_of_r_opens_the_scope_like_the_action"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteFamilyNormalization",
@@ -665,7 +677,9 @@
         "dovetail-runtime/src/semantic_transition_kernel.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_output_escapes_exactly_when_it_keeps_the_frame_atom"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteFamilyBoundary",
@@ -912,7 +926,9 @@
         "dovetail-runtime/src/semantic_transition_kernel.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_freshness_is_exactly_absence_of_the_free_name"
+      ]
     },
     {
       "module": "IntegratedRewrite.TypedRewriteContext",
@@ -934,7 +950,9 @@
         "dovetail-runtime/src/semantic_transition_kernel.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteSourceBoundTyping",
@@ -958,7 +976,9 @@
         "mettail-elab/src/theory_compile/rewrite_family.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "scope_bridge_slice::scope_and_body_step_a_child_under_one_and_two_binders"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteSourceBoundTyping",
@@ -982,7 +1002,10 @@
         "mettail-elab/src/theory_compile/rewrite_family.rs"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "scope_bridge_slice::scope_and_body_step_a_child_under_one_and_two_binders",
+        "semantic_transition_kernel::tests::scope_bridge::closing_an_atom_of_another_sort_is_refused"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteFunctionFieldControls",

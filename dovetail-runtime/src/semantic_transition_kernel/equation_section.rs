@@ -384,6 +384,7 @@ impl<'a> SourceEquationSection<'a> {
             comprehension_states: Vec::new(),
             derived_collections: Vec::new(),
             next_activation: 0,
+            scope_openings: Default::default(),
         };
         let result = validator.validate_ground_term(input.root, root_sort);
         *work = validator.work;

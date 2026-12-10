@@ -1,5 +1,8 @@
 //! The elaborator: evaluates a theory expression to a [`Presentation`].
 
+#[cfg(test)]
+mod family_label_tests;
+
 use crate::ast::*;
 use crate::canonical::RhoValue;
 use crate::diag::{Diag, DiagKind};
@@ -1151,26 +1154,51 @@ impl<'a> Interp<'a> {
 fn graph_family_bindings<'a>(p: &Presentation, rule: &'a RewriteDecl) -> Vec<&'a str> {
     let mut families = Vec::with_capacity(rule.context.len());
     for binding in &rule.context {
-        match binding.sort() {
-            RhoValue::String(sort) if p.rewrite_graphs.iter().any(|graph| graph.name == *sort) => {
-                families.push(binding.name.as_str())
-            },
-            _ => {},
+        if ends_in_rewrite_family_type(p, binding.sort()) {
+            families.push(binding.name.as_str());
         }
     }
     families
 }
 
+/// Whether a rule-context type is a family type: a rewrite graph of the
+/// theory or the marker `Rewrite(P)`, possibly as the final codomain of a
+/// function type: `R`, `Rewrite(Proc)`, `[Name -> R]`,
+/// `[Name -> Rewrite(Proc)]` or `[P -> [Name -> R]]`. The function forms are
+/// the `Body` and `Scope` families (`f:[P -> R]`, `f:[N -> R]`). The composed
+/// schema later resolves `Rewrite(P)` to its graph or keeps it a legacy family.
+fn ends_in_rewrite_family_type(p: &Presentation, mut sort: &RhoValue) -> bool {
+    loop {
+        match sort {
+            RhoValue::String(name) => {
+                return p.rewrite_graphs.iter().any(|graph| graph.name == *name)
+            },
+            RhoValue::List(parts) => match parts.as_slice() {
+                [RhoValue::String(tag), _] if tag == "rewrite" => return true,
+                [RhoValue::String(tag), .., codomain] if tag == "arrow" => sort = codomain,
+                _ => return false,
+            },
+            _ => return false,
+        }
+    }
+}
+
 /// The constructor labels of one rule side. The endpoint projections `(s r)`
-/// and `(t r)` of a graph family binding `r` are not constructor applications,
-/// so their heads are not labels. Every other node is read as
-/// [`Ast::labels`] reads it.
+/// and `(t r)` of a graph family binding `r`, and `(s (f x))` and `(t (f x))`
+/// of a family `f` with domains, are not constructor applications, so `s`,
+/// `t` and `f` are not labels there. The arguments of `f` and every other
+/// node are read as [`Ast::labels`] reads them.
 fn rule_side_labels(side: &Ast, families: &[&str], out: &mut Vec<Label>) {
     let mut work = vec![side];
     while let Some(ast) = work.pop() {
         match ast {
             Ast::SExp(label, arguments, _) => match (label.as_str(), arguments.as_slice()) {
                 ("s" | "t", [Ast::Var(family, _)]) if families.contains(&family.as_str()) => {},
+                ("s" | "t", [Ast::SExp(family, family_arguments, _)])
+                    if families.contains(&family.as_str()) =>
+                {
+                    work.extend(family_arguments.iter().rev());
+                },
                 _ => {
                     out.push(label.clone());
                     work.extend(arguments.iter().rev());

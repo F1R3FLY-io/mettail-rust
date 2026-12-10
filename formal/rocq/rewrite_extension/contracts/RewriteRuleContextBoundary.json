@@ -94,7 +94,10 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_local_binders_are_fresh_and_keep_ambient_names_free",
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_forward_extrusion_keeps_the_sibling_names_free"
+      ]
     },
     {
       "kind": "Theorem",
@@ -256,7 +259,9 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_open_is_the_moniker_open_and_close_restores_the_scope"
+      ]
     },
     {
       "kind": "Theorem",
@@ -292,7 +297,9 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "scope_bridge_slice::capture_and_escape_are_refused_and_their_controls_step"
+      ]
     },
     {
       "kind": "Theorem",
@@ -382,7 +389,9 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound"
+      ]
     },
     {
       "kind": "Example",
@@ -418,7 +427,9 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::a_miller_pattern_closes_the_atom_out_of_the_matched_value"
+      ]
     },
     {
       "kind": "Example",
@@ -454,7 +465,9 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_local_binders_are_fresh_and_keep_ambient_names_free"
+      ]
     },
     {
       "kind": "Example",
@@ -712,7 +725,11 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_local_binders_are_fresh_and_keep_ambient_names_free",
+        "semantic_transition_kernel::tests::scope_bridge::a_right_side_local_binder_closes_a_fresh_atom",
+        "semantic_transition_kernel::tests::scope_bridge::closing_an_atom_of_another_sort_is_refused"
+      ]
     },
     {
       "module": "IntegratedRewrite.TypedRewriteContext",
@@ -730,7 +747,9 @@
         "languages/tests"
       ],
       "implementation_property_status": "planned",
-      "test_functions": []
+      "test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_stored_beta_is_moniker_instantiation"
+      ]
     },
     {
       "module": "IntegratedRewrite.RewriteEvidence",

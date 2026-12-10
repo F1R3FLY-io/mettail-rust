@@ -1936,18 +1936,54 @@ impl<'a> InstalledFltAdapter<'a> {
                                     .ok_or(InstalledFltError::UnsupportedOrMalformed(
                                         "kernel constructor binding",
                                     ))?;
-                                push_occurrence(
-                                    &mut tasks,
-                                    OccurrenceTask::Assemble(binding, values.len()),
-                                    TASK_SLOT_BYTES,
-                                    budget,
-                                )?;
                                 budget.charge(1, 0)?;
                                 let plan = self
                                     .bindings
                                     .argument_plans
                                     .get(signature.id.0 as usize)
                                     .and_then(Option::as_ref);
+                                // Batch MS3: a constructor with a binder field has no
+                                // whole argument carrier, because its source fields
+                                // split binder and body. The kernel builds it from its
+                                // arguments when a rule rebuilds a binder; its published
+                                // form is its authored stored layout, as for a template.
+                                if plan.is_some_and(|plan| plan.whole.is_none()) {
+                                    let layout = self.positional_layout(
+                                        signature.id,
+                                        sort,
+                                        children.len(),
+                                        budget,
+                                    )?;
+                                    push_occurrence(
+                                        &mut tasks,
+                                        OccurrenceTask::AssembleStored(
+                                            StoredFieldHead::Outer { sort, layout },
+                                            values.len(),
+                                        ),
+                                        TASK_SLOT_BYTES,
+                                        budget,
+                                    )?;
+                                    push_occurrence(
+                                        &mut tasks,
+                                        OccurrenceTask::PhysicalChildren(
+                                            children,
+                                            StoredChildren::Fields {
+                                                layout,
+                                                slot: 0,
+                                                value: false,
+                                            },
+                                        ),
+                                        TASK_SLOT_BYTES,
+                                        budget,
+                                    )?;
+                                    continue;
+                                }
+                                push_occurrence(
+                                    &mut tasks,
+                                    OccurrenceTask::Assemble(binding, values.len()),
+                                    TASK_SLOT_BYTES,
+                                    budget,
+                                )?;
                                 let task = match plan {
                                     Some(plan) => OccurrenceTask::MappedChildren(
                                         children,
@@ -2464,6 +2500,39 @@ impl<'a> InstalledFltAdapter<'a> {
 
     /// The literal carrier of a sort whose values the adapter converts and reflects node by
     /// node. A rewrite-graph sort has derivation constructors and no literal carrier.
+    /// The authored stored layout of `constructor` whose fields are exactly its
+    /// arguments in order (batch MS3): the published form of a kernel-built
+    /// constructor that has no whole argument carrier.
+    fn positional_layout<C: FnMut() -> bool>(
+        &self,
+        constructor: TheoryConstructorId,
+        sort: TheorySortId,
+        arity: usize,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<u32, InstalledFltError> {
+        for (index, row) in self.bindings.image.stored_layouts.iter().enumerate() {
+            budget.charge(1, 0)?;
+            let StoredLayoutOrigin::Authored { constructor: owner, .. } = &row.origin else {
+                continue;
+            };
+            if *owner != constructor || row.result_sort != sort || row.fields.len() != arity {
+                continue;
+            }
+            budget.charge(row.fields.len(), 0)?;
+            let positional = row.fields.iter().enumerate().all(|(slot, field)| {
+                !field.shape.optional
+                    && field.slot as usize == slot
+                    && field.argument_ordinal.map(|ordinal| ordinal as usize) == Some(slot)
+            });
+            if positional {
+                return u32::try_from(index).map_err(|_| {
+                    InstalledFltError::UnsupportedOrMalformed("stored layout coordinate")
+                });
+            }
+        }
+        Err(InstalledFltError::UnsupportedOrMalformed("authored field carrier"))
+    }
+
     fn node_literal<C: FnMut() -> bool>(
         &self,
         sort: TheorySortId,

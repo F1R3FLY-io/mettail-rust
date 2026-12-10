@@ -1,0 +1,425 @@
+{
+  "tasks": [
+    12357,
+    12359,
+    12365
+  ],
+  "batch": "MS3 (scope bridge)",
+  "status": "implementation-and-scoped-tests-passed",
+  "replaces_proof": "P-C of report 04 (ruling D9: Rust behavior is tested, not proved)",
+  "models": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/TypedRewriteContext.v",
+      "sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+      "sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteRuleContextBoundary.v",
+      "sha256": "0e2352cbd88d65c87f397f8938e457244c86048fd8b0d527e3b27986cf4848df"
+    },
+    {
+      "path": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/MonikerScopeInstantiation.v",
+      "sha256": "3f5581aac0277b96b2766aa8558297fb425c60f892961a55f11c731025840177"
+    }
+  ],
+  "sources": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/scope_bridge.rs",
+      "base_sha256": null,
+      "output_sha256": "1a627f90fa9b6536adfaa8ac13a56f3c916089fd33efaa47eb99f3c3094e5ea4"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/scope_bridge.rs",
+      "base_sha256": null,
+      "output_sha256": "ea5944492a40f54d5aefc017cb76c1be7d0b9968156c9ed128f1b4251266941c"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/scope_bridge_properties.rs",
+      "base_sha256": null,
+      "output_sha256": "5688dc74d833a438ec6605da6560f547bbb8ebe2a4307678cf05ca9ba142eaa2"
+    },
+    {
+      "path": "mettail-elab/src/interp/family_label_tests.rs",
+      "base_sha256": null,
+      "output_sha256": "d6b1db87ba49db7b05003e3b94bccfa4033e209e8c984fcb15216809c863ba80"
+    },
+    {
+      "path": "rholang-runtime/tests/scope_bridge_slice.rs",
+      "base_sha256": null,
+      "output_sha256": "a37b6e5258cf9b0574a639a12e21b61982210ac59eb363f12e4dfa7d6e291d86"
+    },
+    {
+      "path": "rholang-runtime/tests/fixtures/scope_bridge_slice.rho",
+      "base_sha256": null,
+      "output_sha256": "2483b0d1f03b715af4b814275bb34dd8c1e6545adbd87c3e6d73be317df77d9c"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "base_sha256": "c90cd47a7c57c1b9c04516082b584493594650ac0bb371ff6b4445b6565228d0",
+      "output_sha256": "97f2c7799eba235bf4b06483d4b514629f3ac2ed5ecbc4746d0fad97ffc77ac9"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/equation_section.rs",
+      "base_sha256": "d270ec112d423b3ade06af2a51b3b08bd9f6bef04e5a9540485b8ae755deccef",
+      "output_sha256": "f91cb936e7bdb5eea188166bf3efd1249a865d2ee574acff62100bb30ed25851"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/root_projection.rs",
+      "base_sha256": "45d817f2ebd5a119023ebcef2f14237a73e0f5d081813b8b449233b31266e51e",
+      "output_sha256": "91e278974f1b186d6f63b399110cb91bf0659e281fc9bb72673387f2bf4ed6c9"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+      "base_sha256": "a606117a71192b4eebd9dab2a4b732c08c96cf3dc113c7a95f665a36e07ef70f",
+      "output_sha256": "b11c45a88df9171731a350057fd7f1ecbec673639561bf4930eb36bbfe9661ff"
+    },
+    {
+      "path": "mettail-elab/src/interp.rs",
+      "base_sha256": "6e0829c423dc7eb5f8e990995ba53c008838f6ccc99bbe99ff4b819ac01ecc90",
+      "output_sha256": "fa5b3763e53f333c24f98e0c733e0038e88a91124550719ae6e89f0ec3756e3f"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "base_sha256": "0415f8e6a36b803e05de90c41b4e156e9cf6ed26f8a7c9fe6c292f2ab0664da8",
+      "output_sha256": "d56e13badcdf601086e1efbf3e4c96a4236f6fd2282b675dce72d0b57b10c641"
+    }
+  ],
+  "properties": {
+    "semantic_transition_kernel::tests::scope_bridge_properties::generated_open_is_the_moniker_open_and_close_restores_the_scope": [
+      "TypedRewriteContext.opening_a_declared_binder_returns_its_selected_identity",
+      "TypedRewriteContext.closing_a_declared_binder_uses_its_checked_position",
+      "TypedRewriteContext.closing_and_opening_a_representable_binder_preserves_its_identity",
+      "TypedRewriteContext.nominal_frame_encoding_refines_existing_moniker_closing"
+    ],
+    "semantic_transition_kernel::tests::scope_bridge_properties::generated_freshness_is_exactly_absence_of_the_free_name": [
+      "TypedRewriteContext.checked_freshness_requires_complete_observation",
+      "TypedRewriteContext.support_membership_matches_independent_free_dependency"
+    ],
+    "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound": [
+      "TypedRewriteContext.dependency_allowance_check_is_exact",
+      "TypedRewriteContext.new_binders_cannot_capture_an_existing_allowance",
+      "TypedRewriteContext.reverse_capture_refuses_the_dependency_assignment",
+      "RewriteFamilyNormalization.explicit_family_step_iff_existing_premise"
+    ],
+    "semantic_transition_kernel::tests::scope_bridge_properties::generated_stored_beta_is_moniker_instantiation": [
+      "MonikerScopeInstantiation.instantiation_is_debruijn_substitution",
+      "TypedRewriteContext.nominal_replacement_commutes_with_existing_moniker_instantiation",
+      "TypedRewriteContext.registered_unary_beta_refines_existing_capture_avoiding_substitution"
+    ],
+    "semantic_transition_kernel::tests::scope_bridge_properties::generated_local_binders_are_fresh_and_keep_ambient_names_free": [
+      "TypedRewriteContext.allocated_rhs_binding_has_requested_sort_freshness_and_bound",
+      "TypedRewriteContext.rhs_allocation_preserves_observed_ambient_values"
+    ],
+    "semantic_transition_kernel::tests::scope_bridge_properties::generated_forward_extrusion_keeps_the_sibling_names_free": [
+      "TypedRewriteContext.scope_extrusion_preserves_dependencies_exactly_when_fresh",
+      "TypedRewriteContext.checked_scope_extrusion_requires_complete_freshness"
+    ],
+    "semantic_transition_kernel::tests::scope_bridge_properties::generated_output_escapes_exactly_when_it_keeps_the_frame_atom": [
+      "RewriteScopedFamilyEvidence.an_escaped_child_dependency_refuses_selected_family_support",
+      "RewriteFamilyNormalization.accepted_family_has_no_escaped_argument"
+    ]
+  },
+  "cases_per_property": 64,
+  "limits": "The oracle is the object language of MonikerScopeInstantiation.v with Zero, Mark and Par, one process sort and unary binders. Multiple scopes, guest selectors and map parameters are outside the generated domain and fail closed (docs.md section 8). The allowance law covers one to three binders and both premise-source settings.",
+  "contract_rows": [
+    {
+      "contract": "contracts/RewriteRuleContextBoundary.json",
+      "row": "allocated_reconstruction_cannot_capture_a_checked_source_assignment",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_local_binders_are_fresh_and_keep_ambient_names_free",
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_forward_extrusion_keeps_the_sibling_names_free"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteRuleContextBoundary.json",
+      "row": "checked_reconstruction_preserves_every_actual_matched_value",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_open_is_the_moniker_open_and_close_restores_the_scope"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteRuleContextBoundary.json",
+      "row": "a_captured_new_dependency_cannot_reconstruct_a_binder",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "scope_bridge_slice::capture_and_escape_are_refused_and_their_controls_step"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteRuleContextBoundary.json",
+      "row": "the_ambient_value_and_captured_function_pass_the_original_allowance",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteRuleContextBoundary.json",
+      "row": "a_captured_function_dependency_is_not_hidden_by_its_binder",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::a_miller_pattern_closes_the_atom_out_of_the_matched_value"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteRuleContextBoundary.json",
+      "row": "fresh_body_reconstruction_preserves_both_checked_values",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_local_binders_are_fresh_and_keep_ambient_names_free"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteRuleContextBoundary.json",
+      "row": "allocated_rhs_binding_has_requested_sort_freshness_and_bound",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_local_binders_are_fresh_and_keep_ambient_names_free",
+        "semantic_transition_kernel::tests::scope_bridge::a_right_side_local_binder_closes_a_fresh_atom",
+        "semantic_transition_kernel::tests::scope_bridge::closing_an_atom_of_another_sort_is_refused"
+      ],
+      "coverage": "complete-when-green",
+      "implementation_property_status": "planned",
+      "promote_candidate": true
+    },
+    {
+      "contract": "contracts/RewriteRuleContextBoundary.json",
+      "row": "checked_substitution_preserves_type_and_dependency_allowance",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_stored_beta_is_moniker_instantiation"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "an_escaped_child_dependency_refuses_selected_family_support",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_output_escapes_exactly_when_it_keeps_the_frame_atom",
+        "scope_bridge_slice::capture_and_escape_are_refused_and_their_controls_step"
+      ],
+      "coverage": "complete-when-green",
+      "implementation_property_status": "planned",
+      "promote_candidate": true
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "accepted_family_has_no_escaped_argument",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_output_escapes_exactly_when_it_keeps_the_frame_atom"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "support_membership_matches_independent_free_dependency",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_freshness_is_exactly_absence_of_the_free_name"
+      ],
+      "coverage": "complete-when-green",
+      "implementation_property_status": "planned",
+      "promote_candidate": true
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "dependency_allowance_check_is_exact",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound"
+      ],
+      "coverage": "complete-when-green",
+      "implementation_property_status": "planned",
+      "promote_candidate": true
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "open_control_support_uses_the_actual_binder_identities",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::two_nested_binders_open_over_three_passes_with_distinct_atoms"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "selected_family_support_preserves_the_actual_argument_allowance",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::a_premise_source_may_depend_on_its_enclosing_binder"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "explicit_family_step_iff_existing_premise",
+      "owner_task_id": 12357,
+      "proposed_test_functions": [
+        "scope_bridge_slice::scope_and_body_step_a_child_under_one_and_two_binders",
+        "scope_bridge_slice::the_graph_step_of_r_opens_the_scope_like_the_action"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "the_actual_variable_producer_types_a_body_under_its_two_exact_frames",
+      "owner_task_id": 12357,
+      "proposed_test_functions": [
+        "scope_bridge_slice::scope_and_body_step_a_child_under_one_and_two_binders"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "the_actual_unary_scope_and_variable_body_compose_at_the_declared_function_sort",
+      "owner_task_id": 12357,
+      "proposed_test_functions": [
+        "scope_bridge_slice::scope_and_body_step_a_child_under_one_and_two_binders",
+        "semantic_transition_kernel::tests::scope_bridge::closing_an_atom_of_another_sort_is_refused"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteScopedFamilyEvidence.json",
+      "row": "an_actual_selected_transition_retains_the_valid_child",
+      "owner_task_id": 12357,
+      "proposed_test_functions": [
+        "scope_bridge_slice::scope_and_body_step_a_child_under_one_and_two_binders"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteCompiledContextP10Mapping.json",
+      "row": "dependency_allowance_check_is_exact",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound"
+      ],
+      "coverage": "runtime-observation",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteCompiledContextP10Mapping.json",
+      "row": "a_reverse_candidate_with_a_new_dependency_fails_the_original_row",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::an_ambient_context_entry_cannot_depend_on_the_binder",
+        "scope_bridge_slice::capture_and_escape_are_refused_and_their_controls_step"
+      ],
+      "coverage": "runtime-observation",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteCompiledContextP10Mapping.json",
+      "row": "a_later_binder_is_not_added_to_the_original_allowance",
+      "owner_task_id": 12359,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound"
+      ],
+      "coverage": "runtime-observation",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteStoredFunctionSafety.json",
+      "row": "registered_nominal_beta_preserves_the_declared_codomain",
+      "owner_task_id": 12365,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::stored_beta_opens_the_function_scope_with_the_argument",
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_stored_beta_is_moniker_instantiation"
+      ],
+      "coverage": "complete-when-green",
+      "implementation_property_status": "planned",
+      "promote_candidate": true
+    },
+    {
+      "contract": "contracts/RewriteStoredFunctionSafety.json",
+      "row": "stored_unary_application_retains_both_complete_fields",
+      "owner_task_id": 12365,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::stored_beta_opens_the_function_scope_with_the_argument"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteStoredFunctionSafety.json",
+      "row": "checked_substitution_preserves_type_and_dependency_allowance",
+      "owner_task_id": 12365,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_stored_beta_is_moniker_instantiation"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    },
+    {
+      "contract": "contracts/RewriteStoredFunctionSafety.json",
+      "row": "mismatched_scope_and_application_modes_cannot_supply_a_stored_call",
+      "owner_task_id": 12365,
+      "proposed_test_functions": [
+        "semantic_transition_kernel::tests::scope_bridge::a_multiple_scope_fails_closed"
+      ],
+      "coverage": "partial",
+      "implementation_property_status": "planned",
+      "promote_candidate": false
+    }
+  ],
+  "production_status": "applied (uncommitted, R a3955f71a)",
+  "test_status": "passed",
+  "result": {
+    "gate": "session-scratch/tools/gate-r.sh ms3 build census integ dovetail (2026-12-10T09:11:53Z to 09:29:09Z)",
+    "build": "exit 0",
+    "census": "7219 run, 7218 passed, 1 failed: host_profile::tests::compiled_compound_provider_binds_exact_typed_inverse_roster, failing in the baseline; 0 new failures",
+    "integ": "106 run, 106 passed (scope_bridge_slice 7/7)",
+    "dovetail": "248 run, 248 passed (scope_bridge 18/18, scope_bridge_properties 7/7)"
+  }
+}

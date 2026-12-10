@@ -12,8 +12,7 @@ This document also specifies the M1 extension for named rewrite graphs, first-cl
 
 Status: partly implemented.
 Module text, the primary DDL, the `language!` macro and canonical data accept the header `Rewrites R(Proc)`.
-The installed kernel executes the `Fst` and `Snd` rules below over a named graph.
-No test executes `Body` or `Scope` over a named graph.
+The installed kernel executes the `Fst`, `Snd`, `Body` and `Scope` rules below over a named graph.
 [Status of each form](#status-of-each-form) gives the evidence.
 The implementation also accepts the parameterized spelling documented below.
 
@@ -47,7 +46,7 @@ rewrites R(Proc) {
 ```
 
 The block header in these examples is implemented.
-No test runs the `Scope` rule of these examples over a named graph.
+The installed kernel runs the `Scope` rule of these examples over a named graph (T33, T34).
 The language supplies all category and constructor names.
 Another language can select `P` or `Term` as its process category.
 The implementation must not infer this role from a hardcoded name.
@@ -614,17 +613,18 @@ Each red box is a stage that can refuse the declaration.
 
 ### Status of each form
 
-The labels T1 to T32 refer to the [tests of these forms](#tests-of-the-implemented-forms).
+The labels T1 to T41 refer to the [tests of these forms](#tests-of-the-implemented-forms).
 
 | Form | Module text and primary DDL | `language!` macro | Runtime | Tests |
 | --- | --- | --- | --- | --- |
 | Named graph `Rewrites R(Proc) { … }` | Parsed, decoded and elaborated to `rewrite_graphs` and the rule field `graph` | `rewrites R(Proc) { … }`; default execution leaves members out ([macro graphs](macro-rewrite-graphs.md)) | Members run in family premises and in graph steps | T12, T17, T20, T26–T31 |
 | Context rules `Fst` and `Snd` over `r:R` | Elaborated as members | Declared as members | Executed by the installed kernel | T26–T31 |
-| Context rules `Body` and `Scope` over `[P -> R]` and `[N -> R]` | No test | Declared as members | No test executes them over a named graph | — |
+| Context rules `Body` and `Scope` over `[P -> R]` and `[N -> R]` | Elaborated as members; a family type ends in the graph | Declared as members | Executed by the installed kernel through the [scope bridge](scope-bridge.md) | T33–T35, T38, T41 |
 | Higher graph `Rewrites R2(R) { … }` | The elaborator admits it when the block of `R` precedes it; no test | Declarations admitted | No test executes a higher graph | T6 (macro declaration only) |
 | Typed equation `Name(x:T, …): l == r;` | Name and typing context kept in the canonical record | Existing typed header `Name . x:T \|- l = r;` | The canonical equation compiler lowers the context | T14–T23 |
 | Complete field and context types | The nine type forms below, in term fields and equation contexts | Existing type syntax | Admitted by the composed schema | T9, T10, T13, T21 |
 | Binder field `^x.p:[A -> B]` | Kept with its complete scope type | Existing binder syntax | As before | T8, T21 |
+| Rules with binders on installed terms | Unchanged | Unchanged | The [scope bridge](scope-bridge.md) opens installed scopes with fresh atoms, closes them, allocates right-side binders and applies stored scopes | T33–T40 |
 | Stored transformer `xform:[R -> R]` | Kept as `["arrow", "R", "R"]` | Stored as `Arc<R>` in a graph carrier category | Installation refuses it with concrete syntax; application is proposed | T5–T7, T11, T20 |
 | Derivation value `(First t)` | — | No derivation constructor | The installed adapter converts and reflects it at the graph sort | T24, T25 |
 | One step of one graph | — | — | [`rho:mettail:flt:step`](../../docs/architecture/installed-flt-judgments.md#graph-step-endpoint) | T26–T32 |
@@ -891,10 +891,15 @@ The classifier does not recognize the form for a binder that only the syntax ite
   Grammar lowering gives an arrow field the grammar category of its codomain, and a rewrite graph has no grammar category.
 - **The display of a graph lambda.** The display `^r.{r}` of a stored graph lambda does not parse back (T5).
   The generated lambda syntax parses only at the primary category, and the lexer has the `^` token only when a term rule has a binder.
-- **The right-hand binder of `ScopeExtrusion`.** Its canonical record reaches the canonical value through both carriers (T20, T23).
-  Compilation of the equation needs a binder that the right-hand side introduces to be a rule variable.
-  The compiler extension for this binder is part of batch MS3.
-- **Untested forms.** No test executes `Body` or `Scope` over a named graph, or a higher graph.
+- **The right-hand binder of `ScopeExtrusion`.** A binder that only the right side introduces is a rule variable with `local_binder` set, and the image compiler accepts it.
+  The installed kernel allocates a fresh atom for it and closes it into a stored scope ([scope bridge](scope-bridge.md)).
+  An equation action that runs the reverse direction of `ScopeExtrusion` is not exercised; the composed fixture of batch 6 owns it.
+  Theory validation refuses that direction's left side `(New ^x.(Par p (eval q x)))` as a non-linear variable, although the kernel matches the pattern ([scope bridge](scope-bridge.md)).
+- **Multiple binders.** A scope of a `multiple` function sort fails closed on the installed route, because `^` and `eval` are unary.
+  Application with several arguments goes with the stored transformer fields of batch 5.
+- **Guest selectors under a binder.** Opening a scope fails closed when a guest selector names the opened binder.
+- **Judgment route.** A judgment pattern `^x.p` does not match an installed scope.
+- **Untested forms.** No test executes a higher graph such as `Rewrites R2(R)`.
 
 ### Tests of the implemented forms
 
@@ -932,6 +937,15 @@ The classifier does not recognize the form for a binder that only the syntax ite
 | T30 | `language_definitions_are_distinct_but_share_one_runtime` | [language installation](../../rholang-runtime/src/language_install.rs) |
 | T31 | `graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step` | [rewrite graph slice](../../rholang-runtime/tests/rewrite_graph_slice.rs) |
 | T32 | `graph_step_results_round_trip_in_kernel_order_with_complete_receipts` | [receipt codec](../../rholang-runtime/src/semantic_wire/receipt.rs) |
+| T33 | `scope_and_body_step_a_child_under_one_and_two_binders` | [scope bridge slice](../../rholang-runtime/tests/scope_bridge_slice.rs) |
+| T34 | `the_graph_step_of_r_opens_the_scope_like_the_action` | Same file |
+| T35 | `forward_extrusion_moves_the_sibling_without_capture` | Same file |
+| T36 | `two_binders_in_one_rule_and_a_right_side_binder_are_closed_exactly` | Same file |
+| T37 | `capture_and_escape_are_refused_and_their_controls_step` | Same file |
+| T38 | `the_family_rule_equals_its_authored_twin_and_refuses_an_unrelated_child` | Same file |
+| T39 | `generated_dependency_check_is_check_dependency_bound` | [scope bridge properties](../../dovetail-runtime/src/semantic_transition_kernel/tests/scope_bridge_properties.rs); property, 64 cases |
+| T40 | `generated_stored_beta_is_moniker_instantiation` | Same file; property, 64 cases |
+| T41 | `scope_and_body_families_pass_the_label_check` | [family label tests](../../mettail-elab/src/interp/family_label_tests.rs) |
 
 The property tests use a generator and an independent oracle.
 The contracts in [`formal/rocq/rewrite_extension/contracts/`](../../formal/rocq/rewrite_extension/contracts/) list, for each checked theorem, the tests that mirror it.
@@ -939,7 +953,8 @@ A row is `passed` only when its tests show the complete statement; a row whose t
 `RewriteDdlLoweringTransport.json` lists T13, T20, T21, T23 and T31 for the DDL forms.
 `RewriteModuleExtensionTransport.json` lists T13, T17, T18, T20, T21 and T22 for the module forms.
 `RewriteGraphLevelClosure.json` lists T13, T28, T29 and T31 for graph membership and graph execution.
-The rows of `RewriteIntegratedExtension.json` and `RewriteStoredFunctionSafety.json` list no test.
+`RewriteRuleContextBoundary.json`, `RewriteScopedFamilyEvidence.json`, `RewriteCompiledContextP10Mapping.json` and `RewriteStoredFunctionSafety.json` list T33 to T40 and the other scope bridge tests for the rows that the bridge mirrors; the [property map](../../formal/rocq/rewrite_extension/property-maps/ScopeBridge.json) names each row.
+The rows of `RewriteIntegratedExtension.json` list no test.
 T4 to T7 show only the carrier that these rows need, and T1 to T3 mirror no contract row.
 
 ## Implemented endpoint-only baseline

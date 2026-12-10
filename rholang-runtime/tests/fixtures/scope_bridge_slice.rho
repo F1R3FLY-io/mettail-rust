@@ -1,0 +1,230 @@
+// Fixture of rholang-runtime/tests/scope_bridge_slice.rs (F1R3Lang M1,
+// batch MS3: the scope bridge on the installed route).
+//
+// The theory has a name binder New and a process binder Lam. The graph R
+// holds First and Second, which rewrite (Mark p) to p; the context rules
+// Scope (a family over [Name -> R]) and Body (a family over [Proc -> R]),
+// which step a child under one binder; and Extrude, the forward scope
+// extrusion in the typed form of rewrite-families.md: its right side binds a
+// new name x and applies the stored scope q to it. The unnamed block holds
+// Swap, which exchanges two binders; Narrow, the reverse extrusion, whose p is
+// ambient only;
+// Leak, whose target leaves its binder; Peel; Spawn, whose right side binds a
+// new name; and ScopeTwin, the ordinary rule that a reader would write for
+// Scope (its premise runs the unnamed relation, where Peel plays First).
+//
+// Every input is closed: free names of two templates never share an
+// identity (the MS3 notes, open point 8), so an outer binder stands for an
+// ambient name. Proc and Name admit variables, because they are the domains
+// of the binders of Lam and New (a binder domain must not be noadmit).
+//
+// The application sends fourteen labelled replies to the channel "OUT":
+//   "scope new x.mark(use(x))"                    one binder, two child rules
+//   "scope new x.new y.mark(par(use(x),use(y)))"  two binders, nested frames
+//   "scope new a.par(use(a),new x.use(x))"        extrusion under a binder
+//   "scope new x.use(x)"                           no child step: refused
+//   "scope-twin new x.mark(use(x))"               the authored ordinary twin
+//   "body lam x.mark(x)"                           a process binder
+//   "extrude par(0,new x.use(x))"                  forward scope extrusion
+//   "swap new x.new y.par(use(x),use(y))"          two binders in one rule
+//   "narrow new x.par(use(x),use(x))"              capture refused
+//   "narrow new x.par(0,use(x))"                   control
+//   "leak new x.mark(use(x))"                      escape refused
+//   "leak new x.mark(0)"                           control
+//   "spawn mark(mark(0))"                          a right-side binder
+//   "step R new x.mark(use(x))"                    graph step of R
+// and seven constructed terms, the expected results, under the labels
+// "construct <template>". The test compares each kernel result with the
+// construction of the oracle's rendering of it.
+new install(`rho:mettail:install`), reduce(`rho:mettail:flt:reduce`),
+    step(`rho:mettail:flt:step`) in {
+  new loaded, handlePipe in {
+    install!(
+      Module ScopeBridgeSlice {
+        Theory Bridge() {
+          Types {
+            Proc;
+            Name;
+            noadmit Grade = BigInt;
+          }
+          Terms {
+            Zero . |- "0" : Proc;
+            Mark . p:Proc |- "mark" "(" p ")" : Proc;
+            Use . n:Name |- "use" "(" n ")" : Proc;
+            Par . p:Proc, q:Proc |- "par" "(" p "," q ")" : Proc;
+            New . ^x.p:[Name -> Proc] |- "new" x "." p : Proc;
+            Lam . ^x.p:[Proc -> Proc] |- "lam" x "." p : Proc;
+          }
+          Rewrites R(Proc) {
+            First(p:Proc): (Mark p) ~> p;
+            Second(p:Proc): (Mark p) ~> p;
+            Scope(f:[Name -> R]): (New ^x.(s (f x))) ~> (New ^x.(t (f x)));
+            Body(f:[Proc -> R]): (Lam ^x.(s (f x))) ~> (Lam ^x.(t (f x)));
+            Extrude(p:Proc, q:[Name -> Proc]): (Par p (New q)) ~> (New ^x.(Par p (eval q x)));
+          }
+          Rewrites {
+            Swap: (New ^x.(New ^y.p)) ~> (New ^y.(New ^x.p));
+            Narrow(p:Proc): (New ^x.(Par p q)) ~> (Par p (New ^x.q));
+            Leak(source:Proc): if source ~> target then (New ^x.source) ~> target;
+            Peel(p:Proc): (Mark p) ~> p;
+            Spawn(p:Proc): (Mark (Mark p)) ~> (New ^z.(Par p (Use z)));
+            ScopeTwin(source:Proc): if source ~> target then (New ^x.source) ~> (New ^x.target);
+          }
+          Data({
+            "rights": ["Parse", "Construct", "Reduce"],
+            "oslf": {
+              "effects": [
+                {"name":"Pure", "class":"pure", "requires":[], "emits":[]}
+              ],
+              "actions": [
+                {"id":"scope", "domain":["Proc"], "codomain":"Proc",
+                 "transition":["rewrite", "Scope"], "effect":"Pure",
+                 "effect_class":"pure", "required_rights":["Reduce"],
+                 "grade":"Grade", "execution":"one_step"},
+                {"id":"body", "domain":["Proc"], "codomain":"Proc",
+                 "transition":["rewrite", "Body"], "effect":"Pure",
+                 "effect_class":"pure", "required_rights":["Reduce"],
+                 "grade":"Grade", "execution":"one_step"},
+                {"id":"extrude", "domain":["Proc"], "codomain":"Proc",
+                 "transition":["rewrite", "Extrude"], "effect":"Pure",
+                 "effect_class":"pure", "required_rights":["Reduce"],
+                 "grade":"Grade", "execution":"one_step"},
+                {"id":"swap", "domain":["Proc"], "codomain":"Proc",
+                 "transition":["rewrite", "Swap"], "effect":"Pure",
+                 "effect_class":"pure", "required_rights":["Reduce"],
+                 "grade":"Grade", "execution":"one_step"},
+                {"id":"narrow", "domain":["Proc"], "codomain":"Proc",
+                 "transition":["rewrite", "Narrow"], "effect":"Pure",
+                 "effect_class":"pure", "required_rights":["Reduce"],
+                 "grade":"Grade", "execution":"one_step"},
+                {"id":"leak", "domain":["Proc"], "codomain":"Proc",
+                 "transition":["rewrite", "Leak"], "effect":"Pure",
+                 "effect_class":"pure", "required_rights":["Reduce"],
+                 "grade":"Grade", "execution":"one_step"},
+                {"id":"spawn", "domain":["Proc"], "codomain":"Proc",
+                 "transition":["rewrite", "Spawn"], "effect":"Pure",
+                 "effect_class":"pure", "required_rights":["Reduce"],
+                 "grade":"Grade", "execution":"one_step"},
+                {"id":"scope-twin", "domain":["Proc"], "codomain":"Proc",
+                 "transition":["rewrite", "ScopeTwin"], "effect":"Pure",
+                 "effect_class":"pure", "required_rights":["Reduce"],
+                 "grade":"Grade", "execution":"one_step"}
+              ],
+              "limits": {
+                "max_term_nodes":4096,
+                "max_proof_nodes":4096,
+                "max_frontier":256,
+                "max_grade_bits":128
+              }
+            }
+          })
+        }
+
+        theory Bridge()
+      },
+      *loaded
+    ) |
+    for(@installed <- loaded) {
+      handlePipe!(installed.get("ok").get("exports").nth(0).get("handle"))
+    } |
+    for(bridge <- handlePipe) {
+      new scopeOne, scopeTwo, scopeAmbient, scopeUnrelated, twinReply, bodyReply,
+          extrudeReply, swapReply, narrowRefused, narrowControl, leakRefused,
+          leakControl, spawnReply, stepReply in {
+        @"OUT"!(["construct 0", bridge:Proc`0`]) |
+        @"OUT"!(["construct lam a . a", bridge:Proc`lam a . a`]) |
+        @"OUT"!(["construct new a . new b . par(use(a), use(b))",
+          bridge:Proc`new a . new b . par(use(a), use(b))`]) |
+        @"OUT"!(["construct new a . new b . par(use(b), use(a))",
+          bridge:Proc`new a . new b . par(use(b), use(a))`]) |
+        @"OUT"!(["construct new a . par(0, use(a))", bridge:Proc`new a . par(0, use(a))`]) |
+        @"OUT"!(["construct new a . use(a)", bridge:Proc`new a . use(a)`]) |
+        @"OUT"!(["construct par(0, new a . use(a))", bridge:Proc`par(0, new a . use(a))`]) |
+        reduce!([1, *bridge, "scope", bridge:Proc`new x . mark(use(x))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *scopeOne]) |
+        reduce!([1, *bridge, "scope", bridge:Proc`new x . new y . mark(par(use(x), use(y)))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *scopeTwo]) |
+        reduce!([1, *bridge, "scope", bridge:Proc`new a . par(use(a), new x . use(x))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *scopeAmbient]) |
+        reduce!([1, *bridge, "scope", bridge:Proc`new x . use(x)`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *scopeUnrelated]) |
+        reduce!([1, *bridge, "scope-twin", bridge:Proc`new x . mark(use(x))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *twinReply]) |
+        reduce!([1, *bridge, "body", bridge:Proc`lam x . mark(x)`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *bodyReply]) |
+        reduce!([1, *bridge, "extrude", bridge:Proc`par(0, new x . use(x))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *extrudeReply]) |
+        reduce!([1, *bridge, "swap", bridge:Proc`new x . new y . par(use(x), use(y))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *swapReply]) |
+        reduce!([1, *bridge, "narrow", bridge:Proc`new x . par(use(x), use(x))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *narrowRefused]) |
+        reduce!([1, *bridge, "narrow", bridge:Proc`new x . par(0, use(x))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *narrowControl]) |
+        reduce!([1, *bridge, "leak", bridge:Proc`new x . mark(use(x))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *leakRefused]) |
+        reduce!([1, *bridge, "leak", bridge:Proc`new x . mark(0)`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *leakControl]) |
+        reduce!([1, *bridge, "spawn", bridge:Proc`mark(mark(0))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *spawnReply]) |
+        step!([1, *bridge, "R", bridge:Proc`new x . mark(use(x))`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *stepReply]) |
+        for(@reply <- scopeOne) {
+          @"OUT"!(["scope new x.mark(use(x))", reply])
+        } |
+        for(@reply <- scopeTwo) {
+          @"OUT"!(["scope new x.new y.mark(par(use(x),use(y)))", reply])
+        } |
+        for(@reply <- scopeAmbient) {
+          @"OUT"!(["scope new a.par(use(a),new x.use(x))", reply])
+        } |
+        for(@reply <- scopeUnrelated) {
+          @"OUT"!(["scope new x.use(x)", reply])
+        } |
+        for(@reply <- twinReply) {
+          @"OUT"!(["scope-twin new x.mark(use(x))", reply])
+        } |
+        for(@reply <- bodyReply) {
+          @"OUT"!(["body lam x.mark(x)", reply])
+        } |
+        for(@reply <- extrudeReply) {
+          @"OUT"!(["extrude par(0,new x.use(x))", reply])
+        } |
+        for(@reply <- swapReply) {
+          @"OUT"!(["swap new x.new y.par(use(x),use(y))", reply])
+        } |
+        for(@reply <- narrowRefused) {
+          @"OUT"!(["narrow new x.par(use(x),use(x))", reply])
+        } |
+        for(@reply <- narrowControl) {
+          @"OUT"!(["narrow new x.par(0,use(x))", reply])
+        } |
+        for(@reply <- leakRefused) {
+          @"OUT"!(["leak new x.mark(use(x))", reply])
+        } |
+        for(@reply <- leakControl) {
+          @"OUT"!(["leak new x.mark(0)", reply])
+        } |
+        for(@reply <- spawnReply) {
+          @"OUT"!(["spawn mark(mark(0))", reply])
+        } |
+        for(@reply <- stepReply) {
+          @"OUT"!(["step R new x.mark(use(x))", reply])
+        }
+      }
+    }
+  }
+}

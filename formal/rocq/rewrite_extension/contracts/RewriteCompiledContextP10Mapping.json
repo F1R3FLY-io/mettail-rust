@@ -47,7 +47,9 @@
       "test_functions": [
         "generated_context_snapshots_follow_lexical_scope",
         "generated_context_metadata_image_roundtrip",
-        "context_metadata_mutations_and_stale_versions_refuse"
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "semantic_transition_kernel::tests::scope_bridge::an_ambient_context_entry_cannot_depend_on_the_binder",
+        "scope_bridge_slice::capture_and_escape_are_refused_and_their_controls_step"
       ],
       "coverage": "Exact compiler declaration snapshots and source/image metadata. Runtime object dependency observations are not claimed.",
       "runtime_owner_task_id": 12359,
@@ -145,7 +147,8 @@
       "test_functions": [
         "generated_context_snapshots_follow_lexical_scope",
         "generated_context_metadata_image_roundtrip",
-        "context_metadata_mutations_and_stale_versions_refuse"
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound"
       ],
       "coverage": "Exact compiler declaration snapshots and source/image metadata. Runtime object dependency observations are not claimed.",
       "runtime_owner_task_id": 12359,
@@ -206,7 +209,8 @@
       "test_functions": [
         "generated_context_snapshots_follow_lexical_scope",
         "generated_context_metadata_image_roundtrip",
-        "context_metadata_mutations_and_stale_versions_refuse"
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "semantic_transition_kernel::tests::scope_bridge_properties::generated_dependency_check_is_check_dependency_bound"
       ],
       "coverage": "Exact compiler declaration snapshots and source/image metadata. Runtime object dependency observations are not claimed.",
       "runtime_owner_task_id": 12359,

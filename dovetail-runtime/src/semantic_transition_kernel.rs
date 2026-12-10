@@ -399,6 +399,7 @@ pub use equation_section::{
     SourceEquationSection, VerifiedEquationSectionCarrier,
 };
 mod graph_selection;
+mod scope_bridge;
 
 /// Inject one closed theory-image operator into the shared semantic-machine
 /// carrier.  The stable discriminant selects the theory namespace and the two
@@ -956,6 +957,13 @@ enum TermConstructionTask {
     FinishMapBodies {
         target_sort: TheorySortId,
         row_count: usize,
+        value_base: usize,
+    },
+    /// Batch MS3: close `atom` out of the evaluated body into a stored scope
+    /// of sort `sort`.
+    FinishScope {
+        sort: TheorySortId,
+        atom: EClassId,
         value_base: usize,
     },
 }
@@ -2625,79 +2633,109 @@ impl SemanticTransitionMatcher {
                 if entry.is_some() && !requires_semantic_matching {
                     continue;
                 }
-                let mut evaluator = HornEvaluator {
-                    image,
-                    egraph,
-                    work,
-                    work_limit: limits.work,
-                    ground_key_nodes: limits.term_nodes,
-                    ground_key_bytes: limits.term_bytes,
-                    ground_key_limit_reason: SemanticMatchUndetermined::InputLimitExceeded,
-                    is_cancelled: &mut is_cancelled,
-                    synthetic_terms: Vec::new(),
-                    lexical_scopes: Vec::new(),
-                    collection_states: Vec::new(),
-                    comprehension_states: Vec::new(),
-                    derived_collections: Vec::new(),
-                    next_activation: 0,
-                };
-                let activation = match evaluator.fresh_activation() {
-                    Ok(activation) => activation,
-                    Err(reason) => {
+                // Batch MS3 (scope bridge): an `Abstraction` pattern that meets
+                // an installed `Scope` requests an opened body. The evaluator
+                // reads an immutable graph, so each pass records its requests,
+                // the graph materializes them, and the next pass unifies again
+                // from the start. A pass without a request is final.
+                let mut scope_openings = scope_bridge::ScopeOpenings::enabled();
+                let (projected, synthetic_terms) = loop {
+                    let mut evaluator = HornEvaluator {
+                        image,
+                        egraph,
+                        work,
+                        work_limit: limits.work,
+                        ground_key_nodes: limits.term_nodes,
+                        ground_key_bytes: limits.term_bytes,
+                        ground_key_limit_reason: SemanticMatchUndetermined::InputLimitExceeded,
+                        is_cancelled: &mut is_cancelled,
+                        synthetic_terms: Vec::new(),
+                        lexical_scopes: Vec::new(),
+                        collection_states: Vec::new(),
+                        comprehension_states: Vec::new(),
+                        derived_collections: Vec::new(),
+                        next_activation: 0,
+                        scope_openings,
+                    };
+                    let activation = match evaluator.fresh_activation() {
+                        Ok(activation) => activation,
+                        Err(reason) => {
+                            work = evaluator.work;
+                            return SemanticMatchDecision::Undetermined { reason, work, stats };
+                        },
+                    };
+                    let equation = [(
+                        HornTermRef::Clause {
+                            activation,
+                            rule: HornRuleRef::Transition(rule.id),
+                            term: rule.left,
+                            scope: None,
+                        },
+                        HornTermRef::Ground { class: root, sort: input_sort },
+                    )];
+                    let horn_substitutions =
+                        match evaluator.unify_all(&equation, &Vec::new(), limits.frontier) {
+                            Ok(substitutions) => substitutions,
+                            Err(reason) => {
+                                work = evaluator.work;
+                                return SemanticMatchDecision::Undetermined { reason, work, stats };
+                            },
+                        };
+                    if horn_substitutions.len() > limits.outputs.saturating_sub(matches.len()) {
                         work = evaluator.work;
-                        return SemanticMatchDecision::Undetermined { reason, work, stats };
-                    },
-                };
-                let equation = [(
-                    HornTermRef::Clause {
-                        activation,
-                        rule: HornRuleRef::Transition(rule.id),
-                        term: rule.left,
-                        scope: None,
-                    },
-                    HornTermRef::Ground { class: root, sort: input_sort },
-                )];
-                let horn_substitutions =
-                    match evaluator.unify_all(&equation, &Vec::new(), limits.frontier) {
-                        Ok(substitutions) => substitutions,
-                        Err(reason) => {
-                            work = evaluator.work;
-                            return SemanticMatchDecision::Undetermined { reason, work, stats };
-                        },
-                    };
-                if horn_substitutions.len() > limits.outputs.saturating_sub(matches.len()) {
-                    work = evaluator.work;
-                    return SemanticMatchDecision::Undetermined {
-                        reason: SemanticMatchUndetermined::OutputLimitExceeded,
-                        work,
-                        stats,
-                    };
-                }
-                let mut projected = Vec::new();
-                if projected
-                    .try_reserve_exact(horn_substitutions.len())
-                    .is_err()
-                {
-                    work = evaluator.work;
-                    return SemanticMatchDecision::Undetermined {
-                        reason: SemanticMatchUndetermined::AllocationFailed,
-                        work,
-                        stats,
-                    };
-                }
-                for substitution in &horn_substitutions {
-                    match evaluator.project_transition_substitution(rule, activation, substitution)
-                    {
-                        Ok(substitution) => projected.push(substitution),
-                        Err(reason) => {
-                            work = evaluator.work;
-                            return SemanticMatchDecision::Undetermined { reason, work, stats };
-                        },
+                        return SemanticMatchDecision::Undetermined {
+                            reason: SemanticMatchUndetermined::OutputLimitExceeded,
+                            work,
+                            stats,
+                        };
                     }
-                }
-                work = evaluator.work;
-                let synthetic_terms = std::mem::take(&mut evaluator.synthetic_terms);
-                drop(evaluator);
+                    let mut projected = Vec::new();
+                    if projected
+                        .try_reserve_exact(horn_substitutions.len())
+                        .is_err()
+                    {
+                        work = evaluator.work;
+                        return SemanticMatchDecision::Undetermined {
+                            reason: SemanticMatchUndetermined::AllocationFailed,
+                            work,
+                            stats,
+                        };
+                    }
+                    for substitution in &horn_substitutions {
+                        match evaluator.project_transition_substitution(
+                            rule,
+                            activation,
+                            substitution,
+                        ) {
+                            Ok(substitution) => projected.push(substitution),
+                            Err(reason) => {
+                                work = evaluator.work;
+                                return SemanticMatchDecision::Undetermined { reason, work, stats };
+                            },
+                        }
+                    }
+                    work = evaluator.work;
+                    let synthetic_terms = std::mem::take(&mut evaluator.synthetic_terms);
+                    scope_openings = std::mem::take(&mut evaluator.scope_openings);
+                    drop(evaluator);
+                    if !scope_openings.has_requests() {
+                        break (projected, synthetic_terms);
+                    }
+                    if let Err(reason) = scope_openings.materialize(
+                        image,
+                        egraph,
+                        root,
+                        &mut work,
+                        TermConstructionLimits {
+                            work: limits.work,
+                            nodes: limits.term_nodes,
+                            bytes: limits.term_bytes,
+                        },
+                        &mut is_cancelled,
+                    ) {
+                        return SemanticMatchDecision::Undetermined { reason, work, stats };
+                    }
+                };
                 for projected in projected {
                     let substitution = match materialize_horn_substitution(
                         egraph,
@@ -2716,6 +2754,25 @@ impl SemanticTransitionMatcher {
                             return SemanticMatchDecision::Undetermined { reason, work, stats };
                         },
                     };
+                    // Batch MS3: a value may depend on an opened binder only
+                    // within its allowance (`check_dependency_bound`).
+                    match scope_bridge::admits_dependencies(
+                        scope_bridge::DependencyCheck {
+                            rule,
+                            substitution: &substitution,
+                            redex: root,
+                        },
+                        egraph,
+                        &mut work,
+                        limits.work,
+                        &mut is_cancelled,
+                    ) {
+                        Ok(true) => {},
+                        Ok(false) => continue,
+                        Err(reason) => {
+                            return SemanticMatchDecision::Undetermined { reason, work, stats };
+                        },
+                    }
                     if matches.len() == limits.outputs {
                         return SemanticMatchDecision::Undetermined {
                             reason: SemanticMatchUndetermined::OutputLimitExceeded,
@@ -2981,6 +3038,7 @@ impl SemanticTransitionMatcher {
                 comprehension_states: Vec::new(),
                 derived_collections: Vec::new(),
                 next_activation: 0,
+                scope_openings: Default::default(),
             };
             let decision = (|| {
                 let mut argument_keys = Vec::new();
@@ -4228,6 +4286,35 @@ impl SemanticTransitionMatcher {
                                 };
                             },
                         };
+                        // Batch MS3: an output that still contains an atom of
+                        // this frame lets a bound name escape; the derivation is
+                        // refused.
+                        match scope_bridge::output_escapes(
+                            scope_bridge::EscapeScan {
+                                rule,
+                                substitution: &frame.substitution,
+                                redex: frame.redex,
+                                output,
+                            },
+                            &egraph,
+                            &mut work,
+                            limits.work,
+                            &mut is_cancelled,
+                        ) {
+                            Ok(false) => {},
+                            Ok(true) => {
+                                active = None;
+                                continue;
+                            },
+                            Err(reason) => {
+                                return SemanticTransitionDecision::Undetermined {
+                                    reason,
+                                    work,
+                                    stats,
+                                    evidence: None,
+                                };
+                            },
+                        }
                         let grade = if let Some(cost) = cost_image {
                             let Some(grade_root) = cost.grade_root(frame_rule) else {
                                 return SemanticTransitionDecision::Undetermined {
@@ -7871,6 +7958,9 @@ struct HornEvaluator<'a, C> {
     comprehension_states: Vec<HornComprehensionRowState>,
     derived_collections: Vec<HornDerivedCollection>,
     next_activation: u64,
+    /// Openings of installed scopes for one transition rule (batch MS3). The
+    /// default value is disabled and keeps the operator mismatch.
+    scope_openings: scope_bridge::ScopeOpenings,
 }
 
 struct StoredScopeFrame {
@@ -7930,6 +8020,7 @@ where
         comprehension_states: Vec::new(),
         derived_collections: Vec::new(),
         next_activation: 0,
+        scope_openings: Default::default(),
     };
     let result = validator.validate_ground_term_observation(root, sort);
     (result, validator.work)
@@ -10549,6 +10640,24 @@ where
                     },
                 ) => {
                     if left_operator != right_operator || left_collection != right_collection {
+                        let bridged = self.scope_bridge_equations(
+                            scope_bridge::ScopeBridgeSide {
+                                term: left_term,
+                                operator: &left_operator,
+                                arguments: &left_arguments,
+                            },
+                            scope_bridge::ScopeBridgeSide {
+                                term: right_term,
+                                operator: &right_operator,
+                                arguments: &right_arguments,
+                            },
+                            sort,
+                            &branch.substitution,
+                        )?;
+                        if let Some(equations) = bridged {
+                            Self::extend_unification_equations(&mut branch.pending, &equations)?;
+                            Self::push_unification_branch(&mut frontier, branch, frontier_limit)?;
+                        }
                         continue;
                     }
                     // Map is collection-splice metasyntax, never an ordinary
@@ -12715,6 +12824,15 @@ where
         let [node] = egraph.nodes(term) else {
             return Err(SemanticMatchUndetermined::InvalidImageEvidence);
         };
+        // Batch MS3: a stored head or scalar binds no name, so the search
+        // continues into its children.
+        if scope_bridge::is_stored_field_operator(&node.op) {
+            pending
+                .try_reserve(node.children.len())
+                .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+            pending.extend(node.children.iter().rev().map(|child| egraph.find(*child)));
+            continue;
+        }
         let exact = exact_theory_operator_bytes(&node.op)
             .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
         if exact.first() == Some(&1) {
@@ -12953,6 +13071,7 @@ where
     tasks.push(TermConstructionTask::Evaluate { term: root, environment: None });
     let mut values = Vec::new();
     let mut environments = Vec::new();
+    let mut local_binders = scope_bridge::LocalBinderAllocator::default();
 
     while let Some(task) = tasks.pop() {
         charge_work(work, limits.work, is_cancelled)?;
@@ -12987,6 +13106,50 @@ where
                         remainder,
                         pathmap_mode,
                     } => {
+                        // Batch MS3: a binder bound to an atom, or a right-side
+                        // local binder, builds a stored scope.
+                        if let TheoryImageOperatorV1::Abstraction { sort } = operator {
+                            if *sort != node.sort {
+                                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                            }
+                            let construction = scope_bridge::prepare_abstraction(
+                                scope_bridge::AbstractionRequest {
+                                    image,
+                                    function: *sort,
+                                    slots,
+                                    substitution,
+                                    environment,
+                                    limits,
+                                },
+                                &mut environments,
+                                &mut local_binders,
+                                egraph,
+                                work,
+                                is_cancelled,
+                            )?;
+                            if let scope_bridge::AbstractionConstruction::Scope {
+                                atom,
+                                environment: body_environment,
+                            } = construction
+                            {
+                                let [body] = arguments.as_slice() else {
+                                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                                };
+                                tasks
+                                    .try_reserve(2)
+                                    .map_err(|_| SemanticMatchUndetermined::OutputLimitExceeded)?;
+                                tasks.push(TermConstructionTask::FinishScope {
+                                    sort: *sort,
+                                    atom,
+                                    value_base: values.len(),
+                                });
+                                tasks.push(TermConstructionTask::Evaluate {
+                                    term: *body,
+                                    environment: body_environment,
+                                });
+                                continue;
+                            }
+                        }
                         let signature = runtime_operator_signature(image, operator, *pathmap_mode)?;
                         if signature.result != node.sort {
                             return Err(SemanticMatchUndetermined::InvalidImageEvidence);
@@ -13103,6 +13266,28 @@ where
                         },
                     )?;
                     append_collection_remainder(egraph, &operator, remainder, &mut children)?;
+                }
+                // Batch MS3: beta of an application whose function value is a
+                // stored scope.
+                if let TheoryImageOperatorV1::Substitution { function, .. } = &operator {
+                    let applied = scope_bridge::apply_stored_scope(
+                        scope_bridge::StoredApplication {
+                            image,
+                            function: *function,
+                            children: &children,
+                            limits,
+                        },
+                        egraph,
+                        work,
+                        is_cancelled,
+                    )?;
+                    if let Some(value) = applied {
+                        values
+                            .try_reserve(1)
+                            .map_err(|_| SemanticMatchUndetermined::OutputLimitExceeded)?;
+                        values.push(value);
+                        continue;
+                    }
                 }
                 canonicalize_collection_children(
                     CollectionCanonicalization {
@@ -13283,6 +13468,28 @@ where
                     .try_reserve(1)
                     .map_err(|_| SemanticMatchUndetermined::OutputLimitExceeded)?;
                 values.push(egraph.find(value));
+            },
+            TermConstructionTask::FinishScope { sort, atom, value_base } => {
+                let body = match take_construction_values(&mut values, value_base, 1)?.as_slice() {
+                    [body] => *body,
+                    _ => return Err(SemanticMatchUndetermined::InvalidImageEvidence),
+                };
+                let value = scope_bridge::close_scope(
+                    scope_bridge::CloseScope {
+                        image,
+                        body,
+                        atom,
+                        function: sort,
+                        limits,
+                    },
+                    egraph,
+                    work,
+                    is_cancelled,
+                )?;
+                values
+                    .try_reserve(1)
+                    .map_err(|_| SemanticMatchUndetermined::OutputLimitExceeded)?;
+                values.push(value);
             },
         }
     }
@@ -14026,6 +14233,8 @@ mod tests {
     mod evidence;
     mod freshness_worklist;
     mod root_projection;
+    mod scope_bridge;
+    mod scope_bridge_properties;
     mod stored_fields;
     mod term_construction;
 
@@ -15876,6 +16085,7 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
             comprehension_states: Vec::new(),
             derived_collections: Vec::new(),
             next_activation: 0,
+            scope_openings: Default::default(),
         }
         .validate_ground_term(root, sort)
     }
@@ -16524,6 +16734,7 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
             comprehension_states: Vec::new(),
             derived_collections: Vec::new(),
             next_activation: 100,
+            scope_openings: Default::default(),
         };
         let pattern = evaluator
             .synthetic_collection(
@@ -16587,6 +16798,7 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
             comprehension_states: Vec::new(),
             derived_collections: Vec::new(),
             next_activation: 100,
+            scope_openings: Default::default(),
         };
         let pattern = evaluator
             .synthetic_collection(
@@ -16669,6 +16881,7 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
             comprehension_states: Vec::new(),
             derived_collections: Vec::new(),
             next_activation: 100,
+            scope_openings: Default::default(),
         };
         let left = evaluator
             .synthetic_collection(
@@ -16762,6 +16975,7 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
             comprehension_states: Vec::new(),
             derived_collections: Vec::new(),
             next_activation: 100,
+            scope_openings: Default::default(),
         };
         let pattern = bounded
             .synthetic_collection(
@@ -16793,6 +17007,7 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
             comprehension_states: Vec::new(),
             derived_collections: Vec::new(),
             next_activation: 100,
+            scope_openings: Default::default(),
         };
         assert_eq!(
             cancelled.unify_all(&[(horn_ground(zero, 2), horn_ground(zero, 2))], &Vec::new(), 16,),
@@ -16834,6 +17049,7 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
                     comprehension_states: Vec::new(),
                     derived_collections: Vec::new(),
                     next_activation: 0,
+                    scope_openings: Default::default(),
                 };
                 assert_eq!(
                     evaluator

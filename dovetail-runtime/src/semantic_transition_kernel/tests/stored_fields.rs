@@ -63,6 +63,7 @@ fn free_unifies(
         comprehension_states: Vec::new(),
         derived_collections: Vec::new(),
         next_activation: 0,
+        scope_openings: Default::default(),
     };
     !evaluator
         .unify_all(&[(horn_ground(left, 2), horn_ground(right, 2))], &Vec::new(), 16)
