@@ -1,6 +1,6 @@
 # Installed GSLT lookahead in F1R3Lang
 
-Status: partial implementation, with the direct-root and single top-level mixed FLT routes verified through the public F1R3Lang evaluation path on 2026-10-04. The full contract below is not yet complete; unsupported nested or transported guest occurrences still refuse. The occurrence scan finds these occurrences, also in PathMap keys and values and in zipper cursors, and gives each one a path and a class. Admission keeps a claimed `Data` occurrence inert, and it refuses a claim on a `Latent` or `Pattern` occurrence (see [Refusal matrix](#refusal-matrix)).
+Status: partial implementation. The direct-root route and the route with one or more top-level FLTs beside host processes run through the public F1R3Lang evaluation path. The full contract below is not yet complete. A `Latent` or `Pattern` occurrence still refuses. The occurrence scan finds the nested and transported occurrences, also in PathMap keys and values and in zipper cursors. It gives each one a path and a class. A version 2 claim or a version 4 grant keeps a `Data` occurrence inert (see [Refusal matrix](#refusal-matrix) and [Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)).
 
 ## Outcome and existing machinery
 
@@ -18,11 +18,11 @@ The diagram source is [PlantUML](figures/installed-gslt-lookahead-flow.puml).
 
 ## Verified slice and current boundary
 
-The versioned internal request has two checked installed-guest forms. Version 2 binds a complete root FLT (including the explicitly admitted native text, integer, and Boolean forms) or a received root with an exact owner path. Version 3 binds one closed, directly staged FLT at a typed top-level expression coordinate, `["expr", index]`, while ordinary Rholang sends, receives, and expressions remain host siblings. The coordinate identifies the expression itself, not a fingerprint search result. The complete source scanner rejects another guest hidden in a host child, a missing or duplicate top-level guest, or a locator that names the wrong expression. Both forms resolve an opaque installed handle, check `Reduce`, retain the exact owner and semantic image, and revalidate authority before publication. A constructor tag alone never grants authority.
+The versioned internal request has three checked installed-guest forms. Version 2 binds a complete root FLT (including the explicitly admitted native text, integer, and Boolean forms) or a received root with an exact owner path. Version 3 binds each closed top-level FLT with one claim at a typed expression coordinate, `["expr", index]`. Ordinary Rholang sends, receives, and expressions remain host siblings. The coordinate identifies the expression itself, not a fingerprint search result. The complete source scanner rejects another guest hidden in a host child, an unclaimed or duplicate top-level guest, or a locator that names the wrong expression. Version 4 gives its authority as grants. Each grant is a language handle, and a claim is optional. A grant also covers the `Data` FLTs of its language ([Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)). Each form resolves an opaque installed handle, checks `Reduce` for each slot, retains the exact owner and semantic image, and revalidates authority before publication. A constructor tag alone never grants authority.
 
-The version 3 provider splits the one admitted expression before host saturation, then uses the existing breadth-first explorer for both host `COMM` edges and checked guest one-step rewrite edges. It rebuilds each public composite configuration from the host RSpace snapshot and the retained guest slot; it does not reparse theory source or run whole guest normalization as one edge. The root public trace begins with the submitted process and its saturated configuration. Each guest rewrite contributes a complete proof marker followed by its successor configuration; a host `COMM` contributes its successor configuration. Thus a host `COMM` independent of a guest proof can occur at every boundary of that proof path, and no equal-target rewrite proof is coalesced. The public Regex test derives the number of mixed schedules from the guest-only trace lengths and checks their queryable PathMap entries.
+The provider splits the admitted top-level expressions before host saturation, then uses the existing breadth-first explorer for both host `COMM` edges and checked guest one-step rewrite edges. It rebuilds each public composite configuration from the host RSpace snapshot and the retained guest slot; it does not reparse theory source or run whole guest normalization as one edge. The root public trace begins with the submitted process and its saturated configuration. Each guest rewrite contributes a complete proof marker followed by its successor configuration; a host `COMM` contributes its successor configuration. Thus a host `COMM` independent of a guest proof can occur at every boundary of that proof path, and no equal-target rewrite proof is coalesced. The public Regex test derives the number of mixed schedules from the guest-only trace lengths and checks their queryable PathMap entries.
 
-This is deliberately a restricted, fail-closed slice. The occurrence scan reports nested and transported FLTs with their paths and classes, also inside PathMaps and zippers (see [Occurrence paths and classes](#occurrence-paths-and-classes)). Version 1 refuses them, and version 2 needs a claim for each of them. A claim on a `Data` occurrence keeps it inert, and a claim on a `Latent` or `Pattern` occurrence is refused (see [Refusal matrix](#refusal-matrix)). The provider accepts only one closed root binding. Multiple active guest children, cross-owner morphisms, and provider-aware resumption of an installed guest are not inferred from tags or silently downgraded to host-only search. The current host-only resume API explicitly refuses a retained installed guest. These cases remain acceptance work under the broader contract below.
+This is deliberately a restricted, fail-closed slice. The occurrence scan reports nested and transported FLTs with their paths and classes, also inside PathMaps and zippers (see [Occurrence paths and classes](#occurrence-paths-and-classes)). Version 1 refuses them, and version 2 needs a claim for each of them. Version 4 needs exactly one grant for the language of each `Data` FLT. A claim or a grant keeps a `Data` occurrence inert, and a `Latent` or `Pattern` occurrence is refused (see [Refusal matrix](#refusal-matrix)). The provider accepts one closed root binding, or closed top-level bindings in expression order. Active guest children below the root, cross-owner morphisms, and provider-aware resumption of an installed guest are not inferred from tags or silently downgraded to host-only search. The current host-only resume API explicitly refuses a retained installed guest. These cases remain acceptance work under the broader contract below.
 
 ### Resource settlement across refusals
 
@@ -66,9 +66,10 @@ The refusal matrix gives the result of each installed occurrence of a lookahead 
 
 | Case | Decided result | Current behavior |
 |---|---|---|
-| Top-level root | Slot (v2, v3, v4). | A v2 root claim or a v3 claim admits one slot. Version 4 comes with batch S1. |
-| Data root | Inert under a grant. It activates under that grant when a body evaluates it. | A v2 claim admits the occurrence as inert. Activation comes with batch L2. Until then, a COMM that moves the FLT into process position drops it without a signal, as ordinary evaluation does. |
-| Latent root that the scan finds in a body | Inert under a v2 claim or a v4 grant. A v2 claim on a Latent occurrence is accepted as inert. | Refused. Batch P2 keeps the interim refusal until batch L3 of record 14840 lands. |
+| Top-level root | Slot (v2, v3, v4). | A v2 root claim admits one slot. Version 3 admits one slot for each claim, and version 4 one slot for each top-level FLT. |
+| Data root | Inert under a grant. It activates under that grant when a body evaluates it. | A v2 claim or a v4 grant admits the occurrence as inert. Activation comes with batch L2. Until then, a COMM that moves the FLT into process position drops it without a signal, as ordinary evaluation does. |
+| Two different grant handles for one fingerprint (v4) | A top-level FLT of that fingerprint needs a claim. A Data FLT of that fingerprint is refused (OQ1). | As decided. |
+| Latent root that the scan finds in a body | Inert under a v2 claim or a v4 grant. A v2 claim on a Latent occurrence is accepted as inert. | Refused under v2 and v4. Batch P2 keeps the interim refusal until batch L3 of record 14840 lands. |
 | Latent installed FLT (trampoline) | Activates when its body runs. | Not built (batches L1 and L2). The sandbox has no construct service, so the trampoline stalls. |
 | Activation without exactly one grant | Abort. | Not built (batch L2). |
 | Activation under a grant without `Reduce` | Inert (OQ19). | Not built (batch L2). |
@@ -99,11 +100,91 @@ Then it gives each claim one result:
 
 Each accepted claim also needs a term with the fingerprint of the owner, or a supported native literal, at its path. The owner must bind the declared category, and the checked decode of the term must succeed. One refused claim refuses the whole request before a sandbox exists. At each produce commit, publication checks the owners in one registry snapshot. The owner of a slot must still grant `Reduce`, and the owner of an inert occurrence must still be live.
 
-A version 2 root claim overlaps every other path, so a version 2 request has one root slot, or only inert claims and native-literal claims. A native-literal claim below the root reaches the provider, and the provider refuses it until batch S1 adds requests with several slots.
+A version 2 root claim overlaps every other path, so a version 2 request has one root slot, or only inert claims and native-literal claims. A native-literal claim below the root reaches the provider, and the provider refuses it, because the provider accepts only a root slot or top-level slots.
 
 ![Admission scans the subject, refuses a version 1 subject with an occurrence, and checks that the version 2 claims cover the roster. A claim on a Latent or Pattern occurrence is refused. A claim on a Data occurrence keeps it inert with a live owner, and a root claim is a slot with Reduce. Publication checks every owner again.](figures/installed-occurrence-admission.svg)
 
 The diagram source is [PlantUML](figures/installed-occurrence-admission.puml). Blue is structure, green is an accepted claim, violet is the publication check, red is a refusal, and gray is a request without claims.
+
+### Multi-slot lookahead and version 4 grants
+
+One lookahead subject can hold $`k \geq 1`$ top-level FLTs beside host processes. Each FLT is a slot under its own language handle. Records 14836 and 14837 (batch S1) give this behavior. The Rocq model [LookaheadMultiSlot.v](../../../formal/rocq/runtime_grammar/theories/LookaheadMultiSlot.v) (M0b) specifies it, and the property map [LookaheadMultiSlot.json](../../../formal/rocq/runtime_grammar/property-maps/LookaheadMultiSlot.json) names the Rust tests of each law.
+
+| Term | Meaning |
+|---|---|
+| slot $`i`$ | The top-level FLT at position $`i`$ among the top-level FLTs of the subject, counted in expression order from zero. |
+| configuration | A pair $`(H, \vec t)`$ of a host RSpace state $`H`$ and the slot terms $`\vec t = [t_0, \ldots, t_{k-1}]`$. |
+| $`\mathit{view}(H, \vec t)`$ | The public configuration: $`\mathit{reify}(H)`$ with the slot expressions appended in slot order. |
+| $`h`$ | The number of expressions of $`\mathit{reify}(H)`$. A reified host holds no expression, so $`h = 0`$ in practice. |
+| locator | The locator of slot $`i`$ is $`\mathtt{expr}(h + i)`$. |
+| grant | A language handle of a version 4 request. Equal handles count as one grant. |
+| $`G`$ | The set of distinct grants of a request. |
+| $`\mathit{fp}(x)`$ | The language fingerprint of a handle or of an FLT. |
+
+**Envelope.** A version 4 request sends this datum on `^spec-all-v4` or `^spec-n-v4`:
+
+```text
+envelope ::= [4, subject, grants, claims]
+grants   ::= [handle, ...]
+claims   ::= [claim, ...]            (may be empty)
+claim    ::= [["expr", index], handle, category, 0]
+```
+
+The handle of a claim must be one of the grants. The claim indexes must increase strictly, and each claim must name a top-level FLT. A nonzero context is refused.
+
+**Grant selection.** A fingerprint selects a grant only when exactly one grant has that fingerprint (model `select_grant`):
+
+```math
+\mathit{select}(G, f) =
+\begin{cases}
+g & \text{if } \{\, g' \in G \mid \mathit{fp}(g') = f \,\} = \{ g \} \\
+\bot & \text{otherwise}
+\end{cases}
+```
+
+**Admission.** Let $`r_0, \ldots, r_{k-1}`$ be the top-level FLTs at the expression indexes $`e_0 < \cdots < e_{k-1}`$. Slot $`i`$ gets one handle (model `root_grant`):
+
+```math
+g_i =
+\begin{cases}
+\mathit{handle}(c) & \text{if the claim } c \text{ names } e_i \text{, } \mathit{handle}(c) \in G \text{ and } \mathit{fp}(\mathit{handle}(c)) = \mathit{fp}(r_i) \\
+\mathit{select}(G, \mathit{fp}(r_i)) & \text{if no claim names } e_i
+\end{cases}
+```
+
+Admission then applies these rules:
+
+1. Each slot needs $`g_i \neq \bot`$ and $`\mathsf{Reduce} \in \mathit{rights}(g_i)`$.
+2. A claimed slot has the category of its claim, and the checked decode must accept its term at that category.
+3. An unclaimed slot has the category of its root constructor (owner answer OQ1). A root label that names no constructor, or a constructor of two syntax sorts, refuses the request.
+4. Each `Data` FLT $`d`$ needs $`\mathit{select}(G, \mathit{fp}(d)) \neq \bot`$, and that grant must be live.
+5. A `Latent` FLT and a `Pattern` FLT refuse the request.
+
+One refusal refuses the whole request before a sandbox exists. The node then puts one report on `^spec-err` and no datum on the reply channel. Thus two different handles for one fingerprint need claims for the slots of that fingerprint, and they refuse a `Data` FLT of that fingerprint.
+
+**Exploration.** At each configuration, the siblings are every host COMM and every guest edge of every slot (model `roster_is_union`). A guest edge of slot $`i`$ is one proof $`\pi`$ of the kernel roster of $`t_i`$ under $`g_i`$ (model `slot_dispatch_under_own_handle`):
+
+```math
+(H, [t_0, \ldots, t_i, \ldots, t_{k-1}]) \xrightarrow{\ \mathtt{expr}(h+i),\ g_i,\ \pi\ } (H, [t_0, \ldots, t_i', \ldots, t_{k-1}])
+```
+
+The edge changes slot $`i`$ only, and it keeps the host state (model `guest_step_frame`). A host COMM changes $`H`$ and keeps every slot (model `host_step_preserves_slots`). The roster lists each proof once (model `roster_lists_each_proof_once`). EveryTrace keeps each interleaving as a separate trace and uses no sleep set (model `every_trace_multi`). `x!(P)[0]` returns $`[P, S]`$, where $`S`$ is the public configuration after host saturation and slot admission. Each slot operation uses one budget from the limits of its own language.
+
+![A version 4 request resolves its grants, scans the classes of its FLTs, gives each top-level FLT a slot under one grant, and refuses a Latent or Pattern FLT and a Data FLT without exactly one grant. The search then fires host COMMs and the guest edges of each slot, and each guest edge changes its own slot only.](figures/installed-multi-slot-lookahead.svg)
+
+The diagram source is [PlantUML](figures/installed-multi-slot-lookahead.puml). Blue is the request, and orange is a scan. Green is an accepted slot or an inert FLT, violet is the search and the publication check, and red is a refusal.
+
+**Publication.** At each produce commit, the guard checks each slot handle for `Reduce` and each grant handle for liveness, in one registry snapshot. A grant that only a `Data` FLT uses is also checked.
+
+**Lowering.** A payload that is one direct FLT still lowers to the version 2 root form. Direct FLTs beside host processes lower to `[4, ⟦P⟧, grants, []]`. The distinct selectors of the payload are the grants, and the lowering writes no claim. Rholang substitution sorts the expressions of a `Par` (`ParSortMatcher`). Thus an expression index that the lowering computes can name a different FLT in the subject that the server receives. Each FLT therefore selects its grant by its fingerprint and its category by its root constructor. A subject with two different handles of one language needs a hand-written version 4 request with claims. This rule is a deviation from section 3.2 of design report 25 (`docs/work-logs/f1r3lang-m1-takeover-20261209-25-multi-slot-holes-pathmap-design.md` in the node repository), which made each placeholder a claim. The coordinator accepted it on 2026-12-10, because of the sort order of substitution.
+
+**Theory sorts.** Admission needs the theory sort of each slot category. Installation compiles the equations and rewrites of a theory into its theory. The theory then has theory sorts, also without a projection (`language/3`). A theory with legacy `relations` stays `language/2`, because `language/3` refuses legacy relations. Such a theory has no theory sorts, so lookahead cannot admit its FLTs.
+
+**Limit.** The class scan does not enter an installed root. Thus admission accepts a granted `Data` root that holds an FLT of another language. The provider check of the host values enters the granted root and refuses the foreign FLT inside it. Such a request fails closed in the provider, not at admission.
+
+**Version 3.** Version 3 keeps its envelope `[3, subject, claims]`. It needs exactly one claim for each top-level FLT, in strictly increasing index order. It has no grant, so it refuses an installed root in a host child.
+
+**Continuation.** The continuation law, $`[n]`$ then $`[k]`$ equals $`[n + k]`$, holds up to the renaming of sandbox names (models `reroot_roundtrip` and `continuation_law_multi`). A re-sent state needs no claim when each slot fingerprint has exactly one grant. Otherwise it needs the claims of the state. The renaming of sandbox names is a Rust fact, and the tests of batch C1 check it.
 
 ### Occurrence paths and classes
 
@@ -198,14 +279,15 @@ A subject whose keys and cursors the runtime encoder wrote scans with no codec e
 
 - Version 1 refuses a subject with any occurrence.
 - Version 2 needs exactly one claim for each reported path, and it refuses a root slot. The class of the occurrence at the path selects the result of the claim, as the [refusal matrix](#refusal-matrix) gives. A `Data` claim keeps its occurrence inert, a root claim makes a slot, and a `Latent` or `Pattern` claim is refused. A claim can also name a native literal root, which has no tag for the scan to find. Such a claim is a slot claim.
-- Version 3 names one root slot. It refuses an installed root hidden in a host child, also in a PathMap or a zipper.
+- Version 3 names each root slot with one claim, in strictly increasing index order. It refuses an installed root hidden in a host child, also in a PathMap or a zipper.
+- Version 4 makes each root slot a slot under one grant. It admits a `Data` root under the one grant of its language and refuses a `Latent` or `Pattern` root ([Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)).
 - The clone preflight of a version 3 guest walks the guest items with the same walk. It enters each nested installed root as guest syntax: an exact list and a composite `Par` with a reflected list alike. A tag inside a guest is not an owner claim. Admission then checks the guest term with its installed owner (`admit_binding`).
 - Under version 1 and version 2, a host-only subject with PathMaps or zippers has an empty roster and passes.
-- The provider accepts only one closed root binding. Admission keeps each inert occurrence out of the slot list, so an inert occurrence never reaches the provider.
+- The provider accepts one closed root binding, or closed top-level bindings in expression order. Admission keeps each inert occurrence out of the slot list, so an inert occurrence never reaches the provider as a slot.
 
 The scan does not visit `cost_signed_terms` or `cost_stacks`, so an FLT in a cost-signed body is not in the roster. These fields carry the `CostSig` and `CostStack` syntax of the old base. The replacement of the base drops that syntax, so the scan does not cover it. This follows owner decision D11 of 2026-12-09 and rule 12 of the takeover plan.
 
-The provider checks each host value of a composite state with the same walk before reification. That check refuses a hidden installed root. It also counts the levels of decoded keys and cursor elements toward its depth limit of 64 (`COMPOSITE_REIFICATION_DEPTH`). This count is conservative, because protobuf writes a PathMap trie as bytes. The limit is older than the scan, and the scan itself adds no depth limit. The limit is a current difference from [section 6 of the PathMap trie contract](../exploring/SPEC-pathmap-trie-transfer.md#6-stack-safe-traversal-contract), which forbids traversal-depth caps.
+The provider checks each host value of a composite state with the same walk before reification. That check refuses a hidden installed root. Under version 4, it enters a root of a granted `Data` language as host data in a datum, a channel, a guard or a body. It still refuses an installed root in a pattern. It also counts the levels of decoded keys and cursor elements toward its depth limit of 64 (`COMPOSITE_REIFICATION_DEPTH`). This count is conservative, because protobuf writes a PathMap trie as bytes. The limit is older than the scan, and the scan itself adds no depth limit. The limit is a current difference from [section 6 of the PathMap trie contract](../exploring/SPEC-pathmap-trie-transfer.md#6-stack-safe-traversal-contract), which forbids traversal-depth caps.
 
 ## Authority and effects
 

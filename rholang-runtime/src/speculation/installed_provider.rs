@@ -1,14 +1,17 @@
 //! Checked installed one-step rewrites for lookahead's existing breadth-first search.
 //!
-//! The admitted slice is one closed root FLT or one exact top-level FLT beside
-//! ordinary host processes. Host and guest state remain separate: a rewrite
-//! changes only the checked guest slot, never a tuplespace snapshot. Mixed
-//! states use the checked top-level split and composite reifier; nested guests
-//! and ambiguous locators are refused.
+//! The admitted slice is one closed root FLT, or k top-level FLTs beside
+//! ordinary host processes (model `LookaheadMultiSlot.v`, M0b). Each slot
+//! reduces under its own language handle. Host and guest state remain
+//! separate: a rewrite changes only its own slot, never a tuplespace snapshot
+//! and never another slot. Mixed states use the checked top-level split and
+//! composite reifier; nested guests and ambiguous locators are refused.
 //!
 //! Each binding of this provider is a slot. Admission keeps a claimed `Data`
 //! occurrence out of the slot list, so that occurrence stays inert and never
-//! reaches this provider.
+//! reaches this provider. A v4 request names the languages of its granted
+//! `Data` occurrences, and the provider accepts an installed root of those
+//! languages in a host value.
 
 use std::sync::Arc;
 
@@ -32,7 +35,8 @@ use crate::semantic_service::InstalledSemanticBundle;
 use crate::semantic_wire::encode_normalization_step_v1;
 
 use super::occurrences::{
-    scan_top_level_reflected_exprs, split_preflighted_top_level_expr, validate_reifiable_host_par,
+    scan_top_level_reflected_exprs_granted, split_preflighted_top_level_exprs,
+    validate_reifiable_host_par_granted,
 };
 use super::search::{CheckedGuestEdge, CheckedGuestProvider};
 use super::server::AdmittedLookaheadBinding;
@@ -86,38 +90,71 @@ fn validate_roster_resource(
 /// user decision 1). The host snapshot is never edited here.
 pub(crate) struct InstalledCheckedGuestProvider {
     runtime: Arc<RholangLanguageRuntime>,
+    /// The slots in locator order: one closed root binding, or closed
+    /// top-level bindings with strictly increasing expression indexes. Slot
+    /// `i` of every configuration belongs to binding `i`.
     bindings: Vec<AdmittedLookaheadBinding>,
+    /// The fingerprint labels of the languages that a v4 request grants for
+    /// inert `Data` occurrences. A host value may hold an installed root of
+    /// one of these languages. Every other installed root in a host value is
+    /// refused.
+    data_fingerprints: Vec<String>,
     // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
     // host: RuntimeBudget,
-    staged_guest: Option<Par>,
+    staged_guests: Option<Vec<Par>>,
 }
 
 impl InstalledCheckedGuestProvider {
     pub(crate) fn new(
         runtime: Arc<RholangLanguageRuntime>,
         bindings: Vec<AdmittedLookaheadBinding>,
+        data_fingerprints: Vec<String>,
         // Changed by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16):
         // the provider no longer charges the host. The parameter was `host`.
         _host: RuntimeBudget,
     ) -> Result<Self, SpeculationError> {
-        if bindings.len() != 1 || !bindings[0].path.is_empty() || bindings[0].context != 0 {
-            return Err(refuse("installed lookahead currently requires one closed root binding"));
+        let root = matches!(
+            bindings.as_slice(),
+            [binding] if binding.path.is_empty()
+                && binding.top_level_expr.is_none()
+                && binding.context == 0
+        );
+        let top_level = !bindings.is_empty()
+            && bindings.iter().all(|binding| {
+                binding.path.is_empty() && binding.top_level_expr.is_some() && binding.context == 0
+            })
+            && bindings
+                .windows(2)
+                .all(|pair| pair[0].top_level_expr < pair[1].top_level_expr);
+        if !(root || top_level) {
+            return Err(refuse(
+                "installed lookahead requires one closed root binding or closed top-level \
+                 bindings in expression order",
+            ));
         }
         Ok(Self {
             runtime,
             bindings,
+            data_fingerprints,
             // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
             // host,
-            staged_guest: None,
+            staged_guests: None,
         })
     }
 
-    fn binding(&self) -> &AdmittedLookaheadBinding {
-        &self.bindings[0]
+    /// Whether the slots are top-level expressions beside host processes.
+    fn composite(&self) -> bool {
+        self.bindings
+            .first()
+            .is_some_and(|binding| binding.top_level_expr.is_some())
     }
 
+    /// Run one operation of slot `slot` under one budget from the limits of
+    /// the slot language. An operation on the whole configuration uses the
+    /// budget of slot 0.
     fn metered<T>(
         &self,
+        slot: usize,
         operation: impl FnOnce(
             &mut ReflectedCodecBudget<'_, fn() -> bool>,
             SemanticTransitionLimits,
@@ -125,7 +162,7 @@ impl InstalledCheckedGuestProvider {
     ) -> Result<T, SpeculationError> {
         let policy = self.runtime.service().policy().semantic_service;
         let limits =
-            policy.effective(self.binding().installed.language_core().theory.limits, policy);
+            policy.effective(self.bindings[slot].installed.language_core().theory.limits, policy);
         // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
         // let available = self.host.remaining().value.max(0) as u64;
         // let ceiling = limits.execution.work.min(available);
@@ -159,12 +196,13 @@ impl InstalledCheckedGuestProvider {
 
     fn live_owner<C: FnMut() -> bool>(
         &self,
+        slot: usize,
         budget: &mut ReflectedCodecBudget<'_, C>,
     ) -> Result<(), SpeculationError> {
         budget
             .charge(1, 0)
             .map_err(|_| refuse("installed lookahead owner check exhausted budget"))?;
-        let binding = self.binding();
+        let binding = &self.bindings[slot];
         let live = self
             .runtime
             .service()
@@ -173,6 +211,29 @@ impl InstalledCheckedGuestProvider {
             .map_err(|_| refuse("installed lookahead owner is revoked or lacks Reduce"))?;
         if !Arc::ptr_eq(&live, &binding.installed) {
             return Err(refuse("installed lookahead owner changed after admission"));
+        }
+        Ok(())
+    }
+
+    /// Check that a configuration has one slot for each binding, in binding
+    /// order, and that a root configuration publishes its one slot.
+    fn check_slots(
+        &self,
+        configuration: &CheckedGuestConfiguration,
+    ) -> Result<(), SpeculationError> {
+        let ordered = configuration.slots.len() == self.bindings.len()
+            && configuration
+                .slots
+                .iter()
+                .enumerate()
+                .all(|(index, slot)| slot.binding_index == index);
+        let root_published = self.composite()
+            || configuration
+                .slots
+                .first()
+                .is_some_and(|slot| configuration.public_configuration == slot.value);
+        if !(ordered && root_published) {
+            return Err(refuse("installed lookahead slot configuration is inconsistent"));
         }
         Ok(())
     }
@@ -205,11 +266,13 @@ impl InstalledCheckedGuestProvider {
 
     fn checked_input<C: FnMut() -> bool>(
         &self,
+        slot: usize,
         value: &Par,
         adapter: &InstalledFltAdapter<'_>,
         limits: SemanticTransitionLimits,
         budget: &mut ReflectedCodecBudget<'_, C>,
     ) -> Result<SemanticTransitionInput, SpeculationError> {
+        let binding = &self.bindings[slot];
         let native = match exact_expr(value) {
             Some(ExprInstance::GString(text)) => Some(DynamicNativeRef::Text(text)),
             Some(ExprInstance::GInt(integer)) => {
@@ -219,9 +282,8 @@ impl InstalledCheckedGuestProvider {
             _ => None,
         };
         let reflected_native = if let Some(native) = native {
-            let fingerprint = grammar_fingerprint_label(
-                self.binding().installed.commitment().language_fingerprint,
-            );
+            let fingerprint =
+                grammar_fingerprint_label(binding.installed.commitment().language_fingerprint);
             let context = ReflectedPositionalContext::new(&fingerprint, budget)
                 .map_err(|_| refuse("installed lookahead native reflection exhausted budget"))?;
             let label = encode_dynamic_native_label(native, budget)
@@ -238,7 +300,7 @@ impl InstalledCheckedGuestProvider {
         adapter
             .to_kernel(
                 reflected_native.as_ref().unwrap_or(value),
-                self.binding().category,
+                binding.category,
                 SemanticInputLimits {
                     work: limits.work,
                     nodes: limits.term_nodes,
@@ -249,53 +311,95 @@ impl InstalledCheckedGuestProvider {
             .map_err(|_| refuse("installed lookahead guest value failed exact re-admission"))
     }
 
+    /// The public configuration: `reify(host)` with the slot expressions
+    /// appended in locator order. A host datum, channel, guard or body may
+    /// hold an installed root only of a granted `Data` language, and a host
+    /// pattern holds none.
     fn composite_public<C: FnMut() -> bool>(
         &self,
         host: &SpeculativeState,
-        guest: &Par,
+        guests: &[Par],
         budget: &mut ReflectedCodecBudget<'_, C>,
     ) -> Result<Par, SpeculationError> {
+        let granted = self.data_fingerprints.as_slice();
         for (channel, data) in host.data.iter().flat_map(|shard| shard.iter()) {
-            validate_reifiable_host_par(channel, COMPOSITE_REIFICATION_DEPTH, budget)
-                .map_err(|_| refuse("installed lookahead host channel is not safely reifiable"))?;
+            validate_reifiable_host_par_granted(
+                channel,
+                COMPOSITE_REIFICATION_DEPTH,
+                granted,
+                budget,
+            )
+            .map_err(|_| refuse("installed lookahead host channel is not safely reifiable"))?;
             for datum in data {
                 budget
                     .charge(1, std::mem::size_of_val(datum))
                     .map_err(|_| refuse("installed lookahead host datum exceeds budget"))?;
                 for value in &datum.a.pars {
-                    validate_reifiable_host_par(value, COMPOSITE_REIFICATION_DEPTH, budget)
-                        .map_err(|_| {
-                            refuse("installed lookahead host datum hides a guest or exceeds budget")
-                        })?;
+                    validate_reifiable_host_par_granted(
+                        value,
+                        COMPOSITE_REIFICATION_DEPTH,
+                        granted,
+                        budget,
+                    )
+                    .map_err(|_| {
+                        refuse("installed lookahead host datum hides a guest or exceeds budget")
+                    })?;
                 }
             }
         }
         for (channels, waiting) in host.continuations.iter().flat_map(|shard| shard.iter()) {
             for channel in channels {
-                validate_reifiable_host_par(channel, COMPOSITE_REIFICATION_DEPTH, budget).map_err(
-                    |_| refuse("installed lookahead receive channel is not safely reifiable"),
-                )?;
+                validate_reifiable_host_par_granted(
+                    channel,
+                    COMPOSITE_REIFICATION_DEPTH,
+                    granted,
+                    budget,
+                )
+                .map_err(|_| {
+                    refuse("installed lookahead receive channel is not safely reifiable")
+                })?;
             }
             for continuation in waiting {
                 budget
                     .charge(1, std::mem::size_of_val(continuation))
                     .map_err(|_| refuse("installed lookahead continuation exceeds budget"))?;
+                // A grant never covers a pattern root: an installed FLT in a
+                // host pattern stays refused (owner answer OQ14).
                 for pattern in continuation.patterns.iter() {
                     for value in &pattern.patterns {
-                        validate_reifiable_host_par(value, COMPOSITE_REIFICATION_DEPTH, budget)
-                            .map_err(|_| refuse("installed lookahead host pattern hides a guest or exceeds budget"))?;
+                        validate_reifiable_host_par_granted(
+                            value,
+                            COMPOSITE_REIFICATION_DEPTH,
+                            &[],
+                            budget,
+                        )
+                        .map_err(|_| {
+                            refuse(
+                                "installed lookahead host pattern hides a guest or exceeds budget",
+                            )
+                        })?;
                     }
                 }
                 if let Some(guard) = &continuation.continuation.guard {
-                    validate_reifiable_host_par(guard, COMPOSITE_REIFICATION_DEPTH, budget)
-                        .map_err(|_| {
-                            refuse("installed lookahead host guard hides a guest or exceeds budget")
-                        })?;
+                    validate_reifiable_host_par_granted(
+                        guard,
+                        COMPOSITE_REIFICATION_DEPTH,
+                        granted,
+                        budget,
+                    )
+                    .map_err(|_| {
+                        refuse("installed lookahead host guard hides a guest or exceeds budget")
+                    })?;
                 }
                 if let Some(TaggedCont::ParBody(body)) = &continuation.continuation.tagged_cont {
                     if let Some(process) = &body.body {
-                        validate_reifiable_host_par(process, COMPOSITE_REIFICATION_DEPTH, budget)
-                            .map_err(|_| {
+                        validate_reifiable_host_par_granted(
+                            process,
+                            COMPOSITE_REIFICATION_DEPTH,
+                            granted,
+                            budget,
+                        )
+                        .map_err(|_| {
                             refuse("installed lookahead host body hides a guest or exceeds budget")
                         })?;
                     }
@@ -303,123 +407,42 @@ impl InstalledCheckedGuestProvider {
             }
         }
         for channel in host.joins.iter().flat_map(|shard| shard.keys()) {
-            validate_reifiable_host_par(channel, COMPOSITE_REIFICATION_DEPTH, budget)
-                .map_err(|_| refuse("installed lookahead join channel is not safely reifiable"))?;
+            validate_reifiable_host_par_granted(
+                channel,
+                COMPOSITE_REIFICATION_DEPTH,
+                granted,
+                budget,
+            )
+            .map_err(|_| refuse("installed lookahead join channel is not safely reifiable"))?;
         }
-        let reified = super::delivery::reify(host)
+        let mut public = super::delivery::reify(host)
             .map_err(|_| refuse("installed lookahead host state cannot be reified"))?;
-        budget
-            .charge(1, std::mem::size_of::<Par>())
-            .map_err(|_| refuse("installed lookahead composite assembly exceeds budget"))?;
-        Ok(reified.append(guest.clone()))
-    }
-}
-
-impl CheckedGuestProvider for InstalledCheckedGuestProvider {
-    fn prepare_host_program(&mut self, submitted: &Par) -> Result<Par, SpeculationError> {
-        let Some(index) = self.binding().top_level_expr else {
-            return Ok(submitted.clone());
-        };
-        let (host_program, guest) = self.metered(|budget, _limits| {
-            self.live_owner(budget)?;
-            let occurrences = scan_top_level_reflected_exprs(submitted, budget).map_err(|_| {
-                refuse("installed composite subject scan failed or exceeded budget")
-            })?;
-            let [occurrence] = occurrences.as_slice() else {
-                return Err(refuse("installed composite requires exactly one top-level guest"));
-            };
-            if occurrence.index != index {
-                return Err(refuse("installed composite locator changed before saturation"));
-            }
-            let fingerprint = grammar_fingerprint_label(
-                self.binding().installed.commitment().language_fingerprint,
-            );
-            if occurrence.fingerprint != fingerprint {
-                return Err(refuse("installed composite owner changed before saturation"));
-            }
-            split_preflighted_top_level_expr(submitted, index)
-                .ok_or_else(|| refuse("installed composite locator disappeared after preflight"))
-        })?;
-        self.staged_guest = Some(guest);
-        Ok(host_program)
-    }
-
-    fn initial(
-        &mut self,
-        submitted: &Par,
-        saturated_host: &SpeculativeState,
-    ) -> Result<CheckedGuestConfiguration, SpeculationError> {
-        let composite = self.binding().top_level_expr.is_some();
-        if !composite {
-            Self::require_empty_host(saturated_host)?;
-        }
-        let guest = if composite {
-            self.staged_guest
-                .take()
-                .ok_or_else(|| refuse("installed composite was not split before saturation"))?
-        } else {
-            submitted.clone()
-        };
-        self.metered(|budget, limits| {
-            self.live_owner(budget)?;
-            let binding = self.binding();
-            let adapter = InstalledFltAdapter::new(&binding.installed, budget)
-                .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
-            let checked = self.checked_input(&guest, &adapter, limits, budget)?;
-            if checked.exact_key().as_bytes() != binding.input.exact_key().as_bytes() {
-                return Err(refuse(
-                    "installed lookahead submitted root differs from admitted owner binding",
-                ));
-            }
-            let key = binding.input.exact_key().as_bytes();
-            let copy_bytes = key
-                .len()
-                .checked_mul(3)
-                .ok_or_else(|| refuse("installed lookahead root key is too large"))?;
+        for guest in guests {
             budget
-                .charge(3, copy_bytes)
-                .map_err(|_| refuse("installed lookahead root exceeds budget"))?;
-            let public_configuration = if composite {
-                self.composite_public(saturated_host, &guest, budget)?
-            } else {
-                guest.clone()
-            };
-            Ok(CheckedGuestConfiguration {
-                slots: vec![GuestSlotState {
-                    binding_index: 0,
-                    value: guest,
-                    exact_key: key.to_vec(),
-                }],
-                public_configuration,
-            })
-        })
+                .charge(1, std::mem::size_of::<Par>())
+                .map_err(|_| refuse("installed lookahead composite assembly exceeds budget"))?;
+            public = public.append(guest.clone());
+        }
+        Ok(public)
     }
 
-    fn complete_roster(
-        &mut self,
+    /// The rewrite roster of slot `slot`. Each successor replaces that slot
+    /// only, keeps every other slot and the host, and gets a new public
+    /// configuration. `host_exprs` is the number of host expressions of the
+    /// public configuration, so the locator of the slot is
+    /// `["expr", host_exprs + slot]`.
+    fn slot_roster(
+        &self,
         host: &SpeculativeState,
         current: &CheckedGuestConfiguration,
+        slot: usize,
+        host_exprs: usize,
     ) -> Result<Vec<CheckedGuestEdge>, SpeculationError> {
-        let composite = self.binding().top_level_expr.is_some();
-        if !composite {
-            Self::require_empty_host(host)?;
-        }
-        let [slot] = current.slots.as_slice() else {
-            return Err(refuse("installed lookahead lost its single checked root slot"));
-        };
-        if slot.binding_index != 0 || (!composite && current.public_configuration != slot.value) {
-            return Err(refuse("installed lookahead root configuration is inconsistent"));
-        }
-        self.metered(|budget, limits| {
-            self.live_owner(budget)?;
-            if composite
-                && self.composite_public(host, &slot.value, budget)? != current.public_configuration
-            {
-                return Err(refuse(
-                    "installed composite public state differs from checked host and guest",
-                ));
-            }
-            let binding = self.binding();
+        let composite = self.composite();
+        let checked = &current.slots[slot];
+        self.metered(slot, |budget, limits| {
+            self.live_owner(slot, budget)?;
+            let binding = &self.bindings[slot];
             let prepared = InstalledSemanticBundle::prepare_rewrite_roster(
                 self.runtime.service().table(),
                 &binding.handle,
@@ -432,8 +455,8 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
             }
             let adapter = InstalledFltAdapter::new(prepared.installed(), budget)
                 .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
-            let input = self.checked_input(&slot.value, &adapter, limits, budget)?;
-            if input.exact_key().as_bytes() != slot.exact_key {
+            let input = self.checked_input(slot, &checked.value, &adapter, limits, budget)?;
+            if input.exact_key().as_bytes() != checked.exact_key {
                 return Err(refuse("installed lookahead root changed under its binding"));
             }
             let admission = input.admission_work();
@@ -500,7 +523,7 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
                 || proven.theory_fingerprint != commitment.theory_fingerprint
                 || Some(proven.image_fingerprint) != roster_fingerprint
                 || proven.relation_sort != binding.sort
-                || proven.input != slot.exact_key
+                || proven.input != checked.exact_key
             {
                 return Err(refuse("installed lookahead rewrite roster has wrong owner or input"));
             }
@@ -526,7 +549,7 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
             {
                 if occurrence.ordinal != position
                     || occurrence.output_sort != binding.sort
-                    || occurrence.receipt.before != slot.exact_key
+                    || occurrence.receipt.before != checked.exact_key
                 {
                     return Err(refuse("installed lookahead rewrite occurrence is out of order"));
                 }
@@ -539,8 +562,8 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
                     commitment,
                     &occurrence.resource,
                 )?;
-                let checked = self.checked_input(&output, &adapter, limits, budget)?;
-                let key = checked.exact_key().as_bytes();
+                let admitted = self.checked_input(slot, &output, &adapter, limits, budget)?;
+                let key = admitted.exact_key().as_bytes();
                 budget
                     .charge(key.len(), key.len())
                     .map_err(|_| refuse("installed lookahead successor key exceeds budget"))?;
@@ -554,41 +577,195 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
                 budget
                     .charge(2, key.len())
                     .map_err(|_| refuse("installed lookahead successor exceeds budget"))?;
-                let identity = match binding.top_level_expr {
-                    Some(index) => GuestRewriteIdentity::top_level_expr(
-                        u32::try_from(index)
-                            .map_err(|_| refuse("installed composite locator overflow"))?,
+                let identity = if composite {
+                    let locator = host_exprs
+                        .checked_add(slot)
+                        .and_then(|locator| u32::try_from(locator).ok())
+                        .ok_or_else(|| refuse("installed composite locator overflow"))?;
+                    GuestRewriteIdentity::top_level_expr(
+                        locator,
                         commitment.language_fingerprint,
                         proven.image_fingerprint,
                         ordinal,
                         receipt,
-                    ),
-                    None => GuestRewriteIdentity::new(
+                    )
+                } else {
+                    GuestRewriteIdentity::new(
                         binding.path.clone(),
                         commitment.language_fingerprint,
                         proven.image_fingerprint,
                         ordinal,
                         receipt,
-                    ),
+                    )
+                };
+                // Model `guest_step_frame`: the successor replaces this slot
+                // only and keeps every other slot.
+                let mut slots = current.slots.clone();
+                slots[slot] = GuestSlotState {
+                    binding_index: slot,
+                    value: output.clone(),
+                    exact_key: key.to_vec(),
+                };
+                let public_configuration = if composite {
+                    let guests: Vec<Par> = slots.iter().map(|state| state.value.clone()).collect();
+                    self.composite_public(host, &guests, budget)?
+                } else {
+                    output
                 };
                 edges.push(CheckedGuestEdge {
                     identity,
-                    successor: CheckedGuestConfiguration {
-                        slots: vec![GuestSlotState {
-                            binding_index: 0,
-                            value: output.clone(),
-                            exact_key: key.to_vec(),
-                        }],
-                        public_configuration: if composite {
-                            self.composite_public(host, &output, budget)?
-                        } else {
-                            output
-                        },
-                    },
+                    successor: CheckedGuestConfiguration { slots, public_configuration },
                 });
             }
             Ok(edges)
         })
+    }
+}
+
+impl CheckedGuestProvider for InstalledCheckedGuestProvider {
+    fn prepare_host_program(&mut self, submitted: &Par) -> Result<Par, SpeculationError> {
+        if !self.composite() {
+            return Ok(submitted.clone());
+        }
+        let (host_program, guests) = self.metered(0, |budget, _limits| {
+            for slot in 0..self.bindings.len() {
+                self.live_owner(slot, budget)?;
+            }
+            let occurrences =
+                scan_top_level_reflected_exprs_granted(submitted, &self.data_fingerprints, budget)
+                    .map_err(|_| {
+                        refuse("installed composite subject scan failed or exceeded budget")
+                    })?;
+            if occurrences.len() != self.bindings.len() {
+                return Err(refuse("installed composite slot count changed before saturation"));
+            }
+            let mut indexes = Vec::new();
+            indexes
+                .try_reserve_exact(occurrences.len())
+                .map_err(|_| refuse("installed composite locator allocation failed"))?;
+            for (occurrence, binding) in occurrences.iter().zip(&self.bindings) {
+                if Some(occurrence.index) != binding.top_level_expr {
+                    return Err(refuse("installed composite locator changed before saturation"));
+                }
+                let fingerprint =
+                    grammar_fingerprint_label(binding.installed.commitment().language_fingerprint);
+                if occurrence.fingerprint != fingerprint {
+                    return Err(refuse("installed composite owner changed before saturation"));
+                }
+                indexes.push(occurrence.index);
+            }
+            split_preflighted_top_level_exprs(submitted, &indexes)
+                .ok_or_else(|| refuse("installed composite locator disappeared after preflight"))
+        })?;
+        self.staged_guests = Some(guests);
+        Ok(host_program)
+    }
+
+    fn initial(
+        &mut self,
+        submitted: &Par,
+        saturated_host: &SpeculativeState,
+    ) -> Result<CheckedGuestConfiguration, SpeculationError> {
+        let composite = self.composite();
+        if !composite {
+            Self::require_empty_host(saturated_host)?;
+        }
+        let guests = if composite {
+            self.staged_guests
+                .take()
+                .ok_or_else(|| refuse("installed composite was not split before saturation"))?
+        } else {
+            vec![submitted.clone()]
+        };
+        if guests.len() != self.bindings.len() {
+            return Err(refuse("installed composite slot count changed before saturation"));
+        }
+        let mut slots = Vec::new();
+        slots
+            .try_reserve_exact(guests.len())
+            .map_err(|_| refuse("installed lookahead slot roster allocation failed"))?;
+        for (slot, guest) in guests.iter().enumerate() {
+            let key = self.metered(slot, |budget, limits| {
+                self.live_owner(slot, budget)?;
+                let binding = &self.bindings[slot];
+                let adapter = InstalledFltAdapter::new(&binding.installed, budget)
+                    .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
+                let checked = self.checked_input(slot, guest, &adapter, limits, budget)?;
+                if checked.exact_key().as_bytes() != binding.input.exact_key().as_bytes() {
+                    return Err(refuse(
+                        "installed lookahead submitted root differs from admitted owner binding",
+                    ));
+                }
+                let key = binding.input.exact_key().as_bytes();
+                let copy_bytes = key
+                    .len()
+                    .checked_mul(3)
+                    .ok_or_else(|| refuse("installed lookahead root key is too large"))?;
+                budget
+                    .charge(3, copy_bytes)
+                    .map_err(|_| refuse("installed lookahead root exceeds budget"))?;
+                Ok(key.to_vec())
+            })?;
+            slots.push(GuestSlotState {
+                binding_index: slot,
+                value: guest.clone(),
+                exact_key: key,
+            });
+        }
+        let public_configuration = if composite {
+            self.metered(0, |budget, _limits| {
+                self.composite_public(saturated_host, &guests, budget)
+            })?
+        } else {
+            submitted.clone()
+        };
+        Ok(CheckedGuestConfiguration { slots, public_configuration })
+    }
+
+    fn complete_roster(
+        &mut self,
+        host: &SpeculativeState,
+        current: &CheckedGuestConfiguration,
+    ) -> Result<Vec<CheckedGuestEdge>, SpeculationError> {
+        let composite = self.composite();
+        if !composite {
+            Self::require_empty_host(host)?;
+        }
+        self.check_slots(current)?;
+        let host_exprs = if composite {
+            let guests: Vec<Par> = current
+                .slots
+                .iter()
+                .map(|slot| slot.value.clone())
+                .collect();
+            self.metered(0, |budget, _limits| {
+                if self.composite_public(host, &guests, budget)? != current.public_configuration {
+                    return Err(refuse(
+                        "installed composite public state differs from checked host and guest",
+                    ));
+                }
+                Ok(())
+            })?;
+            current
+                .public_configuration
+                .exprs
+                .len()
+                .checked_sub(current.slots.len())
+                .ok_or_else(|| refuse("installed composite public state lost its slots"))?
+        } else {
+            0
+        };
+        // Model `roster_is_union`: every guest edge of every slot, slot by
+        // slot in locator order. Search adds the host COMMs.
+        let mut edges = Vec::new();
+        for slot in 0..current.slots.len() {
+            let slot_edges = self.slot_roster(host, current, slot, host_exprs)?;
+            edges
+                .try_reserve(slot_edges.len())
+                .map_err(|_| refuse("installed lookahead successor roster allocation failed"))?;
+            edges.extend(slot_edges);
+        }
+        Ok(edges)
     }
 
     fn after_host_comm(
@@ -596,41 +773,44 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
         previous: &CheckedGuestConfiguration,
         host: &SpeculativeState,
     ) -> Result<CheckedGuestConfiguration, SpeculationError> {
-        let composite = self.binding().top_level_expr.is_some();
+        let composite = self.composite();
         if !composite {
             Self::require_empty_host(host)?;
         }
-        let [slot] = previous.slots.as_slice() else {
-            return Err(refuse("installed lookahead lost its single checked root slot"));
-        };
-        if slot.binding_index != 0 || (!composite && previous.public_configuration != slot.value) {
-            return Err(refuse("installed lookahead root configuration is inconsistent"));
+        self.check_slots(previous)?;
+        for (slot, state) in previous.slots.iter().enumerate() {
+            self.metered(slot, |budget, limits| {
+                self.live_owner(slot, budget)?;
+                let adapter = InstalledFltAdapter::new(&self.bindings[slot].installed, budget)
+                    .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
+                let input = self.checked_input(slot, &state.value, &adapter, limits, budget)?;
+                if input.exact_key().as_bytes() != state.exact_key {
+                    return Err(refuse("installed lookahead root changed after host COMM"));
+                }
+                let retained_bytes = state
+                    .exact_key
+                    .len()
+                    .checked_mul(2)
+                    .ok_or_else(|| refuse("installed lookahead retained root is too large"))?;
+                budget
+                    .charge(2, retained_bytes)
+                    .map_err(|_| refuse("installed lookahead retained root exceeds budget"))
+            })?;
         }
-        self.metered(|budget, limits| {
-            self.live_owner(budget)?;
-            let adapter = InstalledFltAdapter::new(&self.binding().installed, budget)
-                .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
-            let input = self.checked_input(&slot.value, &adapter, limits, budget)?;
-            if input.exact_key().as_bytes() != slot.exact_key {
-                return Err(refuse("installed lookahead root changed after host COMM"));
-            }
-            let retained_bytes = slot
-                .exact_key
-                .len()
-                .checked_mul(2)
-                .ok_or_else(|| refuse("installed lookahead retained root is too large"))?;
-            budget
-                .charge(2, retained_bytes)
-                .map_err(|_| refuse("installed lookahead retained root exceeds budget"))?;
-            if composite {
-                Ok(CheckedGuestConfiguration {
-                    slots: previous.slots.clone(),
-                    public_configuration: self.composite_public(host, &slot.value, budget)?,
-                })
-            } else {
-                Ok(previous.clone())
-            }
-        })
+        if composite {
+            let guests: Vec<Par> = previous
+                .slots
+                .iter()
+                .map(|slot| slot.value.clone())
+                .collect();
+            Ok(CheckedGuestConfiguration {
+                slots: previous.slots.clone(),
+                public_configuration: self
+                    .metered(0, |budget, _limits| self.composite_public(host, &guests, budget))?,
+            })
+        } else {
+            Ok(previous.clone())
+        }
     }
 }
 
@@ -859,6 +1039,7 @@ mod tests {
                 context: 0,
                 input,
             }],
+            Vec::new(),
             host,
         )
         .expect("direct root is supported");
@@ -1008,6 +1189,7 @@ mod tests {
                         context: 0,
                         input: binding_input,
                     }],
+                    Vec::new(),
                     host.clone(),
                 )
                 .map_err(|error| TestCaseError::fail(format!("provider: {error:?}")))?;
@@ -1189,6 +1371,228 @@ mod tests {
         )));
     }
 
+    /// The Regex fixture owner and one installed `Pattern` FLT for each
+    /// source.
+    fn regex_guests(
+        sources: &[&str],
+    ) -> (
+        Arc<RholangLanguageRuntime>,
+        Par,
+        Arc<mettail_grammar_core::InstalledLanguage>,
+        Vec<Par>,
+    ) {
+        let (runtime, token, installed) =
+            crate::language_install::tests::installed_flt_adapter_fixture();
+        let mut guests = Vec::with_capacity(sources.len());
+        for source in sources {
+            guests.push(
+                runtime
+                    .construct_template(
+                        &token,
+                        &[RuntimeTemplatePiece::Text((*source).into())],
+                        &[],
+                        Some("Pattern"),
+                        &BTreeMap::new(),
+                    )
+                    .expect("installed Regex FLT"),
+            );
+        }
+        (Arc::new(runtime), token, installed, guests)
+    }
+
+    /// The admitted binding of one Regex `Pattern` slot at top-level
+    /// expression `index`.
+    fn regex_slot_binding(
+        runtime: &RholangLanguageRuntime,
+        token: &Par,
+        installed: &Arc<mettail_grammar_core::InstalledLanguage>,
+        guest: &Par,
+        index: usize,
+    ) -> AdmittedLookaheadBinding {
+        let handle = runtime
+            .resolve(token, LanguageRight::Reduce)
+            .expect("Reduce grant");
+        let mut work = 0;
+        let mut cancelled = || false;
+        let mut budget =
+            ReflectedCodecBudget::new(&mut work, 10_000_000, 10_000_000, &mut cancelled);
+        let adapter = InstalledFltAdapter::new(installed, &mut budget).expect("checked adapter");
+        let (category, sort) = adapter
+            .select_category("Pattern", &mut budget)
+            .expect("Pattern");
+        let input = adapter
+            .to_kernel(
+                guest,
+                category,
+                SemanticInputLimits {
+                    work: 1_000_000,
+                    nodes: 10_000,
+                    bytes: 1_000_000,
+                },
+                &mut budget,
+            )
+            .expect("checked guest term");
+        AdmittedLookaheadBinding {
+            path: Vec::new(),
+            top_level_expr: Some(index),
+            handle,
+            installed: Arc::clone(installed),
+            sort,
+            category,
+            context: 0,
+            input,
+        }
+    }
+
+    /// Model `guest_step_frame` and `host_step_preserves_slots`: at the root
+    /// of a two-slot subject each guest edge changes its own slot only and
+    /// keeps the host state, and the host COMM keeps both slots. The locator
+    /// of slot `i` is `["expr", i]`.
+    #[tokio::test]
+    async fn slot_step_changes_one_slot() {
+        let (runtime, token, installed, guests) = regex_guests(&["a+", "b+"]);
+        let bindings = guests
+            .iter()
+            .enumerate()
+            .map(|(index, guest)| regex_slot_binding(&runtime, &token, &installed, guest, index))
+            .collect();
+        let subject = guests[0]
+            .clone()
+            .append(guests[1].clone())
+            .append(one_host_comm(5));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "two-slot frame test"));
+        let sandbox = crate::speculation::SpeculativeSandbox::new_standalone()
+            .await
+            .expect("speculative sandbox");
+        sandbox
+            .fund_from_standalone(&host)
+            .expect("fund local sandbox");
+        let provider =
+            InstalledCheckedGuestProvider::new(Arc::clone(&runtime), bindings, Vec::new(), host)
+                .expect("two closed top-level slots");
+        let mut explorer = Explorer::with_checked_guest_provider(&sandbox, provider);
+        let cut = explorer
+            .explore(subject, Blake2b512Random::create_from_bytes(&[23; 128]), Lookahead::Steps(1))
+            .await
+            .expect("one two-slot search level");
+        assert!(cut.failure.is_empty());
+        let host_part = |configuration: &Par| {
+            let mut host = configuration.clone();
+            host.exprs.clear();
+            host
+        };
+        let mut guest_edges = [0usize; 2];
+        let mut guest_hosts = Vec::new();
+        let mut comm_hosts = Vec::new();
+        for leaf in &cut.truncated {
+            let guest = leaf
+                .branch
+                .guest
+                .as_ref()
+                .expect("every branch keeps its slots");
+            assert_eq!(guest.slots.len(), 2);
+            let slot_exprs: Vec<_> = guest
+                .slots
+                .iter()
+                .map(|slot| slot.value.exprs[0].clone())
+                .collect();
+            assert_eq!(guest.public_configuration.exprs, slot_exprs);
+            let changed: Vec<usize> = guest
+                .slots
+                .iter()
+                .zip(&guests)
+                .enumerate()
+                .filter(|(_, (slot, before))| slot.value != **before)
+                .map(|(index, _)| index)
+                .collect();
+            match leaf.trace().step_identities().as_slice() {
+                [TraceStepIdentity::GuestRewrite(identity)] => {
+                    let [slot] = changed.as_slice() else {
+                        panic!("a guest edge changes exactly one slot: {changed:?}");
+                    };
+                    assert_eq!(identity.top_level_expr, u32::try_from(*slot).ok());
+                    guest_edges[*slot] += 1;
+                    guest_hosts.push(host_part(&guest.public_configuration));
+                },
+                [TraceStepIdentity::HostComm(_)] => {
+                    assert!(changed.is_empty(), "a host COMM keeps both slots");
+                    comm_hosts.push(host_part(&guest.public_configuration));
+                },
+                other => panic!("one step for each branch: {other:?}"),
+            }
+        }
+        assert!(guest_edges.iter().all(|edges| *edges > 0), "each slot has guest edges");
+        assert!(
+            guest_hosts.windows(2).all(|pair| pair[0] == pair[1]),
+            "guest edges keep the host state"
+        );
+        assert_eq!(comm_hosts.len(), 1);
+        assert_ne!(comm_hosts[0], guest_hosts[0], "the host COMM changes the host state");
+    }
+
+    /// Model `roster_is_union` and `roster_lists_each_proof_once`: the roster
+    /// of a two-slot configuration is the roster of slot 0 and then the
+    /// roster of slot 1. Each proof appears once, under the locator of its
+    /// slot, and its successor keeps the other slot.
+    #[test]
+    fn roster_has_every_slot_proof() {
+        let (runtime, token, installed, guests) = regex_guests(&["a+", "b+"]);
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "two-slot roster test"));
+        let empty = SpeculativeState::default();
+        let roster = |subject: &Par, slots: &[&Par]| {
+            let bindings = slots
+                .iter()
+                .enumerate()
+                .map(|(index, guest)| {
+                    regex_slot_binding(&runtime, &token, &installed, guest, index)
+                })
+                .collect();
+            let mut provider = InstalledCheckedGuestProvider::new(
+                Arc::clone(&runtime),
+                bindings,
+                Vec::new(),
+                host.clone(),
+            )
+            .expect("closed top-level slots");
+            let host_program = provider
+                .prepare_host_program(subject)
+                .expect("split at every slot");
+            assert!(host_program.exprs.is_empty(), "every expression is a slot");
+            let initial = provider.initial(subject, &empty).expect("checked slots");
+            let edges = provider
+                .complete_roster(&empty, &initial)
+                .expect("complete roster");
+            (initial, edges)
+        };
+        let both = guests[0].clone().append(guests[1].clone());
+        let (initial, edges) = roster(&both, &[&guests[0], &guests[1]]);
+        let (_, first) = roster(&guests[0], &[&guests[0]]);
+        let (_, second) = roster(&guests[1], &[&guests[1]]);
+        assert!(!first.is_empty() && !second.is_empty(), "ExpandPlus rewrites each slot");
+        assert_eq!(edges.len(), first.len() + second.len());
+        for (slot, offset, alone) in [(0usize, 0, &first), (1, first.len(), &second)] {
+            for (position, single) in alone.iter().enumerate() {
+                let edge = &edges[offset + position];
+                assert_eq!(edge.identity.top_level_expr, u32::try_from(slot).ok());
+                assert_eq!(edge.identity.ordinal, single.identity.ordinal);
+                assert_eq!(edge.identity.receipt, single.identity.receipt);
+                assert_eq!(edge.successor.slots[slot].value, single.successor.slots[0].value);
+                assert_eq!(
+                    edge.successor.slots[slot].exact_key,
+                    single.successor.slots[0].exact_key
+                );
+                assert_eq!(edge.successor.slots[1 - slot], initial.slots[1 - slot]);
+            }
+        }
+        let mut proofs: Vec<_> = edges
+            .iter()
+            .map(|edge| (edge.identity.top_level_expr, edge.identity.ordinal))
+            .collect();
+        proofs.sort_unstable();
+        proofs.dedup();
+        assert_eq!(proofs.len(), edges.len(), "each proof appears once");
+    }
+
     #[tokio::test]
     async fn revoked_installed_owner_refuses_retained_host_comm_resume_before_firing() {
         let (runtime, token, subject, binding) = mixed_regex_fixture(7);
@@ -1199,9 +1603,13 @@ mod tests {
         sandbox
             .fund_from_standalone(&host)
             .expect("fund local sandbox");
-        let provider =
-            InstalledCheckedGuestProvider::new(Arc::clone(&runtime), vec![binding], host)
-                .expect("one checked top-level guest");
+        let provider = InstalledCheckedGuestProvider::new(
+            Arc::clone(&runtime),
+            vec![binding],
+            Vec::new(),
+            host,
+        )
+        .expect("one checked top-level guest");
         let mut explorer = Explorer::with_checked_guest_provider(&sandbox, provider);
         let cut = explorer
             .explore(subject, Blake2b512Random::create_from_bytes(&[41; 128]), Lookahead::Steps(1))
@@ -1258,6 +1666,7 @@ mod tests {
                     let provider = InstalledCheckedGuestProvider::new(
                         Arc::clone(&runtime),
                         vec![binding],
+                        Vec::new(),
                         host.clone(),
                     )
                     .expect("installed provider");

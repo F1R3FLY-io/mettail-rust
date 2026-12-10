@@ -370,10 +370,19 @@ pub(crate) fn scan_installed_occurrences<'s, C: FnMut() -> bool>(
     }
     let mut top_level_exprs = Vec::new();
     let sources = expand(OccurrenceTerm::Par(subject), true, budget, Some(&mut top_level_exprs))?;
-    let paths = walk(sources, OccurrenceClass::TopLevel, OCCURRENCE_SCAN, arena, budget)?;
+    let paths = walk(sources, OccurrenceClass::TopLevel, OCCURRENCE_SCAN, &[], arena, budget)?;
     let roster = OccurrenceRoster { top_level_exprs, paths };
     debug_assert!(roster.satisfies_scan_laws());
     Ok(roster)
+}
+
+/// [`scan_top_level_reflected_exprs_granted`] with no granted language.
+#[cfg(test)]
+pub(crate) fn scan_top_level_reflected_exprs<'a, C: FnMut() -> bool>(
+    subject: &'a Par,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<Vec<TopLevelExprOccurrence<'a>>, ScanError> {
+    scan_top_level_reflected_exprs_granted(subject, &[], budget)
 }
 
 /// Discover the complete top-level product subset. Reflected top-level
@@ -382,8 +391,14 @@ pub(crate) fn scan_installed_occurrences<'s, C: FnMut() -> bool>(
 /// never silently omitted from the owner roster. The walk enters PathMap
 /// entries and zipper cursors, and a nested composite reflected list is a
 /// root that the walk refuses.
-pub(crate) fn scan_top_level_reflected_exprs<'a, C: FnMut() -> bool>(
+///
+/// A host child may hold an installed root of a language in `granted` (the
+/// granted `Data` languages of a v4 request): it is an inert `Data`
+/// occurrence, and the walk checks it as host data. Every other installed
+/// root in a host child refuses the scan.
+pub(crate) fn scan_top_level_reflected_exprs_granted<'a, C: FnMut() -> bool>(
     subject: &'a Par,
+    granted: &[String],
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<Vec<TopLevelExprOccurrence<'a>>, ScanError> {
     budget.charge(1, 0)?;
@@ -412,31 +427,60 @@ pub(crate) fn scan_top_level_reflected_exprs<'a, C: FnMut() -> bool>(
         },
         _ => {
             let sources = expand(OccurrenceTerm::Par(subject), true, budget, Some(&mut found))?;
-            walk(sources, OccurrenceClass::TopLevel, HOST_SCAN, &arena, budget)?;
+            walk(sources, OccurrenceClass::TopLevel, HOST_SCAN, granted, &arena, budget)?;
         },
     }
     // The eventual iterative clone copies the reflected syntax too. Walk it
     // separately for resource preflight, without treating nested constructor
     // tags as independent owner claims inside the maximal guest root.
     for occurrence in &found {
-        walk(held_items(occurrence.items)?, OccurrenceClass::Data, GUEST_COPY, &arena, budget)?;
+        walk(
+            held_items(occurrence.items)?,
+            OccurrenceClass::Data,
+            GUEST_COPY,
+            &[],
+            &arena,
+            budget,
+        )?;
     }
     Ok(found)
 }
 
-/// Copy a fully preflighted subject and move one exact top-level expression
-/// into its guest slot. The caller must first run the bounded complete scan:
-/// that scan pays for the iterative `Par` clone and establishes that the
-/// selected expression is the sole admitted reflected guest. Returning `None`
-/// for an out-of-range coordinate keeps a caller-controlled locator fallible.
+/// [`split_preflighted_top_level_exprs`] at one position.
+#[cfg(test)]
 pub(crate) fn split_preflighted_top_level_expr(subject: &Par, index: usize) -> Option<(Par, Par)> {
-    if index >= subject.exprs.len() {
+    let (host, mut guests) = split_preflighted_top_level_exprs(subject, &[index])?;
+    Some((host, guests.pop()?))
+}
+
+/// Copy a fully preflighted subject and move the top-level expressions at
+/// `indexes` into their guest slots (model `multi_split`). The caller must
+/// first run the bounded complete scan: that scan pays for the iterative
+/// `Par` clone and establishes that the selected expressions are the
+/// admitted reflected guests. The indexes must increase strictly. The guests
+/// come back in index order, each a one-expression `Par`, and the host keeps
+/// every other expression in its order. `None` refuses an empty, unsorted or
+/// out-of-range index list, so a caller-controlled locator stays fallible.
+pub(crate) fn split_preflighted_top_level_exprs(
+    subject: &Par,
+    indexes: &[usize],
+) -> Option<(Par, Vec<Par>)> {
+    let last = *indexes.last()?;
+    if last >= subject.exprs.len() || indexes.windows(2).any(|pair| pair[0] >= pair[1]) {
         return None;
     }
     let mut host = subject.clone();
-    let mut guest = Par::default();
-    guest.exprs.push(host.exprs.remove(index));
-    Some((host, guest))
+    let mut guests = Vec::new();
+    guests.try_reserve_exact(indexes.len()).ok()?;
+    // Remove from the highest index down, so each lower index still names
+    // its expression, then restore index order.
+    for &index in indexes.iter().rev() {
+        let mut guest = Par::default();
+        guest.exprs.push(host.exprs.remove(index));
+        guests.push(guest);
+    }
+    guests.reverse();
+    Some((host, guests))
 }
 
 fn charge_clone_footprint<C: FnMut() -> bool>(
@@ -471,24 +515,49 @@ fn charge_clone_footprint<C: FnMut() -> bool>(
     Ok(())
 }
 
+/// [`validate_reifiable_host_par_granted`] with no granted language.
+#[cfg(test)]
+pub(crate) fn validate_reifiable_host_par<C: FnMut() -> bool>(
+    root: &Par,
+    max_depth: usize,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), ScanError> {
+    validate_reifiable_host_par_granted(root, max_depth, &[], budget)
+}
+
 /// Resource-check one borrowed host value before canonical reification. The
 /// current host reifier uses protobuf encoding for channel sort keys, so its
 /// recursion is bounded here before it can see a hostile deep channel. An
 /// installed FLT in the host side is never silently assigned to the retained
 /// guest slot. The check enters PathMap entries and zipper cursors, and it
 /// counts the levels of decoded keys and cursor elements in the depth too.
-pub(crate) fn validate_reifiable_host_par<C: FnMut() -> bool>(
+///
+/// An installed root of a language in `granted` (the granted `Data`
+/// languages of a v4 request) is an inert `Data` occurrence: the check
+/// enters it as ordinary host data. Every other installed root is refused.
+pub(crate) fn validate_reifiable_host_par_granted<C: FnMut() -> bool>(
     root: &Par,
     max_depth: usize,
+    granted: &[String],
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<(), ScanError> {
     charge_clone_footprint(root, budget)?;
-    if installed_root_fingerprint(root, budget)?.is_some() {
-        return Err(ScanError::CompositeReflectedRoot);
+    match installed_root_fingerprint(root, budget)? {
+        Some(fingerprint) if !granted.iter().any(|label| *label == fingerprint) => {
+            return Err(ScanError::CompositeReflectedRoot);
+        },
+        Some(_) | None => {},
     }
     let arena = OccurrenceArena::new();
     let sources = expand(OccurrenceTerm::Par(root), false, budget, None)?;
-    walk(sources, OccurrenceClass::Data, host_value_check(max_depth), &arena, budget)?;
+    walk(
+        sources,
+        OccurrenceClass::Data,
+        host_value_check(max_depth),
+        granted,
+        &arena,
+        budget,
+    )?;
     Ok(())
 }
 
@@ -543,7 +612,7 @@ fn materialize<'s, C: FnMut() -> bool>(
             // expression, and the syntax of the items.
             budget.charge(1, std::mem::size_of::<Par>())?;
             budget.charge(1, std::mem::size_of::<Expr>())?;
-            walk(held_items(items)?, OccurrenceClass::Data, GUEST_COPY, arena, budget)?;
+            walk(held_items(items)?, OccurrenceClass::Data, GUEST_COPY, &[], arena, budget)?;
         },
     }
     Ok(term.to_par())
@@ -837,6 +906,7 @@ fn walk<'s, C: FnMut() -> bool>(
     sources: Vec<Source<'s>>,
     class: OccurrenceClass,
     rules: WalkRules,
+    granted: &[String],
     arena: &'s OccurrenceArena,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<Vec<SubjectOccurrence<'s>>, ScanError> {
@@ -894,7 +964,14 @@ fn walk<'s, C: FnMut() -> bool>(
             },
         };
         match (rules.roots, root) {
-            (RootRule::Refuse, Some(_)) => return Err(ScanError::CompositeReflectedRoot),
+            // A root of a language in `granted` is an inert Data occurrence
+            // of a v4 request. The walk enters it as ordinary syntax, so its
+            // nested tags, its size and its depth are checked like host data.
+            (RootRule::Refuse, Some(fingerprint))
+                if !granted.iter().any(|label| *label == fingerprint) =>
+            {
+                return Err(ScanError::CompositeReflectedRoot)
+            },
             (RootRule::Collect, Some(fingerprint)) => {
                 budget.charge(1, child_path_bytes)?;
                 let mut child_path = Vec::new();
@@ -913,7 +990,7 @@ fn walk<'s, C: FnMut() -> bool>(
                     class: child_class,
                 });
             },
-            (RootRule::Enter, Some(_)) | (_, None) => {
+            (RootRule::Enter | RootRule::Refuse, Some(_)) | (_, None) => {
                 let sources = expand(child.term, false, budget, None)?;
                 stack
                     .try_reserve(1)
@@ -1609,6 +1686,7 @@ mod tests {
                 vec![Source::Entries(Entries::Set(trie))],
                 OccurrenceClass::TopLevel,
                 OCCURRENCE_SCAN,
+                &[],
                 &arena,
                 &mut budget,
             )
@@ -2110,6 +2188,64 @@ mod tests {
             host.exprs.insert(index, extracted.exprs[0].clone());
             prop_assert_eq!(host, subject.clone());
             prop_assert!(split_preflighted_top_level_expr(&subject, subject.exprs.len()).is_none());
+        }
+
+        /// Rust extraction of `multi_split_rejoin` and
+        /// `multi_split_picks_positions` (`LookaheadMultiSlot.v`): the scan
+        /// finds every top-level reflected expression in order, the split at
+        /// all of them picks exactly those expressions, and the rejoin at the
+        /// same indexes restores the subject. Unordered, empty and
+        /// out-of-range index lists are refused.
+        #[test]
+        fn multi_split_rejoin_roundtrip(
+            host_values in proptest::collection::vec(any::<i64>(), 0..24),
+            placements in proptest::collection::vec(any::<usize>(), 1..6),
+        ) {
+            let mut subject = Par::default();
+            subject.exprs = host_values
+                .into_iter()
+                .map(|value| gint(value).exprs.remove(0))
+                .collect();
+            for (label, placement) in placements.iter().enumerate() {
+                let index = placement % (subject.exprs.len() + 1);
+                let guest = reflected(&format!("Guest{label}"), vec![]);
+                subject.exprs.insert(index, guest.exprs[0].clone());
+            }
+
+            let mut work = 0;
+            let mut cancelled = || false;
+            let mut budget =
+                ReflectedCodecBudget::new(&mut work, 100_000, 1_000_000, &mut cancelled);
+            let occurrences = scan_top_level_reflected_exprs(&subject, &mut budget)
+                .expect("small generated subject fits the fixed scan budget");
+            prop_assert_eq!(occurrences.len(), placements.len());
+            let indexes: Vec<usize> =
+                occurrences.iter().map(|occurrence| occurrence.index).collect();
+            prop_assert!(indexes.windows(2).all(|pair| pair[0] < pair[1]));
+
+            let (mut host, guests) = split_preflighted_top_level_exprs(&subject, &indexes)
+                .expect("the scanned coordinates exist");
+            prop_assert_eq!(guests.len(), indexes.len());
+            prop_assert_eq!(host.exprs.len() + guests.len(), subject.exprs.len());
+            for (guest, index) in guests.iter().zip(&indexes) {
+                prop_assert_eq!(guest.exprs.len(), 1);
+                prop_assert_eq!(&guest.exprs[0], &subject.exprs[*index]);
+            }
+            for (guest, index) in guests.iter().zip(&indexes) {
+                host.exprs.insert(*index, guest.exprs[0].clone());
+            }
+            prop_assert_eq!(host, subject.clone());
+
+            let mut descending = indexes.clone();
+            descending.reverse();
+            prop_assert!(
+                indexes.len() < 2
+                    || split_preflighted_top_level_exprs(&subject, &descending).is_none()
+            );
+            prop_assert!(split_preflighted_top_level_exprs(&subject, &[]).is_none());
+            prop_assert!(
+                split_preflighted_top_level_exprs(&subject, &[subject.exprs.len()]).is_none()
+            );
         }
 
         /// Unsupported nested transports are refused at every generated depth,

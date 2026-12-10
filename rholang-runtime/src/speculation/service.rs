@@ -173,6 +173,10 @@ pub struct LookaheadRequest {
     /// The live directory used to revalidate each installed owner at every
     /// guest step and before publication; snapshots alone are not authority.
     pub(crate) installed_runtime: Option<Arc<RholangLanguageRuntime>>,
+    /// The fingerprint labels of the languages that a v4 request grants for
+    /// inert `Data` occurrences. The provider accepts an installed root of
+    /// these languages in a host value and refuses every other one.
+    pub(crate) installed_data_fingerprints: Vec<String>,
 }
 
 impl LookaheadRequest {
@@ -188,6 +192,7 @@ impl LookaheadRequest {
             definitions: Vec::new(),
             installed_bindings: Vec::new(),
             installed_runtime: None,
+            installed_data_fingerprints: Vec::new(),
         }
     }
 
@@ -222,6 +227,12 @@ impl LookaheadRequest {
     ) -> Self {
         self.installed_bindings = bindings;
         self.installed_runtime = Some(runtime);
+        self
+    }
+
+    /// With the fingerprint labels of the granted `Data` languages.
+    pub(crate) fn with_installed_data_fingerprints(mut self, fingerprints: Vec<String>) -> Self {
+        self.installed_data_fingerprints = fingerprints;
         self
     }
 }
@@ -423,6 +434,7 @@ impl LookaheadService {
             definitions,
             installed_bindings,
             installed_runtime,
+            installed_data_fingerprints,
         } = request;
         let sandbox = if standalone {
             SpeculativeSandbox::with_definitions_for_standalone(definitions).await
@@ -450,8 +462,12 @@ impl LookaheadService {
                         "installed lookahead bindings have no live authority directory".into(),
                     )
                 })?;
-                let provider =
-                    InstalledCheckedGuestProvider::new(runtime, installed_bindings, host.clone())?;
+                let provider = InstalledCheckedGuestProvider::new(
+                    runtime,
+                    installed_bindings,
+                    installed_data_fingerprints,
+                    host.clone(),
+                )?;
                 Explorer::with_checked_guest_provider(&sandbox, provider)
             };
             let exploration = explorer.explore(program, rand, lookahead).await?;

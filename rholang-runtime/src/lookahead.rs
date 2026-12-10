@@ -40,11 +40,16 @@
 //! ```
 //!
 //! `bindings` holds the owner binding of a direct installed-FLT subject and is
-//! empty for every other subject. A top-level installed FLT beside host
-//! processes lowers to the v3 channels ([`SPEC_ALL_V3_CHANNEL`],
-//! [`SPEC_N_V3_CHANNEL`]) with the envelope `[3, ⟦P⟧, [[["expr", index], owner,
-//! category, 0]]]`. The explicit bare API is written by hand and is never a
-//! lowering:
+//! empty for every other subject. Top-level installed FLTs beside host
+//! processes lower to the v4 channels ([`SPEC_ALL_V4_CHANNEL`],
+//! [`SPEC_N_V4_CHANNEL`]) with the envelope `[4, ⟦P⟧, grants, []]`. Each
+//! distinct selector of the payload is one grant, and the lowering writes no
+//! claim: the server gives each top-level FLT the one grant with its language
+//! fingerprint and the category of its root constructor. A hand-written v4
+//! request can add claims `[["expr", index], grant, category, 0]`. The v3
+//! channels ([`SPEC_ALL_V3_CHANNEL`], [`SPEC_N_V3_CHANNEL`]) keep the envelope
+//! `[3, ⟦P⟧, claims]` with one claim for each top-level FLT. The explicit bare
+//! API is written by hand and is never a lowering:
 //!
 //! ```text
 //!   @"^spec-all"!( ⟦P⟧, x )
@@ -119,6 +124,13 @@ pub const SPEC_N_V2_CHANNEL: &str = "^spec-n-v2";
 pub const SPEC_ALL_V3_CHANNEL: &str = "^spec-all-v3";
 pub const SPEC_N_V3_CHANNEL: &str = "^spec-n-v3";
 
+/// Grant-based requests (record 14837): `[4, subject, grants, claims]`. A
+/// grant is a language handle. It gives authority to the top-level FLTs and
+/// to the Data FLTs of its language, also in a state that a program sends
+/// again.
+pub const SPEC_ALL_V4_CHANNEL: &str = "^spec-all-v4";
+pub const SPEC_N_V4_CHANNEL: &str = "^spec-n-v4";
+
 /// Provenance for each branch that reached quiescence: `[trace, term]`.
 pub const SPEC_SUCCESS_CHANNEL: &str = "^spec-success";
 
@@ -171,6 +183,8 @@ pub const SPEC_REQUEST_CHANNELS: &[&str] = &[
     SPEC_N_V2_CHANNEL,
     SPEC_ALL_V3_CHANNEL,
     SPEC_N_V3_CHANNEL,
+    SPEC_ALL_V4_CHANNEL,
+    SPEC_N_V4_CHANNEL,
 ];
 
 /// Every channel the engine reports on, in the order a transcript should show them.
@@ -307,11 +321,64 @@ fn top_level_binding_datum(binding: LookaheadTopLevelBinding) -> Par {
 /// The v3 envelope is `[3, subject, [[ ["expr", index], owner, category, 0 ]]]`.
 /// Its typed locator is deliberately not interpreted as a v2 child path.
 pub fn spec_envelope_v3(subject: Par, binding: LookaheadTopLevelBinding) -> Par {
+    spec_envelope_v3_claims(subject, vec![binding])
+}
+
+/// The v3 envelope with one claim for each top-level FLT. The claims must
+/// name strictly increasing expression indexes.
+pub fn spec_envelope_v3_claims(subject: Par, bindings: Vec<LookaheadTopLevelBinding>) -> Par {
     wire_list(vec![
         new_gint_par(3, Vec::new(), false),
         subject,
-        wire_list(vec![top_level_binding_datum(binding)]),
+        wire_list(bindings.into_iter().map(top_level_binding_datum).collect()),
     ])
+}
+
+/// The v4 envelope `[4, subject, grants, claims]`. Each grant is a language
+/// handle. Each claim names a top-level FLT, one of the grants and the
+/// category: `[["expr", index], grant, category, 0]`. A claim is optional:
+/// an unclaimed top-level FLT takes the one grant with its language
+/// fingerprint and the category of its root constructor.
+pub fn spec_envelope_v4(
+    subject: Par,
+    grants: Vec<Par>,
+    claims: Vec<LookaheadTopLevelBinding>,
+) -> Par {
+    wire_list(vec![
+        new_gint_par(4, Vec::new(), false),
+        subject,
+        wire_list(grants),
+        wire_list(claims.into_iter().map(top_level_binding_datum).collect()),
+    ])
+}
+
+pub fn spec_all_request_v4(
+    subject: Par,
+    grants: Vec<Par>,
+    claims: Vec<LookaheadTopLevelBinding>,
+    reply_channel: Par,
+) -> Par {
+    send_to(
+        SPEC_ALL_V4_CHANNEL,
+        vec![spec_envelope_v4(subject, grants, claims), reply_channel],
+    )
+}
+
+pub fn spec_n_request_v4(
+    subject: Par,
+    bound: u64,
+    grants: Vec<Par>,
+    claims: Vec<LookaheadTopLevelBinding>,
+    reply_channel: Par,
+) -> Par {
+    send_to(
+        SPEC_N_V4_CHANNEL,
+        vec![
+            spec_envelope_v4(subject, grants, claims),
+            crate::semantic_wire::encode_u64_literal(bound),
+            reply_channel,
+        ],
+    )
 }
 
 pub fn spec_all_request_v3(

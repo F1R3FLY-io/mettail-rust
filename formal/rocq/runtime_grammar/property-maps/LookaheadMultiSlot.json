@@ -1,0 +1,191 @@
+{
+  "task": 14836,
+  "related_task": 14837,
+  "implementation_revision": "uncommitted working trees on R f9941942e89c38645f15f0a0203060945a395eeb and N 58b28216b36548f0891728738111633550dc30f4; the sha256 values identify the sources",
+  "tested_revision": "uncommitted working trees on R f9941942e89c38645f15f0a0203060945a395eeb and N 58b28216b36548f0891728738111633550dc30f4, gate s1a of 2026-12-10: R census 7225 of 7226 passed (the one failure is the baseline failure host_profile::tests::compiled_compound_provider_binds_exact_typed_inverse_roster), R integ 106 of 106, R dovetail 248 of 248, N prepared_route_tests 27 of 27, N registration test passed, x5_lookahead_lowering with lambda-runtime 15 of 15",
+  "new_theorems": 0,
+  "models": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/LookaheadMultiSlot.v",
+      "sha256": "c2a517a736d22e83bae6401a16d3811b4d9fa9b51d854c338c7569985d007419",
+      "receipt": "formal/rocq/runtime_grammar/evidence/20261209-multi-slot-r2/model-check.json",
+      "zero_admission": "formal/rocq/runtime_grammar/evidence/20261209-multi-slot-r2/zero-admission.json"
+    }
+  ],
+  "reused_maps": [
+    "formal/rocq/runtime_grammar/property-maps/LookaheadOccurrencePaths.json",
+    "formal/rocq/runtime_grammar/property-maps/LookaheadOccurrenceAdmission.json",
+    "formal/rocq/runtime_grammar/property-maps/LookaheadBoundedTraces.json"
+  ],
+  "limits": [
+    "Model before code: M0b r2 (R 4a62744d3) states the laws. Batch S1 adds no theorem. Following ruling D9, no Rocq model states Rust behavior; the Rust tests below check the Rust side of each law.",
+    "Continuation laws: reroot_roundtrip, reroot_roundtrip_claimed, continuation_law_multi and continuation_law_multi_claimed belong to batch C1 (tests continuation_law_multi_slot, live_envelope_readmits and public_lookahead_continues_multi_slot_state). Their restated premises stay explicit: the renaming of sandbox names is a Rust fact that the C1 tests check, and a claim-free re-send needs exactly one grant for each slot fingerprint; otherwise the re-send carries the state claims. S1 maps no test to them.",
+    "zero_bound_returns_accepted_composite: S1 adds no [0] test with several slots. The existing [0] tests cover the one-slot and host-only routes.",
+    "inadmissible_subject_is_one_failure: the model gives one failure leaf for an inadmissible subject. The public route puts one report on ^spec-err and no reply datum before a sandbox exists. S1 maps no test to this law; the difference is open point 6 of notes.md.",
+    "Lowering (deviation from report 25 section 3.2, accepted by the coordinator on 2026-12-10): the lowering writes v4 grants and no claim, because Rholang substitution sorts the expressions of a Par and an index from the lowering can name another FLT. A slot of the lowering therefore takes its grant by fingerprint (select_grant) and its category by its root constructor (owner answer OQ1). The model claim category equals the root constructor category (claimed_grant), so a claim-free request admits the same slots as a claimed one, except when two different handles share one fingerprint.",
+    "Pattern roots: the provider grants no pattern root, also under v4 (owner answer OQ14), until the L1 sandbox test passes.",
+    "Granted Data roots in host values: the provider enters a root of a granted Data language as host data in a datum, a channel, a guard or a body. A foreign root nested inside a granted Data root is refused there, so such a request fails closed in the provider and not at admission (accepted limit, open point 7 of notes.md).",
+    "Theory sorts: admission needs the theory sort of each slot category. Installation now writes language/3 for a theory with rewrites or equations and no projection (mettail-elab canonical.rs, coordinator decision of 2026-12-10), so such a theory gets theory sorts. Tests: language_install::tests::projection_less_inline_theory_gets_theory_sorts and speculation::server::tests::v4_admits_projection_less_flt_under_its_root_category. A theory with legacy relations keeps language/2 and has no theory sorts (accepted limit)."
+  ],
+  "correspondence": [
+    {
+      "boundary": "A guest edge changes its own slot only and keeps the host state. A host COMM keeps every slot. The locator of slot i is [\"expr\", h + i].",
+      "models": [
+        "LookaheadMultiSlot.guest_step_frame",
+        "LookaheadMultiSlot.host_step_preserves_slots"
+      ],
+      "tests": [
+        "speculation::installed_provider::tests::slot_step_changes_one_slot",
+        "node rust::api::repl_grpc_service::prepared_route_tests::multi_slot::public_lookahead_two_regex_slots_every_interleaving"
+      ]
+    },
+    {
+      "boundary": "The roster of a configuration is the union of the rosters of its slots, in slot order. Each proof appears once, and each slot steps under its own handle.",
+      "models": [
+        "LookaheadMultiSlot.roster_is_union",
+        "LookaheadMultiSlot.roster_lists_each_proof_once",
+        "LookaheadMultiSlot.slot_dispatch_under_own_handle"
+      ],
+      "tests": [
+        "speculation::installed_provider::tests::roster_has_every_slot_proof",
+        "node rust::api::repl_grpc_service::prepared_route_tests::multi_slot::public_lookahead_two_languages_one_subject"
+      ]
+    },
+    {
+      "boundary": "EveryTrace keeps each interleaving of the slot steps as a separate trace, with no sleep set.",
+      "models": [
+        "LookaheadMultiSlot.every_trace_multi"
+      ],
+      "tests": [
+        "node rust::api::repl_grpc_service::prepared_route_tests::multi_slot::public_lookahead_two_regex_slots_every_interleaving",
+        "node rust::api::repl_grpc_service::prepared_route_tests::multi_slot::public_lookahead_two_languages_one_subject"
+      ]
+    },
+    {
+      "boundary": "The split at the top-level FLTs picks exactly those expressions in order, and the rejoin restores the subject. Admission makes one slot for each top-level FLT, at its index.",
+      "models": [
+        "LookaheadMultiSlot.multi_split_rejoin",
+        "LookaheadMultiSlot.multi_split_picks_positions",
+        "LookaheadMultiSlot.admission_split_is_exact",
+        "LookaheadMultiSlot.admission_makes_one_slot_per_root"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::multi_split_rejoin_roundtrip",
+        "speculation::server::tests::generated_v3_locator_decodes_only_canonical_single_expression_claims",
+        "speculation::server::tests::v4_two_handles_one_fingerprint_refuse_data",
+        "speculation::server::tests::v4_admits_projection_less_flt_under_its_root_category"
+      ]
+    },
+    {
+      "boundary": "A fingerprint selects a grant only when exactly one distinct grant has it. Equal handles count as one grant. Two different handles for one fingerprint select no grant, so the slots of that fingerprint need claims and a Data FLT of it is refused.",
+      "models": [
+        "LookaheadMultiSlot.grant_selects_unique_handle",
+        "LookaheadMultiSlot.ambiguous_fingerprint_selects_nothing",
+        "LookaheadMultiSlot.equal_handles_count_once",
+        "LookaheadMultiSlot.select_grant_reads_the_set",
+        "LookaheadMultiSlot.ambiguous_data_grant_refuses"
+      ],
+      "tests": [
+        "speculation::server::tests::v4_two_handles_one_fingerprint_refuse_data"
+      ]
+    },
+    {
+      "boundary": "An accepted slot has a live grant with Reduce, and each Data FLT keeps a live grant. Publication checks every slot handle and every grant handle again at the produce commit.",
+      "models": [
+        "LookaheadMultiSlot.accepted_slot_authority",
+        "LookaheadMultiSlot.data_occurrence_keeps_live_grant"
+      ],
+      "tests": [
+        "speculation::server::tests::publication_rechecks_every_handle"
+      ]
+    },
+    {
+      "boundary": "A Data FLT never fires: it is not a slot, no guest edge changes it, and it stays in the host part of each state.",
+      "models": [
+        "LookaheadMultiSlot.data_occurrence_never_fires"
+      ],
+      "tests": [
+        "node rust::api::repl_grpc_service::prepared_route_tests::multi_slot::public_lookahead_grants_flt_in_pathmap_key",
+        "speculation::server::tests::v4_two_handles_one_fingerprint_refuse_data"
+      ]
+    }
+  ],
+  "production_changes": [
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "790327dcd36c3ed436f9af3aef288024f9e4dad107bbcd26d635e40abdeb0412",
+      "symbol": "Envelope, LookaheadEngine::admit_top_level_subject, LookaheadEngine::admit_grant_subject, LookaheadEngine::admit_top_level_slots, LookaheadEngine::admit_binding, parse_envelope_v3_with_charge, parse_envelope_v4_with_charge, parse_top_level_claims, select_grant, RequestGrant, ClaimCategory, InstalledLookaheadPublication::new, take_envelope_subject, LookaheadEngine::definitions",
+      "change": "v3 takes one or more claims in strictly increasing index order. v4 parses [4, subject, grants, claims], resolves and deduplicates the grants, refuses a Latent or Pattern FLT, needs one grant for each Data FLT, and makes one slot for each top-level FLT under its claim or its one grant. The publication guard holds every slot handle and every grant handle. Two new channel definitions serve v4."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "sha256": "5fa11613b561a5501ea24de460e4e41933aa2a4650e9f64a9fa59e60ee78df83",
+      "symbol": "InstalledCheckedGuestProvider",
+      "change": "The provider holds k slots, one binding each, and the granted Data fingerprints. Each slot operation has its own budget. A guest edge replaces its own slot only, and its locator is expr(h + i). A host value may hold a granted Data root, except in a pattern."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/occurrences.rs",
+      "sha256": "06ac52db34bf72f73187da245c35b0f2b53e0fcdb68435adab75393848c4b582",
+      "symbol": "walk, scan_top_level_reflected_exprs_granted, validate_reifiable_host_par_granted, split_preflighted_top_level_exprs",
+      "change": "The walk enters an installed root of a granted language as host data. The split moves the expressions at many strictly increasing indexes into their slots."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "sha256": "3f0aed856f784b9569c1862fbfe72e919e678c9d7599d371fcdfbf6221476d8d",
+      "symbol": "InstalledFltAdapter::root_category",
+      "change": "The category and sort of the root constructor of a reflected term, or none when the label names no constructor or constructors of two syntax sorts."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/service.rs",
+      "sha256": "372d7b82224ff67f6423388a531afd62b2559d9948e015c37d1ff5706e5a3bac",
+      "symbol": "LookaheadRequest::with_installed_data_fingerprints",
+      "change": "The request carries the granted Data fingerprints to the provider."
+    },
+    {
+      "path": "rholang-runtime/src/lookahead.rs",
+      "sha256": "3d7450fe72ca6b81222a42504aa3971e51872995171c2e37b332b698aee57cf2",
+      "symbol": "SPEC_ALL_V4_CHANNEL, SPEC_N_V4_CHANNEL, spec_envelope_v3_claims, spec_envelope_v4, spec_all_request_v4, spec_n_request_v4",
+      "change": "The v4 channels and builders."
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast.rs",
+      "sha256": "026f62b69d1c7c5ea692af8ce35a49764d44dd5ec1f8bcd96202e17441800ed2",
+      "symbol": "DirectLookaheadBinding, lookahead_payload_binding",
+      "change": "The lowering collects every direct FLT of a composite payload and writes a v4 request with the distinct selectors as grants and no claim. A payload that is one direct FLT keeps the v2 root form."
+    },
+    {
+      "path": "rholang-runtime/src/language_install.rs",
+      "sha256": "d7168ff30c85cdf4177fdfc865d8f0bbc5be9a2a0fd749f5e04f04d19caeeb6a",
+      "symbol": "RholangLanguageRuntime::attenuated_token (cfg(test)), tests::projection_less_flag_fixture",
+      "change": "A test-only second token with fewer rights for one live owner, so a test holds two different handles of one fingerprint. A test fixture installs a projection-less inline theory."
+    },
+    {
+      "path": "mettail-elab/src/canonical.rs",
+      "sha256": "c6118855b2b552d4839740a1a844bae850cae803e45be828f279dc35c19ffffd",
+      "symbol": "presentation_to_value",
+      "change": "A presentation with rewrites or equations and no projection is language/3, unless it has legacy relations, so installation gives it theory sorts and lookahead can admit its FLTs."
+    }
+  ],
+  "routes": [
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "symbol": "LookaheadEngine::admit_grant_subject (v4)",
+      "route": "v4 envelope -> resolve each grant (live) and drop equal handles -> scan_and_charge: refuse Latent and Pattern, select one grant for each Data FLT -> scan_top_level_and_charge with the granted Data fingerprints -> each claim names a top-level FLT and a grant -> admit_top_level_slots: claim (declared category) or select_grant (root constructor category), admit_binding with Reduce -> slots, every grant as an inert owner, granted Data fingerprints"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "symbol": "LookaheadEngine::admit_top_level_subject (v3)",
+      "route": "v3 envelope with one or more ordered claims -> scan_top_level_and_charge -> claims equal the top-level FLTs -> admit_top_level_slots -> slots"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "symbol": "InstalledCheckedGuestProvider",
+      "route": "prepare_host_program: granted scan, split at every slot -> initial: checked input of each slot, view(H, t) -> complete_roster: view check, slot_roster of each slot in order -> after_host_comm: checked input of each slot, new view"
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast.rs",
+      "symbol": "Kont::SpecAll and Kont::SpecN",
+      "route": "direct FLTs beside host processes -> distinct selectors -> spec_all_request_v4 or spec_n_request_v4 with no claim"
+    }
+  ]
+}

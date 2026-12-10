@@ -2579,6 +2579,36 @@ impl RholangLanguageRuntime {
         state.admissions.remove(&fingerprint);
         Ok(())
     }
+
+    /// A second live token for the owner of `token`, attenuated to `rights`.
+    /// One runtime then holds two different handles with one language
+    /// fingerprint, which the tests of v4 grant selection need. Revocation of
+    /// either token removes both, as it removes every token of a fingerprint.
+    #[cfg(test)]
+    pub(crate) fn attenuated_token(
+        &self,
+        token: &Par,
+        rights: &LanguageRights,
+    ) -> Result<Par, LanguageRuntimeError> {
+        let id = private_name_id(token).ok_or(LanguageRuntimeError::InvalidHandleShape)?;
+        let mut state = self
+            .capabilities
+            .write()
+            .map_err(|_| LanguageRuntimeError::Poisoned)?;
+        let entry = state
+            .entries
+            .get(id)
+            .ok_or(LanguageRuntimeError::UnknownHandle)?;
+        let fingerprint = entry.fingerprint;
+        let handle = entry.handle.attenuate(rights);
+        let generation = state.generations.get(&fingerprint).copied().unwrap_or(0);
+        let attenuated =
+            capability_token_id(fingerprint, generation, handle.rights(), self.service.policy());
+        state
+            .entries
+            .insert(attenuated.clone(), CapabilityEntry { fingerprint, handle });
+        Ok(private_name(attenuated))
+    }
 }
 
 /// One name-bearing FLT telescope declaration at the Rholang system boundary.
@@ -4606,6 +4636,77 @@ pub(crate) mod tests {
             .authorize(&handle, LanguageRight::Construct)
             .expect("exact immutable installed pair");
         (runtime, token, installed)
+    }
+
+    /// An inline theory with terms and rewrites and no projection: the probe
+    /// theory of the second finding of P2, without its `Identity` projection.
+    const PROJECTION_LESS_FLAG_MODULE_SOURCE: &str = r#"Module FlagProbe {
+      Theory FlagTheory() {
+        Types { noadmit Flag; }
+        Terms {
+          On . |- "on" : Flag;
+          Off . |- "off" : Flag;
+          Check . flag: Flag |- "check" "(" flag ")" : Flag;
+        }
+        Rewrites {
+          CheckOn : (Check (On)) ~> (On);
+          CheckOff : (Check (Off)) ~> (Off);
+        }
+      }
+      theory FlagTheory()
+    }"#;
+
+    /// The projection-less `Flag` theory, installed inline with every host
+    /// right, with its token and its installed language.
+    pub(crate) fn projection_less_flag_fixture(
+    ) -> (RholangLanguageRuntime, Par, Arc<mettail_grammar_core::InstalledLanguage>) {
+        let runtime = RholangLanguageRuntime::new(Arc::new(LanguageInstallService::new(
+            Arc::new(MemoryRegistry::default()),
+            LanguageInstallPolicy::default(),
+        )));
+        let batch = runtime
+            .install_all(rholang_ddl_candidate(PROJECTION_LESS_FLAG_MODULE_SOURCE))
+            .expect("the projection-less Flag module installs");
+        let token = batch
+            .exports
+            .into_iter()
+            .find(|export| export.name == "FlagTheory")
+            .expect("FlagTheory export")
+            .handle;
+        let handle = runtime
+            .resolve(&token, LanguageRight::Construct)
+            .expect("construct authority");
+        let installed = runtime
+            .service
+            .table()
+            .authorize(&handle, LanguageRight::Construct)
+            .expect("exact immutable installed pair");
+        (runtime, token, installed)
+    }
+
+    /// Batch S1 (record 14836, coordinator decision of 2026-12-10): a theory
+    /// with rewrites and no projection installs with its theory sorts, so
+    /// lookahead can select the category of its terms.
+    #[test]
+    fn projection_less_inline_theory_gets_theory_sorts() {
+        let (_, _, installed) = projection_less_flag_fixture();
+        let theory = &installed.language_core().theory;
+        assert_eq!(theory.profile, mettail_grammar_core::TheoryProfileV1::Oslf);
+        assert!(!theory.sorts.is_empty());
+        assert_eq!(theory.rewrites.len(), 2);
+        let mut work = 0;
+        let mut cancelled = || false;
+        let mut budget = mettail_rholang_codegen::ReflectedCodecBudget::new(
+            &mut work,
+            1_000_000,
+            1_000_000,
+            &mut cancelled,
+        );
+        let adapter = crate::installed_flt::InstalledFltAdapter::new(&installed, &mut budget)
+            .expect("checked adapter");
+        adapter
+            .select_category("Flag", &mut budget)
+            .expect("the Flag category has a theory sort");
     }
 
     #[derive(Clone, Copy, Debug)]

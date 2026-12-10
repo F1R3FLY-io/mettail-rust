@@ -184,9 +184,9 @@ use crate::language_install::{
 };
 use crate::lookahead::{
     spec_channel_par, SPEC_ALL_CHANNEL, SPEC_ALL_V2_CHANNEL, SPEC_ALL_V3_CHANNEL,
-    SPEC_DELIVERY_CHANNEL, SPEC_ERR_CHANNEL, SPEC_FAILURE_CHANNEL, SPEC_LEAF_CHANNEL,
-    SPEC_N_CHANNEL, SPEC_N_V2_CHANNEL, SPEC_N_V3_CHANNEL, SPEC_SUCCESS_CHANNEL,
-    SPEC_TRUNCATED_CHANNEL,
+    SPEC_ALL_V4_CHANNEL, SPEC_DELIVERY_CHANNEL, SPEC_ERR_CHANNEL, SPEC_FAILURE_CHANNEL,
+    SPEC_LEAF_CHANNEL, SPEC_N_CHANNEL, SPEC_N_V2_CHANNEL, SPEC_N_V3_CHANNEL, SPEC_N_V4_CHANNEL,
+    SPEC_SUCCESS_CHANNEL, SPEC_TRUNCATED_CHANNEL,
 };
 use crate::native_contract::private_name_tag;
 use crate::observation::render_par_text;
@@ -194,8 +194,9 @@ use crate::semantic_service::SemanticServiceLimits;
 
 use super::delivery::{resting_on_string, trace_digest};
 use super::occurrences::{
-    scan_installed_occurrences, scan_top_level_reflected_exprs, split_preflighted_top_level_expr,
-    term_at_path, OccurrenceArena, OccurrenceClass, OccurrenceRoster, TopLevelExprOccurrence,
+    scan_installed_occurrences, scan_top_level_reflected_exprs_granted,
+    split_preflighted_top_level_exprs, term_at_path, OccurrenceArena, OccurrenceClass,
+    OccurrenceRoster, TopLevelExprOccurrence,
 };
 use super::search::{ErrorCode, Lookahead, QuiescentLeaf, TraceMode};
 use super::service::{LeafProjection, LookaheadRequest, LookaheadResponse, LookaheadService};
@@ -206,6 +207,8 @@ pub const LOOKAHEAD_ABI_VERSION: &str = "mettail-lookahead-v1";
 /// V2 handlers use new channels and body refs; v1 registrations stay exact.
 pub const LOOKAHEAD_ABI_VERSION_V2: &str = "mettail-lookahead-v2";
 pub const LOOKAHEAD_ABI_VERSION_V3: &str = "mettail-lookahead-v3";
+/// V4 grant requests (record 14837) use their own channels and body refs.
+pub const LOOKAHEAD_ABI_VERSION_V4: &str = "mettail-lookahead-v4";
 
 /// The lookahead band index of the unbounded request channel.
 const SPEC_ALL_INDEX: u8 = 0;
@@ -215,6 +218,27 @@ const SPEC_ALL_V2_INDEX: u8 = 2;
 const SPEC_N_V2_INDEX: u8 = 3;
 const SPEC_ALL_V3_INDEX: u8 = 4;
 const SPEC_N_V3_INDEX: u8 = 5;
+const SPEC_ALL_V4_INDEX: u8 = 6;
+const SPEC_N_V4_INDEX: u8 = 7;
+
+/// The request envelope that a channel serves.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Envelope {
+    /// v1: the bare subject. It admits no installed FLT.
+    Legacy,
+    /// v2: `[2, subject, path claims]`.
+    Paths,
+    /// v3: `[3, subject, top-level claims]`.
+    TopLevel,
+    /// v4: `[4, subject, grants, top-level claims]`.
+    Grants,
+}
+
+/// The result of admission: the subject, its slots in locator order, its
+/// inert `Data` owners and the fingerprint labels of its granted `Data`
+/// languages.
+type AdmittedSubject =
+    (Par, Vec<AdmittedLookaheadBinding>, Vec<AdmittedDataOccurrence>, Vec<String>);
 
 /// The weight of each charged-back COMM on the host's lane. In the merged node
 /// `reserve_comm` lowers the host's budget by this weight, so it must stay one unit:
@@ -604,51 +628,258 @@ impl LookaheadEngine {
         Ok((subject, slots, inert))
     }
 
+    /// Admit a v3 request: one claim for each top-level FLT of the subject,
+    /// in expression order. Each FLT becomes a slot under the owner of its
+    /// claim, and each slot owner must grant `Reduce`. A guest below the
+    /// root refuses the request.
     fn admit_top_level_subject(
         &self,
         wire_subject: Par,
         host: &RuntimeBudget,
     ) -> Result<(Par, Vec<AdmittedLookaheadBinding>), String> {
-        let (subject, claim) = self
-            .parse_envelope_v3_and_charge(&wire_subject, host)?
-            .ok_or_else(|| "v3 request requires [3, subject, owner-bindings]".to_string())?;
-        if claim.context != 0 {
-            return Err("v3 top-level guest must be closed".into());
-        }
-        let occurrences = self.scan_top_level_and_charge(subject, host)?;
-        let [occurrence] = occurrences.as_slice() else {
-            return Err(
-                "v3 requires exactly one top-level reflected expression and no nested guest".into(),
-            );
+        let slots = {
+            let (subject, claims) = self
+                .parse_envelope_v3_and_charge(&wire_subject, host)?
+                .ok_or_else(|| "v3 request requires [3, subject, owner-bindings]".to_string())?;
+            if claims.iter().any(|claim| claim.context != 0) {
+                return Err("v3 top-level guest must be closed".into());
+            }
+            let occurrences = self.scan_top_level_and_charge(subject, &[], host)?;
+            if occurrences.len() != claims.len()
+                || occurrences
+                    .iter()
+                    .zip(&claims)
+                    .any(|(occurrence, claim)| occurrence.index != claim.expr_index)
+            {
+                return Err(
+                    "v3 owner locators do not name the exact installed occurrence roster".into()
+                );
+            }
+            let runtime = self
+                .installed_runtime
+                .as_ref()
+                .ok_or_else(|| "v3 installed language runtime is not bound".to_string())?;
+            let unclaimed: Vec<Option<&Par>> = Vec::new();
+            self.admit_top_level_slots(subject, &occurrences, &claims, unclaimed, runtime, host)?
         };
-        if occurrence.index != claim.expr_index {
-            return Err("v3 owner locator does not name the exact installed occurrence".into());
-        }
+        let subject = take_envelope_subject(wire_subject)
+            .ok_or_else(|| "validated v3 envelope lost its subject".to_string())?;
+        Ok((subject, slots))
+    }
+
+    /// Admit a v4 request (record 14837, model `accept_subject` of
+    /// `LookaheadMultiSlot.v`). The grants are the authority of the request:
+    ///
+    /// - Each grant resolves to a live handle. Equal handles count as one
+    ///   grant.
+    /// - A claim names a top-level FLT and one of the grants. The language of
+    ///   the grant and the category of the claim must be those of the FLT.
+    /// - An unclaimed top-level FLT takes the one grant with its language
+    ///   fingerprint and the category of its root constructor.
+    /// - Each top-level FLT is a slot, so its grant must give `Reduce`.
+    /// - Each `Data` FLT needs exactly one grant with its fingerprint. Two
+    ///   different handles for one fingerprint refuse it.
+    /// - A `Latent` FLT and a `Pattern` FLT refuse the request.
+    ///
+    /// The result holds the slots in expression order, each grant as an inert
+    /// owner for the publication guard, and the fingerprint labels of the
+    /// `Data` languages for the provider.
+    fn admit_grant_subject(
+        &self,
+        wire_subject: Par,
+        host: &RuntimeBudget,
+    ) -> Result<AdmittedSubject, String> {
         let runtime = self
             .installed_runtime
             .as_ref()
-            .ok_or_else(|| "v3 installed language runtime is not bound".to_string())?;
-        // The preceding complete, bounded preflight funds the shared
-        // iterative split and its single exact guest expression.
-        let (_, guest) = split_preflighted_top_level_expr(subject, occurrence.index)
-            .ok_or_else(|| "v3 owner locator disappeared after preflight".to_string())?;
-        let borrowed_claim = WireOwnerBinding {
-            path: Vec::new(),
-            token: claim.token,
-            category: claim.category,
-            context: claim.context,
+            .ok_or_else(|| "v4 installed language runtime is not bound".to_string())?;
+        let (slots, owners, data_fingerprints) = {
+            let (subject, grant_tokens, claims) = self
+                .parse_envelope_v4_and_charge(&wire_subject)?
+                .ok_or_else(|| "v4 request requires [4, subject, grants, claims]".to_string())?;
+            if claims.iter().any(|claim| claim.context != 0) {
+                return Err("v4 top-level guest must be closed".into());
+            }
+            let mut grants: Vec<RequestGrant<'_>> = Vec::new();
+            grants
+                .try_reserve_exact(grant_tokens.len())
+                .map_err(|_| "v4 grant roster allocation failed".to_string())?;
+            for token in grant_tokens {
+                let handle = runtime
+                    .resolve_all(token, ClaimAuthority::Inert.rights())
+                    .map_err(|_| "v4 grant is not a live installed owner".to_string())?;
+                // Model `matching_grants`: equal handles count as one grant.
+                if grants.iter().any(|grant| grant.handle == handle) {
+                    continue;
+                }
+                let installed = runtime
+                    .service()
+                    .table()
+                    .authorize_all(&handle, ClaimAuthority::Inert.rights())
+                    .map_err(|_| "v4 grant is no longer live".to_string())?;
+                let fingerprint =
+                    grammar_fingerprint_label(installed.commitment().language_fingerprint);
+                grants.push(RequestGrant { token, handle, fingerprint });
+            }
+            let arena = OccurrenceArena::new();
+            let roster = self.scan_and_charge(subject, &arena, host)?;
+            let mut data_fingerprints: Vec<String> = Vec::new();
+            for occurrence in &roster.paths {
+                match occurrence.class {
+                    // An installed subject is one top-level FLT at the empty
+                    // path. The top-level scan below makes it slot 0.
+                    OccurrenceClass::TopLevel => {},
+                    // Model `check_data`.
+                    OccurrenceClass::Data => {
+                        if select_grant(&grants, &occurrence.fingerprint).is_none() {
+                            return Err(
+                                "v4 Data FLT does not have exactly one grant for its language"
+                                    .into(),
+                            );
+                        }
+                        if !data_fingerprints.contains(&occurrence.fingerprint) {
+                            data_fingerprints
+                                .try_reserve(1)
+                                .map_err(|_| "v4 grant roster allocation failed".to_string())?;
+                            data_fingerprints.push(occurrence.fingerprint.clone());
+                        }
+                    },
+                    // Latent activation does not exist yet, so a Latent
+                    // occurrence keeps its interim refusal.
+                    OccurrenceClass::Latent => {
+                        return Err(
+                            "v4 cannot admit a latent occurrence before latent activation".into()
+                        );
+                    },
+                    OccurrenceClass::Pattern => {
+                        return Err("v4 cannot admit a pattern occurrence".into());
+                    },
+                }
+            }
+            let occurrences = self.scan_top_level_and_charge(subject, &data_fingerprints, host)?;
+            // Model `claims_well_placed`: each claim names a top-level FLT.
+            if claims.iter().any(|claim| {
+                occurrences
+                    .binary_search_by_key(&claim.expr_index, |occurrence| occurrence.index)
+                    .is_err()
+            }) {
+                return Err("v4 claim does not name a top-level FLT".into());
+            }
+            // Model `root_grant`: an unclaimed FLT takes the one grant with
+            // its fingerprint. A claimed FLT names its grant in the claim.
+            let mut unclaimed: Vec<Option<&Par>> = Vec::new();
+            unclaimed
+                .try_reserve_exact(occurrences.len())
+                .map_err(|_| "v4 admitted slot roster allocation failed".to_string())?;
+            for occurrence in &occurrences {
+                if claims
+                    .binary_search_by_key(&occurrence.index, |claim| claim.expr_index)
+                    .is_ok()
+                {
+                    unclaimed.push(None);
+                    continue;
+                }
+                let grant = select_grant(&grants, &occurrence.fingerprint).ok_or_else(|| {
+                    "v4 top-level FLT does not have exactly one grant for its language".to_string()
+                })?;
+                unclaimed.push(Some(grant.token));
+            }
+            for claim in &claims {
+                // Model `claimed_grant`: the claim names one of the grants.
+                let handle = runtime
+                    .resolve_all(claim.token, ClaimAuthority::Inert.rights())
+                    .map_err(|_| "v4 claim grant is not a live installed owner".to_string())?;
+                if !grants.iter().any(|grant| grant.handle == handle) {
+                    return Err("v4 claim names a handle that is not a grant".into());
+                }
+            }
+            let slots = self.admit_top_level_slots(
+                subject,
+                &occurrences,
+                &claims,
+                unclaimed,
+                runtime,
+                host,
+            )?;
+            let mut owners = Vec::new();
+            owners
+                .try_reserve_exact(grants.len())
+                .map_err(|_| "v4 grant roster allocation failed".to_string())?;
+            owners.extend(
+                grants
+                    .into_iter()
+                    .map(|grant| AdmittedDataOccurrence { handle: grant.handle }),
+            );
+            (slots, owners, data_fingerprints)
         };
-        let mut admitted =
-            self.admit_binding(&borrowed_claim, &guest, runtime, ClaimAuthority::Slot, host)?;
-        if grammar_fingerprint_label(admitted.installed.commitment().language_fingerprint)
-            != occurrence.fingerprint
-        {
-            return Err("v3 occurrence fingerprint differs from admitted owner".into());
-        }
-        admitted.top_level_expr = Some(occurrence.index);
         let subject = take_envelope_subject(wire_subject)
-            .ok_or_else(|| "validated v3 envelope lost its subject".to_string())?;
-        Ok((subject, vec![admitted]))
+            .ok_or_else(|| "validated v4 envelope lost its subject".to_string())?;
+        Ok((subject, slots, owners, data_fingerprints))
+    }
+
+    /// Make one slot for each top-level FLT of a v3 or v4 subject, in
+    /// expression order. A claimed FLT uses the owner and the category of
+    /// its claim. An unclaimed FLT of a v4 request has the token of its
+    /// selected grant in `unclaimed` and takes the category of its root
+    /// constructor. Every slot owner must grant `Reduce`.
+    fn admit_top_level_slots(
+        &self,
+        subject: &Par,
+        occurrences: &[TopLevelExprOccurrence<'_>],
+        claims: &[WireTopLevelBinding<'_>],
+        unclaimed: Vec<Option<&Par>>,
+        runtime: &RholangLanguageRuntime,
+        host: &RuntimeBudget,
+    ) -> Result<Vec<AdmittedLookaheadBinding>, String> {
+        if occurrences.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut indexes = Vec::new();
+        indexes
+            .try_reserve_exact(occurrences.len())
+            .map_err(|_| "admitted slot roster allocation failed".to_string())?;
+        indexes.extend(occurrences.iter().map(|occurrence| occurrence.index));
+        // The preceding complete, bounded preflight funds the shared
+        // iterative split and its exact guest expressions.
+        let (_, guests) = split_preflighted_top_level_exprs(subject, &indexes)
+            .ok_or_else(|| "owner locators disappeared after preflight".to_string())?;
+        let mut slots = Vec::new();
+        slots
+            .try_reserve_exact(occurrences.len())
+            .map_err(|_| "admitted slot roster allocation failed".to_string())?;
+        for (position, (occurrence, guest)) in occurrences.iter().zip(&guests).enumerate() {
+            let claim = claims
+                .binary_search_by_key(&occurrence.index, |claim| claim.expr_index)
+                .ok()
+                .and_then(|index| claims.get(index));
+            let wire = match (claim, unclaimed.get(position).copied().flatten()) {
+                (Some(claim), _) => WireOwnerBinding {
+                    path: Vec::new(),
+                    token: claim.token,
+                    category: ClaimCategory::Declared(claim.category),
+                    context: claim.context,
+                },
+                (None, Some(token)) => WireOwnerBinding {
+                    path: Vec::new(),
+                    token,
+                    category: ClaimCategory::RootConstructor,
+                    context: 0,
+                },
+                (None, None) => {
+                    return Err("top-level FLT has no claim and no grant".into());
+                },
+            };
+            let mut admitted =
+                self.admit_binding(&wire, guest, runtime, ClaimAuthority::Slot, host)?;
+            if grammar_fingerprint_label(admitted.installed.commitment().language_fingerprint)
+                != occurrence.fingerprint
+            {
+                return Err("top-level occurrence fingerprint differs from admitted owner".into());
+            }
+            admitted.top_level_expr = Some(occurrence.index);
+            slots.push(admitted);
+        }
+        Ok(slots)
     }
 
     /// Check one claim against the live installed table: the owner and the
@@ -735,9 +966,20 @@ impl LookaheadEngine {
             };
             let adapter = InstalledFltAdapter::new(&installed, &mut budget)
                 .map_err(|_| "v2 installed image could not be prepared".to_string())?;
-            let (category, sort) = adapter
-                .select_category(binding.category, &mut budget)
-                .map_err(|_| "v2 expected category is not bound by the owner".to_string())?;
+            let (category, sort) = match binding.category {
+                ClaimCategory::Declared(name) => adapter
+                    .select_category(name, &mut budget)
+                    .map_err(|_| "v2 expected category is not bound by the owner".to_string())?,
+                // Owner answer OQ1: the root constructor of an unclaimed
+                // top-level FLT gives its category.
+                ClaimCategory::RootConstructor => adapter
+                    .root_category(reflected_native.as_ref().unwrap_or(subject), &mut budget)
+                    .ok()
+                    .flatten()
+                    .ok_or_else(|| {
+                        "v4 root constructor does not select exactly one category".to_string()
+                    })?,
+            };
             let input = adapter
                 .to_kernel(
                     reflected_native.as_ref().unwrap_or(subject),
@@ -875,9 +1117,13 @@ impl LookaheadEngine {
         scanned.map_err(|error| error.to_string())
     }
 
+    /// Scan the top-level FLTs of a v3 or v4 subject. A host child may hold
+    /// an installed root only of a language in `granted` (the granted `Data`
+    /// languages of a v4 request).
     fn scan_top_level_and_charge<'a>(
         &self,
         subject: &'a Par,
+        granted: &[String],
         // Changed by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16):
         // the scan no longer charges the host. The parameter was `host`.
         _host: &RuntimeBudget,
@@ -904,7 +1150,7 @@ impl LookaheadEngine {
             policy.boundary_payload_bytes,
             &mut cancelled,
         );
-        let scanned = scan_top_level_reflected_exprs(subject, &mut budget);
+        let scanned = scan_top_level_reflected_exprs_granted(subject, granted, &mut budget);
         // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
         // let spent = budget.work_used();
         drop(budget);
@@ -927,7 +1173,7 @@ impl LookaheadEngine {
         // Changed by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16):
         // envelope parsing no longer charges the host. The parameter was `host`.
         _host: &RuntimeBudget,
-    ) -> Result<Option<(&'a Par, WireTopLevelBinding<'a>)>, String> {
+    ) -> Result<Option<(&'a Par, Vec<WireTopLevelBinding<'a>>)>, String> {
         let policy = self
             .installed_runtime
             .as_ref()
@@ -967,6 +1213,27 @@ impl LookaheadEngine {
         //         .map_err(|_| "v3 envelope parsing exhausted host phlogiston".to_string())?;
         // }
         parsed
+    }
+
+    fn parse_envelope_v4_and_charge<'a>(&self, subject: &'a Par) -> Result<ParsedV4<'a>, String> {
+        let policy = self
+            .installed_runtime
+            .as_ref()
+            .map(|runtime| runtime.service().policy().semantic_service)
+            .unwrap_or_else(SemanticServiceLimits::default);
+        let mut used = 0;
+        let mut cancelled = || false;
+        let mut budget = ReflectedCodecBudget::new(
+            &mut used,
+            policy.execution.work,
+            policy.boundary_payload_bytes,
+            &mut cancelled,
+        );
+        parse_envelope_v4_with_charge(subject, |work, bytes| {
+            budget
+                .charge(work, bytes)
+                .map_err(|_| "v4 envelope exceeds the funded request budget".to_string())
+        })
     }
 
     fn parse_envelope_and_charge<'a>(
@@ -1028,44 +1295,55 @@ impl LookaheadEngine {
     /// and provably disjoint from f1r3node's own and from the two MeTTaIL contract bands.
     pub fn definitions(&self) -> Vec<Definition> {
         vec![
-            self.definition(false, false, false),
-            self.definition(true, false, false),
-            self.definition(false, true, false),
-            self.definition(true, true, false),
-            self.definition(false, true, true),
-            self.definition(true, true, true),
+            self.definition(false, Envelope::Legacy),
+            self.definition(true, Envelope::Legacy),
+            self.definition(false, Envelope::Paths),
+            self.definition(true, Envelope::Paths),
+            self.definition(false, Envelope::TopLevel),
+            self.definition(true, Envelope::TopLevel),
+            self.definition(false, Envelope::Grants),
+            self.definition(true, Envelope::Grants),
         ]
     }
 
-    fn definition(&self, bounded: bool, versioned: bool, composite: bool) -> Definition {
-        let (channel, arity, index, urn, abi) = match (bounded, versioned, composite) {
-            (false, false, false) => {
+    fn definition(&self, bounded: bool, envelope: Envelope) -> Definition {
+        let (channel, arity, index, urn, abi) = match (bounded, envelope) {
+            (false, Envelope::Legacy) => {
                 (SPEC_ALL_CHANNEL, 2, SPEC_ALL_INDEX, "mtl:spec:all", LOOKAHEAD_ABI_VERSION)
             },
-            (true, false, false) => {
+            (true, Envelope::Legacy) => {
                 (SPEC_N_CHANNEL, 3, SPEC_N_INDEX, "mtl:spec:n", LOOKAHEAD_ABI_VERSION)
             },
-            (false, true, false) => (
+            (false, Envelope::Paths) => (
                 SPEC_ALL_V2_CHANNEL,
                 2,
                 SPEC_ALL_V2_INDEX,
                 "mtl:spec:all:v2",
                 LOOKAHEAD_ABI_VERSION_V2,
             ),
-            (true, true, false) => {
+            (true, Envelope::Paths) => {
                 (SPEC_N_V2_CHANNEL, 3, SPEC_N_V2_INDEX, "mtl:spec:n:v2", LOOKAHEAD_ABI_VERSION_V2)
             },
-            (false, true, true) => (
+            (false, Envelope::TopLevel) => (
                 SPEC_ALL_V3_CHANNEL,
                 2,
                 SPEC_ALL_V3_INDEX,
                 "mtl:spec:all:v3",
                 LOOKAHEAD_ABI_VERSION_V3,
             ),
-            (true, true, true) => {
+            (true, Envelope::TopLevel) => {
                 (SPEC_N_V3_CHANNEL, 3, SPEC_N_V3_INDEX, "mtl:spec:n:v3", LOOKAHEAD_ABI_VERSION_V3)
             },
-            (_, false, true) => unreachable!("composite requests are versioned"),
+            (false, Envelope::Grants) => (
+                SPEC_ALL_V4_CHANNEL,
+                2,
+                SPEC_ALL_V4_INDEX,
+                "mtl:spec:all:v4",
+                LOOKAHEAD_ABI_VERSION_V4,
+            ),
+            (true, Envelope::Grants) => {
+                (SPEC_N_V4_CHANNEL, 3, SPEC_N_V4_INDEX, "mtl:spec:n:v4", LOOKAHEAD_ABI_VERSION_V4)
+            },
         };
         let engine = self.clone();
         Definition {
@@ -1084,11 +1362,7 @@ impl LookaheadEngine {
                         dispatcher: dispatcher.clone(),
                     };
                     let engine = engine.clone();
-                    Box::pin(async move {
-                        engine
-                            .serve(call, args, bounded, versioned, composite)
-                            .await
-                    })
+                    Box::pin(async move { engine.serve(call, args, bounded, envelope).await })
                         as Pin<Box<dyn Future<Output = Result<Vec<Par>, InterpreterError>> + Send>>
                 })
             }),
@@ -1103,18 +1377,19 @@ impl LookaheadEngine {
         call: ContractCall,
         args: (Vec<ListParWithRandom>, bool, Vec<Par>),
         bounded: bool,
-        versioned: bool,
-        composite: bool,
+        envelope: Envelope,
     ) -> Result<Vec<Par>, InterpreterError> {
-        let urn = match (bounded, versioned, composite) {
-            (false, false, false) => SPEC_ALL_CHANNEL,
-            (true, false, false) => SPEC_N_CHANNEL,
-            (false, true, false) => SPEC_ALL_V2_CHANNEL,
-            (true, true, false) => SPEC_N_V2_CHANNEL,
-            (false, true, true) => SPEC_ALL_V3_CHANNEL,
-            (true, true, true) => SPEC_N_V3_CHANNEL,
-            (_, false, true) => unreachable!("composite requests are versioned"),
+        let urn = match (bounded, envelope) {
+            (false, Envelope::Legacy) => SPEC_ALL_CHANNEL,
+            (true, Envelope::Legacy) => SPEC_N_CHANNEL,
+            (false, Envelope::Paths) => SPEC_ALL_V2_CHANNEL,
+            (true, Envelope::Paths) => SPEC_N_V2_CHANNEL,
+            (false, Envelope::TopLevel) => SPEC_ALL_V3_CHANNEL,
+            (true, Envelope::TopLevel) => SPEC_N_V3_CHANNEL,
+            (false, Envelope::Grants) => SPEC_ALL_V4_CHANNEL,
+            (true, Envelope::Grants) => SPEC_N_V4_CHANNEL,
         };
+        let versioned = envelope != Envelope::Legacy;
         // The arriving datum's randomness IS the deploy's, split at the position the send
         // occupied — so every name a speculation mints is a function of the deploy and two
         // validators serving the same request mint the same ones. Read before `unapply`,
@@ -1173,12 +1448,16 @@ impl LookaheadEngine {
         };
         let host = bound_host.funding();
 
-        let (subject, installed_bindings, data_occurrences) = match if composite {
-            self.admit_top_level_subject(subject, host)
-                .map(|(subject, bindings)| (subject, bindings, Vec::new()))
-        } else {
-            self.admit_subject(subject, host, versioned)
-        } {
+        let admitted: Result<AdmittedSubject, String> = match envelope {
+            Envelope::TopLevel => self
+                .admit_top_level_subject(subject, host)
+                .map(|(subject, bindings)| (subject, bindings, Vec::new(), Vec::new())),
+            Envelope::Grants => self.admit_grant_subject(subject, host),
+            Envelope::Legacy | Envelope::Paths => self
+                .admit_subject(subject, host, versioned)
+                .map(|(subject, bindings, data)| (subject, bindings, data, Vec::new())),
+        };
+        let (subject, installed_bindings, data_occurrences, data_fingerprints) = match admitted {
             Ok(admitted) => admitted,
             Err(message) => {
                 publisher
@@ -1195,17 +1474,11 @@ impl LookaheadEngine {
                 .installed_runtime
                 .as_ref()
                 .expect("admitted installed bindings require a live runtime");
-            publisher.guard = Some(Arc::new(InstalledLookaheadPublication {
-                table: Arc::clone(runtime.service().table()),
-                handles: installed_bindings
-                    .iter()
-                    .map(|binding| binding.handle.clone())
-                    .collect(),
-                data_owners: data_occurrences
-                    .into_iter()
-                    .map(|occurrence| occurrence.handle)
-                    .collect(),
-            }));
+            publisher.guard = Some(Arc::new(InstalledLookaheadPublication::new(
+                Arc::clone(runtime.service().table()),
+                &installed_bindings,
+                data_occurrences,
+            )));
         }
 
         // ── which guest, if any ──────────────────────────────────────────
@@ -1250,6 +1523,7 @@ impl LookaheadEngine {
             LookaheadRequest::new(subject, lookahead)
                 .with_projection(projection)
                 .with_installed_bindings(runtime, installed_bindings)
+                .with_installed_data_fingerprints(data_fingerprints)
         } else {
             match guest {
                 Some(guest) => {
@@ -1519,12 +1793,31 @@ impl std::fmt::Display for GuestRefusal {
 /// Recheck every installed owner at the exact RSpace produce commit. The
 /// registry lock is held only around the synchronous commit closure, never
 /// across the asynchronous producer or the speculative search. A slot owner
-/// must still grant `Reduce`. The owner of an inert `Data` occurrence must
-/// still be live.
+/// must still grant `Reduce`. The owner of an inert `Data` occurrence, and
+/// each grant of a v4 request, must still be live.
 struct InstalledLookaheadPublication {
     table: Arc<InstalledLanguageTable>,
     handles: Vec<InstalledLanguageHandle>,
     data_owners: Vec<InstalledLanguageHandle>,
+}
+
+impl InstalledLookaheadPublication {
+    /// The guard of an admitted request: the owner of each slot, and each
+    /// inert owner (a v2 `Data` claim or a v4 grant).
+    fn new(
+        table: Arc<InstalledLanguageTable>,
+        slots: &[AdmittedLookaheadBinding],
+        inert: Vec<AdmittedDataOccurrence>,
+    ) -> Self {
+        Self {
+            table,
+            handles: slots.iter().map(|binding| binding.handle.clone()).collect(),
+            data_owners: inert
+                .into_iter()
+                .map(|occurrence| occurrence.handle)
+                .collect(),
+        }
+    }
 }
 
 impl ProduceCommitGuard for InstalledLookaheadPublication {
@@ -1637,7 +1930,8 @@ pub(crate) struct AdmittedLookaheadBinding {
 /// A claimed `Data` occurrence. The occurrence is a value in the subject, and
 /// no provider reduces it, so it stays inert. Admission checked that its
 /// owner was live and that the owner binds the declared category.
-/// Publication checks again that the owner is live.
+/// Publication checks again that the owner is live. A v4 request gives one
+/// such owner for each grant, so publication checks every grant again.
 pub(crate) struct AdmittedDataOccurrence {
     pub(crate) handle: InstalledLanguageHandle,
 }
@@ -1674,9 +1968,45 @@ impl ClaimAuthority {
 struct WireOwnerBinding<'a> {
     path: Vec<u32>,
     token: &'a Par,
-    category: &'a str,
+    category: ClaimCategory<'a>,
     context: u32,
 }
+
+/// The category of a claim. A v2 or v3 claim, and a v4 claim, declare it. An
+/// unclaimed top-level FLT of a v4 request takes the category of its root
+/// constructor (owner answer OQ1).
+#[derive(Clone, Copy)]
+enum ClaimCategory<'a> {
+    Declared(&'a str),
+    RootConstructor,
+}
+
+/// One distinct grant of a v4 request: its wire token, its live handle and
+/// the fingerprint label of its language.
+struct RequestGrant<'a> {
+    token: &'a Par,
+    handle: InstalledLanguageHandle,
+    fingerprint: String,
+}
+
+/// The one grant with `fingerprint` (model `select_grant`). The grants hold
+/// no two equal handles, so a second match is a different handle, and the
+/// result is `None`.
+fn select_grant<'g, 'a>(
+    grants: &'g [RequestGrant<'a>],
+    fingerprint: &str,
+) -> Option<&'g RequestGrant<'a>> {
+    let mut matching = grants
+        .iter()
+        .filter(|grant| grant.fingerprint == fingerprint);
+    match (matching.next(), matching.next()) {
+        (Some(grant), None) => Some(grant),
+        _ => None,
+    }
+}
+
+/// The parts of a v4 envelope: the subject, the grant tokens and the claims.
+type ParsedV4<'a> = Option<(&'a Par, &'a [Par], Vec<WireTopLevelBinding<'a>>)>;
 
 struct WireTopLevelBinding<'a> {
     expr_index: usize,
@@ -1685,14 +2015,15 @@ struct WireTopLevelBinding<'a> {
     context: u32,
 }
 
-/// Move the validated subject out of an owned v2 envelope. The caller must
-/// first run `parse_envelope_v2_with_charge` so this positional extraction has
-/// no independent interpretation of program-controlled wire data.
+/// Move the validated subject out of an owned v2, v3 or v4 envelope. The
+/// caller must first parse the envelope with its version's parser, so this
+/// positional extraction has no independent interpretation of
+/// program-controlled wire data. The subject is field 1 of each version.
 fn take_envelope_subject(mut envelope: Par) -> Option<Par> {
     let ExprInstance::EListBody(list) = envelope.exprs.first_mut()?.expr_instance.as_mut()? else {
         return None;
     };
-    (list.ps.len() == 3).then(|| std::mem::take(&mut list.ps[1]))
+    matches!(list.ps.len(), 3 | 4).then(|| std::mem::take(&mut list.ps[1]))
 }
 
 /// The exact v2 first datum is `[2, subject, owner-bindings]`; each binding is
@@ -1753,7 +2084,12 @@ fn parse_envelope_v2_with_charge<'a>(
         let context = ground_int(context)
             .and_then(|context| u32::try_from(context).ok())
             .ok_or_else(|| "v2 owner context must be a nonnegative coordinate".to_string())?;
-        bindings.push(WireOwnerBinding { path, token, category, context });
+        bindings.push(WireOwnerBinding {
+            path,
+            token,
+            category: ClaimCategory::Declared(category),
+            context,
+        });
     }
     charge(bindings.len(), 0)?;
     if bindings.windows(2).any(|pair| pair[0].path >= pair[1].path) {
@@ -1763,12 +2099,12 @@ fn parse_envelope_v2_with_charge<'a>(
 }
 
 /// V3 retains the three-field envelope but uses a disjoint, typed locator.
-/// Exactly one closed top-level expression is supported; every other shape
-/// fails before any sandbox is constructed.
+/// It holds one or more claims with strictly increasing expression indexes;
+/// every other shape fails before any sandbox is constructed.
 fn parse_envelope_v3_with_charge<'a>(
     envelope: &'a Par,
     mut charge: impl FnMut(usize, usize) -> Result<(), String>,
-) -> Result<Option<(&'a Par, WireTopLevelBinding<'a>)>, String> {
+) -> Result<Option<(&'a Par, Vec<WireTopLevelBinding<'a>>)>, String> {
     charge(1, 0)?;
     let Some([version, subject, claims]) = exact_list(envelope) else {
         return Ok(None);
@@ -1778,30 +2114,76 @@ fn parse_envelope_v3_with_charge<'a>(
     }
     let claims =
         exact_list(claims).ok_or_else(|| "v3 owner-bindings must be an exact list".to_string())?;
-    let [claim] = claims else {
-        return Err("v3 requires exactly one closed top-level owner binding".into());
-    };
-    charge(2, 64)?;
-    let Some([locator, token, category, context]) = exact_list(claim) else {
-        return Err("v3 owner binding must have four fields".into());
-    };
-    let Some([kind, index]) = exact_list(locator) else {
-        return Err("v3 owner locator must have a typed kind and index".into());
-    };
-    if exact_string(kind) != Some("expr") {
-        return Err("v3 only admits a top-level expression locator".into());
+    if claims.is_empty() {
+        return Err("v3 requires at least one closed top-level owner binding".into());
     }
-    let expr_index = ground_int(index)
-        .and_then(|index| usize::try_from(index).ok())
-        .ok_or_else(|| "v3 expression index is not canonical".to_string())?;
-    let category = exact_string(category)
-        .filter(|category| !category.is_empty())
-        .ok_or_else(|| "v3 owner category must be a nonempty string".to_string())?;
-    charge(category.len(), category.len())?;
-    let context = ground_int(context)
-        .and_then(|context| u32::try_from(context).ok())
-        .ok_or_else(|| "v3 owner context must be a nonnegative coordinate".to_string())?;
-    Ok(Some((subject, WireTopLevelBinding { expr_index, token, category, context })))
+    let bindings = parse_top_level_claims(claims, "v3", &mut charge)?;
+    Ok(Some((subject, bindings)))
+}
+
+/// The v4 envelope `[4, subject, grants, claims]` (record 14837). Each grant
+/// is an opaque language handle. Each claim has the v3 shape
+/// `[["expr", index], grant, category, context]`, and a claim is optional, so
+/// the claim list can be empty. Resolution and admission happen separately.
+fn parse_envelope_v4_with_charge<'a>(
+    envelope: &'a Par,
+    mut charge: impl FnMut(usize, usize) -> Result<(), String>,
+) -> Result<ParsedV4<'a>, String> {
+    charge(1, 0)?;
+    let Some([version, subject, grants, claims]) = exact_list(envelope) else {
+        return Ok(None);
+    };
+    if ground_int(version) != Some(4) {
+        return Ok(None);
+    }
+    let grants = exact_list(grants).ok_or_else(|| "v4 grants must be an exact list".to_string())?;
+    charge(grants.len(), 0)?;
+    let claims = exact_list(claims).ok_or_else(|| "v4 claims must be an exact list".to_string())?;
+    let bindings = parse_top_level_claims(claims, "v4", &mut charge)?;
+    Ok(Some((subject, grants, bindings)))
+}
+
+/// The typed top-level claims of a v3 or v4 envelope. The expression indexes
+/// must increase strictly (model `claims_well_placed`).
+fn parse_top_level_claims<'a>(
+    claims: &'a [Par],
+    version: &str,
+    charge: &mut impl FnMut(usize, usize) -> Result<(), String>,
+) -> Result<Vec<WireTopLevelBinding<'a>>, String> {
+    let mut bindings = Vec::new();
+    bindings
+        .try_reserve_exact(claims.len())
+        .map_err(|_| format!("{version} claim roster allocation failed"))?;
+    for claim in claims {
+        charge(2, 64)?;
+        let Some([locator, token, category, context]) = exact_list(claim) else {
+            return Err(format!("{version} owner binding must have four fields"));
+        };
+        let Some([kind, index]) = exact_list(locator) else {
+            return Err(format!("{version} owner locator must have a typed kind and index"));
+        };
+        if exact_string(kind) != Some("expr") {
+            return Err(format!("{version} only admits a top-level expression locator"));
+        }
+        let expr_index = ground_int(index)
+            .and_then(|index| usize::try_from(index).ok())
+            .ok_or_else(|| format!("{version} expression index is not canonical"))?;
+        let category = exact_string(category)
+            .filter(|category| !category.is_empty())
+            .ok_or_else(|| format!("{version} owner category must be a nonempty string"))?;
+        charge(category.len(), category.len())?;
+        let context = ground_int(context)
+            .and_then(|context| u32::try_from(context).ok())
+            .ok_or_else(|| format!("{version} owner context must be a nonnegative coordinate"))?;
+        bindings.push(WireTopLevelBinding { expr_index, token, category, context });
+    }
+    if bindings
+        .windows(2)
+        .any(|pair| pair[0].expr_index >= pair[1].expr_index)
+    {
+        return Err(format!("{version} expression indexes must increase strictly"));
+    }
+    Ok(bindings)
 }
 
 #[cfg(test)]
@@ -2813,6 +3195,72 @@ mod tests {
         }
     }
 
+    /// Batch S1 (record 14836, coordinator decision of 2026-12-10): an FLT of a
+    /// theory without a projection is admitted under a v4 grant with the
+    /// category of its root constructor, and its slot reduces in lookahead.
+    #[tokio::test]
+    async fn v4_admits_projection_less_flt_under_its_root_category() {
+        use crate::lookahead::{spec_all_request_v4, spec_envelope_v4};
+
+        let (runtime, token, installed) =
+            crate::language_install::tests::projection_less_flag_fixture();
+        let guest = runtime
+            .construct_template(
+                &token,
+                &[mettail_grammar_core::RuntimeTemplatePiece::Text("check(on)".into())],
+                &[],
+                Some("Flag"),
+                &std::collections::BTreeMap::new(),
+            )
+            .expect("projection-less Flag FLT");
+        let mut work = 0;
+        let mut cancelled = || false;
+        let mut budget = ReflectedCodecBudget::new(&mut work, 1_000_000, 1_000_000, &mut cancelled);
+        let (flag, _) = InstalledFltAdapter::new(&installed, &mut budget)
+            .expect("checked adapter")
+            .select_category("Flag", &mut budget)
+            .expect("Flag category");
+        drop(budget);
+        let runtime = Arc::new(runtime);
+        let engine = LookaheadEngine::new().with_language_runtime(Arc::clone(&runtime));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "projection-less v4 admission"));
+        let subject = guest.append(held(vec![new_gint_par(1, Vec::new(), false)]));
+
+        let (admitted, slots, owners, _) = engine
+            .admit_grant_subject(
+                spec_envelope_v4(subject.clone(), vec![token.clone()], Vec::new()),
+                &host,
+            )
+            .expect("a projection-less FLT is a v4 slot");
+        assert_eq!(admitted, subject);
+        assert_eq!(slots.len(), 1);
+        assert_eq!(slots[0].top_level_expr, Some(0));
+        assert_eq!(slots[0].category, flag, "the root constructor Check gives the category Flag");
+        assert_eq!(owners.len(), 1);
+
+        let request = spec_all_request_v4(
+            subject.clone(),
+            vec![token],
+            Vec::new(),
+            spec_channel_par("reply"),
+        );
+        let rest = crate::run_normalized_par_with_standalone_lookahead_engine(
+            &request,
+            &engine,
+            &["reply", SPEC_ERR_CHANNEL],
+        )
+        .await
+        .expect("lookahead over a projection-less slot runs");
+        assert!(rest[SPEC_ERR_CHANNEL].is_empty(), "{:?}", rest[SPEC_ERR_CHANNEL]);
+        assert_eq!(rest["reply"].len(), 2);
+        assert_eq!(pathmap_length(&rest["reply"][0]), 1);
+        assert_eq!(pathmap_length(&rest["reply"][1]), 0);
+        let traces = trace_entries(&rest["reply"][0]);
+        let nodes = trace_nodes(&traces[0]);
+        assert_eq!(nodes.len(), 4, "input, saturation, one proof marker and one result");
+        assert_ne!(nodes[1], nodes[3], "the slot reduces by CheckOn");
+    }
+
     #[tokio::test]
     async fn v2_key_claim_is_inert_data() {
         use crate::lookahead::{spec_all_request_v2, spec_envelope_v2};
@@ -3561,6 +4009,188 @@ mod tests {
         assert_eq!(commits, 1, "a revoked owner cannot enter the commit closure");
     }
 
+    /// Model `grant_selects_unique_handle`, `ambiguous_fingerprint_selects_nothing`
+    /// and `ambiguous_data_grant_refuses` (`LookaheadMultiSlot.v`): equal handles
+    /// count as one grant, and two different handles for one fingerprint select
+    /// no grant. Claims then select the grant of each slot, a Data FLT of that
+    /// fingerprint is refused, and a claim must name one of the grants.
+    #[test]
+    fn v4_two_handles_one_fingerprint_refuse_data() {
+        use crate::lookahead::{spec_envelope_v4, LookaheadTopLevelBinding};
+        use mettail_grammar_core::LanguageRights;
+
+        let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
+        let guest = regex_guest(&runtime, &token);
+        let owner = runtime
+            .resolve(&token, LanguageRight::Reduce)
+            .expect("live Regex owner");
+        let dropped = owner
+            .rights()
+            .iter()
+            .find(|right| *right != LanguageRight::Reduce)
+            .expect("the owner has a right other than Reduce");
+        let narrowed = runtime
+            .attenuated_token(
+                &token,
+                &LanguageRights::from_rights(
+                    owner.rights().iter().filter(|right| *right != dropped),
+                ),
+            )
+            .expect("a second handle of the Regex owner");
+        assert_ne!(
+            runtime
+                .resolve(&narrowed, LanguageRight::Reduce)
+                .expect("the second handle keeps Reduce"),
+            owner,
+        );
+        let engine = LookaheadEngine::new().with_language_runtime(Arc::new(runtime));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "v4 grant selection"));
+        let data = held_in_pathmaps(&guest);
+        let two_slots = guest.clone().append(guest.clone());
+        let claim = |handle: &Par, expr_index| LookaheadTopLevelBinding {
+            expr_index,
+            handle: handle.clone(),
+            expected_category: "Pattern".into(),
+            context: 0,
+        };
+
+        let subject = two_slots.clone().append(data.clone());
+        let (admitted, slots, owners, granted) = engine
+            .admit_grant_subject(
+                spec_envelope_v4(subject.clone(), vec![token.clone(), token.clone()], Vec::new()),
+                &host,
+            )
+            .expect("equal handles are one grant for every slot and every Data FLT");
+        assert_eq!(admitted, subject);
+        assert_eq!(
+            slots
+                .iter()
+                .map(|slot| slot.top_level_expr)
+                .collect::<Vec<_>>(),
+            [Some(0), Some(1)]
+        );
+        assert_eq!(owners.len(), 1, "equal handles count as one grant");
+        assert_eq!(granted.len(), 1, "one granted Data language");
+
+        for unclaimed in [data.clone(), guest.clone()] {
+            let error = engine
+                .admit_grant_subject(
+                    spec_envelope_v4(unclaimed, vec![token.clone(), narrowed.clone()], Vec::new()),
+                    &host,
+                )
+                .err()
+                .expect("two handles for one fingerprint select no grant");
+            assert!(error.contains("exactly one grant"), "{error}");
+        }
+
+        let claims = vec![claim(&token, 0), claim(&narrowed, 1)];
+        let (_, slots, owners, _) = engine
+            .admit_grant_subject(
+                spec_envelope_v4(
+                    two_slots.clone(),
+                    vec![token.clone(), narrowed.clone()],
+                    claims.clone(),
+                ),
+                &host,
+            )
+            .expect("claims select the grant of each slot");
+        assert_eq!(slots.len(), 2);
+        assert_ne!(slots[0].handle, slots[1].handle);
+        assert_eq!(owners.len(), 2);
+
+        let error = engine
+            .admit_grant_subject(
+                spec_envelope_v4(
+                    two_slots.append(data),
+                    vec![token.clone(), narrowed.clone()],
+                    claims,
+                ),
+                &host,
+            )
+            .err()
+            .expect("claims do not select a grant for a Data FLT");
+        assert!(error.contains("exactly one grant"), "{error}");
+
+        let error = engine
+            .admit_grant_subject(
+                spec_envelope_v4(guest, vec![token], vec![claim(&narrowed, 0)]),
+                &host,
+            )
+            .err()
+            .expect("a claim names one of the grants");
+        assert!(error.contains("not a grant"), "{error}");
+    }
+
+    /// Model `accepted_slot_authority` and `data_occurrence_keeps_live_grant`:
+    /// the guard of an admitted multi-slot request holds the owner of every
+    /// slot and every grant. The revocation of any one of them denies the
+    /// produce commit, also of a grant that only a Data FLT uses.
+    #[test]
+    fn publication_rechecks_every_handle() {
+        use crate::language_install::InstallCandidate;
+        use crate::lookahead::spec_envelope_v4;
+        use rspace_plus_plus::rspace::rspace_interface::commit_produce;
+
+        let admitted_guard = || {
+            let (runtime, token, installed) =
+                crate::language_install::tests::installed_flt_adapter_fixture();
+            let mut other_core = installed.language_core().clone();
+            other_core.theory.limits.max_steps -= 1;
+            let other_token = runtime
+                .install(InstallCandidate::Canonical(
+                    mettail_elab::core_value::language_core_to_value(&other_core)
+                        .expect("canonical second language"),
+                ))
+                .expect("second installed language");
+            let guest = regex_guest(&runtime, &token);
+            let subject = guest
+                .clone()
+                .append(guest)
+                .append(held(vec![set_holding(regex_guest(&runtime, &other_token))]));
+            let runtime = Arc::new(runtime);
+            let engine = LookaheadEngine::new().with_language_runtime(Arc::clone(&runtime));
+            let host = RuntimeBudget::new(Cost::create(10_000_000, "every handle at publication"));
+            let (_, slots, owners, granted) = engine
+                .admit_grant_subject(
+                    spec_envelope_v4(subject, vec![token.clone(), other_token.clone()], Vec::new()),
+                    &host,
+                )
+                .expect("two slots of one language and a Data FLT of another admit");
+            assert_eq!(slots.len(), 2);
+            assert_eq!(owners.len(), 2);
+            assert_eq!(granted.len(), 1);
+            let guard = InstalledLookaheadPublication::new(
+                Arc::clone(runtime.service().table()),
+                &slots,
+                owners,
+            );
+            (runtime, token, other_token, guard)
+        };
+
+        let mut commits = 0;
+        let (runtime, _, data_grant, guard) = admitted_guard();
+        assert_eq!(commit_produce(Some(&guard), || commits += 1), Ok(()));
+        assert_eq!(commits, 1, "every live owner admits one commit");
+        runtime
+            .revoke(&data_grant)
+            .expect("revoke the grant of the Data FLT");
+        assert_eq!(
+            commit_produce(Some(&guard), || commits += 1),
+            Err(RSpaceError::ProduceCommitDenied)
+        );
+        assert_eq!(commits, 1, "a revoked Data grant denies the commit");
+
+        let (runtime, slot_grant, _, guard) = admitted_guard();
+        runtime
+            .revoke(&slot_grant)
+            .expect("revoke the grant of both slots");
+        assert_eq!(
+            commit_produce(Some(&guard), || commits += 1),
+            Err(RSpaceError::ProduceCommitDenied)
+        );
+        assert_eq!(commits, 1, "a revoked slot owner denies the commit");
+    }
+
     /// Each wire version retains distinct deterministic IDs in the reserved band.
     #[test]
     fn request_definitions_occupy_distinct_reserved_body_refs() {
@@ -3570,19 +4200,20 @@ mod tests {
         let bounded_v2 = LOOKAHEAD_BAND.body_ref(SPEC_N_V2_INDEX, LOOKAHEAD_ABI_VERSION_V2);
         let all_v3 = LOOKAHEAD_BAND.body_ref(SPEC_ALL_V3_INDEX, LOOKAHEAD_ABI_VERSION_V3);
         let bounded_v3 = LOOKAHEAD_BAND.body_ref(SPEC_N_V3_INDEX, LOOKAHEAD_ABI_VERSION_V3);
+        let all_v4 = LOOKAHEAD_BAND.body_ref(SPEC_ALL_V4_INDEX, LOOKAHEAD_ABI_VERSION_V4);
+        let bounded_v4 = LOOKAHEAD_BAND.body_ref(SPEC_N_V4_INDEX, LOOKAHEAD_ABI_VERSION_V4);
         assert_eq!(all, LOOKAHEAD_BAND.body_ref(0, "mettail-lookahead-v1"));
         assert_eq!(bounded, LOOKAHEAD_BAND.body_ref(1, "mettail-lookahead-v1"));
+        let body_refs = [all, bounded, all_v2, bounded_v2, all_v3, bounded_v3, all_v4, bounded_v4];
         assert_eq!(
-            [all, bounded, all_v2, bounded_v2, all_v3, bounded_v3]
+            body_refs
                 .into_iter()
                 .collect::<std::collections::BTreeSet<_>>()
                 .len(),
-            6,
+            8,
         );
         let band = LOOKAHEAD_BAND.body_ref_range();
-        assert!([all, bounded, all_v2, bounded_v2, all_v3, bounded_v3]
-            .iter()
-            .all(|body_ref| band.contains(body_ref)));
+        assert!(body_refs.iter().all(|body_ref| band.contains(body_ref)));
         assert!(*band.start() > 108, "above f1r3node's std and test-framework body_refs");
     }
 
@@ -3592,7 +4223,7 @@ mod tests {
     fn the_definitions_install_on_the_wire_channels() {
         let engine = LookaheadEngine::new();
         let definitions = engine.definitions();
-        assert_eq!(definitions.len(), 6);
+        assert_eq!(definitions.len(), 8);
         assert_eq!(definitions[0].fixed_channel, spec_channel_par(SPEC_ALL_CHANNEL));
         assert_eq!(definitions[0].arity, 2, "(subject, replyChannel)");
         assert_eq!(definitions[1].fixed_channel, spec_channel_par(SPEC_N_CHANNEL));
@@ -3605,6 +4236,10 @@ mod tests {
         assert_eq!(definitions[4].arity, 2);
         assert_eq!(definitions[5].fixed_channel, spec_channel_par(SPEC_N_V3_CHANNEL));
         assert_eq!(definitions[5].arity, 3);
+        assert_eq!(definitions[6].fixed_channel, spec_channel_par(SPEC_ALL_V4_CHANNEL));
+        assert_eq!(definitions[6].arity, 2);
+        assert_eq!(definitions[7].fixed_channel, spec_channel_par(SPEC_N_V4_CHANNEL));
+        assert_eq!(definitions[7].arity, 3);
     }
 
     #[test]
@@ -3847,15 +4482,36 @@ mod tests {
                     context.clone(),
                 );
                 let canonical = envelope(vec![valid.clone()]);
-                let (actual_subject, actual_claim) =
+                let (actual_subject, actual_claims) =
                     parse_envelope_v3_with_charge(&canonical, |_, _| Ok(()))
                         .map_err(TestCaseError::fail)?
                         .ok_or_else(|| TestCaseError::fail("canonical v3 envelope was missed"))?;
                 prop_assert_eq!(actual_subject, &subject);
+                prop_assert_eq!(actual_claims.len(), 1);
+                let actual_claim = &actual_claims[0];
                 prop_assert_eq!(actual_claim.expr_index, index as usize);
                 prop_assert_eq!(actual_claim.token, &owner);
                 prop_assert_eq!(actual_claim.category, "Pattern");
                 prop_assert_eq!(actual_claim.context, 0);
+
+                // Many claims are accepted in strictly increasing expression
+                // order, and only in that order.
+                let next = claim(
+                    locator(kind.clone(), new_gint_par(i64::from(index) + 1, Vec::new(), false)),
+                    category.clone(),
+                    context.clone(),
+                );
+                let ordered_envelope = envelope(vec![valid.clone(), next.clone()]);
+                let (_, ordered) = parse_envelope_v3_with_charge(&ordered_envelope, |_, _| Ok(()))
+                    .map_err(TestCaseError::fail)?
+                    .ok_or_else(|| TestCaseError::fail("ordered v3 claims were missed"))?;
+                prop_assert_eq!(ordered.len(), 2);
+                prop_assert_eq!(ordered[1].expr_index, index as usize + 1);
+                prop_assert!(parse_envelope_v3_with_charge(
+                    &envelope(vec![next, valid.clone()]),
+                    |_, _| Ok(())
+                )
+                .is_err());
 
                 let malformed = [
                     envelope(Vec::new()),

@@ -1523,15 +1523,21 @@ enum Job<'a> {
     Combine(Kont<'a>),
 }
 
-/// A continuation: the post-order half of one arm, plus whatever that arm needs to remember.
+/// The installed FLTs of a lookahead payload that the lowering can bind. A
+/// payload that is one direct FLT is a v2 root. Direct FLTs beside host
+/// processes are the slots of a v4 request (record 14836): `TopLevel` holds
+/// their distinct selectors, in the order of their first FLT, as the grants.
+/// The lowering writes no claim. The server gives each top-level FLT the one
+/// grant with its language fingerprint and the category of its root
+/// constructor (owner answer OQ1). A claim names an expression index of the
+/// subject that the server receives, and Rholang substitution sorts that
+/// `Par`, so an index that the lowering computes can name a different FLT.
 enum DirectLookaheadBinding {
     Root(crate::lookahead::LookaheadOwnerBinding),
-    TopLevel {
-        owner: crate::lookahead::LookaheadOwnerBinding,
-        placeholder: Par,
-    },
+    TopLevel(Vec<Par>),
 }
 
+/// A continuation: the post-order half of one arm, plus whatever that arm needs to remember.
 enum Kont<'a> {
     /// `parts.try_fold(Par::default(), append)` — the `PPar` bag.
     ParFold(usize),
@@ -3599,7 +3605,7 @@ impl<'a> Drive<'a> {
             return Ok(None);
         }
         let mut pending = vec![payload];
-        let mut chosen = None;
+        let mut grants: Vec<Par> = Vec::new();
         while let Some(part) = pending.pop() {
             match part {
                 Proc::PPar(parts) => {
@@ -3615,29 +3621,21 @@ impl<'a> Drive<'a> {
                     pending.push(right.as_ref());
                     pending.push(left.as_ref());
                 },
-                Proc::PDrop(name) => {
+                Proc::PDrop(_) => {
                     let Some(owner) = self.direct_flt_lookahead_binding(part, env)? else {
                         continue;
                     };
-                    if chosen.is_some() {
-                        return Err(RholangAstLowerError::LookaheadCompositeBinding(
-                            "multiple directly staged FLTs require distinct owner bindings",
-                        ));
+                    if !grants.contains(&owner.handle) {
+                        grants
+                            .try_reserve(1)
+                            .map_err(|_| RholangAstLowerError::ScopeArenaAllocationFailed)?;
+                        grants.push(owner.handle);
                     }
-                    let Name::NVar(variable) = name.as_ref() else {
-                        return Err(RholangAstLowerError::LookaheadCompositeBinding(
-                            "direct FLT is not a variable drop",
-                        ));
-                    };
-                    chosen = Some(DirectLookaheadBinding::TopLevel {
-                        owner,
-                        placeholder: lower_name_var(variable, self.env(env))?,
-                    });
                 },
                 _ => {},
             }
         }
-        Ok(chosen)
+        Ok((!grants.is_empty()).then_some(DirectLookaheadBinding::TopLevel(grants)))
     }
 
     /// `lower_name` / `lower_drop`.
@@ -4304,16 +4302,11 @@ impl<'a> Drive<'a> {
                         DirectLookaheadBinding::Root(owner) => {
                             crate::lookahead::spec_all_request_v2(payload, vec![owner], channel)
                         },
-                        DirectLookaheadBinding::TopLevel { owner, placeholder } => {
-                            let index = exact_composite_flt_index(&payload, &placeholder)?;
-                            crate::lookahead::spec_all_request_v3(
+                        DirectLookaheadBinding::TopLevel(grants) => {
+                            crate::lookahead::spec_all_request_v4(
                                 payload,
-                                crate::lookahead::LookaheadTopLevelBinding {
-                                    expr_index: index,
-                                    handle: owner.handle,
-                                    expected_category: owner.expected_category,
-                                    context: owner.context,
-                                },
+                                grants,
+                                Vec::new(),
                                 channel,
                             )
                         },
@@ -4333,17 +4326,12 @@ impl<'a> Drive<'a> {
                             vec![owner],
                             channel,
                         ),
-                        DirectLookaheadBinding::TopLevel { owner, placeholder } => {
-                            let index = exact_composite_flt_index(&payload, &placeholder)?;
-                            crate::lookahead::spec_n_request_v3(
+                        DirectLookaheadBinding::TopLevel(grants) => {
+                            crate::lookahead::spec_n_request_v4(
                                 payload,
                                 bound,
-                                crate::lookahead::LookaheadTopLevelBinding {
-                                    expr_index: index,
-                                    handle: owner.handle,
-                                    expected_category: owner.expected_category,
-                                    context: owner.context,
-                                },
+                                grants,
+                                Vec::new(),
                                 channel,
                             )
                         },
@@ -7444,31 +7432,36 @@ fn flatten_cost_signed_body(
     Ok((inner_body, compound))
 }
 
-fn exact_composite_flt_index(
-    payload: &Par,
-    placeholder: &Par,
-) -> Result<u32, RholangAstLowerError> {
-    if crate::language_install::exact_expr(placeholder).is_none() {
-        return Err(RholangAstLowerError::LookaheadCompositeBinding(
-            "direct FLT placeholder is not one exact expression",
-        ));
-    }
-    let mut found = None;
-    for (index, expr) in payload.exprs.iter().enumerate() {
-        if expr == &placeholder.exprs[0] {
-            if found.replace(index).is_some() {
-                return Err(RholangAstLowerError::LookaheadCompositeBinding(
-                    "direct FLT placeholder occurs more than once at top level",
-                ));
-            }
-        }
-    }
-    found.and_then(|index| u32::try_from(index).ok()).ok_or(
-        RholangAstLowerError::LookaheadCompositeBinding(
-            "direct FLT has no exact top-level expression coordinate",
-        ),
-    )
-}
+// Disabled by batch S1 (record 14836): the lowering writes v4 grants and no
+// claim, so no lowering computes a top-level expression index. A claim index
+// names an expression of the subject that the server receives, and Rholang
+// substitution sorts that `Par` (`ParSortMatcher`), so an index of the lowered
+// payload can name a different FLT when the payload holds two expressions.
+// fn exact_composite_flt_index(
+//     payload: &Par,
+//     placeholder: &Par,
+// ) -> Result<u32, RholangAstLowerError> {
+//     if crate::language_install::exact_expr(placeholder).is_none() {
+//         return Err(RholangAstLowerError::LookaheadCompositeBinding(
+//             "direct FLT placeholder is not one exact expression",
+//         ));
+//     }
+//     let mut found = None;
+//     for (index, expr) in payload.exprs.iter().enumerate() {
+//         if expr == &placeholder.exprs[0] {
+//             if found.replace(index).is_some() {
+//                 return Err(RholangAstLowerError::LookaheadCompositeBinding(
+//                     "direct FLT placeholder occurs more than once at top level",
+//                 ));
+//             }
+//         }
+//     }
+//     found.and_then(|index| u32::try_from(index).ok()).ok_or(
+//         RholangAstLowerError::LookaheadCompositeBinding(
+//             "direct FLT has no exact top-level expression coordinate",
+//         ),
+//     )
+// }
 
 fn lower_proc_var(var: &OrdVar, env: &BoundEnv) -> Result<Par, RholangAstLowerError> {
     scope::lower_reference(var, env, scope::ReferenceRole::Process)

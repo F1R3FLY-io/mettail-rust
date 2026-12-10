@@ -818,6 +818,43 @@ impl<'a> InstalledFltAdapter<'a> {
         selected.ok_or(InstalledFltError::UnsupportedOrMalformed("unknown display category"))
     }
 
+    /// The category and the sort of the constructor at the root of `par`, a
+    /// reflected term of this language. An unclaimed top-level FLT of a v4
+    /// lookahead request takes this category (record 14837, owner answer
+    /// OQ1). The result is `None` unless exactly one syntax sort has a
+    /// constructor with the root label. A root with a stored-field or native
+    /// label, or a label that two syntax sorts share, needs an explicit claim.
+    pub(crate) fn root_category<C: FnMut() -> bool>(
+        &self,
+        par: &Par,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<Option<(CategoryId, TheorySortId)>, InstalledFltError> {
+        let context = ReflectedPositionalContext::new(&self.fingerprint, budget)?;
+        let Some(head) = context.head(par, budget)? else {
+            return Ok(None);
+        };
+        budget.charge(head.label().len(), 0)?;
+        let mut selected = None;
+        for (index, category) in self.bindings.sort_to_category.iter().enumerate() {
+            budget.charge(1, 0)?;
+            let Some(category) = category else {
+                continue;
+            };
+            let sort = TheorySortId(u32::try_from(index).map_err(|_| {
+                InstalledFltError::UnsupportedOrMalformed("category sort coordinate")
+            })?);
+            if self
+                .bindings
+                .constructor(sort, head.label(), budget)?
+                .is_some()
+                && selected.replace((category.id, sort)).is_some()
+            {
+                return Ok(None);
+            }
+        }
+        Ok(selected)
+    }
+
     pub(crate) fn to_kernel<C: FnMut() -> bool>(
         &self,
         par: &Par,

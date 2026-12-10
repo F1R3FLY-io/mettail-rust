@@ -1,0 +1,46 @@
+@startuml installed-multi-slot-lookahead
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam ActivityBorderColor #2B4C7E
+skinparam ActivityDiamondBorderColor #2B4C7E
+skinparam ArrowColor #2B4C7E
+skinparam SwimlaneBorderColor #8A9BB8
+title Version 4 admission and the multi-slot search
+
+|#EEF3FB|Request|
+start
+:Parse **[4, subject, grants, claims]**\nclaim indexes increase strictly; <<#DCE8FA>>
+:Resolve each grant to a live handle\nequal handles count as one grant; <<#DCE8FA>>
+|#FFF6EC|Scan|
+:Scan the class of each installed FLT; <<#FFE7CC>>
+if (Latent or Pattern FLT?) then (yes)
+  :Refuse\none report on **^spec-err**; <<#F8D0D0>>
+  stop
+else (no)
+endif
+if (Data FLT without exactly one grant?) then (yes)
+  :Refuse: <latex>\mathit{select}(G, \mathit{fp}(d)) = \bot</latex>\none report on **^spec-err**; <<#F8D0D0>>
+  stop
+else (no)
+endif
+:Each Data FLT stays inert; <<#D5F0D5>>
+:Scan the top-level FLTs <latex>r_0, \ldots, r_{k-1}</latex>\na granted Data root in a host child is host data; <<#FFE7CC>>
+|#F1FAF1|Slots|
+while (next top-level FLT?) is (yes)
+  if (a claim names it?) then (yes)
+    :Claim handle and claim category\nthe handle must be a grant; <<#D5F0D5>>
+  else (no)
+    :Grant <latex>\mathit{select}(G, \mathit{fp}(r_i))</latex>\ncategory of the root constructor; <<#D5F0D5>>
+  endif
+  if (Reduce and checked decode?) then (no)
+    :Refuse\none report on **^spec-err**; <<#F8D0D0>>
+    stop
+  else (yes)
+  endif
+endwhile (no)
+|#F6F1FC|Search|
+:Split the subject into the host program and <latex>k</latex> slots\npublic configuration <latex>\mathit{view}(H, \vec t)</latex>; <<#E6DAF5>>
+:Fire each host COMM and each guest edge of each slot\na guest edge of slot <latex>i</latex> changes slot <latex>i</latex> only; <<#E6DAF5>>
+:Publish after a check of each slot handle for Reduce\nand of each grant handle for liveness; <<#E6DAF5>>
+stop
+@enduml

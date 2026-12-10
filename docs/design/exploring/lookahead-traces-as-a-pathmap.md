@@ -37,7 +37,7 @@ obsolete. This page records the current process-trace, search, and PathMap deliv
 ## 2. Required semantic shape
 
 For `x!(P)[n]`, the proposal requires every result to retain the trace, not merely a digest that
-names it. A served request in the surface form — a v2 or v3 request — puts **one datum** on `x`.
+names it. A served request in the surface form — a v2, v3 or v4 request — puts **one datum** on `x`.
 The datum carries two set-mode EPathMap values, the names `success` and `failure`:
 
 ```text
@@ -373,13 +373,14 @@ These are not missing EPathMap integration:
 
 - Settled by owner ruling Q2-FIPS (2026-12-09): the reply has no third public collection. Running
   branches are `success` members, and the last node of each trace is its continuation.
-- The public route and every v2 and v3 request explore in the EveryTrace mode, and installed guests
+- The public route and every v2, v3 and v4 request explore in the EveryTrace mode, and installed guests
   always do. IndependenceReduced, the engine default, remains only for v1 bare API requests without
   an installed guest — host processes and registered in-Rho guests — and the continuation law does
   not hold there.
-- Version 2 admits a claimed `Data` occurrence as inert, and it refuses a claim on a Latent or
-  Pattern occurrence. Latent activation (record 14840), version 4 grants and requests with several
-  slots (batch S1) remain. Until then, the provider accepts only one closed root binding.
+- Version 2 admits a claimed `Data` occurrence as inert, and version 4 admits a `Data` occurrence
+  under the one grant of its language. Both refuse a Latent or Pattern occurrence. The provider
+  accepts one closed root binding, or several top-level slots, each under its own handle. Each
+  interleaving of the slot steps is a separate trace. Latent activation (record 14840) remains.
 - Settled by owner decision D11 (2026-12-09): the scan does not visit `cost_signed_terms` or
   `cost_stacks`, so an FLT in a cost-signed body is not in the roster. These fields carry the
   `CostSig` and `CostStack` syntax of the old base, which the replacement of the base drops.

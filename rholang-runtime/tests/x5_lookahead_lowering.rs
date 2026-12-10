@@ -26,7 +26,7 @@ use mettail_languages::rholang::Proc;
 use mettail_rholang_codegen::{FltRegistry, FltResolve};
 use mettail_rholang_runtime::lookahead::{
     spec_all_request_v2, spec_channel_par, spec_n_request_v2, SPEC_ALL_CHANNEL,
-    SPEC_ALL_V2_CHANNEL, SPEC_ALL_V3_CHANNEL, SPEC_N_V2_CHANNEL, SPEC_REQUEST_CHANNELS,
+    SPEC_ALL_V2_CHANNEL, SPEC_ALL_V4_CHANNEL, SPEC_N_V2_CHANNEL, SPEC_REQUEST_CHANNELS,
 };
 use mettail_rholang_runtime::{
     lower_rholang_proc_with_resolver,
@@ -193,28 +193,25 @@ fn composite_payload_with_a_lexical_flt_uses_v2_without_binding() {
     assert!(list_items(&envelope[2]).is_empty(), "a composite payload carries no binding");
 }
 
+/// A direct FLT beside host processes lowers to the v4 request
+/// `[4, subject, grants, []]`. Its selector is the one grant, and the request
+/// has no claim: the server selects the grant by the language fingerprint of
+/// the FLT and the category by its root constructor.
 #[test]
-fn parallel_payload_with_one_direct_flt_carries_a_typed_expression_locator() {
+fn parallel_payload_with_one_direct_flt_grants_its_selector() {
     let lowered = lower_ok(
         r#"for(lambda <- @"HANDLE"){
              @"results"!(lambda:Term`lam x. x` | @"host"!(1))[*]
            }"#,
     );
-    let requests = request_data(&lowered, SPEC_ALL_V3_CHANNEL);
+    let requests = request_data(&lowered, SPEC_ALL_V4_CHANNEL);
     assert_eq!(requests.len(), 1);
+    assert_eq!(requests[0].len(), 2);
     let envelope = list_items(&requests[0][0]);
-    assert_eq!(envelope[0], new_gint_par(3, Vec::new(), false));
-    let claims = list_items(&envelope[2]);
-    assert_eq!(claims.len(), 1);
-    let claim = list_items(&claims[0]);
-    assert_eq!(
-        list_items(&claim[0]),
-        [
-            new_gstring_par("expr".into(), Vec::new(), false),
-            new_gint_par(0, Vec::new(), false)
-        ]
-    );
-    assert_eq!(claim[2], new_gstring_par("Term".into(), Vec::new(), false));
+    assert_eq!(envelope.len(), 4);
+    assert_eq!(envelope[0], new_gint_par(4, Vec::new(), false));
+    assert_eq!(list_items(&envelope[2]).len(), 1, "one selector is one grant");
+    assert!(list_items(&envelope[3]).is_empty(), "the lowering writes no claim");
 }
 
 /// A host-only subject lowers to the v2 request with an empty binding list. The v1 channels are
