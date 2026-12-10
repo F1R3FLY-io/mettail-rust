@@ -3,7 +3,10 @@
 use std::collections::HashSet;
 
 use crate::grammar::{GrammarItem, GrammarRule, NonTerminalKind, TermParam};
-use crate::language::{Equation, FreshnessCondition, FreshnessTarget, LanguageDef, Premise};
+use crate::language::{
+    Equation, FreshnessCondition, FreshnessTarget, LanguageDef, Premise, RuleContextType,
+    TypedParam,
+};
 use crate::pattern::{Pattern, PatternTerm};
 #[cfg(test)]
 use crate::types::CollectionType;
@@ -376,16 +379,25 @@ fn classify_float_across_constructor_equation(
     equation: &Equation,
     binder_label: &str,
 ) -> Option<FloatAcrossClassification> {
-    float_across_sides(def, &equation.left, &equation.right, binder_label, &equation.premises)
-        .or_else(|| {
-            float_across_sides(
-                def,
-                &equation.right,
-                &equation.left,
-                binder_label,
-                &equation.premises,
-            )
-        })
+    let context = equation.type_context.as_slice();
+    float_across_sides(
+        def,
+        &equation.left,
+        &equation.right,
+        binder_label,
+        &equation.premises,
+        context,
+    )
+    .or_else(|| {
+        float_across_sides(
+            def,
+            &equation.right,
+            &equation.left,
+            binder_label,
+            &equation.premises,
+            context,
+        )
+    })
 }
 
 /// One orientation of family (ii): `c_side = C(a₁, …, B(^x. P), …)` (prefix form) or
@@ -393,12 +405,18 @@ fn classify_float_across_constructor_equation(
 /// constructor, same argument variables, the freshness premises exactly covering every
 /// floated-past field, and `C` in the exact shape the generated float handler floats (AM-6e).
 /// Returns the A-S5.8 satellite classification on recognition (`None` = not this family).
+///
+/// The floated position can also have the TYPED SCOPE form: `B(q)` on the c-side against
+/// `(eval q x)` on the b-side, where the typing `context` declares `q` with the scope type of
+/// `B` ([`typed_scope_float_variable`]). The context then supplies the freshness of each
+/// floated-past variable that it declares ([`typed_scope_float_premises`]).
 fn float_across_sides(
     def: &LanguageDef,
     c_side: &Pattern,
     b_side: &Pattern,
     binder_label: &str,
     premises: &[Premise],
+    context: &[TypedParam],
 ) -> Option<FloatAcrossClassification> {
     let (binder_name, b_inner) = binder_scope(b_side, binder_label)?;
     let Pattern::Term(PatternTerm::Apply { constructor: c_ctor, args: c_args }) = c_side else {
@@ -434,6 +452,7 @@ fn float_across_sides(
             &binder_name,
             binder_label,
             premises,
+            context,
         ),
         // PREFIX form (`InNew` family + `AmbNew`): plain argument lists.
         _ => float_across_prefix(
@@ -444,6 +463,7 @@ fn float_across_sides(
             &binder_name,
             binder_label,
             premises,
+            context,
         ),
     }
 }
@@ -462,11 +482,13 @@ fn float_across_prefix(
     binder_name: &str,
     binder_label: &str,
     premises: &[Premise],
+    context: &[TypedParam],
 ) -> Option<FloatAcrossClassification> {
     if c_args.len() != b_args.len() {
         return None;
     }
     let mut float_position: Option<(usize, String)> = None;
+    let mut typed_scope = false;
     let mut floated_past: Vec<String> = Vec::with_capacity(c_args.len().saturating_sub(1));
     for (index, (c_arg, b_arg)) in c_args.iter().zip(b_args).enumerate() {
         if let Some((scope_binder, scope_body)) = binder_scope(c_arg, binder_label) {
@@ -491,6 +513,14 @@ fn float_across_prefix(
                 // Two binder-scoped arguments — not the single-float shape.
                 return None;
             }
+        } else if let Some(scope) =
+            typed_scope_float_variable(def, c_arg, b_arg, binder_name, binder_label, context)
+        {
+            // The typed scope form: `B(q)` here, `(eval q x)` at this position of the b-side.
+            if float_position.replace((index, scope)).is_some() {
+                return None;
+            }
+            typed_scope = true;
         } else {
             let (Pattern::Term(PatternTerm::Var(c_var)), Pattern::Term(PatternTerm::Var(b_var))) =
                 (c_arg, b_arg)
@@ -514,6 +544,14 @@ fn float_across_prefix(
             field_count == c_args.len() && primary_field_index == float_index
         },
         _ => return None,
+    };
+    let synthesized;
+    let premises = if typed_scope {
+        synthesized =
+            typed_scope_float_premises(premises, binder_name, &floated_past, None, context)?;
+        synthesized.as_slice()
+    } else {
+        premises
     };
     (shape_matches
         && premises_are_exactly_float_freshness(premises, binder_name, &floated_past, None))
@@ -540,6 +578,7 @@ fn float_across_collection(
     binder_name: &str,
     binder_label: &str,
     premises: &[Premise],
+    context: &[TypedParam],
 ) -> Option<FloatAcrossClassification> {
     if c_elements.len() != b_elements.len() {
         return None;
@@ -548,6 +587,7 @@ fn float_across_collection(
         return None;
     }
     let mut float_position: Option<(usize, String)> = None;
+    let mut typed_scope = false;
     let mut floated_past: Vec<String> = Vec::with_capacity(c_elements.len().saturating_sub(1));
     for (index, (c_element, b_element)) in c_elements.iter().zip(b_elements).enumerate() {
         if let Some((scope_binder, scope_body)) = binder_scope(c_element, binder_label) {
@@ -569,6 +609,19 @@ fn float_across_collection(
             {
                 return None;
             }
+        } else if let Some(scope) = typed_scope_float_variable(
+            def,
+            c_element,
+            b_element,
+            binder_name,
+            binder_label,
+            context,
+        ) {
+            // The typed scope form: `B(q)` here, `(eval q x)` at this position of the b-side.
+            if float_position.replace((index, scope)).is_some() {
+                return None;
+            }
+            typed_scope = true;
         } else {
             let (Pattern::Term(PatternTerm::Var(c_var)), Pattern::Term(PatternTerm::Var(b_var))) =
                 (c_element, b_element)
@@ -587,6 +640,20 @@ fn float_across_collection(
     }
     // AM-6e: `C` must be the handler's bag-extrusion shape — the primary-category collection
     // constructor (the bag arm extrudes a binder MEMBER against the whole residual).
+    let rest = c_rest.map(|rest| rest.to_string());
+    let synthesized;
+    let premises = if typed_scope {
+        synthesized = typed_scope_float_premises(
+            premises,
+            binder_name,
+            &floated_past,
+            rest.as_deref(),
+            context,
+        )?;
+        synthesized.as_slice()
+    } else {
+        premises
+    };
     (matches!(
         float_constructor_shape(def, c_ctor),
         FloatConstructorShape::CollectionOverPrimary
@@ -594,9 +661,129 @@ fn float_across_collection(
         premises,
         binder_name,
         &floated_past,
-        c_rest.map(|rest| rest.to_string()).as_deref(),
+        rest.as_deref(),
     ))
     .then(|| FloatAcrossClassification::Collection { op: c_ctor.to_string() })
+}
+
+/// The TYPED SCOPE form of the floated position (Mike's `ScopeExtrusion`): `c_arg` is `B(q)` and
+/// `b_arg` is `(eval q x)`, where `x` is the binder that the b-side introduces and the typing
+/// `context` declares `q` with the scope type of `B`'s abstraction (`q:[D -> C]` for
+/// `^x.p:[D -> C]`). Returns `q`.
+///
+/// The b-side introduces `x` fresh relative to the typing context. That proves `x # v` for each
+/// floated-past variable `v` that the context declares ([`typed_scope_float_premises`]). An
+/// items-declared binder has no declared abstraction type, so the form is not recognized for it.
+fn typed_scope_float_variable(
+    def: &LanguageDef,
+    c_arg: &Pattern,
+    b_arg: &Pattern,
+    binder_name: &str,
+    binder_label: &str,
+    context: &[TypedParam],
+) -> Option<String> {
+    let Pattern::Term(PatternTerm::Apply { constructor, args }) = c_arg else {
+        return None;
+    };
+    if constructor != binder_label {
+        return None;
+    }
+    let [Pattern::Term(PatternTerm::Var(scope))] = args.as_slice() else {
+        return None;
+    };
+    let Pattern::Term(PatternTerm::MultiSubst { scope: applied, replacements }) = b_arg else {
+        return None;
+    };
+    let (Pattern::Term(PatternTerm::Var(applied)), [Pattern::Term(PatternTerm::Var(argument))]) =
+        (applied.as_ref(), replacements.as_slice())
+    else {
+        return None;
+    };
+    if applied != scope || argument != binder_name {
+        return None;
+    }
+    let (domain, codomain) = binder_abstraction_categories(def, binder_label)?;
+    let declared = context.iter().find(|param| param.name == *scope)?;
+    let RuleContextType::Ordinary(declared) = &declared.ty else {
+        return None;
+    };
+    let TypeExpr::Arrow {
+        domain: declared_domain,
+        codomain: declared_codomain,
+    } = declared.without_refinement()
+    else {
+        return None;
+    };
+    match (declared_domain.without_refinement(), declared_codomain.without_refinement()) {
+        (TypeExpr::Base(declared_domain), TypeExpr::Base(declared_codomain))
+            if *declared_domain == domain && *declared_codomain == codomain =>
+        {
+            Some(scope.to_string())
+        },
+        _ => None,
+    }
+}
+
+/// The binder and body categories `(D, C)` of the single-binder constructor `binder_label`, read
+/// from its `term_context` abstraction `^x.p:[D -> C]`. `None` for an items-declared binder.
+fn binder_abstraction_categories(
+    def: &LanguageDef,
+    binder_label: &str,
+) -> Option<(String, String)> {
+    let rule = def.terms.iter().find(|rule| rule.label == binder_label)?;
+    rule.term_context
+        .as_ref()?
+        .iter()
+        .find_map(|param| match param {
+            TermParam::Abstraction { ty, .. } => match ty.without_refinement() {
+                TypeExpr::Arrow { domain, codomain } => {
+                    match (domain.without_refinement(), codomain.without_refinement()) {
+                        (TypeExpr::Base(domain), TypeExpr::Base(codomain)) => {
+                            Some((domain.to_string(), codomain.to_string()))
+                        },
+                        _ => None,
+                    }
+                },
+                _ => None,
+            },
+            _ => None,
+        })
+}
+
+/// The premises of a TYPED SCOPE float ([`typed_scope_float_variable`]): each explicit premise,
+/// then `x # v` for each floated-past variable `v` (and `x # ...rest` for the floated-past
+/// collection rest) that the typing `context` declares. A floated-past variable outside the
+/// context keeps its explicit premise. The unchanged [`premises_are_exactly_float_freshness`]
+/// checks the result.
+///
+/// `None` for an explicit premise that is not freshness (that check refuses it too) and for a
+/// binder name that does not parse as an identifier (fail closed).
+fn typed_scope_float_premises(
+    premises: &[Premise],
+    binder_name: &str,
+    floated_past: &[String],
+    floated_past_rest: Option<&str>,
+    context: &[TypedParam],
+) -> Option<Vec<Premise>> {
+    let binder: Ident = syn::parse_str(binder_name).ok()?;
+    let mut result = Vec::with_capacity(premises.len() + context.len());
+    for premise in premises {
+        let Premise::Freshness(condition) = premise else {
+            return None;
+        };
+        result.push(Premise::Freshness(condition.clone()));
+    }
+    for param in context {
+        let term = if floated_past.iter().any(|name| param.name == name) {
+            FreshnessTarget::Var(param.name.clone())
+        } else if floated_past_rest.is_some_and(|rest| param.name == rest) {
+            FreshnessTarget::CollectionRest(param.name.clone())
+        } else {
+            continue;
+        };
+        result.push(Premise::Freshness(FreshnessCondition { var: binder.clone(), term }));
+    }
+    Some(result)
 }
 
 /// The float's metavariables must be pairwise distinct — the binder, the body variable, and every
@@ -1024,6 +1211,209 @@ mod tests {
             );
             assert!(!equations_boundary_canonicalizable(&def));
         }
+    }
+
+    /// How the generated typed scope float covers its floated-past field.
+    #[derive(Clone, Copy, Debug)]
+    enum TypedFloatCoverage {
+        /// The typing context declares the field.
+        Context,
+        /// The explicit premise `x # field` covers the field.
+        Premise,
+        /// Both cover the field.
+        Both,
+        /// Nothing covers the field: the missing-premise case.
+        Neither,
+    }
+
+    /// One generated TYPED SCOPE float equation over the mini Ambient fragment.
+    #[derive(Clone, Debug)]
+    struct TypedFloatCase {
+        constructor: &'static str,
+        binder: &'static str,
+        field: &'static str,
+        coverage: TypedFloatCoverage,
+        scope_type: &'static str,
+        unrelated: bool,
+        reversed: bool,
+    }
+
+    impl TypedFloatCase {
+        /// `Typed . [field:Name,] q:<scope> [, u:Proc] [, | x # field] |-
+        /// (C field (PNew q)) = (PNew ^x.(C field (eval q x)));`, in either orientation. A
+        /// premise after a type context follows `, |` (`parse_rule_contexts`).
+        fn source(&self) -> String {
+            let Self {
+                constructor,
+                binder,
+                field,
+                coverage,
+                scope_type,
+                unrelated,
+                reversed,
+            } = self;
+            let mut context = Vec::with_capacity(3);
+            if let TypedFloatCoverage::Context | TypedFloatCoverage::Both = coverage {
+                context.push(format!("{field}:Name"));
+            }
+            context.push(format!("q:{scope_type}"));
+            if *unrelated {
+                context.push("u:Proc".to_owned());
+            }
+            let premise = match coverage {
+                TypedFloatCoverage::Premise | TypedFloatCoverage::Both => {
+                    format!(", | {binder} # {field}")
+                },
+                TypedFloatCoverage::Context | TypedFloatCoverage::Neither => String::new(),
+            };
+            let floated = format!("({constructor} {field} (PNew q))");
+            let scoped = format!("(PNew ^{binder}.({constructor} {field} (eval q {binder})))");
+            let (left, right) = match *reversed {
+                true => (scoped, floated),
+                false => (floated, scoped),
+            };
+            format!("Typed . {}{premise} |- {left} = {right};", context.join(", "))
+        }
+
+        /// The independent oracle: the typing context or an explicit premise covers the field,
+        /// the binder does not capture the field, and `q` has the binder's scope type.
+        fn accepted(&self) -> bool {
+            !matches!(self.coverage, TypedFloatCoverage::Neither)
+                && self.binder != self.field
+                && self.scope_type == "[Name -> Proc]"
+        }
+    }
+
+    fn typed_float_case() -> impl Strategy<Value = TypedFloatCase> {
+        (
+            prop::sample::select(vec!["PIn", "POut", "POpen", "PAmb"]),
+            prop::sample::select(vec!["x", "y", "n"]),
+            prop::sample::select(vec!["n", "m"]),
+            prop::sample::select(vec![
+                TypedFloatCoverage::Context,
+                TypedFloatCoverage::Premise,
+                TypedFloatCoverage::Both,
+                TypedFloatCoverage::Neither,
+            ]),
+            prop::sample::select(vec!["[Name -> Proc]", "[Proc -> Proc]"]),
+            any::<bool>(),
+            any::<bool>(),
+        )
+            .prop_map(
+                |(constructor, binder, field, coverage, scope_type, unrelated, reversed)| {
+                    TypedFloatCase {
+                        constructor,
+                        binder,
+                        field,
+                        coverage,
+                        scope_type,
+                        unrelated,
+                        reversed,
+                    }
+                },
+            )
+    }
+
+    proptest! {
+        /// 12360: the classifier accepts a typed scope float exactly when the oracle does, in
+        /// both orientations and under a renamed binder constructor. A rejected case also
+        /// gates the whole language, and the disposition follows the recognition.
+        #[test]
+        fn typed_scope_float_is_accepted_exactly_when_its_freshness_is_covered(
+            case in typed_float_case(),
+            renamed in any::<bool>(),
+        ) {
+            const AMB_NEW: &str =
+                "AmbNew . | x # N |- (PAmb N (PNew ^x.P)) = (PNew ^x.(PAmb N P));";
+            let binder_label = if renamed { "Nu" } else { "PNew" };
+            let fragment = MINI_CORRECTED_AMBIENT_FRAGMENT
+                .replace(AMB_NEW, &format!("{AMB_NEW}\n            {}", case.source()))
+                .replace("PNew", binder_label);
+            let def = syn::parse_str::<LanguageDef>(&fragment)
+                .expect("the generated fragment must parse");
+            let typed = def
+                .equations
+                .iter()
+                .find(|equation| equation.name == "Typed")
+                .expect("the typed equation is present");
+            let expected = case.accepted();
+            let surface_binder = float_surface_binder_label(&def);
+            prop_assert_eq!(surface_binder.as_deref(), Some(binder_label));
+            prop_assert_eq!(is_binder_float_equation(&def, typed, binder_label), expected);
+            prop_assert_eq!(equations_boundary_canonicalizable(&def), expected);
+            prop_assert_eq!(
+                classify_equation_float_disposition(&def, typed),
+                match expected {
+                    true => EquationFloatDisposition::FloatAcrossConstructor,
+                    false => EquationFloatDisposition::NotFloatFamily,
+                }
+            );
+        }
+    }
+
+    /// 12360: the collection form of the typed scope float (Mike's `ScopeExtrusion` over the
+    /// bag). The typing context or the explicit premise must cover the floated-past rest; the
+    /// merge satellite exists exactly when the equation is recognized.
+    #[test]
+    fn typed_scope_extrusion_over_the_bag_needs_its_rest_covered() {
+        const SCOPE_EXTRUSION: &str = "ScopeExtrusion . | x # ...rest |- \
+            (PPar {(PNew ^x.P), ...rest}) = (PNew ^x.(PPar {P, ...rest}));";
+        for (equation, expected) in [
+            (
+                "ScopeExtrusion . q:[Name -> Proc], rest:HashBag(Proc) |- \
+                 (PPar {(PNew q), ...rest}) = (PNew ^x.(PPar {(eval q x), ...rest}));",
+                true,
+            ),
+            (
+                "ScopeExtrusion . q:[Name -> Proc], | x # ...rest |- \
+                 (PPar {(PNew q), ...rest}) = (PNew ^x.(PPar {(eval q x), ...rest}));",
+                true,
+            ),
+            (
+                "ScopeExtrusion . q:[Name -> Proc], rest:HashBag(Proc) |- \
+                 (PNew ^x.(PPar {(eval q x), ...rest})) = (PPar {(PNew q), ...rest});",
+                true,
+            ),
+            (
+                "ScopeExtrusion . q:[Name -> Proc] |- \
+                 (PPar {(PNew q), ...rest}) = (PNew ^x.(PPar {(eval q x), ...rest}));",
+                false,
+            ),
+        ] {
+            let fragment = MINI_CORRECTED_AMBIENT_FRAGMENT.replace(SCOPE_EXTRUSION, equation);
+            assert_ne!(fragment, MINI_CORRECTED_AMBIENT_FRAGMENT, "the fixture line is replaced");
+            let def = syn::parse_str::<LanguageDef>(&fragment).expect("fragment must parse");
+            let extrusion = def
+                .equations
+                .iter()
+                .find(|equation| equation.name == "ScopeExtrusion")
+                .expect("ScopeExtrusion present");
+            assert_eq!(is_binder_float_equation(&def, extrusion, "PNew"), expected, "{equation}");
+            assert_eq!(
+                float_satellite_table(&def).merge_ops == vec!["PPar".to_owned()],
+                expected,
+                "{equation}"
+            );
+        }
+    }
+
+    /// 12360: the lambda form keeps its explicit premise. A typing context that declares the
+    /// floated-past field does not replace `x # N` there, because `x` is bound on both sides.
+    #[test]
+    fn lambda_form_float_keeps_its_explicit_premise_under_a_typing_context() {
+        let variant = MINI_CORRECTED_AMBIENT_FRAGMENT.replace(
+            "InNew . | x # N |- (PIn N (PNew ^x.P)) = (PNew ^x.(PIn N P));",
+            "InNew . N:Name, P:Proc |- (PIn N (PNew ^x.P)) = (PNew ^x.(PIn N P));",
+        );
+        assert_ne!(variant, MINI_CORRECTED_AMBIENT_FRAGMENT, "the fixture line is replaced");
+        let def = syn::parse_str::<LanguageDef>(&variant).expect("fragment must parse");
+        let in_new = def
+            .equations
+            .iter()
+            .find(|equation| equation.name == "InNew")
+            .expect("InNew present");
+        assert!(!is_binder_float_equation(&def, in_new, "PNew"));
+        assert!(!equations_boundary_canonicalizable(&def));
     }
 
     /// A TWO-binder language whose extra equation floats the SECOND binder is rejected: the float

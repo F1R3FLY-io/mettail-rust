@@ -123,6 +123,7 @@ pub(crate) fn expand_language(input: proc_macro2::TokenStream) -> proc_macro2::T
     if let Err(error) = mettail_ast::rewrite_family::normalize_rewrite_families(&mut language_def) {
         return error.to_compile_error();
     }
+    language_def.declare_graph_carrier_categories();
 
     if let Err(e) = validate_language(&language_def) {
         // The spanned renderer that has existed beside `ValidationError` since the

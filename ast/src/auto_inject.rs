@@ -176,6 +176,7 @@ pub fn reconstruct_language_def_from_tokens(
     def.validate_rewrite_graphs()?;
     def.normalize_rewrite_aliases()?;
     crate::rewrite_family::normalize_rewrite_families(&mut def)?;
+    def.declare_graph_carrier_categories();
 
     // Mirror macros/src/lib.rs: append synthetic auto-injection terms +
     // rewrites. This is the augmentation the fingerprint is computed over.

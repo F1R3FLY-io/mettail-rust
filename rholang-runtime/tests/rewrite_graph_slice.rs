@@ -7,7 +7,9 @@
 //! whose unnamed block declares `UnnamedLift` and `Peel`. The application
 //! constructs three terms and calls the reduce service with the action `fst`
 //! (bound to the graph member `Fst`) and the action `unnamed-lift` (bound to
-//! the unnamed rule `UnnamedLift`), both with one-step execution.
+//! the unnamed rule `UnnamedLift`), both with one-step execution. It also
+//! calls the graph step endpoint `rho:mettail:flt:step` with the graph `R`
+//! (batch 2d) on the input and on the control input.
 //!
 //! Every expected value comes from [`SliceRule::root_steps`], a direct Rust
 //! transcription of the six authored rules over the four constructors of the
@@ -18,11 +20,13 @@
 //! of the rewrite semantics.
 #![cfg(feature = "rholang-runtime")]
 
-use mettail_dovetail_runtime::{SemanticPremiseReceipt, SemanticTransitionReceipt};
+use mettail_dovetail_runtime::{
+    SemanticNormalizationStepReceiptV1, SemanticPremiseReceipt, SemanticTransitionReceipt,
+};
 use mettail_grammar_core::{TheoryActionId, TheoryRuleProgramId};
 use mettail_languages::rholang::Proc;
 use mettail_rholang_codegen::{reflect_ground_term_par, GroundTerm, ReflectedCodecBudget};
-use mettail_rholang_runtime::semantic_wire::decode_receipt_v1;
+use mettail_rholang_runtime::semantic_wire::{decode_receipt_v1, decode_step_results_v1};
 use mettail_rholang_runtime::{
     lower_rholang_proc, run_normalized_par_with_language_runtime_and_read_par_channels,
     EmptyRegistrySnapshot, LanguageInstallPolicy, LanguageInstallService, RholangLanguageRuntime,
@@ -41,13 +45,17 @@ const CONSTRUCT_CONTROL: &str = "construct app(mark(mark(0)),z)";
 const FST_REPLY: &str = "fst app(mark(0),z)";
 const UNNAMED_REPLY: &str = "unnamed-lift app(mark(0),z)";
 const CONTROL_REPLY: &str = "unnamed-lift app(mark(mark(0)),z)";
+const STEP_REPLY: &str = "step R app(mark(0),z)";
+const STEP_CONTROL_REPLY: &str = "step R app(mark(mark(0)),z)";
 
 /// Every OUT label of the fixture, in the order of a `BTreeMap<String, _>`.
-const OUT_LABELS: [&str; 6] = [
+const OUT_LABELS: [&str; 8] = [
     CONSTRUCT_OUTPUT,
     CONSTRUCT_INPUT,
     CONSTRUCT_CONTROL,
     FST_REPLY,
+    STEP_REPLY,
+    STEP_CONTROL_REPLY,
     UNNAMED_REPLY,
     CONTROL_REPLY,
 ];
@@ -283,12 +291,15 @@ fn expected_reply(rule: SliceRule, input: &SliceTerm) -> ExpectedReply {
 /// the result term.
 type ResultRow = (TheoryActionId, TheoryRuleProgramId, Vec<SemanticPremiseReceipt>, Par);
 
-/// The result row the kernel must report for `derivation` of action `action`,
-/// with the term reflected under `owner`. Each lifting rule has exactly one
-/// transition premise, so its index is 0: the premise that `Fst` and `Snd`
-/// derive from their family binding, and the authored premise of
-/// `UnnamedLift`.
-fn expected_row(action: TheoryActionId, derivation: &Derivation, owner: &str) -> ResultRow {
+/// One result of a proven graph step reply: the step receipt's rule and
+/// premises, and the result term. A step receipt names no action.
+type StepRow = (TheoryRuleProgramId, Vec<SemanticPremiseReceipt>, Par);
+
+/// The step row the kernel must report for `derivation`, with the term
+/// reflected under `owner`. Each lifting rule has exactly one transition
+/// premise, so its index is 0: the premise that `Fst` and `Snd` derive from
+/// their family binding, and the authored premise of `UnnamedLift`.
+fn expected_step_row(derivation: &Derivation, owner: &str) -> StepRow {
     let rule = derivation.rule.program();
     let premises = match derivation.premise_child {
         Some(child) => vec![SemanticPremiseReceipt::Transition {
@@ -298,18 +309,25 @@ fn expected_row(action: TheoryActionId, derivation: &Derivation, owner: &str) ->
         }],
         None => Vec::new(),
     };
-    (
-        action,
-        rule,
-        premises,
-        reflect_ground_term_par(&derivation.result.ground(), owner),
-    )
+    (rule, premises, reflect_ground_term_par(&derivation.result.ground(), owner))
+}
+
+/// The result row the kernel must report for `derivation` of action `action`:
+/// the step row of [`expected_step_row`] under the action.
+fn expected_row(action: TheoryActionId, derivation: &Derivation, owner: &str) -> ResultRow {
+    let (rule, premises, term) = expected_step_row(derivation, owner);
+    (action, rule, premises, term)
 }
 
 /// Order rows by their receipt fields, so that two multisets of rows compare
 /// as sorted lists.
 fn sort_rows(rows: &mut [ResultRow]) {
     rows.sort_by(|left, right| (left.0, left.1, &left.2).cmp(&(right.0, right.1, &right.2)));
+}
+
+/// Order step rows by their receipt fields, as [`sort_rows`] does.
+fn sort_step_rows(rows: &mut [StepRow]) {
+    rows.sort_by(|left, right| (left.0, &left.1).cmp(&(right.0, &right.1)));
 }
 
 // ------------------------------------------------------------- transport
@@ -446,6 +464,26 @@ fn decode_reply(reply: &Par) -> DecodedReply {
         },
         other => panic!("reply status {other} is neither proven nor refuted"),
     }
+}
+
+/// Decode a graph step reply. The step endpoint reuses the version-1 request
+/// and reply envelope of the reduce endpoint; only its proven body differs
+/// (ABI `mettail-language-semantic/4`): `[term, step-receipt]` pairs in kernel
+/// ordinal order, decoded by the public `decode_step_results_v1`.
+fn decode_step_reply(reply: &Par) -> Vec<(Par, SemanticNormalizationStepReceiptV1)> {
+    let [version, status, body, _usage] = exact_list(reply).expect("a step reply is a list") else {
+        panic!("a step reply is [version, status, body, usage]")
+    };
+    assert_eq!(exact_int(version), Some(REPLY_VERSION), "reply wire version");
+    assert_eq!(exact_int(status), Some(STATUS_PROVEN), "a graph step roster is proven");
+    let mut work = 0_u64;
+    let mut is_cancelled = || false;
+    let mut budget = ReflectedCodecBudget::new(&mut work, 1_000_000, 1_000_000, &mut is_cancelled);
+    decode_step_results_v1(body, &mut budget)
+        .expect("a proven step body is a list of [term, step-receipt] pairs")
+        .into_iter()
+        .map(|result| (result.term.clone(), result.receipt))
+        .collect()
 }
 
 /// The language fingerprint named by the receipt of the positive control.
@@ -605,4 +643,73 @@ async fn unnamed_action_steps_only_through_rules_outside_the_graph() {
         &control_input,
         language_fingerprint,
     );
+}
+
+/// Leaf 12368 through the public wire: one step of the graph `R` is every
+/// one-step derivation of a member of `R` at the root, and nothing else. On
+/// the control input the unnamed rules `UnnamedLift` and `Peel` step, but they
+/// are not members of `R`, so the step roster holds only `Fst` over `First`
+/// and over `Second`. Equal result terms with distinct premises stay distinct.
+#[tokio::test]
+async fn graph_step_endpoint_returns_every_step_of_graph_r_and_no_unnamed_step() {
+    let input = app(mark(zero()), zed());
+    let control_input = app(mark(mark(zero())), zed());
+    let lifted = |child: SliceRule, result: SliceTerm| Derivation {
+        rule: SliceRule::Fst,
+        premise_child: Some(child),
+        result,
+    };
+    assert_eq!(
+        relation_steps(Relation::GraphR, &input),
+        vec![
+            lifted(SliceRule::First, app(zero(), zed())),
+            lifted(SliceRule::Second, app(zero(), zed())),
+        ],
+        "the oracle restates the design: Fst lifts First and Second; Snd has no step of z"
+    );
+    assert_eq!(
+        relation_steps(Relation::GraphR, &control_input),
+        vec![
+            lifted(SliceRule::First, app(mark(zero()), zed())),
+            lifted(SliceRule::Second, app(mark(zero()), zed())),
+        ],
+        "the oracle restates the control: Peel is no step of R, so Fst never lifts it"
+    );
+
+    let labelled = run_slice(&slice_program()).await;
+    let owner = owner_label(installed_language_fingerprint(&labelled));
+    for (label, source) in [(STEP_REPLY, &input), (STEP_CONTROL_REPLY, &control_input)] {
+        let mut actual: Vec<StepRow> = decode_step_reply(out(&labelled, label))
+            .into_iter()
+            .map(|(term, receipt)| (receipt.rule, receipt.premises, term))
+            .collect();
+        let mut predicted: Vec<StepRow> = relation_steps(Relation::GraphR, source)
+            .iter()
+            .map(|derivation| expected_step_row(derivation, &owner))
+            .collect();
+        sort_step_rows(&mut actual);
+        sort_step_rows(&mut predicted);
+        assert_eq!(actual, predicted, "{label}");
+    }
+
+    // The same derivations through the action `fst`: each step receipt carries
+    // the rule, the premises and the exact input and output keys of the action
+    // receipt of the same derivation.
+    let DecodedReply::Proven(action_results) = decode_reply(out(&labelled, FST_REPLY)) else {
+        panic!("{FST_REPLY} is proven")
+    };
+    let mut from_action: Vec<_> = action_results
+        .into_iter()
+        .map(|result| {
+            let receipt = result.receipt;
+            (receipt.rule, receipt.premises, receipt.input, receipt.output)
+        })
+        .collect();
+    let mut from_step: Vec<_> = decode_step_reply(out(&labelled, STEP_REPLY))
+        .into_iter()
+        .map(|(_, receipt)| (receipt.rule, receipt.premises, receipt.before, receipt.after))
+        .collect();
+    from_action.sort();
+    from_step.sort();
+    assert_eq!(from_step, from_action, "{STEP_REPLY} and {FST_REPLY} prove the same steps");
 }

@@ -62,9 +62,11 @@ pub use crate::semantic_service::{
     ProjectionServiceOutput, ProjectionServiceReport, ProjectionServiceRequest,
     ProjectionServiceResult, RelationObservationReport, RelationObservationRequest,
     RelationObservationResult, SemanticOperation, SemanticServiceLimits, SemanticServiceReport,
-    SemanticServiceRequest, SemanticServiceResult, LANGUAGE_SEMANTIC_ABI_V1,
-    LANGUAGE_SEMANTIC_ABI_V2, LANGUAGE_SEMANTIC_ABI_V3, LANGUAGE_SEMANTIC_OBSERVE_RELATION_URN,
+    SemanticServiceRequest, SemanticServiceResult, SemanticStepReport, SemanticStepRequest,
+    SemanticStepResult, LANGUAGE_SEMANTIC_ABI_V1, LANGUAGE_SEMANTIC_ABI_V2,
+    LANGUAGE_SEMANTIC_ABI_V3, LANGUAGE_SEMANTIC_ABI_V4, LANGUAGE_SEMANTIC_OBSERVE_RELATION_URN,
     LANGUAGE_SEMANTIC_OBSERVE_URN, LANGUAGE_SEMANTIC_PROJECT_URN, LANGUAGE_SEMANTIC_REDUCE_URN,
+    LANGUAGE_SEMANTIC_STEP_URN,
 };
 pub use mettail_elab::wire::DDL_AST_ENVELOPE_V2;
 
@@ -4179,6 +4181,7 @@ fn runtime_error_code(error: &LanguageRuntimeError) -> &'static str {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    mod graph_step;
     mod predicate_roles;
     mod predicate_where;
     mod regex_gslt;
@@ -8910,7 +8913,7 @@ pub(crate) mod tests {
             LanguageInstallPolicy::default(),
         ))));
         let definitions = language_runtime_definitions(runtime);
-        assert_eq!(definitions.len(), 13);
+        assert_eq!(definitions.len(), 14);
         assert_eq!(definitions[0].urn, LANGUAGE_INSTALL_URN);
         assert_eq!(definitions[1].urn, LANGUAGE_PARSE_URN);
         assert_eq!(definitions[2].urn, LANGUAGE_FLT_CONSTRUCT_URN);
@@ -8927,6 +8930,7 @@ pub(crate) mod tests {
         );
         assert_eq!(definitions[11].urn, crate::semantic_service::LANGUAGE_SEMANTIC_DISPLAY_URN);
         assert_eq!(definitions[12].urn, crate::semantic_service::LANGUAGE_SEMANTIC_PROJECT_URN);
+        assert_eq!(definitions[13].urn, crate::semantic_service::LANGUAGE_SEMANTIC_STEP_URN);
         for definition in &definitions[8..] {
             assert_eq!(definition.arity, 1);
             assert!(!rholang::rust::interpreter::system_processes::non_deterministic_ops()

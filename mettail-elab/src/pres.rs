@@ -229,9 +229,26 @@ impl Presentation {
         }
 
         for e in &other.equations {
-            if !out.equations.iter().any(|x| x.id == e.id) {
-                out.equations.push(e.clone());
+            if out.equations.iter().any(|x| x.id == e.id) {
+                continue;
             }
+            if let Some(header) = &e.eq.header {
+                let clash = out.equations.iter().find(
+                    |x| matches!(&x.eq.header, Some(existing) if existing.name == header.name),
+                );
+                if let Some(clash) = clash {
+                    return Err(Diag::new(
+                        DiagKind::JoinCollision,
+                        format!(
+                            "cannot join: equation `{}` was introduced independently on both \
+                             sides (elements {:?} and {:?})",
+                            header.name, clash.id, e.id
+                        ),
+                        span,
+                    ));
+                }
+            }
+            out.equations.push(e.clone());
         }
         for r in &other.rewrites {
             if out
@@ -621,12 +638,7 @@ impl Presentation {
         }
         s.push_str("  }\n  Equations {\n");
         for e in &self.equations {
-            let mut line = String::new();
-            for (a, b) in &e.eq.freshness {
-                line.push_str(&format!("if {a} # {b} then "));
-            }
-            line.push_str(&format!("{} == {};", render_ast(&e.eq.lhs), render_ast(&e.eq.rhs)));
-            s.push_str(&format!("    {line}\n"));
+            s.push_str(&format!("    {}\n", render_equation(&e.eq)));
         }
         s.push_str("  }\n  Rewrites {\n");
         for r in &self.rewrites {
@@ -679,6 +691,25 @@ impl Presentation {
     }
 }
 
+/// The module text of one equation: the header `Name(x:T, ...): ` of a typed
+/// equation, the freshness conditions, and `lhs == rhs;`.
+pub fn render_equation(equation: &Equation) -> String {
+    let mut line = String::new();
+    if let Some(header) = &equation.header {
+        let context: Vec<String> = header
+            .context
+            .iter()
+            .map(|binding| format!("{}:{}", binding.name, binding.ty.render()))
+            .collect();
+        line.push_str(&format!("{}({}): ", header.name, context.join(", ")));
+    }
+    for (a, b) in &equation.freshness {
+        line.push_str(&format!("if {a} # {b} then "));
+    }
+    line.push_str(&format!("{} == {};", render_ast(&equation.lhs), render_ast(&equation.rhs)));
+    line
+}
+
 pub fn render_rule(r: &TermRule) -> String {
     let ctx: Vec<String> = r
         .context
@@ -687,6 +718,10 @@ pub fn render_rule(r: &TermRule) -> String {
             Binding::Plain { name, sort, .. } => format!("{}:{}", name, sort.render()),
             Binding::Binder { binder, body, from, to, .. } => {
                 format!("^{binder}.{body}:[{from} -> {to}]")
+            },
+            Binding::Typed { name, ty, .. } => format!("{name}:{}", ty.render()),
+            Binding::TypedBinder { binder, body, ty, .. } => {
+                format!("^{binder}.{body}:{}", ty.render())
             },
         })
         .collect();

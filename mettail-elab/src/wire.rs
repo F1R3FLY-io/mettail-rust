@@ -6,11 +6,12 @@
 //! containing DDL syntax.
 
 use crate::ast::{
-    Ast, Binding, Builder, CatDecl, CollKind, DottedPath, Equation, Export, Import, Item,
-    LimitAssignment, ModuleFile, ModuleItem, NativeLiteral, OptionSection, Param,
-    ProjectionBinding, ProjectionBody, ProjectionDecl, ProjectionDirection, ProjectionPremise,
-    ProjectionRule, Replacement, RewriteBinding, RewriteContextBinding, RewriteDecl, RewriteEntry,
-    RewritePremise, Sort, TermAssociativity, TermDecl, TermRule, TheoryDecl, TheoryExpr, TokenDecl,
+    Ast, Binding, Builder, CatDecl, CollKind, DottedPath, Equation, EquationBinding,
+    EquationHeader, Export, Import, Item, LimitAssignment, ModuleFile, ModuleItem, NativeLiteral,
+    OptionSection, Param, ProjectionBinding, ProjectionBody, ProjectionDecl, ProjectionDirection,
+    ProjectionPremise, ProjectionRule, Replacement, RewriteBinding, RewriteContextBinding,
+    RewriteDecl, RewriteEntry, RewritePremise, Sort, TermAssociativity, TermDecl, TermRule,
+    TheoryDecl, TheoryExpr, TokenDecl, ValueType,
 };
 use crate::canonical::{
     admit_canonical_value, admit_canonical_value_resources, RhoValue, ValueDecodeError,
@@ -770,11 +771,37 @@ fn decode_binding(value: RhoValue, path: &str) -> Result<Binding, DdlValueError>
     match node_tag(&value) {
         Some("binding") => {
             let mut fields = expect_node(value, "binding", Some(2), path.into())?.into_iter();
-            Ok(Binding::Plain {
-                name: expect_string(fields.next().expect("arity checked"), format!("{path}.name"))?,
-                sort: decode_sort(fields.next().expect("arity checked"), &format!("{path}.sort"))?,
-                span: SYNTHETIC_SPAN,
+            let name =
+                expect_string(fields.next().expect("arity checked"), format!("{path}.name"))?;
+            let ty =
+                decode_field_type(fields.next().expect("arity checked"), &format!("{path}.sort"))?;
+            Ok(match ty.legacy_sort() {
+                Some(sort) => Binding::Plain { name, sort, span: SYNTHETIC_SPAN },
+                None => Binding::Typed { name, ty, span: SYNTHETIC_SPAN },
             })
+        },
+        Some("binder-typed") => {
+            let mut fields = expect_node(value, "binder-typed", Some(3), path.into())?.into_iter();
+            let binder =
+                expect_string(fields.next().expect("arity checked"), format!("{path}.binder"))?;
+            let body =
+                expect_string(fields.next().expect("arity checked"), format!("{path}.body"))?;
+            let type_path = format!("{path}.type");
+            let ty = decode_field_type(fields.next().expect("arity checked"), &type_path)?;
+            match (ty.legacy_scope(), ty.is_scope()) {
+                (Some((from, to)), _) => Ok(Binding::Binder {
+                    binder,
+                    body,
+                    from,
+                    to,
+                    span: SYNTHETIC_SPAN,
+                }),
+                (None, true) => Ok(Binding::TypedBinder { binder, body, ty, span: SYNTHETIC_SPAN }),
+                (None, false) => Err(DdlValueError::new(
+                    type_path,
+                    "a binder field needs a scope type `[A -> B]`",
+                )),
+            }
         },
         Some("binder") => {
             let mut fields = expect_node(value, "binder", Some(4), path.into())?.into_iter();
@@ -845,7 +872,28 @@ fn decode_item(value: RhoValue, path: &str) -> Result<Item, DdlValueError> {
 }
 
 fn decode_equation(value: RhoValue, path: &str) -> Result<Equation, DdlValueError> {
-    let mut fields = expect_node(value, "equation", Some(3), path.into())?.into_iter();
+    let typed = matches!(node_tag(&value), Some("equation-typed"));
+    let mut fields = expect_node(
+        value,
+        if typed { "equation-typed" } else { "equation" },
+        Some(if typed { 5 } else { 3 }),
+        path.into(),
+    )?
+    .into_iter();
+    let header = if typed {
+        let name = expect_string(fields.next().expect("arity checked"), format!("{path}.name"))?;
+        let context =
+            expect_sequence(fields.next().expect("arity checked"), &format!("{path}.context"))?
+                .into_iter()
+                .enumerate()
+                .map(|(index, value)| {
+                    decode_equation_binding(value, &format!("{path}.context[{index}]"))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+        Some(EquationHeader { name, context })
+    } else {
+        None
+    };
     let freshness =
         expect_sequence(fields.next().expect("arity checked"), &format!("{path}.freshness"))?
             .into_iter()
@@ -857,11 +905,20 @@ fn decode_equation(value: RhoValue, path: &str) -> Result<Equation, DdlValueErro
     let lhs = decode_ast(fields.next().expect("arity checked"), &format!("{path}.left"))?;
     let rhs = decode_ast(fields.next().expect("arity checked"), &format!("{path}.right"))?;
     Ok(Equation {
+        header,
         freshness,
         lhs,
         rhs,
         span: SYNTHETIC_SPAN,
     })
+}
+
+/// One typed variable of an equation context: `["rewrite-binding", name, T]`.
+fn decode_equation_binding(value: RhoValue, path: &str) -> Result<EquationBinding, DdlValueError> {
+    let mut fields = expect_node(value, "rewrite-binding", Some(2), path.into())?.into_iter();
+    let name = expect_string(fields.next().expect("arity checked"), format!("{path}.name"))?;
+    let ty = decode_field_type(fields.next().expect("arity checked"), &format!("{path}.sort"))?;
+    Ok(EquationBinding { name, ty })
 }
 
 fn decode_rewrite(value: RhoValue, path: &str) -> Result<RewriteDecl, DdlValueError> {
@@ -925,21 +982,41 @@ fn decode_rewrite_context_binding(
 ) -> Result<RewriteContextBinding, DdlValueError> {
     let mut fields = expect_node(value, "rewrite-binding", Some(2), path.into())?.into_iter();
     let name = expect_string(fields.next().expect("arity checked"), format!("{path}.name"))?;
-    let value = fields.next().expect("arity checked");
-    let sort = if matches!(
-        node_tag(&value),
-        Some("sort-category" | "sort-bag" | "sort-set" | "sort-list")
-    ) {
-        crate::canonical::sort_to_value(&decode_sort(value, &format!("{path}.sort"))?)
-    } else {
-        value
-    };
     let sort_path = format!("{path}.sort");
-    let mut work = vec![(&sort, 1)];
+    let sort = canonical_type_value(fields.next().expect("arity checked"), &sort_path)?;
+    require_type_depth(&sort, &sort_path, "rewrite context type")?;
+    Ok(RewriteContextBinding::try_new_at(name, sort, &sort_path)?)
+}
+
+/// The complete value type of a term field or of an equation context
+/// binding. A legacy sort tag can stand at the top; every type below it is
+/// canonical.
+fn decode_field_type(value: RhoValue, path: &str) -> Result<ValueType, DdlValueError> {
+    let value = canonical_type_value(value, path)?;
+    require_type_depth(&value, path, "value type")?;
+    Ok(ValueType::try_new_at(value, path)?)
+}
+
+/// The canonical form of a DDL type. A legacy sort tag at the top
+/// (`sort-category`, `sort-bag`, `sort-set` or `sort-list`) becomes its
+/// canonical type; every other value stays as it is.
+fn canonical_type_value(value: RhoValue, path: &str) -> Result<RhoValue, DdlValueError> {
+    match node_tag(&value) {
+        Some("sort-category" | "sort-bag" | "sort-set" | "sort-list") => {
+            Ok(crate::canonical::sort_to_value(&decode_sort(value, path)?))
+        },
+        _ => Ok(value),
+    }
+}
+
+/// Admit the structural depth of one type value. Each tagged list is one
+/// level below its parent, as in the rule AST decoder.
+fn require_type_depth(value: &RhoValue, path: &str, resource: &str) -> Result<(), DdlValueError> {
+    let mut work = vec![(value, 1)];
     while let Some((value, depth)) = work.pop() {
-        require_structural_depth(depth, &sort_path, "rewrite context type")?;
+        require_structural_depth(depth, path, resource)?;
         if let RhoValue::List(fields) = value {
-            let child_depth = structural_child_depth(depth, &sort_path)?;
+            let child_depth = structural_child_depth(depth, path)?;
             work.extend(
                 fields
                     .iter()
@@ -949,7 +1026,7 @@ fn decode_rewrite_context_binding(
             );
         }
     }
-    Ok(RewriteContextBinding::try_new_at(name, sort, &sort_path)?)
+    Ok(())
 }
 
 fn decode_rewrite_premise(value: RhoValue, path: &str) -> Result<RewritePremise, DdlValueError> {
@@ -1532,7 +1609,7 @@ fn decode_ast(value: RhoValue, path: &str) -> Result<Ast, DdlValueError> {
                     .checked_sub(argument_count)
                     .expect("rule AST S-expression continuation underflow");
                 let arguments = values.split_off(start);
-                values.push(Ast::SExp(label, arguments, SYNTHETIC_SPAN));
+                values.push(Ast::s_expression(label, arguments, SYNTHETIC_SPAN));
             },
             Job::FinishSubst => {
                 let argument = Box::new(values.pop().expect("rule AST argument is present"));
@@ -1674,6 +1751,9 @@ fn wrong_tag(path: &str, actual: &str, expected: &str) -> DdlValueError {
 fn not_node(path: &str, expected: &str) -> DdlValueError {
     DdlValueError::new(path, format!("expected {expected} tagged list"))
 }
+
+#[cfg(test)]
+mod typed_value_tests;
 
 #[cfg(test)]
 mod tests {

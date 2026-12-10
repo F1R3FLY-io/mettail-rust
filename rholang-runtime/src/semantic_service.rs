@@ -38,12 +38,15 @@ mod display;
 mod funding_projection;
 #[cfg(test)]
 mod funding_roster_tests;
+mod graph_step;
 pub(crate) mod predicate;
 mod projection;
 mod relation_observation;
 mod wire;
 use display::PreparedDisplayReport;
 pub use display::{DisplayServiceReport, DisplayServiceRequest};
+use graph_step::PreparedSemanticStepReport;
+pub use graph_step::{SemanticStepReport, SemanticStepRequest, SemanticStepResult};
 use projection::PreparedProjectionReport;
 pub use projection::{
     ProjectionResultPolicy, ProjectionServiceOutput, ProjectionServiceReport,
@@ -55,9 +58,9 @@ pub use relation_observation::{
 };
 pub use wire::{
     semantic_runtime_definitions, LANGUAGE_SEMANTIC_ABI_V1, LANGUAGE_SEMANTIC_ABI_V2,
-    LANGUAGE_SEMANTIC_ABI_V3, LANGUAGE_SEMANTIC_DISPLAY_URN,
+    LANGUAGE_SEMANTIC_ABI_V3, LANGUAGE_SEMANTIC_ABI_V4, LANGUAGE_SEMANTIC_DISPLAY_URN,
     LANGUAGE_SEMANTIC_OBSERVE_RELATION_URN, LANGUAGE_SEMANTIC_OBSERVE_URN,
-    LANGUAGE_SEMANTIC_PROJECT_URN, LANGUAGE_SEMANTIC_REDUCE_URN,
+    LANGUAGE_SEMANTIC_PROJECT_URN, LANGUAGE_SEMANTIC_REDUCE_URN, LANGUAGE_SEMANTIC_STEP_URN,
 };
 
 const SEMANTIC_SETUP_SCHEDULE_V1: u128 = 1;

@@ -610,23 +610,7 @@ pub fn presentation_to_value(
     }
     for entry in &presentation.equations {
         if !presentation.data_derived.contains(&entry.id) {
-            events.push((
-                entry.id,
-                map([(
-                    "equations",
-                    list([map([
-                        ("name", string(format!("Equation{}", entry.id.0))),
-                        (
-                            "premises",
-                            list(entry.eq.freshness.iter().map(|(left, right)| {
-                                list([string("fresh"), string(left.clone()), string(right.clone())])
-                            })),
-                        ),
-                        ("left", ast_to_value(&entry.eq.lhs)),
-                        ("right", ast_to_value(&entry.eq.rhs)),
-                    ])]),
-                )]),
-            ));
+            events.push((entry.id, map([("equations", list([equation_to_value(entry)]))])));
         }
     }
     for entry in &presentation.rewrite_graphs {
@@ -1153,6 +1137,7 @@ fn legacy_value_to_presentation(
             Ok(EqEntry {
                 id: ElemId(types.len() as u64 + terms.len() as u64 + index as u64 + 1),
                 eq: Equation {
+                    header: None,
                     freshness: decode_pairs(
                         field(item, "premises", &path)?,
                         "fresh",
@@ -1873,7 +1858,56 @@ fn binding_to_value(binding: &Binding) -> RhoValue {
             string(body.clone()),
             list([string("arrow"), string(from.clone()), string(to.clone())]),
         ]),
+        Binding::Typed { name, ty, .. } => {
+            list([string("param"), string(name.clone()), ty.value().clone()])
+        },
+        Binding::TypedBinder { binder, body, ty, .. } => list([
+            string("binder"),
+            string(binder.clone()),
+            string(body.clone()),
+            ty.value().clone(),
+        ]),
     }
+}
+
+/// The canonical record of one equation. A typed equation keeps its authored
+/// name and, when it types a variable, its context. A legacy equation is
+/// named by its element identity.
+fn equation_to_value(entry: &EqEntry) -> RhoValue {
+    let mut fields: BTreeMap<String, RhoValue> = BTreeMap::from([
+        (
+            "premises".into(),
+            list(entry.eq.freshness.iter().map(|(left, right)| {
+                list([string("fresh"), string(left.clone()), string(right.clone())])
+            })),
+        ),
+        ("left".into(), ast_to_value(&entry.eq.lhs)),
+        ("right".into(), ast_to_value(&entry.eq.rhs)),
+    ]);
+    match &entry.eq.header {
+        Some(header) => {
+            fields.insert("name".into(), string(header.name.clone()));
+            match header.context.as_slice() {
+                [] => {},
+                context => {
+                    fields.insert(
+                        "context".into(),
+                        list(context.iter().map(|binding| {
+                            list([
+                                string("typed"),
+                                string(binding.name.clone()),
+                                binding.ty.value().clone(),
+                            ])
+                        })),
+                    );
+                },
+            }
+        },
+        None => {
+            fields.insert("name".into(), string(format!("Equation{}", entry.id.0)));
+        },
+    }
+    RhoValue::Map(fields)
 }
 
 pub(crate) fn sort_to_value(sort: &Sort) -> RhoValue {
@@ -2258,6 +2292,12 @@ fn argument_table<'a>(
                         argument: name.clone(),
                     });
                 }
+            },
+            Binding::Typed { name, .. } | Binding::TypedBinder { body: name, .. } => {
+                return Err(LoweringError::InvalidCanonical(ValueDecodeError::new(
+                    format!("$.terms.{}.{name}", rule.label),
+                    "the legacy presentation lowering has no complete value types",
+                )));
             },
             Binding::Binder { binder, body, to, .. } => {
                 let category = *categories

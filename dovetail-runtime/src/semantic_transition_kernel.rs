@@ -1232,7 +1232,13 @@ pub struct SemanticRelationExecutionRequest<'a> {
 enum SemanticExecutionSelection {
     Action(TheoryActionId),
     RewriteRelation(TheorySortId),
-    RewriteStep(TheorySortId),
+    /// The exhaustive one-step roster on `relation_sort`. `graph: None` runs
+    /// the unnamed relation. `graph: Some(g)` runs the members of the rewrite
+    /// graph `g`, whose endpoint is `relation_sort`.
+    RewriteStep {
+        relation_sort: TheorySortId,
+        graph: Option<TheorySortId>,
+    },
 }
 
 struct SemanticExecutionRequest<'a> {
@@ -3618,7 +3624,7 @@ impl SemanticTransitionMatcher {
                 image,
                 cost_image: None,
                 projection_base_rule_count: None,
-                selection: SemanticExecutionSelection::RewriteStep(relation_sort),
+                selection: SemanticExecutionSelection::RewriteStep { relation_sort, graph: None },
                 granted_rights,
                 input,
                 limits,
@@ -3653,7 +3659,7 @@ impl SemanticTransitionMatcher {
                 image,
                 cost_image: None,
                 projection_base_rule_count: None,
-                selection: SemanticExecutionSelection::RewriteStep(relation_sort),
+                selection: SemanticExecutionSelection::RewriteStep { relation_sort, graph: None },
                 granted_rights,
                 input,
                 limits,
@@ -3709,12 +3715,93 @@ impl SemanticTransitionMatcher {
                 image,
                 cost_image: Some(cost_image),
                 projection_base_rule_count: None,
-                selection: SemanticExecutionSelection::RewriteStep(relation_sort),
+                selection: SemanticExecutionSelection::RewriteStep { relation_sort, graph: None },
                 granted_rights,
                 input,
                 limits,
             },
             guards,
+            is_cancelled,
+        )
+    }
+
+    /// Enumerate every complete proof of one step of the rewrite graph
+    /// `graph` from an admitted term. `request.relation_sort` is the endpoint
+    /// of `graph`. Only the members of `graph` run: neither the unnamed
+    /// relation nor another graph with the same endpoint contributes a step.
+    /// A `graph` that is not a `RewriteGraph` sort of the image with that
+    /// endpoint is refused before any matcher work. An empty proven roster is
+    /// exhaustive no-successor evidence, as for the unnamed roster.
+    pub fn execute_graph_step_roster_accounted<C>(
+        &self,
+        request: SemanticRelationExecutionRequest<'_>,
+        graph: TheorySortId,
+        is_cancelled: C,
+    ) -> (SemanticTransitionDecision, u64)
+    where
+        C: FnMut() -> bool,
+    {
+        let SemanticRelationExecutionRequest {
+            image,
+            relation_sort,
+            granted_rights,
+            input,
+            limits,
+        } = request;
+        let mut guards = UnavailableGuardEvaluator;
+        self.execute_entry_with_guards_accounted(
+            SemanticExecutionRequest {
+                image,
+                cost_image: None,
+                projection_base_rule_count: None,
+                selection: SemanticExecutionSelection::RewriteStep {
+                    relation_sort,
+                    graph: Some(graph),
+                },
+                granted_rights,
+                input,
+                limits,
+            },
+            &mut guards,
+            is_cancelled,
+        )
+    }
+
+    /// The costed form of [`Self::execute_graph_step_roster_accounted`]. The
+    /// grade of each step is constructed from the same checked match
+    /// substitution as its successor, as in the unnamed costed roster.
+    pub fn execute_costed_graph_step_roster_accounted<C>(
+        &self,
+        request: SemanticRelationExecutionRequest<'_>,
+        graph: TheorySortId,
+        cost_image: VerifiedCostImageV1<'_>,
+        is_cancelled: C,
+    ) -> (SemanticTransitionDecision, u64)
+    where
+        C: FnMut() -> bool,
+    {
+        let SemanticRelationExecutionRequest {
+            image,
+            relation_sort,
+            granted_rights,
+            input,
+            limits,
+        } = request;
+        let mut guards = UnavailableGuardEvaluator;
+        self.execute_entry_with_guards_accounted(
+            SemanticExecutionRequest {
+                image,
+                cost_image: Some(cost_image),
+                projection_base_rule_count: None,
+                selection: SemanticExecutionSelection::RewriteStep {
+                    relation_sort,
+                    graph: Some(graph),
+                },
+                granted_rights,
+                input,
+                limits,
+            },
+            &mut guards,
             is_cancelled,
         )
     }
@@ -3732,7 +3819,7 @@ impl SemanticTransitionMatcher {
         let mut work = request.input.admission_work;
         let mut stats = SetAutomatonStats::default();
         let retain_evidence =
-            matches!(request.selection, SemanticExecutionSelection::RewriteStep(_));
+            matches!(request.selection, SemanticExecutionSelection::RewriteStep { .. });
         let mut active = None;
         let mut fork = None;
         let mut pending = None;
@@ -3848,9 +3935,25 @@ impl SemanticTransitionMatcher {
                     };
                     (Some(matches), Some(action_image))
                 },
-                SemanticExecutionSelection::RewriteStep(sort) => {
+                SemanticExecutionSelection::RewriteStep { relation_sort: sort, graph } => {
+                    // A graph step runs the members of one `RewriteGraph` sort
+                    // on terms of its endpoint. Any other pairing is a
+                    // malformed request, not an empty roster.
+                    if let Some(graph) = graph {
+                        match runtime_sort_kind(image, graph) {
+                            Ok(TheorySortKindImageV1::RewriteGraph { endpoint, .. })
+                                if *endpoint == sort => {},
+                            _ => {
+                                return SemanticTransitionDecision::Refuted {
+                                    reason: SemanticMatchRefutation::RequestRejected,
+                                    evidence: None,
+                                };
+                            },
+                        }
+                    }
                     let (decision, match_work, match_stats) = self
-                        .match_rewrite_relation_accounted(
+                        .match_selected_rewrite_relation_accounted(
+                            graph,
                             sort,
                             SemanticActionMatchRequest {
                                 image,
@@ -3943,7 +4046,7 @@ impl SemanticTransitionMatcher {
                 (
                     TheoryResourceProfileV1::Costed { grade_sort },
                     Some(cost),
-                    SemanticExecutionSelection::RewriteStep(_),
+                    SemanticExecutionSelection::RewriteStep { .. },
                 ) if cost.grade_sort() == grade_sort
                     && cost
                         .semantic_image()
@@ -4012,7 +4115,7 @@ impl SemanticTransitionMatcher {
                 (SemanticExecutionSelection::RewriteRelation(sort), None) => {
                     Some((sort, &[][..], SemanticNormalizationBranchingV1::FairAllNormalForms))
                 },
-                (SemanticExecutionSelection::RewriteStep(_), None) => None,
+                (SemanticExecutionSelection::RewriteStep { .. }, None) => None,
                 _ => {
                     return SemanticTransitionDecision::Undetermined {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
@@ -4729,7 +4832,7 @@ impl SemanticTransitionMatcher {
                                         SemanticJudgmentDecision::Proven(proven) => {
                                             if matches!(
                                                 selection,
-                                                SemanticExecutionSelection::RewriteStep(_)
+                                                SemanticExecutionSelection::RewriteStep { .. }
                                             ) {
                                                 while let Some(proof) =
                                                     judgments.as_mut().unwrap().2.next()
@@ -5284,7 +5387,7 @@ impl SemanticTransitionMatcher {
                 match std::mem::replace(&mut execution_stage, ActionExecutionStage::Entry) {
                     ActionExecutionStage::Entry => {
                         if completed.is_empty()
-                            && !matches!(selection, SemanticExecutionSelection::RewriteStep(_))
+                            && !matches!(selection, SemanticExecutionSelection::RewriteStep { .. })
                         {
                             return SemanticTransitionDecision::Refuted {
                                 reason: SemanticMatchRefutation::PremiseRefuted,
@@ -5917,7 +6020,7 @@ impl SemanticTransitionMatcher {
                 }
             }
 
-            if let SemanticExecutionSelection::RewriteStep(relation_sort) = selection {
+            if let SemanticExecutionSelection::RewriteStep { relation_sort, .. } = selection {
                 return publish_rewrite_step_roster(
                     image,
                     cost_image,

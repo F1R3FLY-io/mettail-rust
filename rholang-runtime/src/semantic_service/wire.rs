@@ -4,9 +4,9 @@
 use super::*;
 use crate::semantic_wire::{
     encode_projection_result_v3, encode_relation_results_v2, encode_results_v1,
-    reserve_reply_payload, CompletionPermit, DiagnosticDomain, OwnedDisplayRequest,
-    OwnedProjectionRequest, OwnedRelationRequest, OwnedSemanticRequest, ReplyBody,
-    SemanticWireError, SemanticWireUsage, StickyCancellation,
+    encode_step_results_v1, reserve_reply_payload, CompletionPermit, DiagnosticDomain,
+    OwnedDisplayRequest, OwnedProjectionRequest, OwnedRelationRequest, OwnedSemanticRequest,
+    ReplyBody, SemanticWireError, SemanticWireUsage, StickyCancellation,
 };
 use mettail_rholang_codegen::LANGUAGE_SEMANTIC_BAND;
 use models::rhoapi::ListParWithRandom;
@@ -23,6 +23,12 @@ pub const LANGUAGE_SEMANTIC_PROJECT_URN: &str = "rho:mettail:flt:project";
 pub const LANGUAGE_SEMANTIC_ABI_V2: &str = "mettail-language-semantic/2";
 pub const LANGUAGE_SEMANTIC_OBSERVE_RELATION_URN: &str = "rho:mettail:flt:observe-relation";
 pub const LANGUAGE_SEMANTIC_DISPLAY_URN: &str = "rho:mettail:flt:display";
+/// The graph step reply schema: `[term, step-receipt]` pairs instead of action receipts.
+pub const LANGUAGE_SEMANTIC_ABI_V4: &str = "mettail-language-semantic/4";
+pub const LANGUAGE_SEMANTIC_STEP_URN: &str = "rho:mettail:flt:step";
+/// Indices zero through four are the action, observation, relation, display and projection
+/// endpoints.
+const STEP_ENDPOINT_INDEX: u8 = 5;
 
 #[derive(Clone, Copy)]
 enum Endpoint {
@@ -133,6 +139,95 @@ fn prepare_reply<C: FnMut() -> bool>(
             service_diagnostic(InstalledSemanticError::InvalidEvidence(
                 "predicate relation is not a named action reply",
             ))
+        },
+        Err(error) => service_diagnostic(error),
+    };
+    let remaining = budget.finish();
+    let response = permit.finish(
+        body,
+        SemanticWireUsage {
+            work,
+            kernel_work: usage.kernel_work,
+            effective_limits: Some(effective),
+            remaining_boundary_payload_bytes: remaining,
+        },
+        &mut cancellation,
+    )?;
+    output.push(response);
+    Ok(PreparedWireReply {
+        payload: output,
+        channel: request.into_reply(),
+        publication: Arc::new(publication),
+    })
+}
+
+/// The graph step reply. The steps are the steps of `prepare_reply`; only the service call and
+/// the reply encoding differ.
+fn prepare_step_reply<C: FnMut() -> bool>(
+    runtime: &RholangLanguageRuntime,
+    payload: Vec<Par>,
+    cancel: C,
+) -> Result<PreparedWireReply, SemanticWireError> {
+    let host = runtime.service().policy().semantic_service;
+    let mut cancellation = StickyCancellation::new(cancel);
+    let mut work = 0;
+    let mut poll = || cancellation.poll();
+    let mut header = ReflectedCodecBudget::new(
+        &mut work,
+        host.execution.work,
+        host.boundary_payload_bytes,
+        &mut poll,
+    );
+    let request = OwnedSemanticRequest::decode(payload, &mut header)?;
+    let header_spent = host.boundary_payload_bytes - header.finish();
+    let limits = SemanticServiceLimits {
+        execution: meet_execution(host.execution, request.limits.execution),
+        boundary_payload_bytes: host
+            .boundary_payload_bytes
+            .min(request.limits.boundary_payload_bytes),
+    };
+    let remaining = limits
+        .boundary_payload_bytes
+        .checked_sub(header_spent)
+        .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+    let mut budget =
+        ReflectedCodecBudget::new(&mut work, limits.execution.work, remaining, &mut poll);
+    let permit = CompletionPermit::reserve(limits, &mut budget)?;
+    let mut output = reserve_reply_payload(&mut budget)?;
+    // One fixed logical descriptor for the retained publication reference.
+    budget.charge(1, 16)?;
+    let remaining = budget.finish();
+    let prepared = runtime.prepare_semantic_step(
+        SemanticStepRequest {
+            handle: request.handle(),
+            graph: request.name(),
+            input: request.input(),
+            limits,
+        },
+        SemanticServicePrefix {
+            work,
+            payload_bytes: limits.boundary_payload_bytes - remaining,
+        },
+        &mut poll,
+    );
+    let PreparedSemanticStepReport { outcome, publication, usage } = prepared;
+    let publication = publication.ok_or(SemanticWireError::Shape(
+        "graph step call has no fully authorized publication context",
+    ))?;
+    let effective = usage
+        .effective_limits
+        .ok_or(SemanticWireError::Shape("authorized graph step call has no effective limits"))?;
+    work = usage.work;
+    let mut budget = ReflectedCodecBudget::new(
+        &mut work,
+        effective.execution.work,
+        usage.remaining_boundary_payload_bytes,
+        &mut poll,
+    );
+    let body = match outcome {
+        Ok(results) => match encode_step_results_v1(results, &mut budget) {
+            Ok(value) => ReplyBody::Proven(value),
+            Err(error) => wire_diagnostic(error),
         },
         Err(error) => service_diagnostic(error),
     };
@@ -741,14 +836,62 @@ fn display_definition(runtime: Arc<RholangLanguageRuntime>) -> Definition {
     }
 }
 
-/// Both operations share the supplied runtime and its capability directory.
+fn step_definition(runtime: Arc<RholangLanguageRuntime>) -> Definition {
+    Definition {
+        urn: LANGUAGE_SEMANTIC_STEP_URN.into(),
+        fixed_channel: LANGUAGE_SEMANTIC_BAND
+            .channel(STEP_ENDPOINT_INDEX, LANGUAGE_SEMANTIC_ABI_V4),
+        arity: 1,
+        body_ref: LANGUAGE_SEMANTIC_BAND.body_ref(STEP_ENDPOINT_INDEX, LANGUAGE_SEMANTIC_ABI_V4),
+        remainder: None,
+        handler: Box::new(move |context| {
+            let space = context.space.clone();
+            let dispatcher = context.dispatcher.clone();
+            let runtime = Arc::clone(&runtime);
+            Box::new(move |args: (Vec<ListParWithRandom>, bool, Vec<Par>)| {
+                let call = ContractCall {
+                    space: space.clone(),
+                    dispatcher: dispatcher.clone(),
+                };
+                let runtime = Arc::clone(&runtime);
+                Box::pin(async move {
+                    let (produce, _, _, payload) = call.unapply_owned(args).ok_or_else(|| {
+                        InterpreterError::IllegalArgumentError(
+                            "graph step call requires exactly one message".into(),
+                        )
+                    })?;
+                    let prepared = tokio::task::spawn_blocking(move || {
+                        prepare_step_reply(&runtime, payload, || false)
+                    })
+                    .await
+                    .map_err(|_| {
+                        InterpreterError::IllegalArgumentError(
+                            "graph step preparation worker failed".into(),
+                        )
+                    })?
+                    .map_err(|_| {
+                        InterpreterError::IllegalArgumentError(
+                            "graph step request could not prepare an authorized bounded reply"
+                                .into(),
+                        )
+                    })?;
+                    produce(prepared.payload, prepared.channel, Some(prepared.publication)).await
+                })
+                    as Pin<Box<dyn Future<Output = Result<Vec<Par>, InterpreterError>> + Send>>
+            })
+        }),
+    }
+}
+
+/// All operations share the supplied runtime and its capability directory.
 pub fn semantic_runtime_definitions(runtime: Arc<RholangLanguageRuntime>) -> Vec<Definition> {
     vec![
         definition(Arc::clone(&runtime), Endpoint::Reduce),
         definition(Arc::clone(&runtime), Endpoint::Observe),
         relation_definition(Arc::clone(&runtime)),
         display_definition(Arc::clone(&runtime)),
-        projection_definition(runtime),
+        projection_definition(Arc::clone(&runtime)),
+        step_definition(runtime),
     ]
 }
 

@@ -3544,6 +3544,14 @@ fn decode_type_expr(value: &RhoValue, path: &str) -> Result<TypeExpr, ValueDecod
     decode_type_expr_with_aliases(value, path, false)
 }
 
+/// Check one complete value type of a term field, a binder or an equation
+/// context. Rewrite aliases are admitted here; the notation of the composed
+/// language decides later whether they resolve (`language/3` and later) or
+/// are refused (`language/2`).
+pub(crate) fn validate_value_type(value: &RhoValue, path: &str) -> Result<(), ValueDecodeError> {
+    decode_type_expr_with_aliases(value, path, true).map(|_| ())
+}
+
 fn decode_type_expr_with_aliases(
     value: &RhoValue,
     path: &str,

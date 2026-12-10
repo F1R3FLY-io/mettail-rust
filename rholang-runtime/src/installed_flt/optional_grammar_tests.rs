@@ -195,8 +195,9 @@ proptest! {
     }
 }
 
-#[test]
-fn registered_derivations_leave_ordinary_installed_syntax_available() {
+/// The pair language with one registered rewrite, `First(p:Expr): (Pair p Zero) ~> p`, the only
+/// member of the rewrite graph `R` over `Expr`. Its derivation constructor is `First : Expr -> R`.
+fn registered_first_core() -> LanguageCoreV1 {
     let mut value =
         pair_value("RegisteredIndex", RhoValue::List(vec![RhoValue::String("Construct".into())]));
     let RhoValue::Map(fields) = &mut value else {
@@ -232,7 +233,13 @@ fn registered_derivations_leave_ordinary_installed_syntax_available() {
             ("right", text("p")),
         ])]),
     );
-    let core = mettail_elab::canonical::value_to_language_core(&value).unwrap();
+    mettail_elab::canonical::value_to_language_core(&value)
+        .expect("the registered pair language elaborates")
+}
+
+#[test]
+fn registered_derivations_leave_ordinary_installed_syntax_available() {
+    let core = registered_first_core();
     assert_eq!(core.theory.rewrite_registrations.len(), 1);
     let installed = install_binding_core(&core);
     let mut work = 0;
@@ -246,11 +253,14 @@ fn registered_derivations_leave_ordinary_installed_syntax_available() {
         .unwrap()
         .unwrap();
     assert!(derivation.signature.grammar.is_none());
-    assert!(adapter
+    // The derivation constructor has no grammar production, but it is bound at its graph sort,
+    // so that a derivation value converts to the kernel and reflects back (ruling A3).
+    let bound = adapter
         .bindings
         .constructor(derivation.signature.codomain, derivation.label, &mut budget)
-        .unwrap()
-        .is_none());
+        .expect("bounded forward lookup")
+        .expect("the derivation constructor is bound at its graph sort");
+    assert!(std::ptr::eq(bound.signature, derivation.signature));
     let (category, _) = adapter.select_category("Expr", &mut budget).unwrap();
     let owner = crate::language_install::grammar_fingerprint_label(
         installed.commitment().language_fingerprint,
@@ -259,4 +269,47 @@ fn registered_derivations_leave_ordinary_installed_syntax_available() {
     adapter
         .to_kernel(&par, category, input_limits(), &mut budget)
         .unwrap();
+}
+
+/// Closed `Expr` terms of the pair language: `Zero`, `One` and nested `Pair`s.
+fn pair_term() -> impl Strategy<Value = GroundTerm> {
+    let leaf = prop_oneof![Just(GroundTerm::nullary("Zero")), Just(GroundTerm::nullary("One"))];
+    leaf.prop_recursive(4, 24, 2, |inner| {
+        (inner.clone(), inner).prop_map(|(left, right)| GroundTerm::new("Pair", vec![left, right]))
+    })
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(32))]
+
+    /// An R value `(First t)` converts to the kernel at the graph sort `R` and reflects back to
+    /// the same value. The oracle is the generated value. The same value is refused at the
+    /// endpoint sort `Expr`, and the endpoint value `t` is refused at `R`.
+    #[test]
+    fn derivation_values_round_trip_at_their_graph_sort(argument in pair_term()) {
+        let installed = install_binding_core(&registered_first_core());
+        let mut work = 0;
+        let mut cancel = || false;
+        let mut budget =
+            ReflectedCodecBudget::new(&mut work, 10_000_000, 10_000_000, &mut cancel);
+        let adapter = InstalledFltAdapter::new(&installed, &mut budget).expect("adapter");
+        let graph = adapter.bindings.image().rewrite_registrations[0].graph;
+        let (category, endpoint) =
+            adapter.select_category("Expr", &mut budget).expect("endpoint category");
+        let owner = crate::language_install::grammar_fingerprint_label(
+            installed.commitment().language_fingerprint,
+        );
+        let endpoint_value = reflect_ground_term_par(&argument, &owner);
+        let value = reflect_ground_term_par(&GroundTerm::new("First", vec![argument]), &owner);
+        let input = adapter
+            .to_kernel_at_sort(&value, graph, input_limits(), &mut budget)
+            .expect("an R value converts at its graph sort");
+        let outputs = adapter
+            .reflect_roots(input.egraph(), std::iter::once((input.root(), graph)), 1, graph, &mut budget)
+            .expect("an R value reflects at its graph sort");
+        prop_assert_eq!(outputs.as_slice(), std::slice::from_ref(&value));
+        prop_assert!(adapter.to_kernel_at_sort(&value, endpoint, input_limits(), &mut budget).is_err());
+        prop_assert!(adapter.to_kernel_at_sort(&endpoint_value, graph, input_limits(), &mut budget).is_err());
+        prop_assert!(adapter.to_kernel(&endpoint_value, category, input_limits(), &mut budget).is_ok());
+    }
 }

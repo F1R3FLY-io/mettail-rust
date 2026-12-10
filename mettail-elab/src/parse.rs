@@ -534,6 +534,17 @@ impl Parser {
             self.expect(Tok::RParen)?;
             return Ok(Builder::Data(value));
         }
+        // A named rewrite graph: `Rewrites R(Proc) { ... }`.
+        if kw == Tok::KwRewrites && matches!(self.peek(), Tok::Ident(_)) {
+            let name = self.ident()?;
+            self.expect(Tok::LParen)?;
+            let endpoint = self.ident()?;
+            self.expect(Tok::RParen)?;
+            self.expect(Tok::LBrace)?;
+            let entries = self.rewrite_entries()?;
+            self.expect(Tok::RBrace)?;
+            return Ok(Builder::NamedRewrites { name, endpoint, entries });
+        }
         self.expect(Tok::LBrace)?;
         let b = match kw {
             Tok::KwTypes => {
@@ -596,21 +607,24 @@ impl Parser {
                 }
                 Builder::Equations(v)
             },
-            Tok::KwRewrites => {
-                let mut v = Vec::new();
-                while !self.at(&Tok::RBrace) {
-                    if self.at_projection_declaration() {
-                        v.push(RewriteEntry::Projection(self.projection_decl()?));
-                    } else {
-                        v.push(RewriteEntry::Ordinary(self.rewrite_decl()?));
-                    }
-                }
-                Builder::Rewrites(v)
-            },
+            Tok::KwRewrites => Builder::Rewrites(self.rewrite_entries()?),
             _ => unreachable!("builder() called off a builder keyword"),
         };
         self.expect(Tok::RBrace)?;
         Ok(b)
+    }
+
+    /// The entries of one `Rewrites` block, up to its closing brace.
+    fn rewrite_entries(&mut self) -> PResult<Vec<RewriteEntry>> {
+        let mut entries = Vec::new();
+        while !self.at(&Tok::RBrace) {
+            if self.at_projection_declaration() {
+                entries.push(RewriteEntry::Projection(self.projection_decl()?));
+            } else {
+                entries.push(RewriteEntry::Ordinary(self.rewrite_decl()?));
+            }
+        }
+        Ok(entries)
     }
 
     fn rho_value(&mut self) -> PResult<RhoValue> {
@@ -866,49 +880,62 @@ impl Parser {
 
     fn binding(&mut self) -> PResult<Binding> {
         let span = self.span();
-        // G4: `^x.p:[Name -> Proc]`
+        // G4: `^x.p:[Name -> Proc]`, or a binder of any scope type `[A -> B]`.
         if self.eat(&Tok::Caret) {
             let binder = self.ident()?;
             self.expect(Tok::Dot)?;
             let body = self.ident()?;
             self.expect(Tok::Colon)?;
-            self.expect(Tok::LBracket)?;
-            let from = self.ident()?;
-            self.expect(Tok::ThinArrow)?;
-            let to = self.ident()?;
-            self.expect(Tok::RBracket)?;
-            return Ok(Binding::Binder { binder, body, from, to, span });
+            let ty = self.value_type()?;
+            return match (ty.legacy_scope(), ty.is_scope()) {
+                (Some((from, to)), _) => Ok(Binding::Binder { binder, body, from, to, span }),
+                (None, true) => Ok(Binding::TypedBinder { binder, body, ty, span }),
+                (None, false) => Err(Diag::new(
+                    DiagKind::Parse,
+                    format!(
+                        "binder field `^{binder}.{body}` needs a scope type `[A -> B]`, found \
+                         `{}`",
+                        ty.render()
+                    ),
+                    span,
+                )),
+            };
         }
         let name = self.ident()?;
         self.expect(Tok::Colon)?;
-        let sort = self.sort()?;
-        Ok(Binding::Plain { name, sort, span })
+        let ty = self.value_type()?;
+        Ok(match ty.legacy_sort() {
+            Some(sort) => Binding::Plain { name, sort, span },
+            None => Binding::Typed { name, ty, span },
+        })
     }
 
-    /// G2. `Proc` | `HashBag(Proc)` | `Set(Proc)` | `List(Proc)`
-    fn sort(&mut self) -> PResult<Sort> {
+    /// G2. A complete value type: a base name (a category such as `Proc`, or
+    /// a rewrite graph such as `R`), `[A -> B]`, `A*`, `HashBag(A)`, `Set(A)`,
+    /// `List(A)`, `Map(K, V)`, `PathMap(K, V)` or `Rewrite(A)`.
+    fn value_type(&mut self) -> PResult<ValueType> {
         let span = self.span();
-        let head = self.ident()?;
-        if self.at(&Tok::LParen) {
-            let kind = match CollKind::parse(&head) {
-                Some(k) => k,
-                None => {
-                    return Err(Diag::new(
-                        DiagKind::UnknownCollection,
-                        format!(
-                            "unknown collection sort `{head}`; expected one of \
-                             HashBag, Set, List"
-                        ),
-                        span,
-                    ))
-                },
-            };
-            self.bump();
-            let of = self.ident()?;
-            self.expect(Tok::RParen)?;
-            return Ok(Sort::Coll { kind, of });
+        let next = self.toks.get(self.pos + 1).map(|lexeme| &lexeme.tok);
+        let unknown_head = match (self.peek(), next) {
+            (Tok::Ident(head), Some(Tok::LParen)) => match head.as_str() {
+                "HashBag" | "Set" | "List" | "Map" | "PathMap" | "Rewrite" => None,
+                _ => Some(head.clone()),
+            },
+            _ => None,
+        };
+        if let Some(head) = unknown_head {
+            return Err(Diag::new(
+                DiagKind::UnknownCollection,
+                format!(
+                    "unknown collection sort `{head}`; expected one of HashBag, Set, List, Map, \
+                     PathMap, Rewrite"
+                ),
+                span,
+            ));
         }
-        Ok(Sort::Cat(head))
+        let value = self.rewrite_context_type()?;
+        ValueType::try_new(value)
+            .map_err(|error| Diag::new(DiagKind::Parse, error.to_string(), span))
     }
 
     /// G6. Terminals, argument references, and projections over collections.
@@ -945,8 +972,17 @@ impl Parser {
 
     // ------------------------------------------------------ equations, rules
 
+    /// `Name(x:T, ...): if a # b then lhs == rhs;`. The header names the
+    /// equation and types its variables. An equation without the header is
+    /// the legacy form.
     fn equation(&mut self) -> PResult<Equation> {
         let span = self.span();
+        let next = self.toks.get(self.pos + 1).map(|lexeme| &lexeme.tok);
+        let header = if matches!((self.peek(), next), (Tok::Ident(_), Some(Tok::LParen))) {
+            Some(self.equation_header()?)
+        } else {
+            None
+        };
         let mut freshness = Vec::new();
         while self.at(&Tok::KwIf) {
             self.bump();
@@ -960,7 +996,27 @@ impl Parser {
         self.expect(Tok::EqEq)?;
         let rhs = self.ast()?;
         self.expect(Tok::Semi)?;
-        Ok(Equation { freshness, lhs, rhs, span })
+        Ok(Equation { header, freshness, lhs, rhs, span })
+    }
+
+    /// The header `Name(x:T, ...):` of a typed equation. The context can be
+    /// empty: `Name():`.
+    fn equation_header(&mut self) -> PResult<EquationHeader> {
+        let name = self.ident()?;
+        self.expect(Tok::LParen)?;
+        let mut context = Vec::new();
+        while !self.at(&Tok::RParen) {
+            let binding_name = self.ident()?;
+            self.expect(Tok::Colon)?;
+            let ty = self.value_type()?;
+            context.push(EquationBinding { name: binding_name, ty });
+            if !self.eat(&Tok::Comma) {
+                break;
+            }
+        }
+        self.expect(Tok::RParen)?;
+        self.expect(Tok::Colon)?;
+        Ok(EquationHeader { name, context })
     }
 
     fn rewrite_decl(&mut self) -> PResult<RewriteDecl> {
@@ -1705,7 +1761,11 @@ impl Parser {
                     if self.eat(&Tok::RParen) {
                         let depth = 1 + args.iter().map(|arg| arg.depth).max().unwrap_or(0);
                         values.push(self.parsed(
-                            Ast::SExp(label, args.into_iter().map(|arg| arg.value).collect(), span),
+                            Ast::s_expression(
+                                label,
+                                args.into_iter().map(|arg| arg.value).collect(),
+                                span,
+                            ),
                             depth,
                             "rule AST",
                         )?);

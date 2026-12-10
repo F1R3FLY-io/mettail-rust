@@ -26,8 +26,11 @@ pub(crate) use projection::encode_projection_result_v3;
 pub use projection::{decode_projection_result_v3, DecodedProjectionResult, DecodedProjectionRow};
 pub(crate) use receipt::encode_normalization_step_v1;
 pub(crate) use receipt::encode_results_v1;
+pub(crate) use receipt::encode_step_results_v1;
 pub(crate) use receipt::reserve_reply_payload;
-pub use receipt::{decode_receipt_v1, encode_receipt_v1};
+pub use receipt::{
+    decode_receipt_v1, decode_step_results_v1, encode_receipt_v1, DecodedStepResult,
+};
 pub(crate) use relation::encode_relation_results_v2;
 pub use relation::{decode_relation_results_v2, DecodedRelationResult};
 pub(crate) use request::{

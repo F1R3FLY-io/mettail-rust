@@ -10,16 +10,20 @@
 // relation.
 //
 // The action "fst" executes the family rule Fst for one step. The action
-// "unnamed-lift" executes UnnamedLift for one step.
+// "unnamed-lift" executes UnnamedLift for one step. The graph step endpoint
+// (batch 2d) executes one step of the graph R: every member rule at the root.
 //
-// The application sends six labelled data to the channel "OUT":
+// The application sends eight labelled data to the channel "OUT":
 //   "construct app(mark(0),z)"           the constructed input term
 //   "construct app(0,z)"                 the constructed expected output
 //   "construct app(mark(mark(0)),z)"     the constructed control input
 //   "fst app(mark(0),z)"                 reduce reply of "fst"
 //   "unnamed-lift app(mark(0),z)"        reduce reply of "unnamed-lift"
 //   "unnamed-lift app(mark(mark(0)),z)"  reduce reply of the control
-new install(`rho:mettail:install`), reduce(`rho:mettail:flt:reduce`) in {
+//   "step R app(mark(0),z)"              graph step reply of R
+//   "step R app(mark(mark(0)),z)"        graph step reply of R on the control
+new install(`rho:mettail:install`), reduce(`rho:mettail:flt:reduce`),
+    step(`rho:mettail:flt:step`) in {
   new loaded, handlePipe in {
     install!(
       Module RewriteGraphSlice {
@@ -93,7 +97,7 @@ new install(`rho:mettail:install`), reduce(`rho:mettail:flt:reduce`) in {
       handlePipe!(installed.get("ok").get("exports").nth(0).get("handle"))
     } |
     for(slice <- handlePipe) {
-      new fstReply, unnamedReply, controlReply in {
+      new fstReply, unnamedReply, controlReply, stepReply, stepControlReply in {
         @"OUT"!(["construct app(mark(0),z)", slice:Proc`app(mark(0),z)`]) |
         @"OUT"!(["construct app(0,z)", slice:Proc`app(0,z)`]) |
         @"OUT"!(["construct app(mark(mark(0)),z)", slice:Proc`app(mark(mark(0)),z)`]) |
@@ -106,6 +110,12 @@ new install(`rho:mettail:install`), reduce(`rho:mettail:flt:reduce`) in {
         reduce!([1, *slice, "unnamed-lift", slice:Proc`app(mark(mark(0)),z)`,
           [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
           *controlReply]) |
+        step!([1, *slice, "R", slice:Proc`app(mark(0),z)`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *stepReply]) |
+        step!([1, *slice, "R", slice:Proc`app(mark(mark(0)),z)`,
+          [10000000,100000,10000,10000,10000,100000,100000,10000000,100000,10000000,16777216],
+          *stepControlReply]) |
         for(@reply <- fstReply) {
           @"OUT"!(["fst app(mark(0),z)", reply])
         } |
@@ -114,6 +124,12 @@ new install(`rho:mettail:install`), reduce(`rho:mettail:flt:reduce`) in {
         } |
         for(@reply <- controlReply) {
           @"OUT"!(["unnamed-lift app(mark(mark(0)),z)", reply])
+        } |
+        for(@reply <- stepReply) {
+          @"OUT"!(["step R app(mark(0),z)", reply])
+        } |
+        for(@reply <- stepControlReply) {
+          @"OUT"!(["step R app(mark(mark(0)),z)", reply])
         }
       }
     }

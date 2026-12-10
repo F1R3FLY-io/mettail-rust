@@ -234,8 +234,8 @@ pub const THEOREM_CHANNEL_BAND: SystemProcessBand = SystemProcessBand {
     channel_tag: MTL_THEOREM_CHANNEL_TAG,
 };
 
-/// Installed semantic action, observation, relation, display, and projection
-/// endpoints use indices zero through four.
+/// Installed semantic action, observation, relation, display, projection, and
+/// graph step endpoints use indices zero through five.
 pub const LANGUAGE_SEMANTIC_BAND: SystemProcessBand = SystemProcessBand {
     name: "language-semantic",
     band_id: 10,

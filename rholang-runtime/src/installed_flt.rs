@@ -86,6 +86,10 @@ pub(crate) enum InstalledFltSort<'a> {
         category: &'a Category,
         literal: Option<&'a TheoryLiteralCarrierV1>,
     },
+    /// A rewrite-graph sort. Its values are the derivation constructors of the graph's member
+    /// rules. These constructors have no grammar production; the adapter converts and reflects
+    /// them by label (ruling A3: no new concrete syntax for derivation values).
+    Derivation,
     /// The sort exists, but is outside the positional/native boundary. This is
     /// distinct from a syntax sort with no literal carrier or an invalid ID.
     Unsupported(&'a TheorySortKindImageV1),
@@ -430,6 +434,22 @@ impl<'a> InstalledFltBindings<'a> {
                         ));
                     },
                 }
+            } else if is_rewrite_graph_sort(image, signature.codomain) {
+                // A derivation constructor of a rewrite graph has no grammar production. Its
+                // values are reflected by label at the graph sort (ruling A3).
+                if is_reserved_reflect_label(&source.name) {
+                    return Err(InstalledFltBindingError::ReservedConstructorLabel(signature.id));
+                }
+                match forward.entry((signature.codomain, source.name.as_str())) {
+                    Entry::Vacant(slot) => {
+                        slot.insert(signature.id);
+                    },
+                    Entry::Occupied(_) => {
+                        return Err(InstalledFltBindingError::InconsistentBinding(
+                            "reflected derivation key",
+                        ));
+                    },
+                }
             }
             constructors.push(InstalledFltConstructor { signature, label: &source.name });
         }
@@ -499,6 +519,7 @@ impl<'a> InstalledFltBindings<'a> {
                     .ok_or(InstalledFltBindingError::InconsistentBinding("syntax category"))?;
                 InstalledFltSort::Syntax { category, literal: literal.as_ref() }
             },
+            TheorySortKindImageV1::RewriteGraph { .. } => InstalledFltSort::Derivation,
             shape => InstalledFltSort::Unsupported(shape),
         }))
     }
@@ -1094,7 +1115,7 @@ impl<'a> InstalledFltAdapter<'a> {
                         }
                         continue;
                     }
-                    let literal = self.syntax_literal(sort, budget)?;
+                    let literal = self.node_literal(sort, budget)?;
                     match self.bindings.constructor(sort, head.label(), budget)? {
                         Some(binding) => {
                             budget.charge(1, 0)?;
@@ -1882,7 +1903,7 @@ impl<'a> InstalledFltAdapter<'a> {
                             )?;
                             continue;
                         }
-                        self.syntax_literal(sort, budget)?;
+                        self.node_literal(sort, budget)?;
                         let view = budget
                             .run_accounted_stage(|remaining, cancel| {
                                 let mut used = 0;
@@ -1905,7 +1926,13 @@ impl<'a> InstalledFltAdapter<'a> {
                                 let binding = self
                                     .bindings
                                     .constructor_by_id(signature.id, budget)?
-                                    .filter(|binding| binding.signature.grammar.is_some())
+                                    .filter(|binding| {
+                                        binding.signature.grammar.is_some()
+                                            || is_rewrite_graph_sort(
+                                                self.bindings.image,
+                                                binding.signature.codomain,
+                                            )
+                                    })
                                     .ok_or(InstalledFltError::UnsupportedOrMalformed(
                                         "kernel constructor binding",
                                     ))?;
@@ -2433,6 +2460,31 @@ impl<'a> InstalledFltAdapter<'a> {
             Some(InstalledFltSort::Syntax { literal, .. }) => Ok(literal),
             _ => Err(InstalledFltError::UnsupportedOrMalformed("non-syntax or unknown sort")),
         }
+    }
+
+    /// The literal carrier of a sort whose values the adapter converts and reflects node by
+    /// node. A rewrite-graph sort has derivation constructors and no literal carrier.
+    fn node_literal<C: FnMut() -> bool>(
+        &self,
+        sort: TheorySortId,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<Option<&'a TheoryLiteralCarrierV1>, InstalledFltError> {
+        match self.bindings.sort(sort, budget)? {
+            Some(InstalledFltSort::Syntax { literal, .. }) => Ok(literal),
+            Some(InstalledFltSort::Derivation) => Ok(None),
+            _ => Err(InstalledFltError::UnsupportedOrMalformed("non-syntax or unknown sort")),
+        }
+    }
+}
+
+/// True when `sort` is a rewrite-graph sort of `image`. The derivation constructors of the
+/// graph's member rules have this codomain.
+fn is_rewrite_graph_sort(image: &TheorySemanticImageV1, sort: TheorySortId) -> bool {
+    match image.sorts.get(sort.0 as usize) {
+        Some(row) if row.id == sort => {
+            matches!(row.kind, TheorySortKindImageV1::RewriteGraph { .. })
+        },
+        _ => false,
     }
 }
 

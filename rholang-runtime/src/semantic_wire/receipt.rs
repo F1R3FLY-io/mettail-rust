@@ -10,7 +10,7 @@
 
 use super::{decode_u32, decode_u64, encode_u64, SemanticWireError, VALUE_DESCRIPTOR_BYTES};
 use crate::language_install::{exact_expr, exact_list, wire_list};
-use crate::semantic_service::SemanticServiceResult;
+use crate::semantic_service::{SemanticServiceResult, SemanticStepResult};
 use mettail_dovetail_runtime::{
     SemanticGradedNormalizationHopReceiptV2, SemanticGradedNormalizationProofReceiptV2,
     SemanticIntrinsicOpcodeV1, SemanticIntrinsicReceiptV1, SemanticJudgmentProofReceipt,
@@ -659,6 +659,28 @@ pub(crate) fn encode_normalization_step_v1<C: FnMut() -> bool>(
     Ok(encoded)
 }
 
+/// Consume fresh, already validated and charged graph step results in kernel ordinal order.
+/// Each closed successor term moves beside its complete step receipt. Equal successors with
+/// distinct rules or premises stay distinct. This boundary does not authorize publication.
+pub(crate) fn encode_step_results_v1<C: FnMut() -> bool>(
+    results: Vec<SemanticStepResult>,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<Par> {
+    let encoded = Encoder { budget }.roster(results, |e, result| {
+        e.budget.charge(1, 0)?;
+        if !result.term.locally_free.is_empty() || result.term.connective_used {
+            return Err(SemanticWireError::Shape("graph step result term is not closed"));
+        }
+        e.tuple::<2>(|e, fields| {
+            fields.push(result.term)?;
+            fields.push(e.step(result.receipt)?)?;
+            Ok(())
+        })
+    })?;
+    budget.charge(0, 0)?;
+    Ok(encoded)
+}
+
 /// Consume fresh, already validated and charged service results. Whole-record
 /// sorting retains all occurrences; each closed term then moves beside its
 /// complete receipt. On any error all private output is dropped, never returned
@@ -701,6 +723,35 @@ pub fn decode_receipt_v1<C: FnMut() -> bool>(
     let receipt = Decoder { budget }.receipt(value)?;
     budget.charge(0, 0)?;
     Ok(receipt)
+}
+
+/// One result of a proven graph step reply (`rho:mettail:flt:step`). The term is borrowed from
+/// the reply; the step receipt is decoded completely.
+pub struct DecodedStepResult<'a> {
+    pub term: &'a Par,
+    pub receipt: SemanticNormalizationStepReceiptV1,
+}
+
+/// Decode the proven body of a graph step reply, the inverse of `encode_step_results_v1`:
+/// `[term, step-receipt]` pairs in kernel ordinal order, with bounded allocations. A decoded
+/// step receipt is data, never evidence that a step occurred or authority to execute it.
+pub fn decode_step_results_v1<'a, C: FnMut() -> bool>(
+    value: &'a Par,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<Vec<DecodedStepResult<'a>>> {
+    let mut decoder = Decoder { budget };
+    let values = decoder.list(value)?;
+    let mut decoded = slots(values.len(), 0, decoder.budget)?;
+    for value in values {
+        let [term, receipt] = decoder.tuple(value)?;
+        decoder.budget.charge(1, 0)?;
+        if !term.locally_free.is_empty() || term.connective_used {
+            return Err(SemanticWireError::Shape("graph step result term is not closed"));
+        }
+        decoded.push(DecodedStepResult { term, receipt: decoder.step(receipt)? });
+    }
+    budget.charge(0, 0)?;
+    Ok(decoded)
 }
 
 #[cfg(test)]
@@ -785,6 +836,42 @@ mod tests {
             &mut exact_cancel,
         );
         assert_eq!(encode_normalization_step_v1(step, &mut exact_budget), Ok(marker));
+    }
+
+    /// The graph step reply body round-trips in kernel ordinal order: the encoder does not sort,
+    /// and equal terms with distinct receipts stay distinct. A body that is not a list of pairs
+    /// is refused.
+    #[test]
+    fn graph_step_results_round_trip_in_kernel_order_with_complete_receipts() {
+        let step = transport_receipt().normalization_hops[0].exhaustive_proofs[0].clone();
+        let results = || -> Vec<SemanticStepResult> {
+            [(2_u8, 0_u8), (1, 0), (1, 1)]
+                .into_iter()
+                .map(|(term, after)| {
+                    let mut receipt = step.clone();
+                    receipt.after = vec![term, after];
+                    SemanticStepResult {
+                        term: new_gint_par(i64::from(term), Vec::new(), false),
+                        receipt,
+                    }
+                })
+                .collect()
+        };
+        let mut work = 0;
+        let mut cancel = || false;
+        let mut budget = ReflectedCodecBudget::new(&mut work, 1_000_000, 1_000_000, &mut cancel);
+        let encoded =
+            encode_step_results_v1(results(), &mut budget).expect("closed step results encode");
+        let decoded =
+            decode_step_results_v1(&encoded, &mut budget).expect("the encoded step body decodes");
+        let expected = results();
+        assert_eq!(decoded.len(), expected.len());
+        for (decoded, expected) in decoded.iter().zip(&expected) {
+            assert_eq!(decoded.term, &expected.term);
+            assert_eq!(decoded.receipt, expected.receipt);
+        }
+        let not_a_list = new_gint_par(7, Vec::new(), false);
+        assert!(decode_step_results_v1(&not_a_list, &mut budget).is_err());
     }
 
     #[test]

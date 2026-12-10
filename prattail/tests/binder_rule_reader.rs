@@ -164,6 +164,19 @@ impl<'s> TermParamReader<'s> for Reader {
 impl<'s> BinderRuleReader<'s> for Reader {
     type Rule = ();
     type Names = usize;
+    type ParamKey = (usize, usize);
+
+    fn param_key(&self, param: (usize, usize)) -> (usize, usize) {
+        param
+    }
+
+    fn name_matches_spelling(&self, name: Name, spelling: &str) -> bool {
+        name.spelling == spelling
+    }
+
+    fn name_spelling(&self, name: Name) -> std::borrow::Cow<'s, str> {
+        std::borrow::Cow::Borrowed(name.spelling)
+    }
 
     fn term_context(&self, (): ()) -> Option<usize> {
         self.context

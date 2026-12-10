@@ -12,7 +12,9 @@ use crate::canonical::RhoValue;
 use crate::lex::Span;
 
 mod rewrite_context;
+mod value_type;
 pub use rewrite_context::RewriteContextBinding;
+pub use value_type::ValueType;
 
 pub type Ident = String;
 pub type Label = String;
@@ -320,7 +322,8 @@ impl TermAssociativity {
 
 #[derive(Clone, Debug)]
 pub enum Binding {
-    /// `n:Name` or `ps:HashBag(Proc)`
+    /// `n:Name`, `d:R` or `ps:HashBag(Proc)`. The base name is a category
+    /// or a rewrite graph of the theory.
     Plain { name: Ident, sort: Sort, span: Span },
     /// G4. `^x.p:[Name -> Proc]` - `x` binds in `p`.
     Binder {
@@ -330,19 +333,35 @@ pub enum Binding {
         to: Cat,
         span: Span,
     },
+    /// A field of a complete value type that no legacy sort spells, for
+    /// example `xform:[R -> R]` or `ps:List(List(Proc))`.
+    Typed { name: Ident, ty: ValueType, span: Span },
+    /// A binder field whose scope type is not an arrow between two base
+    /// names, for example `^x.p:[Name -> List(Proc)]`.
+    TypedBinder {
+        binder: Ident,
+        body: Ident,
+        ty: ValueType,
+        span: Span,
+    },
 }
 
 impl Binding {
     /// The names this binding introduces into the concrete syntax.
     pub fn names(&self) -> Vec<&str> {
         match self {
-            Binding::Plain { name, .. } => vec![name.as_str()],
-            Binding::Binder { binder, body, .. } => vec![binder.as_str(), body.as_str()],
+            Binding::Plain { name, .. } | Binding::Typed { name, .. } => vec![name.as_str()],
+            Binding::Binder { binder, body, .. } | Binding::TypedBinder { binder, body, .. } => {
+                vec![binder.as_str(), body.as_str()]
+            },
         }
     }
     pub fn span(&self) -> Span {
         match self {
-            Binding::Plain { span, .. } | Binding::Binder { span, .. } => *span,
+            Binding::Plain { span, .. }
+            | Binding::Binder { span, .. }
+            | Binding::Typed { span, .. }
+            | Binding::TypedBinder { span, .. } => *span,
         }
     }
 }
@@ -409,11 +428,29 @@ pub enum Item {
 
 #[derive(Clone, Debug)]
 pub struct Equation {
+    /// The header `Name(x:T, ...):` of a typed equation. `None` for the
+    /// legacy form `lhs == rhs;`.
+    pub header: Option<EquationHeader>,
     /// Freshness side conditions: `if x # Q then ...`
     pub freshness: Vec<(Ident, Ident)>,
     pub lhs: Ast,
     pub rhs: Ast,
     pub span: Span,
+}
+
+/// The authored name and the typing context of a typed equation, as in
+/// `ScopeExtrusion(p:Proc, q:[Name -> Proc]):`. The context can be empty.
+#[derive(Clone, Debug)]
+pub struct EquationHeader {
+    pub name: Ident,
+    pub context: Vec<EquationBinding>,
+}
+
+/// One typed variable of an equation context, for example `q:[Name -> Proc]`.
+#[derive(Clone, Debug)]
+pub struct EquationBinding {
+    pub name: Ident,
+    pub ty: ValueType,
 }
 
 #[derive(Clone, Debug)]
@@ -541,6 +578,20 @@ pub enum Ast {
 }
 
 impl Ast {
+    /// The rule AST of the S-expression `(label arguments...)`. The
+    /// two-argument form `(eval f a)` is the substitution `(subst f a)`: the
+    /// canonical value of both is `["eval", f, a]`, and both frontends build
+    /// rule ASTs through this constructor.
+    pub fn s_expression(label: Label, arguments: Vec<Ast>, span: Span) -> Ast {
+        match <[Ast; 2]>::try_from(arguments) {
+            Ok([function, argument]) if label == "eval" => {
+                Ast::Subst(Box::new(function), Box::new(argument), span)
+            },
+            Ok(arguments) => Ast::SExp(label, Vec::from(arguments), span),
+            Err(arguments) => Ast::SExp(label, arguments, span),
+        }
+    }
+
     pub fn span(&self) -> Span {
         match self {
             Ast::Var(_, s)

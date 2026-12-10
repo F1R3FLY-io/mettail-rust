@@ -219,13 +219,57 @@ fn sole_transformer_field_supplies_demand_before_carrier_registration() {
     language.normalize_rewrite_aliases().unwrap();
     assert!(has_hol_demand(&language));
     assert_eq!(compute_hol_domain_pairs(&language), expected_pairs(&language));
+    // Before the carrier pass the graph has no generated enum, so the field has no carrier.
     let error = crate::gen::type_expr_walk::validate_function_fields(&language).unwrap_err();
     assert!(error
         .to_string()
         .contains("generated HOL pair (Steps, Steps)"));
-    assert!(crate::gen::types::enums::generate_ast_enums(&language)
+    // 12366 (macro part): the carrier pass declares the stored graph as an object category.
+    language.declare_graph_carrier_categories();
+    let names: Vec<_> = language
+        .types
+        .iter()
+        .map(|ty| ty.name.to_string())
+        .collect();
+    assert_eq!(names, ["Proc", "RewriteTransformer", "Steps"]);
+    assert!(language.types[2].admits_variables());
+    let pairs = compute_hol_domain_pairs(&language);
+    assert_eq!(pairs, expected_pairs(&language));
+    assert!(pairs.contains(&("Steps".to_owned(), "Steps".to_owned())));
+    crate::gen::type_expr_walk::validate_function_fields(&language)
+        .expect("the stored graph has a generated carrier");
+    assert!(!crate::gen::types::enums::generate_ast_enums(&language)
         .to_string()
         .contains("compile_error"));
+    assert_consumer_agreement(&language);
+}
+
+#[test]
+fn carrier_pass_leaves_languages_without_stored_graphs_unchanged() {
+    let mut language: LanguageDef = syn::parse_str(
+        r#"
+        name: UnstoredGraphs,
+        types { Proc }
+        terms { Zero . |- "0" : Proc; Mark . p:Proc |- "mark" p : Proc; }
+        rewrites Steps(Proc) {}
+        rewrites Higher(Steps) {}
+    "#,
+    )
+    .unwrap();
+    language.validate_rewrite_graphs().unwrap();
+    language.normalize_rewrite_aliases().unwrap();
+    let before: Vec<_> = language
+        .types
+        .iter()
+        .map(|ty| ty.name.to_string())
+        .collect();
+    language.declare_graph_carrier_categories();
+    let after: Vec<_> = language
+        .types
+        .iter()
+        .map(|ty| ty.name.to_string())
+        .collect();
+    assert_eq!(before, after);
 }
 
 fn assert_consumer_agreement(language: &LanguageDef) {

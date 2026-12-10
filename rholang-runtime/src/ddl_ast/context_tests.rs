@@ -628,6 +628,176 @@ fn extension_plan_refusals_do_not_return_a_completed_prefix() {
     }
 }
 
+fn record(fields: impl IntoIterator<Item = (&'static str, RhoValue)>) -> RhoValue {
+    RhoValue::Map(
+        fields
+            .into_iter()
+            .map(|(key, value)| (key.to_owned(), value))
+            .collect(),
+    )
+}
+
+/// The canonical language value of one lowered DDL theory wire value, as
+/// `mettail_elab::elaborate_theory_ast` computes it before installation. DDL
+/// lowering ends at this value; installation compiles the semantic rules
+/// afterwards and has its own tests.
+fn canonical_language(wire: RhoValue) -> RhoValue {
+    use mettail_elab::ast::{DottedPath, ModuleFile, ModuleItem};
+    use mettail_elab::resolve::{MemResolver, ModuleRef, Program};
+    let theory = decoded(wire);
+    let name = theory.name.clone();
+    let span = theory.span;
+    let module = ModuleFile {
+        imports: Vec::new(),
+        name: name.clone(),
+        items: vec![
+            ModuleItem::TheoryDecl(theory),
+            ModuleItem::TheoryEntry(TheoryExpr::Apply {
+                head: DottedPath(vec![name.clone()]),
+                args: Vec::new(),
+                span,
+            }),
+        ],
+        span,
+    };
+    let entry = ModuleRef::Registry("rho:mettail:ddl-context-tests".into());
+    let program = Program::load_from_ast(&entry, module, &MemResolver::new())
+        .expect("the lowered theory resolves");
+    let presentation = mettail_elab::interp::Interp::new(&program)
+        .run()
+        .expect("the lowered theory elaborates");
+    mettail_elab::canonical::presentation_to_value(&name, &presentation)
+        .expect("the presentation has a canonical value")
+}
+
+/// Leaf 12347, end to end: typed equations of the Rholang DDL syntax reach the
+/// canonical language through every output carrier. The generated grammar
+/// parses the theory body. `DdlLowerPlan` finishes it as a wire value, as a
+/// plain `Par` and as a measured `ConstructedValue`; each `Par` is read back as
+/// its canonical wire value. Each wire value is decoded and elaborated. The
+/// equation rows of every canonical language equal records written here from
+/// the source alone, in declaration order: the header name, the freshness
+/// premises, the complete typed context in declaration order (absent when it
+/// is empty) and both sides. An equation without a header keeps its generated
+/// `Equation<id>` name and has no context.
+#[test]
+fn typed_equation_contexts_reach_the_canonical_language_through_both_carriers() {
+    let source = r#"Types { Proc; Name; }
+        Terms {
+          PZero . |- "0" : Proc;
+          PPar . p:Proc, q:Proc |- "(" p "|" q ")" : Proc;
+          PNew . ^x.p:[Name -> Proc] |- "new" x "." p : Proc;
+        }
+        Rewrites R(Proc) { Peel(p:Proc): (PPar p (PZero)) ~> p; }
+        Equations {
+          Swap(b:Proc, a:Proc): (PPar a b) == (PPar b a);
+          Scoped(f:[Name -> Rewrite(Proc)], s:HashBag(List(Proc)), t:Map(Name, Proc*), g:[R -> R]):
+            if x # a then if y # b then (PPar a b) == (PPar b a);
+          Unit(): (PPar a (PZero)) == a;
+          (PPar (PZero) u) == u;
+          ScopeExtrusion(p:Proc, q:[Name -> Proc]):
+            (PPar p (PNew q)) == (PNew ^x.(PPar p (eval q x)));
+        }"#;
+    let body = DdlTheoryExpr::parse_via_wpda(source).expect("the DDL theory body parses");
+    let plain = plan_for(&body)
+        .finish(Vec::new())
+        .expect("the plain carrier finishes");
+    let measured: ConstructedValue = plan_for(&body)
+        .try_finish_with(Vec::new(), &mut |_, _| Ok(()))
+        .expect("the measured carrier finishes");
+    assert_eq!(plain.encode_to_vec(), measured.par.encode_to_vec());
+    let read_back = |par: &Par| {
+        crate::language_install::par_to_canonical_value(par, Default::default())
+            .expect("a lowered DDL value reads back as its canonical wire value")
+    };
+    let languages =
+        [wire_for(&body), read_back(&plain), read_back(&measured.par)].map(canonical_language);
+    assert_eq!(languages[1], languages[0], "the plain carrier");
+    assert_eq!(languages[2], languages[0], "the measured carrier");
+
+    let typed = |name: &str, ty: RhoValue| node("typed", [text(name), ty]);
+    let swap_left = node("PPar", [text("a"), text("b")]);
+    let swap_right = node("PPar", [text("b"), text("a")]);
+    let extruded = node("PPar", [text("p"), node("eval", [text("q"), text("x")])]);
+    let expected = [
+        record([
+            ("name", text("Swap")),
+            ("premises", RhoValue::List(Vec::new())),
+            (
+                "context",
+                RhoValue::List(vec![typed("b", text("Proc")), typed("a", text("Proc"))]),
+            ),
+            ("left", swap_left.clone()),
+            ("right", swap_right.clone()),
+        ]),
+        record([
+            ("name", text("Scoped")),
+            (
+                "premises",
+                RhoValue::List(vec![
+                    node("fresh", [text("x"), text("a")]),
+                    node("fresh", [text("y"), text("b")]),
+                ]),
+            ),
+            (
+                "context",
+                RhoValue::List(vec![
+                    typed("f", node("arrow", [text("Name"), node("rewrite", [text("Proc")])])),
+                    typed("s", node("bag", [node("vec", [text("Proc")])])),
+                    typed("t", node("map", [text("Name"), node("multi", [text("Proc")])])),
+                    typed("g", node("arrow", [text("R"), text("R")])),
+                ]),
+            ),
+            ("left", swap_left),
+            ("right", swap_right),
+        ]),
+        record([
+            ("name", text("Unit")),
+            ("premises", RhoValue::List(Vec::new())),
+            ("left", node("PPar", [text("a"), node("PZero", [])])),
+            ("right", text("a")),
+        ]),
+        record([
+            ("name", text("ScopeExtrusion")),
+            ("premises", RhoValue::List(Vec::new())),
+            (
+                "context",
+                RhoValue::List(vec![
+                    typed("p", text("Proc")),
+                    typed("q", node("arrow", [text("Name"), text("Proc")])),
+                ]),
+            ),
+            ("left", node("PPar", [text("p"), node("PNew", [text("q")])])),
+            ("right", node("PNew", [node("^", [text("x"), extruded])])),
+        ]),
+    ];
+    let RhoValue::Map(language) = &languages[0] else {
+        panic!("a canonical language is a map");
+    };
+    let Some(RhoValue::List(equations)) = language.get("equations") else {
+        panic!("the canonical language lists its equations");
+    };
+    let [swap, scoped, unit, legacy, extrusion] = equations.as_slice() else {
+        panic!("five equations in declaration order: {equations:?}");
+    };
+    assert_eq!([swap, scoped, unit, extrusion], expected.each_ref());
+    let RhoValue::Map(legacy) = legacy else {
+        panic!("an equation record is a map");
+    };
+    assert_eq!(
+        legacy.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["left", "name", "premises", "right"],
+        "an equation without a header has no context"
+    );
+    assert!(
+        matches!(legacy.get("name"), Some(RhoValue::String(name))
+            if name.strip_prefix("Equation").is_some_and(|id| id.parse::<u64>().is_ok())),
+        "{legacy:?}"
+    );
+    assert_eq!(legacy.get("left"), Some(&node("PPar", [node("PZero", []), text("u")])));
+    assert_eq!(legacy.get("right"), Some(&text("u")));
+}
+
 #[test]
 fn nested_legacy_context_tags_are_refused_in_every_canonical_child_position() {
     for legacy_tag in ["sort-category", "sort-bag", "sort-set", "sort-list"] {

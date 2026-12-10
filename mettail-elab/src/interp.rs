@@ -10,6 +10,18 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 pub struct Interp<'a> {
     prog: &'a Program,
     next_id: u64,
+    /// Base names that a term field or an equation context used before a
+    /// category or a rewrite graph of that name existed. Each one must name a
+    /// rewrite graph of the theory call that recorded it.
+    pending_graph_names: Vec<PendingGraphName>,
+}
+
+/// A base name that waits for a rewrite graph header later in its theory.
+struct PendingGraphName {
+    name: Ident,
+    /// The term or the equation that used the name, for the diagnostic.
+    subject: String,
+    span: crate::lex::Span,
 }
 
 /// Bindings in scope: `let`-bound names and theory parameters.
@@ -19,7 +31,11 @@ const MAX_THEORY_EVALUATION_STEPS: usize = 1_000_000;
 
 impl<'a> Interp<'a> {
     pub fn new(prog: &'a Program) -> Interp<'a> {
-        Interp { prog, next_id: 1 }
+        Interp {
+            prog,
+            next_id: 1,
+            pending_graph_names: Vec::new(),
+        }
     }
 
     fn fresh(&mut self) -> ElemId {
@@ -100,7 +116,11 @@ impl<'a> Interp<'a> {
                 argument_count: usize,
                 free: bool,
             },
-            ExitCall((ModuleRef, String)),
+            ExitCall {
+                call: (ModuleRef, String),
+                /// The number of pending graph names when the call began.
+                pending_start: usize,
+            },
             FinishFree,
             FinishLet {
                 name: Ident,
@@ -125,6 +145,7 @@ impl<'a> Interp<'a> {
         let mut values = Vec::<Presentation>::new();
         let mut active_calls = HashSet::<(ModuleRef, String)>::new();
         let mut steps = 0usize;
+        let eval_pending_start = self.pending_graph_names.len();
 
         while let Some(job) = jobs.pop() {
             steps = steps.checked_add(1).ok_or_else(|| {
@@ -273,15 +294,26 @@ impl<'a> Interp<'a> {
                     if free {
                         jobs.push(Job::FinishFree);
                     }
-                    jobs.push(Job::ExitCall(call_key));
+                    jobs.push(Job::ExitCall {
+                        call: call_key,
+                        pending_start: self.pending_graph_names.len(),
+                    });
                     jobs.push(Job::Eval {
                         expression: declaration.body,
                         env: body_env,
                         here: home,
                     });
                 },
-                Job::ExitCall(call) => {
+                Job::ExitCall { call, pending_start } => {
                     active_calls.remove(&call);
+                    let presentation = values.last().ok_or_else(|| {
+                        Diag::new(
+                            DiagKind::Resolution,
+                            "theory evaluator lost a theory call value",
+                            crate::lex::Span { line: 0, col: 0 },
+                        )
+                    })?;
+                    self.check_pending_graph_names(presentation, pending_start)?;
                 },
                 Job::FinishFree => {
                     let presentation = values.pop().ok_or_else(|| {
@@ -359,7 +391,9 @@ impl<'a> Interp<'a> {
                 e.span(),
             ));
         }
-        Ok(values.pop().expect("checked one theory value"))
+        let presentation = values.pop().expect("checked one theory value");
+        self.check_pending_graph_names(&presentation, eval_pending_start)?;
+        Ok(presentation)
     }
 
     // ------------------------------------------------------------ builders
@@ -610,6 +644,9 @@ impl<'a> Interp<'a> {
                             eq.lhs.labels(&mut ls);
                             eq.rhs.labels(&mut ls);
                             self.check_known(&p, &ls, "Equations", eq.span)?;
+                            if let Some(header) = &eq.header {
+                                self.check_equation_header(&p, header, eq.span)?;
+                            }
                             let id = self.fresh();
                             p.equations.push(EqEntry { id, eq: eq.clone() });
                         }
@@ -940,11 +977,11 @@ impl<'a> Interp<'a> {
     }
 
     /// G1, G2 and G6 well-formedness for a single term rule.
-    fn check_rule(&self, p: &Presentation, r: &TermRule) -> Result<(), Diag> {
-        // The result category, and every argument's base category, must be
-        // declared - either already present, or introduced by this same rule's
-        // result (a rule may be the first mention of its own result category
-        // only if `Types` declared it).
+    fn check_rule(&mut self, p: &Presentation, r: &TermRule) -> Result<(), Diag> {
+        // The result category is declared before the rule. Each base name of
+        // an argument type is a category declared before the rule or a rewrite
+        // graph of the theory: a graph header can follow the terms that carry
+        // its values, so `require_type_name` defers such a name.
         if !p.has_cat(&r.result) {
             return Err(Diag::new(
                 DiagKind::UndeclaredCategory,
@@ -957,22 +994,13 @@ impl<'a> Interp<'a> {
             ));
         }
         for bnd in &r.context {
-            let cats: Vec<&str> = match bnd {
+            let names: Vec<&str> = match bnd {
                 Binding::Plain { sort, .. } => vec![sort.base_cat()],
                 Binding::Binder { from, to, .. } => vec![from.as_str(), to.as_str()],
+                Binding::Typed { ty, .. } | Binding::TypedBinder { ty, .. } => ty.base_names(),
             };
-            for c in cats {
-                if !p.has_cat(c) {
-                    return Err(Diag::new(
-                        DiagKind::UndeclaredCategory,
-                        format!(
-                            "term `{}` mentions category `{}`, which no `Types` or \
-                             `Exports` block declares",
-                            r.label, c
-                        ),
-                        bnd.span(),
-                    ));
-                }
+            for name in names {
+                self.require_type_name(p, name, || format!("term `{}`", r.label), bnd.span());
             }
         }
 
@@ -1037,6 +1065,81 @@ impl<'a> Interp<'a> {
                         r.span,
                     ));
                 }
+            }
+        }
+        Ok(())
+    }
+
+    /// The name of a typed equation is unique among the equations of its
+    /// theory. Each base name of its context is a category declared before it
+    /// or a rewrite graph of the theory.
+    fn check_equation_header(
+        &mut self,
+        p: &Presentation,
+        header: &EquationHeader,
+        span: crate::lex::Span,
+    ) -> Result<(), Diag> {
+        if p.equations
+            .iter()
+            .any(|entry| matches!(&entry.eq.header, Some(existing) if existing.name == header.name))
+        {
+            return Err(Diag::new(
+                DiagKind::RepeatLabel,
+                format!("equation `{}` is declared twice in this theory", header.name),
+                span,
+            ));
+        }
+        for binding in &header.context {
+            for name in binding.ty.base_names() {
+                self.require_type_name(p, name, || format!("equation `{}`", header.name), span);
+            }
+        }
+        Ok(())
+    }
+
+    /// Admit one base name of a term field or an equation context. A category
+    /// is declared before its first use. A rewrite graph can be declared after
+    /// the rules that carry its values, so a name that is neither waits for
+    /// the end of the theory call (see [`Self::check_pending_graph_names`]).
+    fn require_type_name(
+        &mut self,
+        p: &Presentation,
+        name: &str,
+        subject: impl FnOnce() -> String,
+        span: crate::lex::Span,
+    ) {
+        if !p.has_cat(name) && !p.rewrite_graphs.iter().any(|graph| graph.name == name) {
+            self.pending_graph_names.push(PendingGraphName {
+                name: name.to_owned(),
+                subject: subject(),
+                span,
+            });
+        }
+    }
+
+    /// Each base name recorded since `start` names a rewrite graph of
+    /// `presentation`, the value of the theory call or of the expression that
+    /// recorded it. The checked names leave the pending list.
+    fn check_pending_graph_names(
+        &mut self,
+        presentation: &Presentation,
+        start: usize,
+    ) -> Result<(), Diag> {
+        for pending in self.pending_graph_names.drain(start..) {
+            if !presentation
+                .rewrite_graphs
+                .iter()
+                .any(|graph| graph.name == pending.name)
+            {
+                return Err(Diag::new(
+                    DiagKind::UndeclaredCategory,
+                    format!(
+                        "{} mentions `{}`, which is neither a category declared before it nor \
+                         a rewrite graph of this theory",
+                        pending.subject, pending.name
+                    ),
+                    pending.span,
+                ));
             }
         }
         Ok(())
@@ -1115,6 +1218,16 @@ fn rename_cat(p: &mut Presentation, from: &str, to: &str) {
                         *t2 = to.to_string();
                     }
                 },
+                Binding::Typed { ty, .. } | Binding::TypedBinder { ty, .. } => {
+                    ty.rename_base(from, to);
+                },
+            }
+        }
+    }
+    for equation in p.equations.iter_mut() {
+        if let Some(header) = &mut equation.eq.header {
+            for binding in header.context.iter_mut() {
+                binding.ty.rename_base(from, to);
             }
         }
     }
