@@ -235,6 +235,15 @@ traces and the `failure` set. The internal classification holds the quiescent `s
 scheduler-invariant output. Source:
 [lookahead-groundness-and-ordering.puml](figures/lookahead-groundness-and-ordering.puml).*
 
+The subject of a later request can hold PathMaps and zippers. For example, a process can send a
+delivered `success` set as data. The last node of a trace keeps such data, and a later request
+can continue from that node. The occurrence scan, `rholang-runtime/src/speculation/occurrences.rs`,
+reads each PathMap of such a subject where it is. It moves a read zipper over the trie in trie
+order, charges the length of each key, and decodes one key at a time. It does not copy the trie
+into a list. A key or a zipper cursor that the canonical codec does not accept refuses the whole
+scan. The integration plan defines the paths and the classes that the scan reports, in
+[Occurrence paths and classes](../plans/installed-gslt-lookahead-integration.md#occurrence-paths-and-classes).
+
 ### 5.1 Cost-authority boundary for reification
 
 A waiting continuation persists its receive patterns and an **aggregate cost authority**: the
@@ -318,6 +327,15 @@ The current verification surface includes:
   trace-terminal integrity, and set-mode EPathMap output;
 - F1r3node's PathMap, protobuf, bincode, matcher, and stack-safety suites for the target carrier.
 
+The occurrence scan, which reads the PathMaps of a later subject (section 5), has its own
+verification surface. `formal/rocq/runtime_grammar/theories/LookaheadOccurrencePaths.v` proves
+the laws of the occurrence paths, the order of the roster, the occurrence classes, and the
+refusal of malformed keys and cursors.
+`formal/rocq/runtime_grammar/property-maps/LookaheadOccurrencePaths.json` maps each theorem to
+the Rust tests that carry it. The unit cells and generated properties of
+`rholang-runtime/src/speculation/occurrences.rs` check PathMap keys and values, zipper cursors
+and malformed input. They also check the occurrence classes and deep keys on a small stack.
+
 The two cross-repository living reports remain authoritative for changing evidence:
 
 - `f1r3node-rust-mettail/docs/design/stack-safety/stack-safety-report-2026-07-29.md`;
@@ -325,6 +343,7 @@ The two cross-repository living reports remain authoritative for changing eviden
 
 This report must be updated if a change moves any of the following: delivered entry shape, trace
 mode, canonicalization order, PathMap mode, EPM1 bytes, host charging, or resumable-handle identity.
+It must also be updated if a change moves the child numbering of the occurrence scan.
 
 ---
 
@@ -338,6 +357,12 @@ These are not missing EPathMap integration:
   always do. IndependenceReduced, the engine default, remains only for v1 bare API requests without
   an installed guest — host processes and registered in-Rho guests — and the continuation law does
   not hold there.
+- Admission of the occurrences that the scan reports in PathMap keys and values, in zipper
+  cursors, and below the root is the next batch. Until then, version 1 refuses them, version 2
+  needs a binding for each of them, and the provider accepts only one closed root binding.
+- Settled by owner decision D11 (2026-12-09): the scan does not visit `cost_signed_terms` or
+  `cost_stacks`, so an FLT in a cost-signed body is not in the roster. These fields carry the
+  `CostSig` and `CostStack` syntax of the old base, which the replacement of the base drops.
 - whether RSpace eventually adopts a persistent `HotStoreState` representation;
 - whether result construction should replace its three failure-atomic staging vectors with a
   transactional trie builder after profiling shows a material benefit.

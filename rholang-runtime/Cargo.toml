@@ -391,6 +391,12 @@ bench-scion = [
 mettail-rholang-frontend = { path = "../rholang-frontend", optional = true }
 mettail-rholang-codegen = { package = "rholang-codegen", path = "../rholang-codegen" }
 models = { workspace = true }
+# PathMap trie (M-RHO): the occurrence scan (`speculation::occurrences`) reads the
+# trie of an `EPathMap` in key order through the `pathmap` zipper traits, which
+# `models` does not re-export. Same crates.io pin as `runtime`/`languages`/f1r3node
+# `models` (0.2.2, not the 0.3.0 git fork that macros/prattail use), so both crates
+# name one `PathMap` type and the crate graph gets no new package.
+pathmap = { workspace = true }
 # Decode a reflected-term ABI tag string out of a private name's protobuf `id`
 # (`decode_reflected_term`): `GPrivateBuilder::new_par_from_string` sets
 # `id == <String as prost::Message>::encode_to_vec()`, so `String::decode` is its

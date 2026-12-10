@@ -1,6 +1,6 @@
 # Installed GSLT lookahead in F1R3Lang
 
-Status: partial implementation, with the direct-root and single top-level mixed FLT routes verified through the public F1R3Lang evaluation path on 2026-10-04. The full contract below is not yet complete; unsupported nested or transported guest occurrences still refuse.
+Status: partial implementation, with the direct-root and single top-level mixed FLT routes verified through the public F1R3Lang evaluation path on 2026-10-04. The full contract below is not yet complete; unsupported nested or transported guest occurrences still refuse. The occurrence scan finds these occurrences, also in PathMap keys and values and in zipper cursors, and gives each one a path and a class. Admission does not accept them yet.
 
 ## Outcome and existing machinery
 
@@ -20,7 +20,7 @@ The versioned internal request has two checked installed-guest forms. Version 2 
 
 The version 3 provider splits the one admitted expression before host saturation, then uses the existing breadth-first explorer for both host `COMM` edges and checked guest one-step rewrite edges. It rebuilds each public composite configuration from the host RSpace snapshot and the retained guest slot; it does not reparse theory source or run whole guest normalization as one edge. The root public trace begins with the submitted process and its saturated configuration. Each guest rewrite contributes a complete proof marker followed by its successor configuration; a host `COMM` contributes its successor configuration. Thus a host `COMM` independent of a guest proof can occur at every boundary of that proof path, and no equal-target rewrite proof is coalesced. The public Regex test derives the number of mixed schedules from the guest-only trace lengths and checks their queryable PathMap entries.
 
-This is deliberately a restricted, fail-closed slice. Nested or transported FLTs, multiple active guest children, cross-owner morphisms, and provider-aware resumption of an installed guest are not inferred from tags or silently downgraded to host-only search. The current host-only resume API explicitly refuses a retained installed guest. These cases remain acceptance work under the broader contract below.
+This is deliberately a restricted, fail-closed slice. The occurrence scan reports nested and transported FLTs with their paths and classes, also inside PathMaps and zippers (see [Occurrence paths and classes](#occurrence-paths-and-classes)). Admission does not accept them yet. Version 1 refuses them, version 2 needs a binding for each of them, and the provider accepts only one closed root binding. Multiple active guest children, cross-owner morphisms, and provider-aware resumption of an installed guest are not inferred from tags or silently downgraded to host-only search. The current host-only resume API explicitly refuses a retained installed guest. These cases remain acceptance work under the broader contract below.
 
 ### Resource settlement across refusals
 
@@ -46,6 +46,108 @@ One bounded lookahead step is one selected host COMM or one selected guest seman
 
 Mixed host/guest edges are considered conflicting unless an existing checked independence proof permits commuting them. No top-k filter, equal-target coalescing, or selected-normal-form shortcut may discard a trace before its evidence is evaluated. The public FIPS route uses the every-trace mode. Any independence-reduced mode remains an explicit, separately documented optimization with its distinct trace contract.
 
+### Occurrence paths and classes
+
+The occurrence scan finds the installed FLTs of a subject before admission. It is `scan_installed_occurrences` in [occurrences.rs](../../../rholang-runtime/src/speculation/occurrences.rs). The Rocq model [LookaheadOccurrencePaths.v](../../../formal/rocq/runtime_grammar/theories/LookaheadOccurrencePaths.v) (M0a) specifies the scan. The property map [LookaheadOccurrencePaths.json](../../../formal/rocq/runtime_grammar/property-maps/LookaheadOccurrencePaths.json) maps 33 of its results to the Rust tests that carry them. These are its 20 theorems, its 5 corollaries and 8 of its lemmas.
+
+| Term | Meaning |
+|---|---|
+| installed root | An exact list `Par` whose head is a reflected tag with an installed fingerprint: `mettail-grammar-core-v1:` and 64 lowercase hexadecimal digits. |
+| child path | A list of child indices $`p = [i_1, \ldots, i_k]`$. The index $`i_j`$ counts the children of the term at depth $`j - 1`$, from zero. The subject has the empty path $`[\,]`$. |
+| visited position | A position that the scan reaches. The scan does not go into an installed root, so the positions inside a reported root are not visited. |
+| maximal root | An installed root at a visited position. |
+| root slot | A reflected list expression of a composite root `Par`. Its locator is `["expr", i]`, the locator of a version 3 claim. |
+| synthesized child | The one-expression `Par` that holds a reflected list of a composite `Par` below the root. No node of the subject is this `Par`. |
+| roster | The root slots in index order, then the maximal roots in path order. |
+| occurrence class | `TopLevel`, `Latent`, `Pattern` or `Data`. The innermost field that holds the occurrence sets the class. |
+
+**Child order.** The scan numbers the children of a `Par` in this order. A missing optional field uses no index. Unforgeable names, `cost_signed_terms` and `cost_stacks` give no child.
+
+| Order | Field | Children |
+|---|---|---|
+| 1 | sends | The channel, then each datum. |
+| 2 | receives | For each bind, the patterns and then the source. Then the body and the condition. |
+| 3 | news | The body, then the injections in key order. |
+| 4 | expressions | The operands of an operator. The target and then the pattern of a `matches` expression. The target and then the arguments of a method. The items of a list, a tuple or a set. The key and then the value of each map pair. The entries of a PathMap. The entries and then the cursor elements of a zipper. One synthesized child for each reflected list of a composite `Par`. |
+| 5 | matches | The target, then the pattern, the body and the guard of each case. |
+| 6 | bundles | The body. |
+| 7 | connectives | The operands. |
+| 8 | conditionals | The condition, then the two branches. |
+
+An exact list is a `Par` that is one list expression and nothing else. An exact list gives its items, also when the head of the list is a reflected tag. Thus a lookup through an installed root keeps the paths of the earlier scanner. At the subject root, a reflected list of a composite `Par` gives no child. The roster records its root slot instead.
+
+**PathMaps and zippers.** A PathMap gives its entries in trie order, the lexicographic order of the encoded keys. Each entry gives its decoded key, and in map mode its value after the key. A zipper gives the entries of its PathMap, then one child for each element of its cursor. The scan reads each trie through a read zipper and decodes one key at a time. It charges the key length to the request budget before it decodes the key. It does not copy the trie into a list. The decoded keys and cursor elements stay in an arena that the caller owns, so the roster refers to them without a copy.
+
+The scan decodes the elements of a cursor in four steps:
+
+1. Read the cursor kind with `CursorKind::from_wire`. An unknown kind refuses the scan.
+2. Make sure that a Bare cursor has exactly one segment.
+3. Make sure that each segment is exactly one complete codec segment (`segment_extent`).
+4. Decode $`\mathit{concat}(\mathit{segments}) \mathbin{+\!\!+} [\mathtt{0x00}]`$, the key of the list of the cursor elements, and take its elements.
+
+The scan charges the bytes of step 4 to the request budget before step 3. Step 4 gives the elements of the cursor and not the entry that the cursor addresses. A Bare cursor that names $`q`$ gives the one element $`q`$.
+
+![The occurrence scan visits the children of each level in order. It decodes each PathMap key when it reaches the key, and each cursor once. It reports each installed root with its path and class. A malformed key, a malformed cursor or an exhausted budget refuses the whole scan.](figures/installed-occurrence-scan.svg)
+
+The diagram source is [PlantUML](figures/installed-occurrence-scan.puml). Blue is structure, orange is a decode, violet is a synthesized child, green is output, red is a refusal, and gray is a budget charge.
+
+**Example.** The subject below sends a map PathMap $`M`$ and a zipper $`Z`$ on the channel `"c"`. $`A`$, $`B`$, $`K`$ and $`L`$ are installed roots. The keys `"a"` and `"b"` come in trie order, and each value follows its key. The zipper gives its one entry $`K`$, then its cursor element $`L`$. The roster holds the paths $`[1, 1] <_{\mathrm{lex}} [1, 3] <_{\mathrm{lex}} [2, 0] <_{\mathrm{lex}} [2, 1]`$, each with class `Data`.
+
+![The child paths of a send that carries a map PathMap and a zipper. The decoded keys are at [1, 0] and [1, 2], and the values A and B are at [1, 1] and [1, 3]. The key K is at [2, 0], and the cursor element L is at [2, 1].](figures/installed-occurrence-paths-example.svg)
+
+The diagram source is [PlantUML](figures/installed-occurrence-paths-example.puml).
+
+**Classes.** The innermost field that holds an occurrence sets its class:
+
+| Class | Fields |
+|---|---|
+| `TopLevel` | The subject root, or a root slot. |
+| `Latent` | A receive body or condition, a `new` body, a match case body or guard, a branch of a conditional. |
+| `Pattern` | A receive pattern, a match case pattern, a connective operand, the pattern of an `EMatches` expression. |
+| `Data` | Every other field: channels, data, operands, items, map keys and values, PathMap keys and values, cursor elements, `new` injections, bundle bodies, the condition of a conditional, the target of a match. |
+
+A synthesized child keeps the class of its parent. The class does not depend on admission (ruling OQ7).
+
+**Laws.** The locator $`\ell(o)`$ of an occurrence $`o`$ is a root slot $`\mathtt{expr}(i)`$ or a child path. Let $`p_1, \ldots, p_n`$ be the child paths of the roster in order. Let $`<_{\mathrm{lex}}`$ be the lexicographic order on index lists, and let $`p \sqsubseteq q`$ mean that $`p`$ is a prefix of $`q`$. Let $`s`$ be the subject, and let $`\mathit{lookup}`$ be `term_at_path`. For each occurrence $`o`$ of the roster, M0a proves these laws:
+
+```math
+\begin{aligned}
+&\text{strict order:} && p_1 <_{\mathrm{lex}} p_2 <_{\mathrm{lex}} \cdots <_{\mathrm{lex}} p_n \\
+&\text{no prefix:} && i \neq j \implies p_i \not\sqsubseteq p_j \\
+&\text{class:} && \mathit{class}(o) = \mathsf{TopLevel} \iff \ell(o) = [\,] \lor \exists i.\ \ell(o) = \mathtt{expr}(i) \\
+&\text{lookup:} && \ell(o) = p \implies \mathit{lookup}(s, p) = \mathit{term}(o)
+\end{aligned}
+```
+
+The model alone does not prove that the Rust code keeps these laws. The Rust tests check that, and the property map names them. The scan also checks the order and prefix laws with a debug assertion on each roster.
+
+A lookup uses the root rule at the first level only. It expands each level completely before it selects an index, so a malformed input anywhere in a visited level refuses the lookup.
+
+**Occurrence terms.** Each reported occurrence holds an `OccurrenceTerm` and not a copy of a `Par`. The term is a borrowed `Par` of the subject or of the arena. For a synthesized child, the term is the borrowed reflected list expression with its items. No node of the subject is the `Par` of a synthesized child, so the scan does not build it. A lookup with `term_at_path` gives a `Cow<Par>`. It borrows a node of the subject or of the arena. It builds the one-expression `Par` of a synthesized child only when the path selects that child. It charges that copy to the request budget before it makes the copy.
+
+**Refusals.** The scan refuses as a whole, and returns no partial roster, when the request budget runs out or when it visits one of these inputs:
+
+- a key that does not decode
+- an unknown cursor kind
+- a Bare cursor without exactly one segment
+- a segment that is not one complete segment
+- cursor segments that do not decode as one path
+
+A subject whose keys and cursors the runtime encoder wrote scans with no codec error. The model bounds the scan with structural fuel and proves that enough fuel gives a stable result. The runtime uses the existing `ReflectedCodecBudget` of the request instead.
+
+**Admission today.** Admission uses the roster as follows:
+
+- Version 1 refuses a subject with any occurrence.
+- Version 2 needs an owner binding for each reported path, and it refuses a root slot. A binding can also name a native literal root, which has no tag for the scan to find.
+- Version 3 names one root slot. It refuses an installed root hidden in a host child, also in a PathMap or a zipper.
+- The clone preflight of a version 3 guest walks the guest items with the same walk. It enters each nested installed root as guest syntax: an exact list and a composite `Par` with a reflected list alike. A tag inside a guest is not an owner claim. Admission then checks the guest term with its installed owner (`admit_binding`).
+- Under version 1 and version 2, a host-only subject with PathMaps or zippers has an empty roster and passes.
+- The provider accepts only one closed root binding.
+
+Admission by class is the next batch. The scan does not visit `cost_signed_terms` or `cost_stacks`, so an FLT in a cost-signed body is not in the roster. These fields carry the `CostSig` and `CostStack` syntax of the old base. The replacement of the base drops that syntax, so the scan does not cover it. This follows owner decision D11 of 2026-12-09 and rule 12 of the takeover plan.
+
+The provider checks each host value of a composite state with the same walk before reification. That check refuses a hidden installed root. It also counts the levels of decoded keys and cursor elements toward its depth limit of 64 (`COMPOSITE_REIFICATION_DEPTH`). This count is conservative, because protobuf writes a PathMap trie as bytes. The limit is older than the scan, and the scan itself adds no depth limit. The limit is a current difference from [section 6 of the PathMap trie contract](../exploring/SPEC-pathmap-trie-transfer.md#6-stack-safe-traversal-contract), which forbids traversal-depth caps.
+
 ## Authority and effects
 
 A constructor-head fingerprint identifies a language; it does not grant permission. The versioned internal lookahead request must carry or resolve an opaque installed-language handle for each active FLT, including native-literal roots that have no constructor head. Direct lexical FLTs derive that binding from their existing selector during checked construction. Received or composite FLTs require an explicit, authorized binding; absent, ambiguous, mismatched, forged, revoked, or cross-language ownership refuses before execution or publication.
@@ -68,7 +170,7 @@ Consequently, the standard Theory/Module `Terms`, `Equations`, and `Rewrites` re
 
 1. **Formal contract before core edits.** Extend the existing semantic-normalization and lookahead trace models with complete, canonically ordered one-step occurrences; owner/sort preservation; zero-step, truncation, and exhaustion laws; no partial publication; and a refinement from mixed edges to the existing Rholang-only explorer. Include a counterexample with two distinct rules producing the same term.
 2. **Checked step roster.** Lift the semantic kernel's existing rewrite matcher and executor into a resource-checked public one-step API returning all individual successor occurrences, receipts, consumed work, and complete no-successor evidence. Keep the existing whole-normalization API; test their relation rather than reimplementing either algorithm.
-3. **Handle-bound guest context.** Preserve installed selectors/handles across FLT construction and the internal lookahead request ABI. Validate native-literal roots, composite children, typed holes, and morphisms through the existing language table. A tag is never treated as a capability.
+3. **Handle-bound guest context.** Preserve installed selectors/handles across FLT construction and the internal lookahead request ABI. Validate native-literal roots, composite children, typed holes, and morphisms through the existing language table. A tag is never treated as a capability. The occurrence scan gives the complete roster of each subject, also inside PathMaps and zippers, and each admission rule starts from that roster.
 4. **Explorer transition seam.** Extend the existing sandbox/explorer to enumerate and fire both RSpace and guest edges from exact snapshots. Preserve the existing BFS, deterministic replay, trace delivery, cancellation, and bounded funding. Do not wrap whole guest normalization in a single system-process call.
 5. **FIPS public wire and bound.** Deliver success and failure PathMaps on the reply channel. Under owner ruling Q2-FIPS (2026-12-09), `success` holds every branch that finished before the bound and every branch still running at it, and the last state of each trace is the continuation of that trace; there is no third public collection. Verify the same-RSpace name constraint. The approved bound is an unsigned 64-bit integer. The source lowerer and shared scalar codec support the complete range. Preserve canonical encoding and checked resource refusal at the unsigned boundaries. Keep bare-result convenience on a distinct opt-in API if needed; it cannot silently replace the approved wire.
 6. **Public node composition.** Install the engine definitions with the same language runtime in F1R3Lang, validate the combined system processes, and bind the engine to the actual evaluation runtime budget immediately after runtime construction. Mirror the setup in the public-route test factory. Scope any consensus/replay claim to routes actually verified.

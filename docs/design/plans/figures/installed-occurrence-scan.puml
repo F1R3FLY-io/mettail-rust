@@ -1,0 +1,72 @@
+@startuml
+title The occurrence scan of one subject (batch P1, model M0a)
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ArrowColor #37474F
+skinparam ActivityBorderColor #37474F
+skinparam ActivityFontColor #102027
+' Activities without an explicit color are budget charges (gray).
+skinparam ActivityBackgroundColor #ECEFF1
+skinparam ActivityDiamondBorderColor #37474F
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #9E9D24
+' Colors: blue = structure, orange = codec decode, violet = synthesized
+' child, green = roster output, red = refusal, gray = budget charge.
+
+start
+:Charge the visit of the root;
+if (Is the subject an installed root?) then (yes)
+  :Report the subject at the empty path
+  with class TopLevel. Do not enter it.; <<#C8E6C9>>
+  stop
+else (no)
+endif
+:Expand the root in the canonical child order.; <<#DCEEFF>>
+:Record each reflected list of a composite root
+as a root slot ["expr", i]. A slot gives no child.; <<#C8E6C9>>
+while (Does the top level of the stack give a next child?) is (yes)
+  switch (Source of the child)
+  case (held field)
+    :Take the field with its role:
+    Latent, Pattern or Data.; <<#DCEEFF>>
+  case (PathMap entry)
+    if (Step the read zipper in trie order.\nCharge the key length and decode the key.\nDoes the key decode?) then (yes)
+      :Take the decoded key. In map mode
+      the value of the entry is the next child.; <<#FFE0B2>>
+    else (no)
+      :Refuse the whole scan
+      (MalformedPathMapKey).; <<#FFCDD2>>
+      kill
+    endif
+  case (cursor element)
+    if (Once, when the scan reaches the cursor: check the kind,\ncharge the bytes, check each segment, and decode the elements.\nIs the cursor well formed?) then (yes)
+      :Take the next cursor element.; <<#FFE0B2>>
+    else (no)
+      :Refuse the whole scan
+      (MalformedZipper).; <<#FFCDD2>>
+      kill
+    endif
+  case (reflected list below the root)
+    :Make one synthesized child.
+    It keeps the class of its parent.; <<#E1BEE7>>
+  endswitch
+  :Charge the child slot and its path;
+  if (Is the child an installed root?) then (yes)
+    :Report the child at its path
+    with its class. Do not enter it.; <<#C8E6C9>>
+  else (no)
+    :Expand the child and push it
+    as a new level of the stack.; <<#DCEEFF>>
+  endif
+endwhile (no)
+:Return the roster: the root slots,
+then the paths in strictly increasing order.; <<#C8E6C9>>
+stop
+
+floating note right
+  Each gray charge can exhaust the request budget.
+  An exhausted budget refuses the whole scan,
+  and the scan returns no partial roster.
+end note
+@enduml

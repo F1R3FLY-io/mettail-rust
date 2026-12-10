@@ -148,6 +148,7 @@
 //! typed rather than running an unfunded (and therefore silently empty) exploration: budgets
 //! are F1r3node's, and a speculation that cannot name the budget it draws on must not run.
 
+use std::borrow::Cow;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, OnceLock};
@@ -194,7 +195,7 @@ use crate::semantic_service::SemanticServiceLimits;
 use super::delivery::{resting_on_string, trace_digest};
 use super::occurrences::{
     scan_installed_occurrences, scan_top_level_reflected_exprs, split_preflighted_top_level_expr,
-    term_at_path, SubjectOccurrence, TopLevelExprOccurrence,
+    term_at_path, OccurrenceArena, OccurrenceRoster, TopLevelExprOccurrence,
 };
 use super::search::{ErrorCode, Lookahead, QuiescentLeaf, TraceMode};
 use super::service::{LeafProjection, LookaheadRequest, LookaheadResponse, LookaheadService};
@@ -475,7 +476,11 @@ impl LookaheadEngine {
         versioned: bool,
     ) -> Result<(Par, Vec<AdmittedLookaheadBinding>), String> {
         if !versioned {
-            if !self.scan_and_charge(&wire_subject, host)?.is_empty() {
+            let arena = OccurrenceArena::new();
+            if !self
+                .scan_and_charge(&wire_subject, &arena, host)?
+                .is_empty()
+            {
                 return Err("legacy lookahead request cannot authorize an installed FLT".into());
             }
             return Ok((wire_subject, Vec::new()));
@@ -484,14 +489,22 @@ impl LookaheadEngine {
             let (subject, bindings) = self
                 .parse_envelope_and_charge(&wire_subject, host)?
                 .ok_or_else(|| "v2 request requires [2, subject, owner-bindings]".to_string())?;
-            let occurrences = self.scan_and_charge(subject, host)?;
+            let arena = OccurrenceArena::new();
+            let roster = self.scan_and_charge(subject, &arena, host)?;
             if bindings
                 .windows(2)
                 .any(|pair| pair[1].path.starts_with(&pair[0].path))
             {
                 return Err("v2 owner binding paths may not overlap".into());
             }
-            for occurrence in &occurrences {
+            // A v2 binding names a child path. Only a v3 claim names a
+            // reflected expression slot of a composite root.
+            if !roster.top_level_exprs.is_empty() {
+                return Err(
+                    "v2 owner bindings do not cover the exact installed occurrence roster".into()
+                );
+            }
+            for occurrence in &roster.paths {
                 if bindings
                     .binary_search_by(|binding| binding.path.cmp(&occurrence.path))
                     .is_err()
@@ -514,8 +527,12 @@ impl LookaheadEngine {
                     .try_reserve(bindings.len())
                     .map_err(|_| "v2 admitted binding roster allocation failed".to_string())?;
                 for binding in &bindings {
-                    let term = self.term_at_path_and_charge(subject, &binding.path, host)?;
-                    admitted.push(self.admit_binding(binding, term, runtime, host)?);
+                    // Each lookup decodes into its own arena. The arena ends
+                    // with the admission of its binding.
+                    let lookup = OccurrenceArena::new();
+                    let term =
+                        self.term_at_path_and_charge(subject, &lookup, &binding.path, host)?;
+                    admitted.push(self.admit_binding(binding, &term, runtime, host)?);
                 }
                 admitted
             }
@@ -701,11 +718,12 @@ impl LookaheadEngine {
     fn term_at_path_and_charge<'a>(
         &self,
         subject: &'a Par,
+        arena: &'a OccurrenceArena,
         path: &[u32],
         // Changed by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16):
         // the path lookup no longer charges the host. The parameter was `host`.
         _host: &RuntimeBudget,
-    ) -> Result<&'a Par, String> {
+    ) -> Result<Cow<'a, Par>, String> {
         let policy = self
             .installed_runtime
             .as_ref()
@@ -728,7 +746,7 @@ impl LookaheadEngine {
             policy.boundary_payload_bytes,
             &mut cancelled,
         );
-        let located = term_at_path(subject, path, &mut budget);
+        let located = term_at_path(subject, arena, path, &mut budget);
         // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
         // let spent = budget.work_used();
         drop(budget);
@@ -749,10 +767,11 @@ impl LookaheadEngine {
     fn scan_and_charge<'a>(
         &self,
         subject: &'a Par,
+        arena: &'a OccurrenceArena,
         // Changed by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16):
         // the scan no longer charges the host. The parameter was `host`.
         _host: &RuntimeBudget,
-    ) -> Result<Vec<SubjectOccurrence<'a>>, String> {
+    ) -> Result<OccurrenceRoster<'a>, String> {
         let policy = self
             .installed_runtime
             .as_ref()
@@ -775,7 +794,7 @@ impl LookaheadEngine {
             policy.boundary_payload_bytes,
             &mut cancelled,
         );
-        let scanned = scan_installed_occurrences(subject, &mut budget);
+        let scanned = scan_installed_occurrences(subject, arena, &mut budget);
         // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
         // let spent = budget.work_used();
         drop(budget);
@@ -2493,6 +2512,47 @@ mod tests {
                 },
             )
             .expect("generated legacy/v2/v3 channel separation properties");
+    }
+
+    #[test]
+    fn host_only_pathmap_subject_passes_with_an_empty_roster() {
+        use crate::lookahead::spec_envelope_v2;
+        use models::rhoapi::{EPathMap, EZipper, Expr};
+        use models::rust::pathmap_integration::{par_to_path, CursorKind};
+
+        let keys = vec![new_gint_par(1, Vec::new(), false), new_gint_par(2, Vec::new(), false)];
+        let cursor = new_gint_par(1, Vec::new(), false);
+        let mut subject = lower_plain(r#"@"tick"!(1)"#);
+        subject.exprs.push(Expr {
+            expr_instance: Some(ExprInstance::EPathmapBody(EPathMap::from_set_iter(
+                keys.clone(),
+                Vec::new(),
+                false,
+                None,
+            ))),
+        });
+        subject.exprs.push(Expr {
+            expr_instance: Some(ExprInstance::EZipperBody(EZipper {
+                pathmap: Some(EPathMap::from_set_iter(keys, Vec::new(), false, None)),
+                current_path: par_to_path(&cursor),
+                cursor_kind: CursorKind::of(&cursor).to_wire(),
+                ..EZipper::default()
+            })),
+        });
+        let engine = LookaheadEngine::new();
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "host-only PathMap admission"));
+
+        let (legacy, legacy_claims) = engine
+            .admit_subject(subject.clone(), &host, false)
+            .expect("a host-only PathMap subject has an empty roster");
+        assert_eq!(legacy, subject);
+        assert!(legacy_claims.is_empty());
+
+        let (versioned, versioned_claims) = engine
+            .admit_subject(spec_envelope_v2(subject.clone(), Vec::new()), &host, true)
+            .expect("v2 needs no owner binding for a host-only PathMap subject");
+        assert_eq!(versioned, subject);
+        assert!(versioned_claims.is_empty());
     }
 
     #[test]

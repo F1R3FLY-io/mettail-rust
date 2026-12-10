@@ -1,0 +1,310 @@
+{
+  "task": 12033,
+  "implementation_revision": "uncommitted working tree on 9cbf886f84d0e1a3cccf0d668cdcd4c53e1786d8; the sha256 values identify the sources",
+  "tested_revision": "uncommitted working tree on 9cbf886f84d0e1a3cccf0d668cdcd4c53e1786d8; the sha256 values identify the sources",
+  "new_theorems": 33,
+  "models": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/LookaheadOccurrencePaths.v",
+      "sha256": "c90d61680e66eae37efb8e29a9c42325bb0051d9b755c31ce95010e4328d8c88",
+      "receipt": "formal/rocq/runtime_grammar/evidence/20261209-occurrence-paths-r1/model-check.json",
+      "zero_admission": "formal/rocq/runtime_grammar/evidence/20261209-occurrence-paths-r1/zero-admission.json"
+    }
+  ],
+  "reused_maps": [
+    "formal/rocq/runtime_grammar/property-maps/LookaheadBoundedTraces.json",
+    "docs/design/audits/installed-lookahead-demo-proof-property-map.md",
+    "docs/design/audits/installed-lookahead-demo-proof-property-evidence.json"
+  ],
+  "plan_notes": [
+    32679,
+    32681,
+    32732,
+    32748,
+    32750,
+    32819
+  ],
+  "limits": [
+    "Termination bound: M0a bounds the scan with structural fuel and proves that fuel larger than the size of the subject is sufficient. The runtime has no fuel. It charges one ReflectedCodecBudget for work and bytes, the existing accounting seam (D11, D12). Every exhausted budget is a refusal with no roster, as exhausted_scan_never_partial requires. No test shows that a budget derived from the size of the subject is sufficient.",
+    "Zero budget: M0a returns the installed subject at the empty path for any fuel. scan_installed_occurrences charges the visit of the root first, as before P1, so a zero work budget refuses with WorkLimit.",
+    "First error: the M0a expansion fails before it gives a child, and the theorems pin only that some failure occurs. The runtime decodes one key or cursor at a time. With two malformed inputs, or a budget limit and a malformed input, the kind of the error can differ from a scan that decodes the level first. term_at_path expands each level completely, so its errors come before an index that is out of range.",
+    "Occurrence term: an M0a occurrence holds its node. A SubjectOccurrence holds an OccurrenceTerm that borrows the subject or a caller-owned OccurrenceArena. A synthesized child is OccurrenceTerm::Reflected, and term_at_path copies its one-expression Par only when a lookup selects it.",
+    "Root slots: M0a lists AtExpr locators and AtPath locators in one roster. The runtime keeps the AtExpr slots in OccurrenceRoster::top_level_exprs, before paths, in the same order. A slot has class TopLevel by construction, so the slot type has no class field.",
+    "Synthesized view: M0a expands a synthesized node by its shape. The runtime expands it to its list items, each a Data field. A list with a remainder also expands to its items. The pre-P1 scanner also took a reflected head without a check of the remainder.",
+    "Codec hypotheses: decode_encode, encode_decode, cursor_kind_roundtrip, cursor_path_roundtrip, encoded_segments_well_formed, encoded_segment_count and the size bounds are section hypotheses of M0a (D9). The N models tests check the codec, and the P1 property tests check the encoder image of the scan.",
+    "Selector codes: selector_code and Walk are proof devices. Rust compares Vec<u32> paths, and the property tests check the order laws on the paths.",
+    "Trie root value: M0a lists every entry of a PathMap. The runtime reads a value at the trie root first and refuses its empty key with MalformedPathMapKey(EmptyInput). The models iterations for_each_raw_set_entry, for_each_raw_map_entry and drive_canonical_par_tree skip such a value. No public constructor makes such a trie.",
+    "Cost-signed bodies: the scan does not visit cost_signed_terms or cost_stacks. reify refuses only a retained continuation with cost_authority, and exact_expr ignores both fields. An FLT in a cost-signed body is therefore not in the roster. These fields carry the CostSig and CostStack syntax of the old base, which the base replacement drops. The scan does not cover them by owner decision D11 of 2026-12-09 and rule 12 of the takeover plan.",
+    "Admission is not part of P1. v1 refuses a subject with any occurrence. v2 needs a binding for each path occurrence and refuses a root slot. The provider still accepts exactly one root binding (installed_provider.rs:99-100). The v3 guest clone preflight enters each nested installed root as guest syntax, an exact list and a composite Par with a reflected list alike. admit_binding then checks the guest term with its installed owner. Admission by class is batch P2, and multi-slot admission is batch S1.",
+    "Host value depth: validate_reifiable_host_par counts the levels of decoded keys and cursor elements toward COMPOSITE_REIFICATION_DEPTH (64). Protobuf encoding writes the trie of an EPathMap as bytes, so this count is conservative. Before P1, every host value with a nonempty PathMap or a zipper refused. The limit is older than P1, and P1 adds no depth limit. The limit is a current difference from docs/design/exploring/SPEC-pathmap-trie-transfer.md section 6, which forbids traversal-depth caps.",
+    "Arena: typed_arena::Arena::new allocates one first chunk of about 1 KiB for each arena. The budget does not charge this constant. Each key and cursor is charged by its length before it is decoded, and the decoded nodes are linear in that length."
+  ],
+  "correspondence": [
+    {
+      "boundary": "Paths name positions one to one. A child path names at most one visited position, two different positions have different paths, and a decoded key names one key.",
+      "models": [
+        "LookaheadOccurrencePaths.child_path_functional",
+        "LookaheadOccurrencePaths.child_path_injective",
+        "LookaheadOccurrencePaths.selector_code_injective",
+        "LookaheadOccurrencePaths.decoded_key_injective"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::term_at_path_agrees_with_scan",
+        "speculation::occurrences::tests::paths_injective_and_strictly_increasing",
+        "speculation::occurrences::tests::set_and_map_key_flts_are_found",
+        "speculation::occurrences::tests::map_values_follow_trie_order",
+        "models rust::canonical_path::tests::distinct_pars_have_distinct_keys",
+        "models rust::canonical_path::tests::prop_trie_roundtrip"
+      ],
+      "property": "term_at_path_agrees_with_scan",
+      "generated_cases": 64,
+      "scope": "Rust compares Vec<u32> paths. The selector codes of the model are proof devices and have no Rust counterpart. Key injectivity is a codec fact (D9), and the N codec tests check it."
+    },
+    {
+      "boundary": "The scan finds every maximal installed root and only those. An installed subject is one occurrence at the empty path, and the scan does not enter it. An installed root in a Data field below the root is reported.",
+      "models": [
+        "LookaheadOccurrencePaths.scan_sound",
+        "LookaheadOccurrencePaths.scan_complete",
+        "LookaheadOccurrencePaths.data_field_root_reported"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::finds_maximal_roots_in_lexicographic_path_order",
+        "speculation::occurrences::tests::set_and_map_key_flts_are_found",
+        "speculation::occurrences::tests::cursor_elements_follow_entries",
+        "speculation::occurrences::tests::keys_inside_an_installed_root_are_not_decoded",
+        "speculation::occurrences::tests::nested_composite_gives_one_synthesized_child",
+        "speculation::occurrences::tests::field_kinds_set_occurrence_classes",
+        "speculation::occurrences::tests::new_injection_paths_sort_keys_before_indexing",
+        "speculation::occurrences::tests::deep_keys_scan_on_a_small_stack",
+        "speculation::occurrences::tests::reified_state_rescans"
+      ],
+      "property": "reified_state_rescans",
+      "generated_cases": 64,
+      "scope": "The examples put roots in set keys, map keys and values, cursor elements, each field kind and a nested composite Par. keys_inside_an_installed_root_are_not_decoded shows that the scan does not enter an installed root: a key that would exceed the budget and a malformed cursor inside the root have no effect."
+    },
+    {
+      "boundary": "The roster is strictly sorted: the slots by index, then the paths in strictly increasing lexicographic order. No reported path is a prefix of a later path.",
+      "models": [
+        "LookaheadOccurrencePaths.scan_strictly_sorted",
+        "LookaheadOccurrencePaths.scan_paths_strictly_increasing",
+        "LookaheadOccurrencePaths.scan_prefix_free",
+        "LookaheadOccurrencePaths.diverges_before_lex_lt",
+        "LookaheadOccurrencePaths.diverges_before_not_prefix"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::paths_injective_and_strictly_increasing",
+        "speculation::occurrences::tests::finds_maximal_roots_in_lexicographic_path_order",
+        "speculation::occurrences::tests::map_values_follow_trie_order"
+      ],
+      "property": "paths_injective_and_strictly_increasing",
+      "generated_cases": 64,
+      "scope": "scan_installed_occurrences also checks OccurrenceRoster::satisfies_scan_laws in a debug assertion, so each debug test of a scan checks the order and the prefix law."
+    },
+    {
+      "boundary": "The children of a term come in the canonical order. A PathMap gives each entry in trie order: the decoded key, then the value in map mode. A zipper gives the entries of its PathMap, then one child for each cursor element. A reflected list in a composite Par below the root gives one synthesized child.",
+      "models": [
+        "LookaheadOccurrencePaths.expand_sound",
+        "LookaheadOccurrencePaths.expand_complete",
+        "LookaheadOccurrencePaths.expand_selectors_nodup"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::map_values_follow_trie_order",
+        "speculation::occurrences::tests::cursor_elements_follow_entries",
+        "speculation::occurrences::tests::set_and_map_key_flts_are_found",
+        "speculation::occurrences::tests::new_injection_paths_sort_keys_before_indexing",
+        "speculation::occurrences::tests::nested_composite_gives_one_synthesized_child",
+        "speculation::occurrences::tests::deep_keys_scan_on_a_small_stack"
+      ],
+      "scope": "map_values_follow_trie_order inserts the keys c, a and b and finds their values at the paths [1], [3] and [5]. The deep test holds one stored key and one cursor element in one zipper and finds them below the paths [0] and [1]."
+    },
+    {
+      "boundary": "term_at_path resolves each reported path to the reported term. A lookup uses the root rule at the first level only, and it expands each level completely before it selects an index.",
+      "models": [
+        "LookaheadOccurrencePaths.walk_resolves",
+        "LookaheadOccurrencePaths.resolve_walks",
+        "LookaheadOccurrencePaths.scan_term_at_path"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::term_at_path_agrees_with_scan",
+        "speculation::occurrences::tests::explicit_path_can_select_native_literal_child",
+        "speculation::occurrences::tests::term_at_path_expands_each_level_fully",
+        "speculation::occurrences::tests::set_and_map_key_flts_are_found",
+        "speculation::occurrences::tests::nested_composite_gives_one_synthesized_child",
+        "speculation::occurrences::tests::composite_root_reports_reflected_expression_slots"
+      ],
+      "property": "term_at_path_agrees_with_scan",
+      "generated_cases": 64,
+      "scope": "A synthesized child resolves to an owned copy of the one-expression Par that holds its list. The lookup charges the copy before it makes it."
+    },
+    {
+      "boundary": "The innermost field that holds an occurrence sets its class. A synthesized step keeps the class of its parent. Only the empty path has class TopLevel.",
+      "models": [
+        "LookaheadOccurrencePaths.innermost_field_sets_class",
+        "LookaheadOccurrencePaths.synthesized_steps_keep_class",
+        "LookaheadOccurrencePaths.occurrence_class_is_innermost_field",
+        "LookaheadOccurrencePaths.occurrence_class_top_level_iff"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::field_kinds_set_occurrence_classes",
+        "speculation::occurrences::tests::nested_composite_gives_one_synthesized_child",
+        "speculation::occurrences::tests::composite_root_reports_reflected_expression_slots",
+        "speculation::occurrences::tests::finds_maximal_roots_in_lexicographic_path_order",
+        "speculation::occurrences::tests::paths_injective_and_strictly_increasing"
+      ],
+      "property": "paths_injective_and_strictly_increasing",
+      "generated_cases": 64,
+      "scope": "field_kinds_set_occurrence_classes puts one root in each of 24 fields and checks its class. The class does not depend on admission (ruling OQ7). Admission by class is batch P2."
+    },
+    {
+      "boundary": "A malformed key or cursor at a visited position refuses the whole scan, and the scan gives no partial roster. The causes are a key that does not decode, an unknown cursor kind, a Bare cursor without exactly one segment, a segment that is not one complete segment, and segments that do not decode as one path.",
+      "models": [
+        "LookaheadOccurrencePaths.malformed_refuses_whole_scan",
+        "LookaheadOccurrencePaths.undecodable_key_refuses_scan",
+        "LookaheadOccurrencePaths.unknown_cursor_kind_refuses_scan",
+        "LookaheadOccurrencePaths.bare_cursor_arity_refuses_scan",
+        "LookaheadOccurrencePaths.malformed_segment_refuses_scan",
+        "LookaheadOccurrencePaths.undecodable_cursor_path_refuses_scan"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::malformed_key_refuses_whole_scan",
+        "speculation::occurrences::tests::unknown_cursor_kind_refuses",
+        "speculation::occurrences::tests::bare_cursor_needs_one_segment",
+        "speculation::occurrences::tests::malformed_segment_refuses",
+        "speculation::occurrences::tests::undecodable_cursor_path_refuses",
+        "speculation::occurrences::tests::term_at_path_expands_each_level_fully",
+        "speculation::occurrences::tests::keys_inside_an_installed_root_are_not_decoded"
+      ],
+      "scope": "No public models constructor makes a malformed key, so malformed_key_refuses_whole_scan walks a raw PathMap<()> after a valid key that holds an occurrence. It also shows that legacy field 8 refuses the key and that a value at the trie root refuses. The theorems hold for visited positions only, and keys_inside_an_installed_root_are_not_decoded is the control for that premise."
+    },
+    {
+      "boundary": "A subject whose visited keys and cursors the runtime encoder wrote scans with no codec error.",
+      "models": [
+        "LookaheadOccurrencePaths.encoded_subject_scan_total",
+        "LookaheadOccurrencePaths.encoded_subject_no_codec_error"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::paths_injective_and_strictly_increasing",
+        "speculation::occurrences::tests::term_at_path_agrees_with_scan",
+        "speculation::occurrences::tests::reified_state_rescans",
+        "models rust::canonical_path::tests::prop_cursor_key_round_trips_for_every_par",
+        "models rust::canonical_path::tests::prop_trie_roundtrip"
+      ],
+      "property": "reified_state_rescans",
+      "generated_cases": 64,
+      "scope": "generated_subject makes lists, installed roots, composite Pars, set and map PathMaps, zippers with encoded cursors, and sends. reified_state_rescans scans the Par that reify writes for a data-only state and finds each value's occurrences below its send, each with class Data."
+    },
+    {
+      "boundary": "Enough fuel gives the same roster as more fuel, and an exhausted scan is a refusal, never a partial roster.",
+      "models": [
+        "LookaheadOccurrencePaths.scan_fuel_sufficient",
+        "LookaheadOccurrencePaths.scan_fuel_stable",
+        "LookaheadOccurrencePaths.exhausted_scan_never_partial"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::exhausted_work_budget_refuses_before_visiting_root",
+        "speculation::occurrences::tests::child_and_path_slots_use_a_fixed_budget_schedule",
+        "speculation::occurrences::tests::keys_inside_an_installed_root_are_not_decoded",
+        "speculation::occurrences::tests::deep_keys_scan_on_a_small_stack"
+      ],
+      "scope": "The runtime has a ReflectedCodecBudget and no fuel (see limits). The tests pin the schedule for [1] (4 work units and 12 bytes), show that a key is charged before it is decoded, and show that each exhausted budget returns an error and no roster."
+    },
+    {
+      "boundary": "Admission keeps its rules. v1 refuses a subject with any occurrence. v2 needs a binding for each path occurrence and refuses a root slot. A host-only subject with PathMaps and zippers has an empty roster and passes both.",
+      "models": [
+        "LookaheadOccurrencePaths.scan_sound",
+        "LookaheadOccurrencePaths.scan_complete",
+        "LookaheadOccurrencePaths.occurrence_class_top_level_iff"
+      ],
+      "tests": [
+        "speculation::server::tests::host_only_pathmap_subject_passes_with_an_empty_roster",
+        "speculation::server::tests::generated_request_channels_keep_legacy_host_and_installed_authority_disjoint"
+      ],
+      "scope": "Admission by class is not part of P1. The provider still accepts exactly one root binding."
+    },
+    {
+      "boundary": "The v3 scan names each reflected expression slot of the root by its index. It enters the host children, PathMaps and zippers included, and refuses an installed root hidden in a host child.",
+      "models": [
+        "LookaheadOccurrencePaths.scan_sound",
+        "LookaheadOccurrencePaths.scan_complete"
+      ],
+      "tests": [
+        "speculation::occurrences::tests::exact_top_level_locator_splits_and_rejoins",
+        "speculation::occurrences::tests::nested_reflected_guest_never_disappears_from_the_scan",
+        "speculation::occurrences::tests::typed_top_level_scan_names_exact_expression_and_rejects_nested_guest",
+        "speculation::occurrences::tests::composite_root_reports_reflected_expression_slots"
+      ],
+      "property": "exact_top_level_locator_splits_and_rejoins",
+      "generated_cases": 128,
+      "scope": "The demo proof property map already maps the exact split and rejoin law to InstalledLookaheadEveryTrace. P1 adds the PathMap host children: a host PathMap without a guest passes, and a key that holds a guest refuses."
+    },
+    {
+      "boundary": "A host value of a composite state passes the reification check when no installed root hides in it, PathMaps and zippers included. The levels of a decoded key count toward the depth limit.",
+      "models": [],
+      "tests": [
+        "speculation::occurrences::tests::host_validation_enters_pathmaps"
+      ],
+      "scope": "M0a does not model the host check. The depth limit is a Rust resource limit and not language semantics (D9)."
+    },
+    {
+      "boundary": "The scan keeps its depth in heap memory and uses no recursion.",
+      "models": [],
+      "tests": [
+        "speculation::occurrences::tests::deep_keys_scan_on_a_small_stack",
+        "speculation::occurrences::tests::scans_deep_lists_without_recursive_calls"
+      ],
+      "scope": "Stack use is Rust behavior, outside the model (D9). The deep test scans a stored key and a cursor element, each 2048 levels deep, on a 256 KiB thread."
+    }
+  ],
+  "production_changes": [
+    {
+      "path": "rholang-runtime/src/speculation/occurrences.rs",
+      "sha256": "40e0cbf906c0ee116d6688b310d908b3dfefb444d522d85344cdef35aba0cea2",
+      "symbol": "ScanError, OccurrenceClass, OccurrenceTerm, SubjectOccurrence, TopLevelExprOccurrence, OccurrenceRoster, OccurrenceArena, scan_installed_occurrences, scan_top_level_reflected_exprs, validate_reifiable_host_par, term_at_path, walk, expand, Level, Active, next_entry, decode_key, decode_cursor",
+      "change": "The scan enters PathMaps and zippers. A PathMap gives each entry in trie order, its decoded key and then its value in map mode. A zipper gives its entries, then its cursor elements. A reflected list in a composite Par below the root is one synthesized child, and the root keeps its expression slots. Each occurrence has a class. A malformed key or cursor refuses the whole scan. OpaquePathMap is removed."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "a87979a80a047d88779c6e95d3b222728ed7cc06025e50aaba69d01aa0b074ec",
+      "symbol": "LookaheadEngine::admit_subject, LookaheadEngine::term_at_path_and_charge, LookaheadEngine::scan_and_charge",
+      "change": "Each scan and lookup decodes into an OccurrenceArena that the caller owns. v1 refuses a nonempty roster. v2 refuses a root slot with the error text of the coverage check. A host-only subject with PathMaps and zippers passes."
+    },
+    {
+      "path": "rholang-runtime/Cargo.toml",
+      "sha256": "6fd72e55a218b43495022ae975b08ea8c1c411f4a041be0b82c6e0d57340e110",
+      "symbol": "[dependencies] pathmap",
+      "change": "pathmap = { workspace = true }, the 0.2.2 pin that models uses. R does not track Cargo.lock (.gitignore), and the local lock gets one line, \"pathmap 0.2.2\", in the rholang-runtime entry."
+    }
+  ],
+  "routes": [
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "a87979a80a047d88779c6e95d3b222728ed7cc06025e50aaba69d01aa0b074ec",
+      "symbol": "LookaheadEngine::admit_subject (v1)",
+      "route": "legacy subject -> scan_and_charge -> scan_installed_occurrences -> refuse unless the roster is empty"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "a87979a80a047d88779c6e95d3b222728ed7cc06025e50aaba69d01aa0b074ec",
+      "symbol": "LookaheadEngine::admit_subject (v2)",
+      "route": "v2 envelope -> scan_and_charge -> refuse overlapping binding paths -> refuse a root slot -> refuse unless the bindings cover the paths exactly -> term_at_path_and_charge for each binding -> admit_binding"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "a87979a80a047d88779c6e95d3b222728ed7cc06025e50aaba69d01aa0b074ec",
+      "symbol": "LookaheadEngine::admit_top_level_subject (v3)",
+      "route": "v3 claim -> scan_top_level_and_charge -> scan_top_level_reflected_exprs (root slots, host walk HOST_SCAN, guest clone preflight GUEST_COPY) -> split_preflighted_top_level_expr"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "sha256": "0f60c0ebc0fe839e8fa205c2fc49cbe1f95bca96deb5a5ab47dffbf1f0013cfb",
+      "symbol": "InstalledCheckedGuestProvider::composite_public",
+      "route": "each host channel, datum, pattern, guard and body -> validate_reifiable_host_par with COMPOSITE_REIFICATION_DEPTH -> refuse a hidden guest or an excess depth"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "sha256": "0f60c0ebc0fe839e8fa205c2fc49cbe1f95bca96deb5a5ab47dffbf1f0013cfb",
+      "symbol": "CheckedGuestProvider::prepare_host_program for InstalledCheckedGuestProvider",
+      "route": "submitted Par -> scan_top_level_reflected_exprs -> one top-level guest slot and the host part"
+    }
+  ]
+}

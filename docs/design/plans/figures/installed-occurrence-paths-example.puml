@@ -1,0 +1,17 @@
+@startwbs
+title Child paths of one subject: the scan reports A, B, K and L (green)
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+' Colors: blue = visited structure, orange = decoded by the scan,
+' green = reported installed root, white = visited data without a root.
+*[#DCEEFF] subject @"c"!(M, Z), path [ ]
+**[#FFFFFF] [0] channel "c"
+**[#DCEEFF] [1] M, the map PathMap {| "b" : B, "a" : A |}
+***[#FFE0B2] [1, 0] decoded key "a"
+***[#C8E6C9] [1, 1] value A, class Data
+***[#FFE0B2] [1, 2] decoded key "b"
+***[#C8E6C9] [1, 3] value B, class Data
+**[#DCEEFF] [2] Z, a zipper over the set PathMap {| K |} with the cursor [L]
+***[#C8E6C9] [2, 0] decoded key K, class Data
+***[#C8E6C9] [2, 1] cursor element L, class Data
+@endwbs
