@@ -594,10 +594,8 @@ proptest! {
                 equation
             );
         }
-        // Changed by batch S1 (record 14836, coordinator decision of 2026-12-10): each
-        // model has equations, and a theory with equations and no projection is
-        // `language/3`, also without a rewrite graph.
-        prop_assert_eq!(entry(&from_text, "mettail"), &text("language/3"));
+        let notation = if model.graph { "language/3" } else { "language/2" };
+        prop_assert_eq!(entry(&from_text, "mettail"), &text(notation));
         let admitted = crate::schema::decode_composed(&from_text, None);
         prop_assert!(admitted.is_ok(), "{:?}", admitted.err());
 
@@ -833,10 +831,7 @@ fn typed_equation_with_a_category_context_lowers_to_a_language_core() {
             ("right", tagged("PPar", [text("q"), text("p")])),
         ])]
     );
-    // Changed by batch S1 (record 14836, coordinator decision of 2026-12-10): an
-    // equation without a projection compiles into the theory (`language/3`).
-    assert_eq!(language.language_core.theory.equations.len(), 1);
-    assert!(language.grammar_core.semantic_program.equations.is_empty());
+    assert_eq!(language.grammar_core.semantic_program.equations.len(), 1);
 }
 
 #[test]

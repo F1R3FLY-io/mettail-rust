@@ -680,17 +680,9 @@ pub fn presentation_to_value(
     };
     let composed = std::mem::take(composed_values);
     spec.extend(composed);
-    // Changed by batch S1 (record 14836, coordinator decision of 2026-12-10): a
-    // presentation with rewrites or equations is `language/3` also without
-    // `oslf`, so installation compiles its rules into the theory and gives it
-    // theory sorts. As `language/2` it had no theory sorts, and lookahead could
-    // not admit its FLTs. A presentation with legacy `relations` stays
-    // `language/2`, because `language/3` refuses legacy relations.
-    let rules = !spec.contains_key("relations")
-        && (spec.contains_key("rewrites") || spec.contains_key("equations"));
     if spec.contains_key("projections") {
         spec.insert("mettail".into(), string("language/4"));
-    } else if spec.contains_key("oslf") || spec.contains_key("rewrite_graphs") || rules {
+    } else if spec.contains_key("oslf") || spec.contains_key("rewrite_graphs") {
         spec.insert("mettail".into(), string("language/3"));
     }
     Ok(RhoValue::Map(spec))
@@ -2393,10 +2385,8 @@ mod tests {
             ..Presentation::default()
         };
         let actual = presentation_to_value("Regex", &presentation).expect("canonical value");
-        // Changed by batch S1 (record 14836, coordinator decision of 2026-12-10): a
-        // presentation with rewrites and no projection is `language/3`.
         let expected = map([
-            ("mettail", string("language/3")),
+            ("mettail", string("language/2")),
             ("name", string("Regex")),
             (
                 "rewrites",

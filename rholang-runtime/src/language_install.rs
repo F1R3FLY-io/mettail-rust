@@ -4676,9 +4676,12 @@ pub(crate) mod tests {
 
     /// An inline theory with terms and rewrites and no projection: the probe
     /// theory of the second finding of P2, without its `Identity` projection.
+    /// Its `oslf` section makes it `language/3`, the owner's route to theory
+    /// sorts (`mettail-elab` schema), as in
+    /// `data_builder_promotes_oslf_content_to_language3_without_reparse`.
     const PROJECTION_LESS_FLAG_MODULE_SOURCE: &str = r#"Module FlagProbe {
       Theory FlagTheory() {
-        Types { noadmit Flag; }
+        Types { noadmit Flag; Grade; }
         Terms {
           On . |- "on" : Flag;
           Off . |- "off" : Flag;
@@ -4688,6 +4691,18 @@ pub(crate) mod tests {
           CheckOn : (Check (On)) ~> (On);
           CheckOff : (Check (Off)) ~> (Off);
         }
+        Data({
+          "oslf": {
+            "effects": [{"name":"Pure", "requires":[], "emits":[]}],
+            "actions": [{
+              "id":"step", "domain":["Flag"], "codomain":"Flag",
+              "transition":["rewrite","CheckOn"],
+              "effect":"Pure", "effect_class":"pure",
+              "required_rights":["Reduce"], "grade":"Grade",
+              "execution":"one_step"
+            }]
+          }
+        })
       }
       theory FlagTheory()
     }"#;
@@ -4720,11 +4735,12 @@ pub(crate) mod tests {
         (runtime, token, installed)
     }
 
-    /// Batch S1 (record 14836, coordinator decision of 2026-12-10): a theory
-    /// with rewrites and no projection installs with its theory sorts, so
-    /// lookahead can select the category of its terms.
+    /// Batch S1 (record 14836): a theory with rewrites, an `oslf` section and
+    /// no projection installs with its theory sorts, so lookahead can select
+    /// the category of its terms. The `oslf` section is the owner's route to
+    /// `language/3` (owner ruling of 2026-12-10).
     #[test]
-    fn projection_less_inline_theory_gets_theory_sorts() {
+    fn projection_less_oslf_theory_gets_theory_sorts() {
         let (_, _, installed) = projection_less_flag_fixture();
         let theory = &installed.language_core().theory;
         assert_eq!(theory.profile, mettail_grammar_core::TheoryProfileV1::Oslf);

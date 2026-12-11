@@ -844,12 +844,8 @@ mod tests {
         );
     }
 
-    // Changed by batch S1 (record 14836, coordinator decision of 2026-12-10): a
-    // theory with equations or rewrites and no projection elaborates as
-    // `language/3`, so its rules compile into the theory and give it theory
-    // sorts. The test kept them structural in `semantic_program` before.
     #[test]
-    fn rules_without_a_projection_compile_into_the_theory_and_stay_data_compatible() {
+    fn language2_rules_remain_structural_and_data_compatible() {
         let source = r#"
             Theory Structural() {
               Types { Expr; }
@@ -858,17 +854,15 @@ mod tests {
               Rewrites { Unwrap : (Wrap X) ~> X; }
             }
         "#;
-        let language =
-            elaborate_theory_language(source).expect("rules without a projection elaborate");
+        let language = elaborate_theory_language(source).expect("language/2 rules elaborate");
         assert_eq!(
             language.language_core.theory.profile,
-            mettail_grammar_core::TheoryProfileV1::Oslf
+            mettail_grammar_core::TheoryProfileV1::StructuralOnly
         );
-        assert!(!language.language_core.theory.sorts.is_empty());
-        assert_eq!(language.language_core.theory.equations.len(), 1);
-        assert_eq!(language.language_core.theory.rewrites.len(), 1);
-        assert!(language.grammar_core.semantic_program.equations.is_empty());
-        assert!(language.grammar_core.semantic_program.rewrites.is_empty());
+        assert!(language.language_core.theory.equations.is_empty());
+        assert!(language.language_core.theory.rewrites.is_empty());
+        assert_eq!(language.grammar_core.semantic_program.equations.len(), 1);
+        assert_eq!(language.grammar_core.semantic_program.rewrites.len(), 1);
         assert_eq!(
             canonical::value_to_core(&language.canonical_value).unwrap(),
             language.grammar_core

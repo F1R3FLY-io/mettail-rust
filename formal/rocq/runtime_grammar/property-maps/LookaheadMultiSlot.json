@@ -81,7 +81,7 @@
     "Lowering (deviation from report 25 section 3.2, accepted by the coordinator on 2026-12-10): the lowering writes v4 grants and no claim, because Rholang substitution sorts the expressions of a Par and an index from the lowering can name another FLT. A slot of the lowering therefore takes its grant by fingerprint (select_grant) and its category by its root constructor (owner answer OQ1). The model claim category equals the root constructor category (claimed_grant), so a claim-free request admits the same slots as a claimed one, except when two different handles share one fingerprint.",
     "Pattern roots: the provider grants no pattern root, also under v4 (owner answer OQ14), until the L1 sandbox test passes.",
     "Granted Data roots in host values: the provider enters a root of a granted Data language as host data in a datum, a channel, a guard or a body. A foreign root nested inside a granted Data root is refused there, so such a request fails closed in the provider and not at admission (accepted limit, open point 7 of notes.md).",
-    "Theory sorts: admission needs the theory sort of each slot category. Installation now writes language/3 for a theory with rewrites or equations and no projection (mettail-elab canonical.rs, coordinator decision of 2026-12-10), so such a theory gets theory sorts. Tests: language_install::tests::projection_less_inline_theory_gets_theory_sorts and speculation::server::tests::v4_admits_projection_less_flt_under_its_root_category. A theory with legacy relations keeps language/2 and has no theory sorts (accepted limit)."
+    "Theory sorts: admission needs the theory sort of each slot category. A theory gets theory sorts as language/3 or language/4. A theory without a projection declares an oslf section or a named rewrite block, the owner's route of mettail-elab schema.rs (owner ruling of 2026-12-10). A theory with only plain equations and rewrites stays language/2 and has no theory sorts, so lookahead refuses its FLTs. Tests: language_install::tests::projection_less_oslf_theory_gets_theory_sorts and speculation::server::tests::v4_admits_projection_less_flt_under_its_root_category."
   ],
   "correspondence": [
     {
@@ -214,12 +214,6 @@
       "sha256": "d7168ff30c85cdf4177fdfc865d8f0bbc5be9a2a0fd749f5e04f04d19caeeb6a",
       "symbol": "RholangLanguageRuntime::attenuated_token (cfg(test)), tests::projection_less_flag_fixture",
       "change": "A test-only second token with fewer rights for one live owner, so a test holds two different handles of one fingerprint. A test fixture installs a projection-less inline theory."
-    },
-    {
-      "path": "mettail-elab/src/canonical.rs",
-      "sha256": "c6118855b2b552d4839740a1a844bae850cae803e45be828f279dc35c19ffffd",
-      "symbol": "presentation_to_value",
-      "change": "A presentation with rewrites or equations and no projection is language/3, unless it has legacy relations, so installation gives it theory sorts and lookahead can admit its FLTs."
     }
   ],
   "routes": [

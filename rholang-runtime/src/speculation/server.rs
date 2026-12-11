@@ -3304,9 +3304,11 @@ mod tests {
         }
     }
 
-    /// Batch S1 (record 14836, coordinator decision of 2026-12-10): an FLT of a
-    /// theory without a projection is admitted under a v4 grant with the
-    /// category of its root constructor, and its slot reduces in lookahead.
+    /// Batch S1 (record 14836): an FLT of a theory without a projection is
+    /// admitted under a v4 grant with the category of its root constructor,
+    /// and its slot reduces in lookahead. The theory gets its theory sorts
+    /// through its `oslf` section, the owner's route to `language/3` (owner
+    /// ruling of 2026-12-10).
     #[tokio::test]
     async fn v4_admits_projection_less_flt_under_its_root_category() {
         use crate::lookahead::{spec_all_request_v4, spec_envelope_v4};

@@ -2604,12 +2604,10 @@ mod tests {
 
         let unnamed =
             elaborate(node("build", vec![terms, node("rewrites", vec![sequence(vec![first])])]));
-        // Changed by batch S1 (record 14836, coordinator decision of 2026-12-10): a
-        // theory with rewrites and no projection is `language/3`.
         assert_eq!(
             unnamed.canonical_value,
             map(vec![
-                ("mettail", text("language/3")),
+                ("mettail", text("language/2")),
                 ("name", text("T")),
                 ("types", list(vec![text("Proc")])),
                 ("terms", canonical_terms),
