@@ -4,6 +4,7 @@
 //! that representation and may emit a verified [`ParserImageV1`]. The image is
 //! a cache: the grammar value, not an image supplied beside it, is authoritative.
 
+pub mod allocation_policy;
 mod authored;
 mod authored_bindings;
 mod authored_capture;
