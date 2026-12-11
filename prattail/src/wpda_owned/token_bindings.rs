@@ -267,6 +267,8 @@ fn retain(kind: &TokenKind) -> O {
         TokenKind::Dollar => O::Dollar,
         TokenKind::DoubleDollar => O::DoubleDollar,
         TokenKind::Custom(name) => O::Custom(name.clone()),
-        TokenKind::LexError(_) => unreachable!("projection rejects runtime lexical errors"),
+        TokenKind::LexError(_) => crate::automata::codegen::lex_error_is_not_a_codegen_time_token(
+            "TokenObservationProducer::retain",
+        ),
     }
 }

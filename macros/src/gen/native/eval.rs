@@ -657,7 +657,16 @@ pub fn generate_eval_method(language: &LanguageDef) -> TokenStream {
                                     pats.push(quote! { _ });
                                 },
                                 FieldSlotSource::Param(TermParam::Optional { .. }) => {
-                                    unreachable!("field layout contains only parameter leaves")
+                                    let msg = format!(
+                                        "mettail: cannot emit a stack-safe evaluator frame \
+                                         for capture rule `{}::{}` because its field layout \
+                                         holds an optional group where only parameter \
+                                         leaves occur",
+                                        category, label,
+                                    );
+                                    return quote::quote_spanned!(
+                                        label.span()=> compile_error!(#msg);
+                                    );
                                 },
                             }
                         }

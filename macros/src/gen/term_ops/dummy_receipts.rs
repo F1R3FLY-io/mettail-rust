@@ -34,7 +34,7 @@ pub(super) fn generate_dummy_receipts(
 /// adds no checked trait bound to an ordinary grammar's unknown native types.
 pub(super) fn selected_defaults_supported(language: &LanguageDef, plan: &DummyPlan) -> bool {
     use super::checked_native::default_supported;
-    use crate::gen::types::enums::{native_variant_payload, variant_tokens_for_rule};
+    use crate::gen::types::enums::native_variant_payload;
     plan.selected.iter().all(|(name, variant)| {
         let Some(category) = language
             .types
@@ -52,50 +52,53 @@ pub(super) fn selected_defaults_supported(language: &LanguageDef, plan: &DummyPl
                 native_variant_payload(category, label, language)
                     .is_some_and(|payload| default_supported(&payload))
             },
-            VariantKind::Collection { label, .. } | VariantKind::Regular { label, .. } => {
-                let Some(rule) = language
-                    .terms
-                    .iter()
-                    .find(|rule| rule.category == *category && rule.label == *label)
-                else {
-                    return false;
-                };
-                let Ok(emitted) =
-                    syn::parse2::<syn::Variant>(variant_tokens_for_rule(rule, language))
-                else {
-                    return false;
-                };
-                let syn::Fields::Unnamed(payloads) = emitted.fields else {
-                    return false;
-                };
-                match variant {
-                    VariantKind::Collection { .. } => {
-                        payloads.unnamed.len() == 1
-                            && payloads
-                                .unnamed
-                                .first()
-                                .is_some_and(|field| default_supported(&field.ty))
-                    },
-                    VariantKind::Regular { fields, .. } => {
-                        fields.len() == payloads.unnamed.len()
-                            && fields.iter().zip(&payloads.unnamed).all(|(field, actual)| {
-                                if field_uses_native_default(field) {
-                                    default_supported(&actual.ty)
-                                } else {
-                                    // Required category children use the selected
-                                    // dependency receipt, not native Default.
-                                    !field.is_predicate && !field.is_opaque_leaf()
-                                }
-                            })
-                    },
-                    _ => unreachable!("selected explicit recipe matched above"),
-                }
+            VariantKind::Collection { label, .. } => {
+                explicit_variant_payloads(language, category, label).is_some_and(|payloads| {
+                    payloads.len() == 1
+                        && payloads
+                            .first()
+                            .is_some_and(|field| default_supported(&field.ty))
+                })
+            },
+            VariantKind::Regular { label, fields } => {
+                explicit_variant_payloads(language, category, label).is_some_and(|payloads| {
+                    fields.len() == payloads.len()
+                        && fields.iter().zip(&payloads).all(|(field, actual)| {
+                            if field_uses_native_default(field) {
+                                default_supported(&actual.ty)
+                            } else {
+                                // Required category children use the selected
+                                // dependency receipt, not native Default.
+                                !field.is_predicate && !field.is_opaque_leaf()
+                            }
+                        })
+                })
             },
             VariantKind::Refused { .. }
             | VariantKind::Binder { .. }
             | VariantKind::MultiBinder { .. } => false,
         }
     })
+}
+
+/// The unnamed payload fields of the variant emitted for the explicit rule
+/// `category::label`, or `None` when the grammar has no such rule or the emitted
+/// variant is not a tuple variant.
+fn explicit_variant_payloads(
+    language: &LanguageDef,
+    category: &Ident,
+    label: &Ident,
+) -> Option<syn::punctuated::Punctuated<syn::Field, syn::token::Comma>> {
+    use crate::gen::types::enums::variant_tokens_for_rule;
+    let rule = language
+        .terms
+        .iter()
+        .find(|rule| rule.category == *category && rule.label == *label)?;
+    let emitted = syn::parse2::<syn::Variant>(variant_tokens_for_rule(rule, language)).ok()?;
+    match emitted.fields {
+        syn::Fields::Unnamed(payloads) => Some(payloads.unnamed),
+        syn::Fields::Named(_) | syn::Fields::Unit => None,
+    }
 }
 
 fn emit_table(

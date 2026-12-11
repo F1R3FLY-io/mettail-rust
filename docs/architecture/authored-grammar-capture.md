@@ -299,10 +299,23 @@ reconstruct a Rust AST.
 `try_normalize_legacy_rule_with` adds admission inside those same two loops.
 It checks each item visit before reading the item, and each construction site
 before argument clones, string copies, output reservation, or construction.
-The original static entrypoint delegates with an always-accepting policy.
-No extra scan or runtime event log is allocated. Output vectors reserve their
-next slot fallibly; the fresh-name counter is checked before its constructor.
-The policy must separately cover the actual shallow adapter costs.
+No extra scan or runtime event log is allocated. Both entrypoints run one worker
+that is generic over two further policies. The
+[allocation policy](../../grammar-core/src/allocation_policy.rs) reserves each
+output slot before it is written: the checked entrypoint reserves fallibly
+(`AllocationFailure`), and the original static entrypoint
+`normalize_legacy_rule_with` reserves through the aborting standard methods
+(`Infallible`). The parameter counter advances the fresh-name counter before its
+constructor: the checked entrypoint refuses at `usize::MAX`, and the static
+entrypoint, which also admits every event, uses an item-bounded counter that has
+no overflow value. That bound is argued by the code, not by a proof. The build
+pass advances the counter once for each `Category` item, and once more when that
+item consumes a pending binder, which one earlier `Binder` item set and no other
+item consumes. Every advance therefore belongs to a distinct item, so at most
+$`n`$ advances occur, where $`n`$ is `items_len()`, and every successor the
+counter takes is at most $`n`$, which a `usize` holds. The static entrypoint's
+admission, allocation, and counter errors are thus all uninhabited. The
+admission policy must separately cover the actual shallow adapter costs.
 
 `Ok(None)` means the original normalizer refused the shape; it is not a resource
 error. Admission, reservation, and counter failures return distinct errors.
@@ -366,8 +379,13 @@ behavior; this adapter alone does not activate installed parser generation.
 The [shared synthetic builder](../../prattail/src/wpda_rule_analysis/synthetic.rs)
 contains one scheduling implementation. Its fallible entrypoint consumes a
 `TrySynthesisAdapter`; the original macro entrypoint forwards its existing
-callbacks through an infallible adapter. User payloads need not implement
-`Clone`: the original clone callback controls their single retained copy.
+callbacks through an infallible adapter. The adapter also chooses the
+[allocation policy](../../grammar-core/src/allocation_policy.rs) of the
+builder's reservations (`TrySynthesisAdapter::Allocation`): the infallible
+adapter reserves through the aborting standard methods (`Infallible`), so the
+macro entrypoint has no allocation error, and the owned adapter reserves
+fallibly (`AllocationFailure`). User payloads need not implement `Clone`: the
+original clone callback controls their single retained copy.
 
 | Phase | Preserved behavior |
 |---|---|

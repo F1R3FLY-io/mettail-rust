@@ -809,7 +809,10 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                                 operand_bp: *operand_bp,
                             },
                         ),
-                        _ => unreachable!("constructor rejects unsupported prefix rows"),
+                        // The constructor refuses every CrossCatLhs prefix row, so an
+                        // admitted engine has none; like a projection row above, it would
+                        // contribute no lexical alternative.
+                        UnifiedDescriptor::CrossCatLhs { .. } => continue,
                     };
                     if rule_idx == rule {
                         out.push(LexAltRuleInfo { rule_idx, kind });
@@ -1048,7 +1051,12 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                             close_kind,
                             cost,
                         ),
-                        _ => unreachable!("constructor rejects unsupported prefix rows"),
+                        // The constructor refuses every CrossCatLhs prefix row, so an
+                        // admitted engine routes none.
+                        UnifiedDescriptor::CrossCatLhs { .. } => WpdaStepAction::Error(format!(
+                            "cross-category left-hand prefix row for category {category} at \
+                             position {pos}: the owned engine admits none"
+                        )),
                     };
                 }
                 return prefix::unified_fork(bucket.descs.len(), |branches| {
@@ -1162,7 +1170,9 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                 close_kind,
                 cost,
             ),
-            _ => unreachable!("constructor rejects unsupported prefix rows"),
+            // The constructor refuses every CrossCatLhs prefix row, so an admitted engine
+            // has none and pushes no ordinary branch for one.
+            UnifiedDescriptor::CrossCatLhs { .. } => {},
         }
     }
 
@@ -1569,7 +1579,13 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                 },
                 one,
             ),
-            _ => unreachable!("constructor rejects unsupported binder positions"),
+            // `prepare_sites` (`engine/binder.rs`) admits a binder-name position only inside
+            // a binder list or an optional group, so the positions of an admitted binder rule
+            // hold none at the top level.
+            BinderPosition::BinderIdent => WpdaStepAction::Error(format!(
+                "binder rule {rule} of category {category} has a top-level binder-name \
+                 position, which the owned engine never admits"
+            )),
         }
     }
 }

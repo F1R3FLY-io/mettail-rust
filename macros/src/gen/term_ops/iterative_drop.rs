@@ -644,7 +644,20 @@ fn generate_dummy_fn(
 
     // Strategy 3: Use the Var variant with a dummy FreeVar (always exists)
     let VariantKind::Var { label: var_label } = selected else {
-        unreachable!("ordinary dummy selection returns only nullary, literal or variable")
+        // Ordinary dummy selection returns only nullary, literal or variable
+        // constructors; any other shape is refused as `generate_closed_dummy_fn` does.
+        let message = format!(
+            "mettail internal error: ordinary dummy selection selected an unsupported \
+             `{category}` constructor shape",
+        );
+        return quote! {
+            #[inline]
+            #[allow(dead_code)]
+            fn #fn_name() -> #category {
+                compile_error!(#message);
+                loop {}
+            }
+        };
     };
     quote! {
         #[inline]

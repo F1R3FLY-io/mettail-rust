@@ -534,7 +534,6 @@ impl<P> OwnedWpdaEngine<'_, P> {
                 one,
             ),
             BinderPosition::GuardSlot => binder::position_guard(symbol, state, one),
-            _ => unreachable!("constructor rejects unsupported binder positions"),
         }
     }
 
@@ -640,7 +639,6 @@ impl<P> OwnedWpdaEngine<'_, P> {
                 one,
             ),
             BinderPosition::GuardSlot => binder::position_guard(symbol, state, one),
-            _ => unreachable!("constructor rejects unsupported binder positions"),
         }
     }
 }

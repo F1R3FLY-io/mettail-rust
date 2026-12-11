@@ -852,41 +852,51 @@ pub fn flatten_forest<'a>(roots: &'a [SpineTree], refusals: &mut Vec<String>) ->
 /// the same `(0, 0, 0)` via the width-1 spine's un-bumped `marker.bp == 0`
 /// — the macro's `IneligibleReason::MultiOperandSharedSpine` condition).
 pub fn mixfix_spine_arm_coords(root: &SpineTree) -> Option<Vec<((u8, u8, u8), &SpineTree)>> {
-    /// The spine state after consuming `item` from `state` (spine
-    /// coordinates use kinds 2 and 0 only — post-operand literals are all
-    /// kind-0; the spine never runs kind 1 because its marker never bumps).
-    fn advance(state: (u8, u8, u8), item: &SpineItem) -> (u8, u8, u8) {
+    /// The coordinate kind of a spine state. A spine path occupies kind 2 (before its
+    /// first operand) and kind 0 (after an operand) only: post-operand literals are
+    /// all kind 0, and the spine never runs kind 1 because its marker never bumps
+    /// (S1-FACTORING F5-2). This type has no third value, so no walk reaches another
+    /// kind.
+    #[derive(Clone, Copy)]
+    enum SpineKind {
+        BeforeOperand,
+        AfterOperand,
+    }
+    /// The spine state after consuming `item` from `state`.
+    fn advance(state: (SpineKind, u8, u8), item: &SpineItem) -> (SpineKind, u8, u8) {
+        let (kind, c, s) = state;
         match item {
-            SpineItem::Literal { .. } => match state {
-                (2, c, s) => (2, c, s + 1),
-                (0, c, s) => (0, c, s + 1),
-                other => panic!(
-                    "S1-FACTORING F5-2: spine coordinate walk reached kind {} — \
-                     only kinds 2 and 0 occur on a spine path",
-                    other.0,
-                ),
-            },
+            SpineItem::Literal { .. } => (kind, c, s + 1),
             // The descent keeps the SPINE marker (bp = 0) on top; the
             // Unwinding-MixfixMarker arm re-enters at (0, marker.bp = 0, 0).
-            SpineItem::ParamParse { .. } => (0, 0, 0),
+            SpineItem::ParamParse { .. } => (SpineKind::AfterOperand, 0, 0),
+        }
+    }
+    /// The arm key of a spine state: kind 2 before the first operand, kind 0 after.
+    fn arm_key((kind, c, s): (SpineKind, u8, u8)) -> (u8, u8, u8) {
+        match kind {
+            SpineKind::BeforeOperand => (2, c, s),
+            SpineKind::AfterOperand => (0, c, s),
         }
     }
     let mut out: Vec<((u8, u8, u8), &SpineTree)> = Vec::new();
     let mut seen: BTreeSet<(u8, u8, u8)> = BTreeSet::new();
     seen.insert((2, 0, 0)); // the pre-root arm key
                             // (interior node, state BEFORE consuming its edge item).
-    let mut stack: Vec<(&SpineTree, (u8, u8, u8))> = vec![(root, (2, 0, 0))];
+    let mut stack: Vec<(&SpineTree, (SpineKind, u8, u8))> =
+        vec![(root, (SpineKind::BeforeOperand, 0, 0))];
     while let Some((node, state_before)) = stack.pop() {
         let SpineTree::Interior { item, children } = node else {
             continue;
         };
-        let arm_key = advance(state_before, item);
-        if !seen.insert(arm_key) {
+        let state_after = advance(state_before, item);
+        let key = arm_key(state_after);
+        if !seen.insert(key) {
             return None;
         }
-        out.push((arm_key, node));
+        out.push((key, node));
         for child in children.iter().rev() {
-            stack.push((child, arm_key));
+            stack.push((child, state_after));
         }
     }
     Some(out)

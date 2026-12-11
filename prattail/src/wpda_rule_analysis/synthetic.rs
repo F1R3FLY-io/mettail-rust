@@ -12,6 +12,7 @@
 
 use super::atomic::{LegacyAtomicItem, LegacyAtomicKind};
 use super::InfixSyntaxShape;
+use mettail_grammar_core::allocation_policy::{AllocationFailure, AllocationPolicy};
 
 /// A source rule with its original category observation.
 pub struct UserInput<'a, U> {
@@ -190,10 +191,10 @@ pub type SynthesisEventFor<'a, A> = SynthesisEvent<
 >;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum SynthesisError<E> {
+pub enum SynthesisError<E, F = AllocationFailure> {
     Admission(E),
     Callback(E),
-    Allocation,
+    Allocation(F),
 }
 
 /// Fallible callbacks over one private owner. On error, the owner and partial
@@ -204,6 +205,9 @@ pub trait TrySynthesisAdapter: Sized {
     type RulePayload;
     type CollectionKind: Clone;
     type Error;
+    /// How the worker reserves its outputs: `AllocationFailure` reports a failed
+    /// reservation, and `Infallible` allocates as the standard collections do.
+    type Allocation: AllocationPolicy;
 
     fn admit(&mut self, event: SynthesisEventFor<'_, Self>) -> Result<(), Self::Error>;
     fn clone_user(&mut self, source: &Self::SourceUser) -> Result<Self::RulePayload, Self::Error>;
@@ -223,32 +227,33 @@ pub trait TrySynthesisAdapter: Sized {
     fn declares_binder(&mut self) -> Result<bool, Self::Error>;
 }
 
+/// The worker's error under the adapter's admission and allocation policies.
+type SynthesisErrorFor<A> =
+    SynthesisError<<A as TrySynthesisAdapter>::Error, <A as TrySynthesisAdapter>::Allocation>;
+
 fn admit<A: TrySynthesisAdapter>(
     adapter: &mut A,
     event: SynthesisEventFor<'_, A>,
-) -> Result<(), SynthesisError<A::Error>> {
+) -> Result<(), SynthesisErrorFor<A>> {
     adapter.admit(event).map_err(SynthesisError::Admission)
 }
 
-fn reserve<T, E>(values: &mut Vec<T>, additional: usize) -> Result<(), SynthesisError<E>> {
-    values
-        .try_reserve_exact(additional)
-        .map_err(|_| SynthesisError::Allocation)
+fn reserve<T, E, F: AllocationPolicy>(
+    values: &mut Vec<T>,
+    additional: usize,
+) -> Result<(), SynthesisError<E, F>> {
+    F::reserve_exact(values, additional).map_err(SynthesisError::Allocation)
 }
 
 // Category rows grow at original insertion sites; unlike fixed recipe rosters,
 // their final lengths are not known without an extra synthesis traversal.
-fn reserve_row<T, E>(values: &mut Vec<T>) -> Result<(), SynthesisError<E>> {
-    values
-        .try_reserve(1)
-        .map_err(|_| SynthesisError::Allocation)
+fn reserve_row<T, E, F: AllocationPolicy>(values: &mut Vec<T>) -> Result<(), SynthesisError<E, F>> {
+    F::reserve(values, 1).map_err(SynthesisError::Allocation)
 }
 
-fn copy_admitted<E>(text: &str) -> Result<String, SynthesisError<E>> {
+fn copy_admitted<E, F: AllocationPolicy>(text: &str) -> Result<String, SynthesisError<E, F>> {
     let mut output = String::new();
-    output
-        .try_reserve_exact(text.len())
-        .map_err(|_| SynthesisError::Allocation)?;
+    F::reserve_text_exact(&mut output, text.len()).map_err(SynthesisError::Allocation)?;
     output.push_str(text);
     Ok(output)
 }
@@ -256,7 +261,7 @@ fn copy_admitted<E>(text: &str) -> Result<String, SynthesisError<E>> {
 fn copy<A: TrySynthesisAdapter>(
     adapter: &mut A,
     text: &str,
-) -> Result<String, SynthesisError<A::Error>> {
+) -> Result<String, SynthesisErrorFor<A>> {
     admit(adapter, SynthesisEvent::StringCopy(text))?;
     copy_admitted(text)
 }
@@ -268,7 +273,7 @@ fn recipe_vectors<A: TrySynthesisAdapter>(
     items: usize,
     params: usize,
     syntax: usize,
-) -> Result<RecipeVectors<A::CollectionKind>, SynthesisError<A::Error>> {
+) -> Result<RecipeVectors<A::CollectionKind>, SynthesisErrorFor<A>> {
     admit(adapter, SynthesisEvent::RecipeSlots { items, params, syntax })?;
     let (mut i, mut p, mut s) = (Vec::new(), Vec::new(), Vec::new());
     reserve(&mut i, items)?;
@@ -282,7 +287,7 @@ fn emit<A: TrySynthesisAdapter>(
     rows: &mut [Vec<A::RulePayload>],
     index: usize,
     rule: SyntheticRule<A::CollectionKind>,
-) -> Result<A, SynthesisError<A::Error>> {
+) -> Result<A, SynthesisErrorFor<A>> {
     admit(&mut adapter, SynthesisEvent::RowSlot(index))?;
     reserve_row(&mut rows[index])?;
     admit(&mut adapter, SynthesisEvent::Callback(SynthesisCallback::Materialize(&rule)))?;
@@ -301,6 +306,7 @@ impl<A: SynthesisAdapter> TrySynthesisAdapter for InfallibleAdapter<'_, A> {
     type RulePayload = A::RulePayload;
     type CollectionKind = A::CollectionKind;
     type Error = std::convert::Infallible;
+    type Allocation = std::convert::Infallible;
 
     fn admit(&mut self, _: SynthesisEventFor<'_, Self>) -> Result<(), Self::Error> {
         Ok(())
@@ -365,7 +371,7 @@ pub fn build_per_category_rules<A: SynthesisAdapter>(
     ) {
         Ok((_, rows)) => rows,
         Err(SynthesisError::Admission(never) | SynthesisError::Callback(never)) => match never {},
-        Err(SynthesisError::Allocation) => panic!("synthetic rule output allocation failed"),
+        Err(SynthesisError::Allocation(never)) => match never {},
     }
 }
 
@@ -377,12 +383,11 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
     types: &[TypeInput<'_, A::SourceType>],
     vector_kind: A::CollectionKind,
     mut adapter: A,
-) -> Result<(A, Vec<Vec<A::RulePayload>>), SynthesisError<A::Error>> {
+) -> Result<(A, Vec<Vec<A::RulePayload>>), SynthesisErrorFor<A>> {
     admit(&mut adapter, SynthesisEvent::CategoryIndexSlots(categories.len()))?;
     let mut cat_idx = std::collections::HashMap::new();
-    cat_idx
-        .try_reserve(categories.len())
-        .map_err(|_| SynthesisError::Allocation)?;
+    A::Allocation::reserve_map(&mut cat_idx, categories.len())
+        .map_err(SynthesisError::Allocation)?;
     for (i, name) in categories.iter().enumerate() {
         admit(&mut adapter, SynthesisEvent::CategoryIndexEntry { index: i, name })?;
         cat_idx.insert(name.as_str(), i);

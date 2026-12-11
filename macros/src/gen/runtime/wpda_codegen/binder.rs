@@ -1755,40 +1755,44 @@ fn emit_nested_optional_action(
     let mut path = vec![root_arg_idx];
     let mut ordinal = 0usize;
     while let Some(next) = pending.pop() {
-        let Pending::Visit { kind, parent, index } = next else {
-            let Pending::Finish(parent) = next else {
-                unreachable!()
-            };
-            statements.push(quote! { if #parent.as_mut().is_some_and(|parent| parent.next().is_some()) { return; } });
-            path.pop();
-            continue;
+        let (kind, parent, index) = match next {
+            Pending::Visit { kind, parent, index } => (kind, parent, index),
+            Pending::Finish(parent) => {
+                statements.push(quote! { if #parent.as_mut().is_some_and(|parent| parent.next().is_some()) { return; } });
+                path.pop();
+                continue;
+            },
         };
         path.push(index);
         let current = ordinal;
         ordinal += 1;
         let value = format_ident!("nested_{}_{}", root_arg_idx, current);
-        if let ActionArgKind::Optional(inner) = kind {
-            let nested = format_ident!("nested_opt_{}_{}", root_arg_idx, current);
-            statements.push(quote! {
-                let mut #nested = match #parent.as_mut() {
-                    Some(parent) => match parent.next().and_then(|arg| arg.into_optional()) {
-                        Some(values) => values.map(|values| values.into_iter()),
-                        None => return,
-                    },
-                    None => None,
-                };
-            });
-            pending.push(Pending::Finish(nested.clone()));
-            pending.extend(
-                inner
-                    .iter()
-                    .enumerate()
-                    .rev()
-                    .map(|(index, kind)| Pending::Visit { kind, parent: nested.clone(), index }),
-            );
-            continue;
-        }
         let conversion = match kind {
+            ActionArgKind::Optional(inner) => {
+                let nested = format_ident!("nested_opt_{}_{}", root_arg_idx, current);
+                statements.push(quote! {
+                    let mut #nested = match #parent.as_mut() {
+                        Some(parent) => match parent.next().and_then(|arg| arg.into_optional()) {
+                            Some(values) => values.map(|values| values.into_iter()),
+                            None => return,
+                        },
+                        None => None,
+                    };
+                });
+                pending.push(Pending::Finish(nested.clone()));
+                pending.extend(
+                    inner
+                        .iter()
+                        .enumerate()
+                        .rev()
+                        .map(|(index, kind)| Pending::Visit {
+                            kind,
+                            parent: nested.clone(),
+                            index,
+                        }),
+                );
+                continue;
+            },
             ActionArgKind::TokenText { .. } => {
                 quote! { parent.next().and_then(|arg| arg.as_token_text().map(str::to_string)) }
             },
@@ -1839,7 +1843,6 @@ fn emit_nested_optional_action(
                 path.pop();
                 continue;
             },
-            ActionArgKind::Optional(_) => unreachable!(),
         };
         statements.push(quote! {
             let #value = match #parent.as_mut() {

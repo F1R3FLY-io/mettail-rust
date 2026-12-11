@@ -10,6 +10,41 @@ use crate::wpda_runtime::{
 };
 use crate::wpda_walker::WpdaStepAction;
 
+/// Push the lex-alternative branch of a leading `b@Tok` capture: the branch consumes
+/// the alternative's token at its own position and enters the binder rule. The
+/// secondary twin of `prefix::push_token_capture`.
+#[allow(clippy::too_many_arguments)]
+fn push_token_capture_at<W: SemiringRef>(
+    branches: &mut Vec<crate::wpda_walker::ForkBranch<W>>,
+    outer_bp: u8,
+    category_src_idx: u16,
+    rule_idx: u16,
+    body_src_idx: u16,
+    kind_name: &str,
+    alt: &LexAlternative,
+    alt_idx: u16,
+    next_pos: usize,
+    weight: W,
+) {
+    branches.push(crate::wpda_walker::ForkBranch {
+        symbol: StackSymbolV2::rule_at(category_src_idx, rule_idx, 1u8, Some(outer_bp)),
+        weight,
+        new_state: WpdaState::BinderRule {
+            result_src_idx: category_src_idx,
+            rule_idx,
+            body_src_idx,
+            outer_bp,
+        },
+        action_kind: crate::wpda_walker::ForkActionKind::ConsumeTokenKindAtAndPush {
+            alt_idx,
+            kind_name: kind_name.to_string(),
+            kind: alt.kind.clone(),
+            text: alt.text.to_string(),
+            next_pos,
+        },
+    });
+}
+
 /// Run the original prefix lexical fork; None retains the caller's fall-through.
 #[allow(clippy::too_many_arguments)]
 pub fn prefix<'grammar, W: SemiringRef, K: Copy>(
@@ -525,37 +560,36 @@ pub fn prefix<'grammar, W: SemiringRef, K: Copy>(
                     // LeadingGuestBody). Emit the singleton
                     // `LeadingTokenKindCapture` branch:
                     // `GuardedConsumeTokenKindAndPush`.
-                    capture @ (crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
-                        ..
-                    }
-                    | crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture { .. }) => {
-                        let (body_src_idx, kind_name) = match &capture {
-                            crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
-                                body_src_idx,
-                                kind_name,
-                            } => (*body_src_idx, *kind_name),
-                            crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture {
-                                body_src_idx,
-                                kind_name,
-                            } => (*body_src_idx, kind_name.as_str()),
-                            _ => unreachable!(),
-                        };
-                        let sym =
-                            StackSymbolV2::rule_at(primary_src, info.rule_idx, 1u8, Some(*cur_bp));
-                        __branches.push(crate::wpda_walker::ForkBranch {
-                            symbol: sym,
-                            weight: lex_w(0.0, primary_src, info.rule_idx),
-                            new_state: WpdaState::BinderRule {
-                                result_src_idx: primary_src,
-                                rule_idx: info.rule_idx,
-                                body_src_idx,
-                                outer_bp: *cur_bp,
-                            },
-                            action_kind:
-                                crate::wpda_walker::ForkActionKind::GuardedConsumeTokenKindAndPush {
-                                    kind_name: kind_name.to_string(),
-                                },
-                        });
+                    // Both capture forms push the branch through `prefix::push_token_capture`,
+                    // as the guest-body arms above push theirs through `prefix::push_guest_body`.
+                    crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
+                        body_src_idx,
+                        kind_name,
+                    } => {
+                        super::prefix::push_token_capture(
+                            &mut __branches,
+                            *cur_bp,
+                            primary_src,
+                            info.rule_idx,
+                            body_src_idx,
+                            kind_name,
+                            &mut lex_w,
+                        );
+                        __primary_survived = true;
+                    },
+                    crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture {
+                        body_src_idx,
+                        kind_name,
+                    } => {
+                        super::prefix::push_token_capture(
+                            &mut __branches,
+                            *cur_bp,
+                            primary_src,
+                            info.rule_idx,
+                            body_src_idx,
+                            &kind_name,
+                            &mut lex_w,
+                        );
                         __primary_survived = true;
                     },
                     // Other variants are InfixLoop-site only;
@@ -822,49 +856,55 @@ pub fn prefix<'grammar, W: SemiringRef, K: Copy>(
                             ));
                         }
                     },
-                    capture @ (crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
-                        ..
-                    }
-                    | crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture { .. }) => {
-                        let (body_src_idx, kind_name) = match &capture {
-                            crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
-                                body_src_idx,
-                                kind_name,
-                            } => (*body_src_idx, *kind_name),
-                            crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture {
-                                body_src_idx,
-                                kind_name,
-                            } => (*body_src_idx, kind_name.as_str()),
-                            _ => unreachable!(),
-                        };
+                    crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
+                        body_src_idx,
+                        kind_name,
+                    } => {
                         let alt_next_pos = tokens.next_pos(*pos, sec_idx + 1).unwrap_or(*pos + 1);
-                        let sym =
-                            StackSymbolV2::rule_at(primary_src, info.rule_idx, 1u8, Some(*cur_bp));
                         __secondary_survived = true;
-                        __branches.push(crate::wpda_walker::ForkBranch {
-                            symbol: sym,
-                            weight: lex_w_alt_with_len(
+                        push_token_capture_at(
+                            &mut __branches,
+                            *cur_bp,
+                            primary_src,
+                            info.rule_idx,
+                            body_src_idx,
+                            kind_name,
+                            alt,
+                            alt_idx,
+                            alt_next_pos,
+                            lex_w_alt_with_len(
                                 __open_len,
                                 0.0,
                                 primary_src,
                                 info.rule_idx,
                                 alt_idx,
                             ),
-                            new_state: WpdaState::BinderRule {
-                                result_src_idx: primary_src,
-                                rule_idx: info.rule_idx,
-                                body_src_idx,
-                                outer_bp: *cur_bp,
-                            },
-                            action_kind:
-                                crate::wpda_walker::ForkActionKind::ConsumeTokenKindAtAndPush {
-                                    alt_idx,
-                                    kind_name: kind_name.to_string(),
-                                    kind: alt.kind.clone(),
-                                    text: alt.text.to_string(),
-                                    next_pos: alt_next_pos,
-                                },
-                        });
+                        );
+                    },
+                    crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture {
+                        body_src_idx,
+                        kind_name,
+                    } => {
+                        let alt_next_pos = tokens.next_pos(*pos, sec_idx + 1).unwrap_or(*pos + 1);
+                        __secondary_survived = true;
+                        push_token_capture_at(
+                            &mut __branches,
+                            *cur_bp,
+                            primary_src,
+                            info.rule_idx,
+                            body_src_idx,
+                            &kind_name,
+                            alt,
+                            alt_idx,
+                            alt_next_pos,
+                            lex_w_alt_with_len(
+                                __open_len,
+                                0.0,
+                                primary_src,
+                                info.rule_idx,
+                                alt_idx,
+                            ),
+                        );
                     },
                     _ => {},
                 }

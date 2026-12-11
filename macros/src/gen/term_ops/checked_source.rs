@@ -319,8 +319,10 @@ fn collection_children(
                 })().map_err(mettail_runtime::NativeComparisonFailure::Admission)
             }).map_err(mettail_runtime::BindingFailure::from)?;
         },
-        CollectionType::HashSet | CollectionType::PathMap => {
-            unreachable!("unsupported collection must be refused before child emission")
+        // `generate_arm` refuses a constructor carrying such a collection before it emits
+        // children; this arm emits the same runtime refusal that refusal emits.
+        CollectionType::HashSet | CollectionType::PathMap => quote! {
+            return Err(SourceProfileError::UnsupportedCarrier { constructor, role, ordinal });
         },
     }
 }
@@ -351,7 +353,11 @@ fn field_children(field: &FieldInfo, index: usize, source: &Ident) -> TokenStrea
                 #entries
             }
         },
-        _ => unreachable!("unreviewed field carrier must be refused before child emission"),
+        // `generate_arm` refuses a constructor carrying an unreviewed field before it emits
+        // children; this arm emits the same runtime refusal that refusal emits.
+        _ => quote! {
+            return Err(SourceProfileError::UnsupportedCarrier { constructor, role, ordinal });
+        },
     };
     quote! {{ #role #children }}
 }

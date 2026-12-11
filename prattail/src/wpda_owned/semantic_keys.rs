@@ -379,15 +379,18 @@ impl ClosedFields<'_> {
     fn get(&self, index: usize) -> Option<ClosedExpectation> {
         match self {
             Self::Source { fields, collection_categories } => {
-                fields.get(index).copied().map(|mut field| {
+                // A native collection row has only collection fields. A field of another
+                // kind expects nothing, which `closed_key` reports as
+                // `ContentKeyCacheError::ConstructionInvariant`.
+                fields.get(index).copied().and_then(|mut field| {
                     if let Some((key, value)) = collection_categories {
                         let SourceSemanticFieldKind::Collection { kind, .. } = field.kind else {
-                            unreachable!()
+                            return None;
                         };
                         field.kind = SourceSemanticFieldKind::Collection { category: *key, kind };
-                        ClosedExpectation::NativeCollection(field, *value)
+                        Some(ClosedExpectation::NativeCollection(field, *value))
                     } else {
-                        ClosedExpectation::Field(field)
+                        Some(ClosedExpectation::Field(field))
                     }
                 })
             },
@@ -643,7 +646,8 @@ impl OwnedSemanticKeys {
             expected => (expected, None),
         };
         let category = match expected {
-            ClosedExpectation::NativeCollection(..) => unreachable!(),
+            // The match above has already read a native collection as its field.
+            ClosedExpectation::NativeCollection(..) => return Err(invalid),
             ClosedExpectation::Pair(category, value_category) => {
                 if !matches!(value, RuntimeSourceViewValue::Sequence(2)) {
                     return Err(invalid);

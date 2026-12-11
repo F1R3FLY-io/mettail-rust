@@ -176,6 +176,20 @@ pub enum AtomicShape {
     NonAtomic,
 }
 
+/// The payload of a patterned-literal atomic rule, exactly as the literal resolver
+/// (`classify_literal_patterned`) reads it. The shared classifier carries it in
+/// `AtomicDescriptor::LiteralPatterned`, so every literal payload a descriptor holds is a
+/// patterned literal by its type; `classify_atomic` spreads it into
+/// `AtomicShape::LiteralPatterned`.
+#[derive(Debug, Clone)]
+pub struct LiteralPatternedShape {
+    pub cat_name: String,
+    pub native_type: Type,
+    pub family: LiteralFamily,
+    pub wrapper_variant: Ident,
+    pub rust_code: TokenStream,
+}
+
 /// Decide if this rule is atomic and which atomic shape it has.
 ///
 /// Returns `AtomicShape::NonAtomic` for any rule with composite syntax,
@@ -189,7 +203,7 @@ pub enum AtomicShape {
 fn classify_atomic_descriptor(
     rule: &GrammarRule,
     language: &LanguageDef,
-) -> mettail_prattail::wpda_rule_analysis::atomic::AtomicDescriptor<AtomicShape> {
+) -> mettail_prattail::wpda_rule_analysis::atomic::AtomicDescriptor<LiteralPatternedShape> {
     use mettail_prattail::wpda_rule_analysis::atomic::{
         classify_atomic as classify_shared_atomic, AtomicUnaryPrefix,
     };
@@ -205,6 +219,14 @@ fn classify_atomic_descriptor(
         GrammarItem::Terminal(text) => LegacyAtomicObservation::Terminal(text),
         _ => LegacyAtomicObservation::Other,
     });
+    // The original identifier object of a singleton Category item. The shared
+    // classifier calls the literal resolver only when the projected items are exactly
+    // one `Category` item, and the projection above maps each item of `rule.items` to
+    // one projected item, so the resolver is called only when this is `Some`.
+    let singleton_category = match rule.items.as_slice() {
+        [GrammarItem::NonTerminal { ident, kind: NonTerminalKind::Category }] => Some(ident),
+        _ => None,
+    };
     classify_shared_atomic(
         &view,
         &items,
@@ -216,16 +238,9 @@ fn classify_atomic_descriptor(
                 }
             })
         },
-        |_| {
-            // Preserve the original identifier object and resolver. The shared
-            // classifier calls this only for this exact singleton Category item.
-            let [GrammarItem::NonTerminal { ident, kind: NonTerminalKind::Category }] =
-                rule.items.as_slice()
-            else {
-                unreachable!("shared atomic classifier only resolves singleton Category items");
-            };
-            classify_literal_patterned(ident, language)
-        },
+        // Preserve the original identifier object and resolver. A rule without a
+        // singleton Category item has no patterned-literal reading.
+        |_| singleton_category.and_then(|ident| classify_literal_patterned(ident, language)),
     )
 }
 
@@ -237,7 +252,13 @@ pub fn classify_atomic(rule: &GrammarRule, language: &LanguageDef) -> AtomicShap
         AtomicDescriptor::LiteralBoolean => AtomicShape::LiteralBoolean,
         AtomicDescriptor::LiteralString => AtomicShape::LiteralString,
         AtomicDescriptor::LiteralFloat => AtomicShape::LiteralFloat,
-        AtomicDescriptor::LiteralPatterned(payload) => payload,
+        AtomicDescriptor::LiteralPatterned(payload) => AtomicShape::LiteralPatterned {
+            cat_name: payload.cat_name,
+            native_type: payload.native_type,
+            family: payload.family,
+            wrapper_variant: payload.wrapper_variant,
+            rust_code: payload.rust_code,
+        },
         AtomicDescriptor::TerminalKeyword { terminal_text, .. } => AtomicShape::TerminalKeyword {
             terminal_text,
             wrapper_variant: rule.label.clone(),
@@ -294,14 +315,17 @@ pub fn classify_atomic(rule: &GrammarRule, language: &LanguageDef) -> AtomicShap
 /// `cargo test --doc` tried to compile English prose and failed with eleven parse errors, while
 /// `cargo nextest` (which does not run doctests) stayed green. Keep prose at the left margin, and
 /// use a real markdown list for enumerations rather than hanging indentation.
-fn classify_literal_patterned(cat_ident: &Ident, language: &LanguageDef) -> Option<AtomicShape> {
+fn classify_literal_patterned(
+    cat_ident: &Ident,
+    language: &LanguageDef,
+) -> Option<LiteralPatternedShape> {
     let result =
         mettail_prattail::wpda_rule_analysis::native_literal::try_classify_literal_patterned(
             cat_ident,
             &mut MacroLiteralReader { language },
         );
     match result {
-        Ok(payload) => payload.map(|payload| AtomicShape::LiteralPatterned {
+        Ok(payload) => payload.map(|payload| LiteralPatternedShape {
             cat_name: payload.cat_name,
             native_type: payload.native_type,
             family: payload.family,
@@ -435,7 +459,7 @@ impl<'source>
     > for MacroFirstSetContext<'source>
 {
     type Category = &'source mettail_ast::language::LangType;
-    type Literal = AtomicShape;
+    type Literal = LiteralPatternedShape;
     type Pattern = TokenStream;
 
     fn rules_len(&self) -> usize {
@@ -508,14 +532,15 @@ impl<'source>
     fn atomic(
         &mut self,
         rule: &'source GrammarRule,
-    ) -> mettail_prattail::wpda_rule_analysis::atomic::AtomicDescriptor<AtomicShape> {
+    ) -> mettail_prattail::wpda_rule_analysis::atomic::AtomicDescriptor<LiteralPatternedShape> {
         classify_atomic_descriptor(rule, self.language)
     }
 
-    fn patterned_first(&mut self, literal: AtomicShape) -> Vec<(TokenStream, Option<TokenStream>)> {
-        let AtomicShape::LiteralPatterned { cat_name, family, native_type, .. } = literal else {
-            unreachable!("original literal resolver returns only LiteralPatterned payloads");
-        };
+    fn patterned_first(
+        &mut self,
+        literal: LiteralPatternedShape,
+    ) -> Vec<(TokenStream, Option<TokenStream>)> {
+        let LiteralPatternedShape { cat_name, family, native_type, .. } = literal;
         let nk = NativeKind::from_syn_type(&native_type);
         literal_patterned_pattern_and_guard_for_kind(
             &cat_name,
@@ -657,7 +682,9 @@ impl<'source>
         &mut self,
         category_src_idx: u16,
         rule_idx: u16,
-        shape: &mettail_prattail::wpda_rule_analysis::atomic::AtomicDescriptor<AtomicShape>,
+        shape: &mettail_prattail::wpda_rule_analysis::atomic::AtomicDescriptor<
+            LiteralPatternedShape,
+        >,
     ) -> Vec<PrefixArmDescriptor> {
         atomic_arm_descriptors(category_src_idx, rule_idx, shape)
     }
@@ -1670,7 +1697,7 @@ type PrefixArmDescriptor =
 fn atomic_arm_descriptors(
     category_src_idx: u16,
     rule_idx: u16,
-    shape: &mettail_prattail::wpda_rule_analysis::atomic::AtomicDescriptor<AtomicShape>,
+    shape: &mettail_prattail::wpda_rule_analysis::atomic::AtomicDescriptor<LiteralPatternedShape>,
 ) -> Vec<PrefixArmDescriptor> {
     mettail_prattail::wpda_rule_analysis::atomic_prefix::atomic_arm_descriptors(
         category_src_idx,
@@ -1678,10 +1705,7 @@ fn atomic_arm_descriptors(
         shape,
         first_predicate_parts,
         |literal, context| {
-            let AtomicShape::LiteralPatterned { cat_name, family, native_type, .. } = literal
-            else {
-                unreachable!("original literal resolver returns only LiteralPatterned payloads");
-            };
+            let LiteralPatternedShape { cat_name, family, native_type, .. } = literal;
             let nk = NativeKind::from_syn_type(native_type);
             literal_patterned_pattern_and_guard_for_kind(cat_name, *family, Some(&nk), context)
         },

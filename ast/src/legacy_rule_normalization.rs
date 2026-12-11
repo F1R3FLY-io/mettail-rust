@@ -8,6 +8,8 @@
 //! same-loop admission envelope, not arbitrary adapter allocations or effects.
 
 use crate::grammar::NonTerminalKind;
+use mettail_grammar_core::allocation_policy::{AllocationFailure, AllocationPolicy};
+use std::convert::Infallible;
 
 /// A shallow view of an original BNF item; no source reconstruction is needed.
 pub enum LegacyItemView<'input, N, K> {
@@ -106,23 +108,61 @@ pub enum LegacyNormalizationEvent<'a, N, G, K> {
     },
 }
 
+/// Failures of the legacy normalization worker. `F` is the allocation policy's failure
+/// (`AllocationFailure` for the checked entry point, uninhabited for the static one) and
+/// `O` the parameter counter's overflow (`ParameterCounterOverflow` for the checked entry
+/// point, uninhabited for the static one).
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum LegacyNormalizationError<E> {
+pub enum LegacyNormalizationError<E, F = AllocationFailure, O = ParameterCounterOverflow> {
     Admission(E),
-    Allocation,
-    CounterOverflow,
+    Allocation(F),
+    CounterOverflow(O),
 }
 
-fn reserve_output<T, E>(output: &mut Vec<T>) -> Result<(), LegacyNormalizationError<E>> {
-    output
-        .try_reserve(1)
-        .map_err(|_| LegacyNormalizationError::Allocation)
+/// The checked parameter counter reached `usize::MAX`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ParameterCounterOverflow;
+
+/// How the build scan advances its generated-name counter.
+trait ParameterCounting {
+    type Overflow;
+    fn next_parameter(index: usize) -> Result<usize, Self::Overflow>;
 }
 
-fn checked_next_parameter<E>(index: usize) -> Result<usize, LegacyNormalizationError<E>> {
-    index
-        .checked_add(1)
-        .ok_or(LegacyNormalizationError::CounterOverflow)
+/// The checked counter: refuses at `usize::MAX`.
+enum CheckedParameterCounting {}
+
+impl ParameterCounting for CheckedParameterCounting {
+    type Overflow = ParameterCounterOverflow;
+    fn next_parameter(index: usize) -> Result<usize, ParameterCounterOverflow> {
+        index.checked_add(1).ok_or(ParameterCounterOverflow)
+    }
+}
+
+/// The static counter, which has no overflow. The build scan advances the counter once for
+/// each `Category` item and once more when that item consumes a pending binder, which one
+/// earlier `Binder` item set and no other item consumes. Every advance therefore belongs to
+/// a distinct item, so before the `k`-th advance the counter is `k - 1`, at most
+/// `items_len() - 1 < usize::MAX`, and its successor exists.
+enum ItemBoundedParameterCounting {}
+
+impl ParameterCounting for ItemBoundedParameterCounting {
+    type Overflow = Infallible;
+    fn next_parameter(index: usize) -> Result<usize, Infallible> {
+        Ok(index + 1)
+    }
+}
+
+fn reserve_output<T, E, F: AllocationPolicy, O>(
+    output: &mut Vec<T>,
+) -> Result<(), LegacyNormalizationError<E, F, O>> {
+    F::reserve(output, 1).map_err(LegacyNormalizationError::Allocation)
+}
+
+fn next_parameter<E, F, N: ParameterCounting>(
+    index: usize,
+) -> Result<usize, LegacyNormalizationError<E, F, N::Overflow>> {
+    N::next_parameter(index).map_err(LegacyNormalizationError::CounterOverflow)
 }
 
 /// Relocated original two-scan algorithm. Only successful output may be committed.
@@ -137,15 +177,14 @@ pub fn normalize_legacy_rule_with<'input, A>(
 where
     A: LegacyRuleNormalizationAdapter<'input>,
 {
-    match try_normalize_legacy_rule_with(adapter, |_| Ok::<_, std::convert::Infallible>(())) {
+    match normalize_legacy_rule_in::<A, Infallible, Infallible, ItemBoundedParameterCounting>(
+        adapter,
+        |_| Ok(()),
+    ) {
         Ok(output) => output,
-        Err(LegacyNormalizationError::Admission(impossible)) => match impossible {},
-        Err(LegacyNormalizationError::Allocation) => {
-            panic!("legacy normalization output allocation failed")
-        },
-        Err(LegacyNormalizationError::CounterOverflow) => {
-            panic!("legacy normalization parameter counter overflow")
-        },
+        Err(LegacyNormalizationError::Admission(never)) => match never {},
+        Err(LegacyNormalizationError::Allocation(never)) => match never {},
+        Err(LegacyNormalizationError::CounterOverflow(never)) => match never {},
     }
 }
 
@@ -158,12 +197,28 @@ where
 /// The worker allocates no event trace and performs no additional input scan.
 pub fn try_normalize_legacy_rule_with<'input, A, E>(
     adapter: &mut A,
-    mut admit: impl FnMut(
+    admit: impl FnMut(
         LegacyNormalizationEvent<'_, A::OriginalName, A::GeneratedName, A::CollectionKind>,
     ) -> Result<(), E>,
 ) -> Result<Option<(Vec<A::Param>, Vec<A::Syntax>)>, LegacyNormalizationError<E>>
 where
     A: LegacyRuleNormalizationAdapter<'input>,
+{
+    normalize_legacy_rule_in::<A, E, AllocationFailure, CheckedParameterCounting>(adapter, admit)
+}
+
+/// The two scans of both entry points, generic over the allocation policy `F` and the
+/// parameter counter `N`.
+fn normalize_legacy_rule_in<'input, A, E, F, N>(
+    adapter: &mut A,
+    mut admit: impl FnMut(
+        LegacyNormalizationEvent<'_, A::OriginalName, A::GeneratedName, A::CollectionKind>,
+    ) -> Result<(), E>,
+) -> Result<Option<(Vec<A::Param>, Vec<A::Syntax>)>, LegacyNormalizationError<E, F, N::Overflow>>
+where
+    A: LegacyRuleNormalizationAdapter<'input>,
+    F: AllocationPolicy,
+    N: ParameterCounting,
 {
     use LegacyNormalizationEvent as Event;
     if adapter.has_term_context() || adapter.has_syntax_pattern() {
@@ -196,14 +251,14 @@ where
             LegacyItemView::NonTerminal { ident, kind: NonTerminalKind::Category } => {
                 admit(Event::FreshName(next_param_id))
                     .map_err(LegacyNormalizationError::Admission)?;
-                let next = checked_next_parameter(next_param_id)?;
+                let next = next_parameter::<E, F, N>(next_param_id)?;
                 let pname = adapter.fresh_name(next_param_id);
                 next_param_id = next;
 
                 if let Some(binder_cat) = pending_binder.take() {
                     admit(Event::FreshName(next_param_id))
                         .map_err(LegacyNormalizationError::Admission)?;
-                    let next = checked_next_parameter(next_param_id)?;
+                    let next = next_parameter::<E, F, N>(next_param_id)?;
                     let body_pname = adapter.fresh_name(next_param_id);
                     next_param_id = next;
                     admit(Event::Abstraction {
@@ -289,11 +344,11 @@ mod admission_tests {
 
     #[test]
     fn checked_parameter_increment_preserves_full_usize_domain() {
-        assert_eq!(checked_next_parameter::<()>(0), Ok(1));
-        assert_eq!(checked_next_parameter::<()>(usize::MAX - 1), Ok(usize::MAX));
+        assert_eq!(CheckedParameterCounting::next_parameter(0), Ok(1));
+        assert_eq!(CheckedParameterCounting::next_parameter(usize::MAX - 1), Ok(usize::MAX));
         assert_eq!(
-            checked_next_parameter::<()>(usize::MAX),
-            Err(LegacyNormalizationError::CounterOverflow)
+            CheckedParameterCounting::next_parameter(usize::MAX),
+            Err(ParameterCounterOverflow)
         );
     }
 }

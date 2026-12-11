@@ -4,6 +4,7 @@ use super::binder::term_param::{TermParamLeafKind, TermParamObservation, TermPar
 use super::binder::{ActionArgKind, BinderShape};
 use super::field_layout::{FieldSlotSource, ReaderLayout, ReaderSlot};
 use mettail_ast::types::CollectionType;
+use mettail_grammar_core::allocation_policy::{AllocationFailure, AllocationPolicy};
 use mettail_grammar_core::term_param_walk::{
     try_fold_term_param_leaves, BinderPresenceError, TermParamWalkEvent,
 };
@@ -76,39 +77,52 @@ pub enum ActionSelectionError<E> {
     Invalid(String),
 }
 
-fn reserve<T, P, S, N, Y, E>(
+/// A refusal of the copy, reservation and field-shape helpers: an admission refusal or a
+/// failed reservation under the allocation policy `F`. Those helpers refuse in no other
+/// way, so their static instantiation (`F = Infallible`, admission `Infallible`) has no
+/// refusal value.
+enum CopyError<E, F> {
+    Admission(E),
+    Allocation(F),
+}
+
+impl<E> From<CopyError<E, AllocationFailure>> for ActionSelectionError<E> {
+    fn from(error: CopyError<E, AllocationFailure>) -> Self {
+        match error {
+            CopyError::Admission(error) => Self::Admission(error),
+            CopyError::Allocation(AllocationFailure) => Self::Allocation,
+        }
+    }
+}
+
+fn reserve<T, P, S, N, Y, E, F: AllocationPolicy>(
     values: &mut Vec<T>,
     count: usize,
     admit: &mut impl FnMut(ActionSelectionEvent<P, S, N, Y>) -> Result<(), E>,
-) -> Result<(), ActionSelectionError<E>> {
-    admit(ActionSelectionEvent::ReserveSlots(count)).map_err(ActionSelectionError::Admission)?;
-    values
-        .try_reserve_exact(count)
-        .map_err(|_| ActionSelectionError::Allocation)
+) -> Result<(), CopyError<E, F>> {
+    admit(ActionSelectionEvent::ReserveSlots(count)).map_err(CopyError::Admission)?;
+    F::reserve_exact(values, count).map_err(CopyError::Allocation)
 }
 
-fn copy_text<P, S, N, T, E>(
+fn copy_text<P, S, N, T, E, F: AllocationPolicy>(
     text: &str,
     admit: &mut impl FnMut(ActionSelectionEvent<P, S, N, T>) -> Result<(), E>,
-) -> Result<String, ActionSelectionError<E>> {
-    admit(ActionSelectionEvent::Read).map_err(ActionSelectionError::Admission)?;
+) -> Result<String, CopyError<E, F>> {
+    admit(ActionSelectionEvent::Read).map_err(CopyError::Admission)?;
     let mut result = String::new();
-    admit(ActionSelectionEvent::ReserveText(text.len()))
-        .map_err(ActionSelectionError::Admission)?;
-    result
-        .try_reserve_exact(text.len())
-        .map_err(|_| ActionSelectionError::Allocation)?;
-    admit(ActionSelectionEvent::CopyText(text.len())).map_err(ActionSelectionError::Admission)?;
+    admit(ActionSelectionEvent::ReserveText(text.len())).map_err(CopyError::Admission)?;
+    F::reserve_text_exact(&mut result, text.len()).map_err(CopyError::Allocation)?;
+    admit(ActionSelectionEvent::CopyText(text.len())).map_err(CopyError::Admission)?;
     result.push_str(text);
     Ok(result)
 }
 
-fn copy_name<'s, R: BinderRuleReader<'s>, E>(
+fn copy_name<'s, R: BinderRuleReader<'s>, E, F: AllocationPolicy>(
     reader: &'s R,
     name: <R as BinderSyntaxReader<'s>>::Name,
     admit: &mut impl FnMut(SelectionEventFor<'s, R>) -> Result<(), E>,
-) -> Result<String, ActionSelectionError<E>> {
-    admit(ActionSelectionEvent::ReadSpelling(name)).map_err(ActionSelectionError::Admission)?;
+) -> Result<String, CopyError<E, F>> {
+    admit(ActionSelectionEvent::ReadSpelling(name)).map_err(CopyError::Admission)?;
     match reader.name_spelling(name) {
         std::borrow::Cow::Borrowed(text) => copy_text(text, admit),
         std::borrow::Cow::Owned(text) => Ok(text),
@@ -521,25 +535,23 @@ pub fn select_fields_in<'s, R: BinderRuleReader<'s>>(
     try_select_fields_in(reader, rule, layout, shape, |_| Ok(()))
 }
 
-fn declared_field_shape<'s, R: BinderRuleReader<'s>, E>(
+fn declared_field_shape<'s, R: BinderRuleReader<'s>, E, F: AllocationPolicy>(
     reader: &'s R,
     slot: &ReaderSlot<'s, R>,
     admit: &mut impl FnMut(SelectionEventFor<'s, R>) -> Result<(), E>,
-) -> Result<FieldShape, ActionSelectionError<E>> {
-    admit(ActionSelectionEvent::Read).map_err(ActionSelectionError::Admission)?;
+) -> Result<FieldShape, CopyError<E, F>> {
+    admit(ActionSelectionEvent::Read).map_err(CopyError::Admission)?;
     let tag = match slot.source {
         FieldSlotSource::TokenText { .. } => FieldShapeTag::TokenText,
         FieldSlotSource::GuestBody { .. } => FieldShapeTag::GuestBody,
         FieldSlotSource::Param(param) => {
-            admit(ActionSelectionEvent::ReadParameter(param))
-                .map_err(ActionSelectionError::Admission)?;
+            admit(ActionSelectionEvent::ReadParameter(param)).map_err(CopyError::Admission)?;
             match reader.param(param) {
                 TermParamObservation::GuardBody { .. } => FieldShapeTag::Predicate,
                 TermParamObservation::Abstraction { .. }
                 | TermParamObservation::MultiAbstraction { .. } => FieldShapeTag::Scope,
                 TermParamObservation::Simple { ty, .. } => {
-                    admit(ActionSelectionEvent::ReadType(ty))
-                        .map_err(ActionSelectionError::Admission)?;
+                    admit(ActionSelectionEvent::ReadType(ty)).map_err(CopyError::Admission)?;
                     if let Some(category) = reader.value_category(ty) {
                         let name = copy_name(reader, category, admit)?;
                         if mettail_ast::grammar::NonTerminalKind::classify(&name)
@@ -550,15 +562,14 @@ fn declared_field_shape<'s, R: BinderRuleReader<'s>, E>(
                             FieldShapeTag::Term(name)
                         }
                     } else {
-                        admit(ActionSelectionEvent::ReadType(ty))
-                            .map_err(ActionSelectionError::Admission)?;
+                        admit(ActionSelectionEvent::ReadType(ty)).map_err(CopyError::Admission)?;
                         let root = reader.value_type_root(ty);
                         admit(ActionSelectionEvent::ReadType(root))
-                            .map_err(ActionSelectionError::Admission)?;
+                            .map_err(CopyError::Admission)?;
                         match reader.ty(root) {
                             BinderTypeObservation::Collection { coll_type, element } => {
                                 admit(ActionSelectionEvent::ReadType(element))
-                                    .map_err(ActionSelectionError::Admission)?;
+                                    .map_err(CopyError::Admission)?;
                                 match reader.value_category(element) {
                                     Some(category) => FieldShapeTag::Collection(
                                         copy_name(reader, category, admit)?,
@@ -569,15 +580,15 @@ fn declared_field_shape<'s, R: BinderRuleReader<'s>, E>(
                             },
                             BinderTypeObservation::Map { key, value } => {
                                 admit(ActionSelectionEvent::ReadType(key))
-                                    .map_err(ActionSelectionError::Admission)?;
+                                    .map_err(CopyError::Admission)?;
                                 let key = reader.value_category(key);
                                 admit(ActionSelectionEvent::ReadType(value))
-                                    .map_err(ActionSelectionError::Admission)?;
+                                    .map_err(CopyError::Admission)?;
                                 let value = reader.value_category(value);
                                 match (key, value) {
                                     (Some(key), Some(value)) => {
                                         admit(ActionSelectionEvent::CompareNames(key, value))
-                                            .map_err(ActionSelectionError::Admission)?;
+                                            .map_err(CopyError::Admission)?;
                                         if reader.names_equal(key, value) {
                                             FieldShapeTag::Collection(
                                                 copy_name(reader, key, admit)?,
@@ -601,12 +612,12 @@ fn declared_field_shape<'s, R: BinderRuleReader<'s>, E>(
     Ok(FieldShape { tag, optional: slot.optional })
 }
 
-fn value_field_shape<P, S, N, T, E>(
+fn value_field_shape<P, S, N, T, E, F: AllocationPolicy>(
     kind: &ActionArgKind,
     optional: bool,
     admit: &mut impl FnMut(ActionSelectionEvent<P, S, N, T>) -> Result<(), E>,
-) -> Result<Option<FieldShape>, ActionSelectionError<E>> {
-    admit(ActionSelectionEvent::Read).map_err(ActionSelectionError::Admission)?;
+) -> Result<Option<FieldShape>, CopyError<E, F>> {
+    admit(ActionSelectionEvent::Read).map_err(CopyError::Admission)?;
     let tag = match kind {
         ActionArgKind::TokenText { .. } => FieldShapeTag::TokenText,
         ActionArgKind::IdentText { .. } => FieldShapeTag::IdentText,
@@ -622,18 +633,21 @@ fn value_field_shape<P, S, N, T, E>(
 }
 
 pub fn value_field_shape_infallible(kind: &ActionArgKind, optional: bool) -> Option<FieldShape> {
-    value_field_shape(kind, optional, &mut |_: ActionSelectionEvent<(), (), (), ()>| {
-        Ok::<_, Infallible>(())
-    })
-    .unwrap_or_else(|_| panic!("action field shape allocation failed"))
+    let shape: Result<_, CopyError<Infallible, Infallible>> =
+        value_field_shape(kind, optional, &mut |_: ActionSelectionEvent<(), (), (), ()>| Ok(()));
+    match shape {
+        Ok(shape) => shape,
+        Err(CopyError::Admission(never)) => match never {},
+        Err(CopyError::Allocation(never)) => match never {},
+    }
 }
 
-fn selected_field_shape<P, S, N, T, E>(
+fn selected_field_shape<P, S, N, T, E, F: AllocationPolicy>(
     shape: &BinderShape,
     field: &SelectedActionField,
     admit: &mut impl FnMut(ActionSelectionEvent<P, S, N, T>) -> Result<(), E>,
-) -> Result<Option<FieldShape>, ActionSelectionError<E>> {
-    admit(ActionSelectionEvent::Read).map_err(ActionSelectionError::Admission)?;
+) -> Result<Option<FieldShape>, CopyError<E, F>> {
+    admit(ActionSelectionEvent::Read).map_err(CopyError::Admission)?;
     match field {
         SelectedActionField::Scope { optional, .. } => Ok(Some(FieldShape {
             tag: FieldShapeTag::Scope,
@@ -642,7 +656,7 @@ fn selected_field_shape<P, S, N, T, E>(
         SelectedActionField::Value { path } => {
             let mut args = shape.action_args.as_slice();
             for (index, &position) in path.iter().enumerate() {
-                admit(ActionSelectionEvent::Read).map_err(ActionSelectionError::Admission)?;
+                admit(ActionSelectionEvent::Read).map_err(CopyError::Admission)?;
                 let Some(kind) = args.get(position) else {
                     return Ok(None);
                 };
@@ -662,17 +676,27 @@ fn selected_field_shape<P, S, N, T, E>(
 pub fn try_declared_field_shapes_in<'s, R: BinderRuleReader<'s>, E>(
     reader: &'s R,
     layout: &ReaderLayout<'s, R>,
-    mut admit: impl FnMut(SelectionEventFor<'s, R>) -> Result<(), E>,
+    admit: impl FnMut(SelectionEventFor<'s, R>) -> Result<(), E>,
 ) -> Result<Vec<FieldShape>, ActionSelectionError<E>> {
-    admit(ActionSelectionEvent::Read).map_err(ActionSelectionError::Admission)?;
+    declared_field_shapes_with::<R, E, AllocationFailure>(reader, layout, admit)
+        .map_err(ActionSelectionError::from)
+}
+
+/// The declared field shapes under the allocation policy `F`.
+fn declared_field_shapes_with<'s, R: BinderRuleReader<'s>, E, F: AllocationPolicy>(
+    reader: &'s R,
+    layout: &ReaderLayout<'s, R>,
+    mut admit: impl FnMut(SelectionEventFor<'s, R>) -> Result<(), E>,
+) -> Result<Vec<FieldShape>, CopyError<E, F>> {
+    admit(ActionSelectionEvent::Read).map_err(CopyError::Admission)?;
     let mut fields = Vec::new();
     reserve(&mut fields, layout.slots.len(), &mut admit)?;
     for slot in &layout.slots {
         let field = declared_field_shape(reader, slot, &mut admit)?;
-        admit(ActionSelectionEvent::Write).map_err(ActionSelectionError::Admission)?;
+        admit(ActionSelectionEvent::Write).map_err(CopyError::Admission)?;
         fields.push(field);
     }
-    admit(ActionSelectionEvent::Publish).map_err(ActionSelectionError::Admission)?;
+    admit(ActionSelectionEvent::Publish).map_err(CopyError::Admission)?;
     Ok(fields)
 }
 
@@ -680,8 +704,13 @@ pub fn declared_field_shapes_in<'s, R: BinderRuleReader<'s>>(
     reader: &'s R,
     layout: &ReaderLayout<'s, R>,
 ) -> Vec<FieldShape> {
-    try_declared_field_shapes_in(reader, layout, |_| Ok::<_, Infallible>(()))
-        .unwrap_or_else(|_| panic!("declared field shape allocation failed"))
+    let shapes: Result<_, CopyError<Infallible, Infallible>> =
+        declared_field_shapes_with(reader, layout, |_| Ok(()));
+    match shapes {
+        Ok(shapes) => shapes,
+        Err(CopyError::Admission(never)) => match never {},
+        Err(CopyError::Allocation(never)) => match never {},
+    }
 }
 
 pub fn try_field_shapes_agree_in<'s, R: BinderRuleReader<'s>, E>(

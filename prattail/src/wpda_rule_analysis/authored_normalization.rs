@@ -124,8 +124,8 @@ impl AuthoredNormalizationSession {
         })
         .map_err(|error| match error {
             LegacyNormalizationError::Admission(error) => error,
-            LegacyNormalizationError::Allocation => Error::Allocation,
-            LegacyNormalizationError::CounterOverflow => Error::CounterOverflow,
+            LegacyNormalizationError::Allocation(_) => Error::Allocation,
+            LegacyNormalizationError::CounterOverflow(_) => Error::CounterOverflow,
         })?;
         let Some((params, syntax)) = output else {
             return Ok((self, id));

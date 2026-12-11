@@ -290,6 +290,8 @@ fn materialize_synthetic_rule(
                         LegacyAtomicKind::Category => NonTerminalKind::Category,
                     },
                 },
+                // SYNTHETIC-CLOSED-SHAPES: synthesis writes every item with
+                // `LegacyAtomicItem::NonTerminal`; it constructs no `Other`.
                 LegacyAtomicItem::Other => {
                     unreachable!("original synthesis emits no unsupported legacy item")
                 },
@@ -314,6 +316,8 @@ fn materialize_synthetic_rule(
                             source: None,
                         })
                     },
+                    // SYNTHETIC-CLOSED-SHAPES: synthesis writes every syntax item with
+                    // `Literal`, `Param` or `Sep`; it constructs no `Other`.
                     InfixSyntaxShape::Other => {
                         unreachable!("original synthesis emits no unsupported syntax")
                     },

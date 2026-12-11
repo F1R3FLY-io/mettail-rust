@@ -3379,7 +3379,10 @@ impl<'a> DisplayFieldBindings<'a> {
             SyntaxExpr::GuestBody { open, .. } => {
                 self.take(DisplayFieldSource::Guest(open), DisplayFieldRole::Value, true, open)
             },
-            _ => unreachable!(),
+            _ => Err(syn::Error::new(
+                proc_macro2::Span::call_site(),
+                "display capture requires a token-kind capture or a guest body",
+            )),
         }
     }
 
@@ -3394,7 +3397,9 @@ impl<'a> DisplayFieldBindings<'a> {
             FieldSlotSource::Param(TermParam::Abstraction { .. }) => quote! {
                 vec![#field.inner().unsafe_pattern.0.pretty_name.clone().unwrap_or_else(|| "_".to_owned())]
             },
-            _ => unreachable!(),
+            _ => quote! {
+                compile_error!("display binder reference does not name an abstraction parameter")
+            },
         }
     }
 
@@ -3764,7 +3769,14 @@ fn generate_engine_syntax_pattern_arm_inner(
                                 FieldSlotSource::Param(TermParam::Abstraction { .. }) => {
                                     quote! { true }
                                 },
-                                _ => unreachable!(),
+                                _ => {
+                                    return syn::Error::new(
+                                        proc_macro2::Span::call_site(),
+                                        "display binder reference does not name an \
+                                         abstraction parameter",
+                                    )
+                                    .to_compile_error();
+                                },
                             }
                         } else {
                             quote! { #coll_ident.iter().next().is_some() }
@@ -3798,7 +3810,11 @@ fn generate_engine_syntax_pattern_arm_inner(
                         TermParam::Abstraction { ty, .. } | TermParam::MultiAbstraction { ty, .. },
                     ) = fields.layout.slots[reference.index].source
                     else {
-                        unreachable!()
+                        return syn::Error::new_spanned(
+                            id,
+                            "display scope body does not name an abstraction parameter",
+                        )
+                        .to_compile_error();
                     };
                     let TypeExpr::Arrow { codomain, .. } = ty else {
                         return syn::Error::new_spanned(

@@ -340,7 +340,11 @@ mod token_kind_projection_tests {
 ///
 /// The parameter exists so the refusal names *which* of the eight emitters was
 /// running, which `unreachable!`'s shared literal could not.
-fn lex_error_is_not_a_codegen_time_token(emitter: &'static str) -> ! {
+///
+/// `wpda_owned::token_bindings` retains observations of the same codegen-time token
+/// lists (through `visit_token_kind_projection`) and calls this function for the same
+/// reason, so it is visible to the crate.
+pub(crate) fn lex_error_is_not_a_codegen_time_token(emitter: &'static str) -> ! {
     unreachable!(
         "`TokenKind::LexError` reached `{emitter}` in a codegen-time token list. \
          This variant is produced only at parse time by the emitted lexer, and as \

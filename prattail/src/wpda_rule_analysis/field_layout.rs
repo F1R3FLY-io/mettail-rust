@@ -97,6 +97,7 @@ pub enum FieldLayoutError<E> {
     Allocation,
     InvalidParameterIndex { index: usize },
     InvalidSyntaxIndex { index: usize },
+    NonParameterDeclaration,
     SizeOverflow,
 }
 
@@ -196,8 +197,10 @@ pub fn try_field_layout_in<'s, R: BinderRuleReader<'s>, E>(
     let mut trailing = None;
     for slot in declarations {
         admit(FieldLayoutEvent::ReadSlot).map_err(FieldLayoutError::Admission)?;
+        // Declaration order holds parameter slots only (`try_declaration_order_in`);
+        // `NonParameterDeclaration` names a declaration-order slot of another source.
         let FieldSlotSource::Param(param) = slot.source else {
-            unreachable!()
+            return Err(FieldLayoutError::NonParameterDeclaration);
         };
         let is_selected = match selected {
             Some(scope) => try_same_param(reader, scope, param, &mut admit)?,

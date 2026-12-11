@@ -138,6 +138,8 @@ pub enum AuthoredSynthesisError<E> {
     Declaration(AuthoredDeclarationReaderError),
     InvalidOccurrence(usize),
     MissingAuthoredRule(usize),
+    /// A rule handle in a synthesis bucket names no rule node of the session store.
+    UnresolvedBucketRule(AuthoredRuleId),
     InvalidAuthoredRule {
         occurrence: usize,
         rule: AuthoredRuleId,
@@ -375,7 +377,7 @@ where
         try_build_per_category_rules(&categories, &users, &types, CollectionKind::List, adapter)
             .map_err(|error| match error {
                 SynthesisError::Admission(error) | SynthesisError::Callback(error) => error,
-                SynthesisError::Allocation => Error::Allocation,
+                SynthesisError::Allocation(_) => Error::Allocation,
             })?;
     for (category, row) in per_category.iter().enumerate() {
         admit(&mut adapter.policy, Event::CheckRuleIndex { category, count: row.len() })?;
@@ -412,6 +414,7 @@ where
     type RulePayload = AuthoredRulePayload;
     type CollectionKind = CollectionKind;
     type Error = AuthoredSynthesisError<E>;
+    type Allocation = mettail_grammar_core::allocation_policy::AllocationFailure;
 
     fn admit(&mut self, event: SynthesisEventFor<'_, Self>) -> Outcome<(), E> {
         admit(&mut self.policy, AuthoredSynthesisEvent::Synthesis(event))
@@ -461,8 +464,9 @@ where
     }
 
     fn first_item_is_var(&mut self, payload: &AuthoredRulePayload) -> Outcome<bool, E> {
+        // Only checked original or materialized rule handles enter buckets.
         let Some(AuthoredNode::Rule(rule)) = self.session.store().get(payload.rule.0) else {
-            unreachable!("only checked original or materialized rule handles enter buckets")
+            return Err(AuthoredSynthesisError::UnresolvedBucketRule(payload.rule));
         };
         Ok(matches!(
             rule.items.first(),

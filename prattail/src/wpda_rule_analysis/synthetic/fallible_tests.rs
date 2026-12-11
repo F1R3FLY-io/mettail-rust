@@ -85,6 +85,7 @@ impl TrySynthesisAdapter for Adapter {
     type RulePayload = Payload;
     type CollectionKind = ();
     type Error = usize;
+    type Allocation = mettail_grammar_core::allocation_policy::AllocationFailure;
 
     fn admit(&mut self, event: SynthesisEventFor<'_, Self>) -> Result<(), usize> {
         let name = match event {
@@ -446,6 +447,9 @@ fn fallible_synthesis_unused_literal_probe_can_fail_before_no_native_skip() {
 #[test]
 fn fallible_synthesis_impossible_vector_reservation_is_typed_and_preserves_buffer() {
     let mut values = vec![7u8];
-    assert_eq!(reserve::<u8, ()>(&mut values, usize::MAX), Err(SynthesisError::Allocation));
+    assert_eq!(
+        reserve::<u8, (), AllocationFailure>(&mut values, usize::MAX),
+        Err(SynthesisError::Allocation(AllocationFailure))
+    );
     assert_eq!(values, [7]);
 }

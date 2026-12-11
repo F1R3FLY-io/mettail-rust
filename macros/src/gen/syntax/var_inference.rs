@@ -588,6 +588,23 @@ fn inference_field_push(
     wrap: InferFieldWrap,
 ) -> TokenStream {
     let task = format_ident!("Infer{}", field_cat);
+    let collection_push = |coll_type: &CollectionType, key_cat: &syn::Ident| {
+        for_each_subterm(
+            coll_type,
+            &quote! { __v },
+            WalkOrder::ReverseForLifo,
+            &|element, _, position| {
+                let category = match position {
+                    SubtermPosition::Key => key_cat,
+                    SubtermPosition::Value | SubtermPosition::Element => field_cat,
+                };
+                let task = format_ident!("Infer{}", category);
+                quote! {
+                    stack.push(InferenceTask::#task(#element as *const _));
+                }
+            },
+        )
+    };
     let inner = match kind {
         InferFieldKind::Simple => quote! {
             stack.push(InferenceTask::#task(&**__v as *const _));
@@ -595,28 +612,8 @@ fn inference_field_push(
         InferFieldKind::Binder | InferFieldKind::MultiBinder => quote! {
             stack.push(InferenceTask::#task(&**__v.unsafe_body() as *const _));
         },
-        InferFieldKind::Collection(_) | InferFieldKind::Map(_) => {
-            let (coll_type, key_cat) = match kind {
-                InferFieldKind::Collection(coll_type) => (coll_type, field_cat),
-                InferFieldKind::Map(key_cat) => (&CollectionType::HashMap, key_cat),
-                _ => unreachable!(),
-            };
-            for_each_subterm(
-                coll_type,
-                &quote! { __v },
-                WalkOrder::ReverseForLifo,
-                &|element, _, position| {
-                    let category = match position {
-                        SubtermPosition::Key => key_cat,
-                        SubtermPosition::Value | SubtermPosition::Element => field_cat,
-                    };
-                    let task = format_ident!("Infer{}", category);
-                    quote! {
-                        stack.push(InferenceTask::#task(#element as *const _));
-                    }
-                },
-            )
-        },
+        InferFieldKind::Collection(coll_type) => collection_push(coll_type, field_cat),
+        InferFieldKind::Map(key_cat) => collection_push(&CollectionType::HashMap, key_cat),
     };
     match wrap {
         InferFieldWrap::Direct => quote! {{

@@ -99,6 +99,16 @@ pub(crate) fn try_derive_authored_atomic_retaining<'store, E, L, F>(
         AuthoredLegacyItem::Terminal(text) => LegacyAtomicObservation::Terminal(text),
         _ => LegacyAtomicObservation::Other,
     });
+    // The original name handle of a singleton Category item. The shared classifier
+    // calls the literal resolver only when the projected items are exactly one
+    // `Category` item, and the projection above maps each authored item to one
+    // projected item, so the resolver is called only when this is `Some`.
+    let singleton_category = match reader.rule(rule).items.as_slice() {
+        [AuthoredLegacyItem::NonTerminal { ident, kind: NonTerminalKind::Category }] => {
+            Some(*ident)
+        },
+        _ => None,
+    };
     super::atomic::try_classify_atomic_retaining(
         &view,
         &items,
@@ -108,13 +118,10 @@ pub(crate) fn try_derive_authored_atomic_retaining<'store, E, L, F>(
                 operand_category: shape.operand_category,
             }))
         },
-        |_| {
-            let [AuthoredLegacyItem::NonTerminal { ident, kind: NonTerminalKind::Category }] =
-                reader.rule(rule).items.as_slice()
-            else {
-                unreachable!("shared atomic classifier only resolves singleton Category items");
-            };
-            literal(*ident)
+        // A rule without a singleton Category item has no patterned-literal reading.
+        |_| match singleton_category {
+            Some(ident) => literal(ident),
+            None => Ok(None),
         },
         retain,
     )
