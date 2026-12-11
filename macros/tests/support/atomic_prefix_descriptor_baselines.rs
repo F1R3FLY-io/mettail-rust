@@ -85,7 +85,7 @@ fn atomic_prefix_baseline_six_quotation_sites_preserve_indices() {
 
 #[test]
 fn atomic_prefix_baseline_patterned_uses_home_context_and_order() {
-    let shape = AtomicDescriptor::LiteralPatterned(AtomicShape::LiteralPatterned {
+    let shape = AtomicDescriptor::LiteralPatterned(LiteralPatternedShape {
         cat_name: "Value".into(),
         family: LiteralFamily::Integer,
         native_type: parse_quote!(CanonicalBigInt),

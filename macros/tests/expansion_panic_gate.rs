@@ -292,7 +292,18 @@ fn rust_files_under(root: &Path, relative: &str) -> Vec<(String, PathBuf)> {
 ///
 /// Rust looks for `<dir>/<name>.rs` then `<dir>/<name>/mod.rs`, where `<dir>` is the
 /// owner's own module directory: the parent directory for `lib.rs`/`mod.rs`, and the
-/// same-named subdirectory otherwise. A `#[path = "…"]` attribute overrides the search.
+/// same-named subdirectory otherwise. A `#[path = "…"]` attribute overrides the search,
+/// and its path is relative to the directory the owner FILE is in, for every owner:
+/// the Rust Reference ("The `path` attribute") resolves `#[path = "foo.rs"] mod c;`
+/// written in `src/a/b.rs` to `src/a/foo.rs`, exactly as it does when written in
+/// `src/a/mod.rs`. (`declared_modules` reads only top-level items, so the separate rule
+/// for a `#[path]` inside an inline module block does not arise here.)
+///
+/// ⚠ This resolution once joined a `#[path]` to the owner's module directory. Every
+/// `#[cfg(test)] #[path = "…"] mod …;` written in a non-`mod.rs` file then resolved to
+/// no file, and the census counted the refusals of five test files under
+/// `macros/src/gen/term_ops/` as production sites. A `#[path]` that leaves the scanned
+/// tree (`"../tests/support/…"`) resolves to a path no scanned file has, as before.
 fn resolve_mod_file(
     root: &Path,
     owner_rel: &str,
@@ -307,7 +318,7 @@ fn resolve_mod_file(
         other => parent.join(other),
     };
     let candidates = match path_attr {
-        Some(explicit) => vec![module_dir.join(explicit)],
+        Some(explicit) => vec![parent.join(explicit)],
         None => vec![module_dir.join(format!("{name}.rs")), module_dir.join(name).join("mod.rs")],
     };
     candidates
@@ -505,16 +516,31 @@ struct Row {
 /// Asserted as **set equality in both directions**: a new site fails because it is
 /// undeclared, and a *fixed* site fails because its row is now unmatched. It can neither
 /// grow silently nor be quietly forgotten once repaired.
-const TIER1_TABLE: &[Row] = &[Row {
-    file: "macros/src/gen/runtime/wpda_codegen/factoring.rs",
-    construct: "panic",
-    count: 4,
-    // S1-FACTORING F5-2. Two are the spine-coordinate walk refusing kind 1 ("the
-    // spine never runs kind 1 because its marker never bumps"); two are a
-    // `MemberCommit` shape refusing a discovery-kind drift. All four are statements
-    // about what `SpineTree`/`MemberCommit` construction can yield.
-    disposition: Disposition::ConstructionInvariant { invariant: "F5-2" },
-}];
+const TIER1_TABLE: &[Row] = &[
+    Row {
+        file: "macros/src/gen/runtime/wpda_codegen/factoring.rs",
+        construct: "panic",
+        count: 3,
+        // S1-FACTORING F5-2. One is the spine-coordinate walk refusing kind 1 ("the
+        // spine never runs kind 1 because its marker never bumps"); two are a
+        // `MemberCommit` shape refusing a discovery-kind drift. All three are statements
+        // about what `SpineTree`/`MemberCommit` construction can yield. A second
+        // spine-coordinate refusal left this file with `mixfix_spine_arm_coords`, which
+        // f544b466 moved to `prattail/src/wpda_rule_analysis/factoring.rs`.
+        disposition: Disposition::ConstructionInvariant { invariant: "F5-2" },
+    },
+    Row {
+        file: "macros/src/gen/runtime/wpda_codegen/synthetic.rs",
+        construct: "unreachable",
+        count: 2,
+        // SYNTHETIC-CLOSED-SHAPES. `materialize_synthetic_rule` refuses
+        // `LegacyAtomicItem::Other` and `InfixSyntaxShape::Other`. Its only input is a
+        // `SyntheticRule` built by `prattail/src/wpda_rule_analysis/synthetic.rs`, which
+        // writes every item with `LegacyAtomicItem::NonTerminal` and every syntax item
+        // with `Literal`, `Param` or `Sep`; that module constructs no `Other`.
+        disposition: Disposition::ConstructionInvariant { invariant: "SYNTHETIC-CLOSED-SHAPES" },
+    },
+];
 
 /// The scanned domain of Tier 1, as `(file, construct) -> count`.
 fn tier1_scanned(root: &Path) -> (BTreeMap<(String, String), usize>, Vec<Site>, usize) {
@@ -686,8 +712,40 @@ fn every_declared_disposition_still_holds() {
 /// classifies as out of scope because it runs at *parse* time under the LLVM-compiled
 /// `languages` profile, not during expansion. Bucketing them keeps them counted — a new
 /// refusal there still has to be noticed — without pretending they are expansion sites.
-const TIER2_RATCHET: &[(&str, usize)] =
-    &[("<root>", 28), ("automata", 6), ("pipeline", 1), ("weighted_mso", 10)];
+const TIER2_RATCHET: &[(&str, usize)] = &[
+    // The 28 parser-runtime refusals of the last green census, plus the three refusal arms of
+    // `binding_power.rs`'s `analyze_binding_powers`, kept by the owner's ruling of 2026-12-10
+    // (pgmcp `c5996/ruling/census-reds-20261210`): no change to them for M1. A grammar that
+    // exceeds a binding-power limit (more precedence levels in one category than `u8`
+    // binding powers hold, or a non-associative operator that is not a closed postfix) is
+    // reported as a compile-time proc-macro panic; under the cranelift backend that panic
+    // aborts without its message (module docs). The incomplete-explicit arm cannot arise
+    // through this entry point, which passes no explicit powers. Converting these refusals
+    // into structured errors is deferred to after M1.
+    ("<root>", 31),
+    ("automata", 6),
+    ("pipeline", 1),
+    ("weighted_mso", 10),
+    // Ten sites kept by the same ruling (O2, and D2 for `field_layout.rs`): no change to them
+    // for M1.
+    // * Eight accessor refusals of `wpda_rule_analysis/authored.rs` (`AuthoredRuleReader`).
+    //   Each refuses a handle that is not a node of its declared tag, which cannot happen for
+    //   a caller that keeps the reader's precondition: the store is validated once by
+    //   `AuthoredRuleReader::new` (`AuthoredRuleStore::validate`), and every handle passed
+    //   to the reader belongs to that store (`authored.rs:9-10`).
+    // * The `infallible` refusal of `wpda_rule_analysis/field_layout.rs`. Its errors other
+    //   than allocation arise only from a reader that breaks its contract (`param_at` or
+    //   `at` returning `None` below the reader's own length), from size arithmetic on
+    //   in-memory lengths, or by construction (`NonParameterDeclaration`); its allocation
+    //   error is the standard collections' failure, left to a note after M1 (D3).
+    // * The numeric-width refusal of `wpda_rule_analysis/binder/rule.rs`'s
+    //   `classify_binder_in`. A grammar whose binder rule exceeds a numeric width of its
+    //   descriptor (slot indices, action arity) is reported as a compile-time proc-macro
+    //   panic; under the cranelift backend that panic aborts without its message.
+    // Deferred after M1: fallible reader traits or store-branded handles, and the
+    // structured-error conversion of the limit refusals.
+    ("wpda_rule_analysis", 10),
+];
 
 /// Bucket a `prattail/src` site by its first path component below `src/`.
 fn prattail_bucket(file: &str) -> String {
@@ -913,6 +971,48 @@ fn a_test_module_declared_by_its_parent_is_excluded() {
         !excluded.contains("prattail/src/automata/codegen.rs"),
         "a production module was excluded as a test module"
     );
+}
+
+/// ⚠ A `#[path]` test module declared in a non-`mod.rs` file is excluded, pinned to the
+/// five files whose thirty-one refusals it first caught.
+///
+/// `macros/src/gen/term_ops/iterative_cmp.rs` declares
+/// `#[cfg(test)] #[path = "iterative_cmp_census_tests.rs"] mod census_tests;`. The Rust
+/// Reference ("The `path` attribute") resolves that path against the directory the
+/// declaring file is in, so the module is the file `iterative_cmp_census_tests.rs` beside
+/// it. Joining the path to the declaring file's module directory (`term_ops/iterative_cmp/`)
+/// found no file, and the census counted that test file's refusals as production sites,
+/// with those of three sibling test files declared the same way and those of
+/// `source_profile_tests.rs`, which `source_profile.rs` (itself a `#[cfg(test)]` module)
+/// declares by `#[path]`.
+#[test]
+fn a_path_test_module_declared_in_a_non_mod_rs_file_is_excluded() {
+    let root = workspace_root();
+    let excluded = test_module_files(&root, "macros/src");
+
+    for test_file in [
+        "macros/src/gen/term_ops/iterative_cmp_census_tests.rs",
+        "macros/src/gen/term_ops/iterative_cmp_checked_tests.rs",
+        "macros/src/gen/term_ops/iterative_cmp_tests.rs",
+        "macros/src/gen/term_ops/iterative_hash_checked_tests.rs",
+        "macros/src/gen/term_ops/source_profile_tests.rs",
+    ] {
+        assert!(
+            excluded.contains(test_file),
+            "{test_file} is declared through a test-gated `#[path]` module and must not be \
+             counted as a production site. Excluded set: {excluded:?}"
+        );
+    }
+    // …and the `#[path]` resolution does not exclude the production files declaring them.
+    for production_file in [
+        "macros/src/gen/term_ops/iterative_cmp.rs",
+        "macros/src/gen/term_ops/iterative_hash.rs",
+    ] {
+        assert!(
+            !excluded.contains(production_file),
+            "{production_file} is a production module and was excluded as a test module"
+        );
+    }
 }
 
 /// ★ THE WALK REACHES THE WORKSPACE — a sweep that found nothing fails loudly.

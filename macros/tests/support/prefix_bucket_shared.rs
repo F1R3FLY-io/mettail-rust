@@ -36,7 +36,7 @@ impl<'source> Observed<'source> {
 
 impl<'source> FirstSetContext<'source, Reader> for Observed<'source> {
     type Category = &'source LangType;
-    type Literal = AtomicShape;
+    type Literal = LiteralPatternedShape;
     // No TokenStream payload is required by the shared driver itself.
     type Pattern = String;
 
@@ -73,11 +73,11 @@ impl<'source> FirstSetContext<'source, Reader> for Observed<'source> {
             .map(|(pattern, guard)| (pattern.to_string(), guard.map(|value| value.to_string())))
             .collect()
     }
-    fn atomic(&mut self, rule: &'source GrammarRule) -> AtomicDescriptor<AtomicShape> {
+    fn atomic(&mut self, rule: &'source GrammarRule) -> AtomicDescriptor<LiteralPatternedShape> {
         self.call(format!("atomic:{}", rule.label));
         self.original.atomic(rule)
     }
-    fn patterned_first(&mut self, literal: AtomicShape) -> Vec<(String, Option<String>)> {
+    fn patterned_first(&mut self, literal: LiteralPatternedShape) -> Vec<(String, Option<String>)> {
         self.original
             .patterned_first(literal)
             .into_iter()
@@ -146,7 +146,7 @@ impl<'source> PrefixBucketContext<'source, Reader> for Observed<'source> {
         &mut self,
         category: u16,
         rule: u16,
-        shape: &AtomicDescriptor<AtomicShape>,
+        shape: &AtomicDescriptor<LiteralPatternedShape>,
     ) -> Vec<mettail_prattail::wpda_rule_analysis::atomic_prefix::PrefixArmDescriptor<String>> {
         self.call(format!("rows:{rule}"));
         self.original

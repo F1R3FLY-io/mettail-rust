@@ -53,7 +53,7 @@ macro_rules! forward {
 impl<'source> TryFirstSetContext<'source, Reader> for Failing<'source> {
     type Error = usize;
     type Category = &'source LangType;
-    type Literal = AtomicShape;
+    type Literal = LiteralPatternedShape;
     type Pattern = String;
 
     fn try_rules_len(&self) -> Checked<usize> {
@@ -94,12 +94,15 @@ impl<'source> TryFirstSetContext<'source, Reader> for Failing<'source> {
             self.original.native_first(category, name)
         )
     }
-    fn try_atomic(&mut self, rule: &'source GrammarRule) -> Checked<AtomicDescriptor<AtomicShape>> {
+    fn try_atomic(
+        &mut self,
+        rule: &'source GrammarRule,
+    ) -> Checked<AtomicDescriptor<LiteralPatternedShape>> {
         forward!(self, "atomic", rule.label.to_string(), self.original.atomic(rule))
     }
     fn try_patterned_first(
         &mut self,
-        literal: AtomicShape,
+        literal: LiteralPatternedShape,
     ) -> Checked<Vec<(String, Option<String>)>> {
         forward!(
             self,
@@ -199,7 +202,7 @@ impl<'source> TryPrefixBucketContext<'source, Reader> for Failing<'source> {
         &mut self,
         category: u16,
         rule: u16,
-        shape: &AtomicDescriptor<AtomicShape>,
+        shape: &AtomicDescriptor<LiteralPatternedShape>,
     ) -> Checked<Vec<PrefixArmDescriptor<String>>> {
         forward!(
             self,

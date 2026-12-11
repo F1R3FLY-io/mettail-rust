@@ -266,79 +266,107 @@ fn fixture_constructor(category: &str, label: &str, fields: &[FixtureField]) -> 
     }
 }
 
+// The owned provider publishes a constructor reading as a reduction source
+// (`DynamicValue::Source`) since e614f1d5, so this oracle reads the value
+// through its source view. Each term and each collection opens a frame, and its
+// `End` event converts the frame from the values its children left. An empty
+// list field reads as `Sequence(0)`, which the owned semantic-key reader also
+// accepts (`prattail/src/wpda_owned/semantic_keys.rs`). Before this change the
+// oracle walked `DynamicValue::Term` and `DynamicValue::Collection` values.
 fn owned_fixture_term(
     grammar: &mettail_grammar_core::GrammarCoreV1,
     term: &mettail_prattail::wpda_owned::actions::OwnedTerm,
 ) -> FixtureTerm {
-    use mettail_grammar_core::{CollectionKind, DynamicTerm, DynamicValue};
+    use mettail_grammar_core::{
+        CategoryId, CollectionKind, ConstructorId, RuntimeSourceHead, RuntimeSourceViewEvent,
+        RuntimeSourceViewValue,
+    };
 
-    enum Task<'a> {
-        Visit(&'a DynamicValue),
-        Term(&'a DynamicTerm),
-        Collection(CollectionKind, usize),
+    enum Frame {
+        Term {
+            constructor: ConstructorId,
+            category: CategoryId,
+            fields: usize,
+        },
+        Collection {
+            kind: CollectionKind,
+            length: usize,
+        },
     }
 
-    let DynamicValue::Term(root) = &term.value else {
-        panic!("fixture root must contain a constructor");
-    };
-    assert_eq!(root.category.0, u32::from(term.category));
-    let mut pending = vec![Task::Visit(&term.value)];
+    let mut frames = Vec::<Frame>::new();
     let mut values = Vec::<FixtureField>::new();
-    while let Some(task) = pending.pop() {
-        match task {
-            Task::Visit(DynamicValue::Term(value)) => {
-                pending.push(Task::Term(value));
-                pending.extend(value.fields.iter().rev().map(Task::Visit));
+    for event in term.value.view() {
+        match event.expect("an owned fixture reading has a complete source view") {
+            RuntimeSourceViewEvent::Value(RuntimeSourceViewValue::Term {
+                category,
+                head: RuntimeSourceHead::Constructor(constructor),
+                fields,
+                ..
+            }) => {
+                if frames.is_empty() {
+                    assert!(values.is_empty(), "a fixture reading has exactly one root");
+                    assert_eq!(category.0, u32::from(term.category));
+                }
+                frames.push(Frame::Term { constructor, category, fields });
             },
-            Task::Visit(DynamicValue::Collection { kind, entries }) => {
-                pending.push(Task::Collection(*kind, entries.len()));
-                pending.extend(entries.iter().rev().map(Task::Visit));
+            RuntimeSourceViewEvent::Value(RuntimeSourceViewValue::Collection { kind, length }) => {
+                frames.push(Frame::Collection { kind, length });
             },
-            Task::Visit(_) => panic!("fixture contains only constructor terms and collections"),
-            Task::Term(value) => {
-                let production = grammar
-                    .productions
-                    .iter()
-                    .find(|production| production.constructor == value.constructor)
-                    .expect("fixture constructor belongs to the captured grammar");
-                assert_eq!(production.result, value.category);
-                let category = grammar
-                    .categories
-                    .iter()
-                    .find(|category| category.id == value.category)
-                    .expect("fixture category belongs to the captured grammar");
-                let fields = values.split_off(
-                    values
-                        .len()
-                        .checked_sub(value.fields.len())
-                        .expect("complete fixture fields"),
-                );
-                values.push(FixtureField::Term(fixture_constructor(
-                    &category.name,
-                    &production.label,
-                    &fields,
-                )));
+            RuntimeSourceViewEvent::Value(RuntimeSourceViewValue::Sequence(0)) => {
+                frames.push(Frame::Collection { kind: CollectionKind::List, length: 0 });
             },
-            Task::Collection(kind, count) => {
-                let entries = values.split_off(
-                    values
-                        .len()
-                        .checked_sub(count)
-                        .expect("complete fixture collection"),
-                );
-                let terms = entries
-                    .into_iter()
-                    .map(|field| {
-                        let FixtureField::Term(value) = field else {
-                            panic!("fixture collection contains only terms");
-                        };
-                        value
-                    })
-                    .collect();
-                values.push(FixtureField::Collection(kind, terms));
+            RuntimeSourceViewEvent::End => {
+                let frame = frames.pop().expect("an End closes an open frame");
+                match frame {
+                    Frame::Term { constructor, category, fields } => {
+                        let production = grammar
+                            .productions
+                            .iter()
+                            .find(|production| production.constructor == constructor)
+                            .expect("fixture constructor belongs to the captured grammar");
+                        assert_eq!(production.result, category);
+                        let declared = grammar
+                            .categories
+                            .iter()
+                            .find(|declared| declared.id == category)
+                            .expect("fixture category belongs to the captured grammar");
+                        let fields = values.split_off(
+                            values
+                                .len()
+                                .checked_sub(fields)
+                                .expect("complete fixture fields"),
+                        );
+                        values.push(FixtureField::Term(fixture_constructor(
+                            &declared.name,
+                            &production.label,
+                            &fields,
+                        )));
+                    },
+                    Frame::Collection { kind, length } => {
+                        let entries = values.split_off(
+                            values
+                                .len()
+                                .checked_sub(length)
+                                .expect("complete fixture collection"),
+                        );
+                        let terms = entries
+                            .into_iter()
+                            .map(|field| {
+                                let FixtureField::Term(value) = field else {
+                                    panic!("fixture collection contains only terms");
+                                };
+                                value
+                            })
+                            .collect();
+                        values.push(FixtureField::Collection(kind, terms));
+                    },
+                }
             },
+            other => panic!("fixture contains only constructor terms and collections: {other:?}"),
         }
     }
+    assert!(frames.is_empty(), "every fixture value is closed");
     assert_eq!(values.len(), 1, "exactly one converted fixture root");
     let FixtureField::Term(value) = values.pop().expect("fixture root") else {
         panic!("fixture root must contain a term");
