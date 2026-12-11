@@ -85,6 +85,7 @@ use rholang::rust::interpreter::accounting::RuntimeBudget;
 use rholang::rust::interpreter::external_services::ExternalServices;
 use rholang::rust::interpreter::metering::MeteredMachine;
 use rholang::rust::interpreter::rho_runtime::{create_rho_runtime, RhoRuntime};
+use rholang::rust::interpreter::system_processes::Definition;
 use rspace_plus_plus::rspace::checkpoint::{Checkpoint, SoftCheckpoint};
 use rspace_plus_plus::rspace::errors::RSpaceError;
 use rspace_plus_plus::rspace::hashing::blake2b256_hash::Blake2b256Hash;
@@ -797,6 +798,12 @@ struct OrdinaryRun {
 /// An ordinary reduction of `par`, on the SAME matcher the sandbox uses, under
 /// the SAME seed. The only difference from a production run is the ledger.
 async fn ordinary_run(par: Par) -> OrdinaryRun {
+    ordinary_run_with_definitions(par, Vec::new()).await
+}
+
+/// [`ordinary_run`] with the system processes `definitions` beside the
+/// bootstrap processes (record 14845: the language services of t9).
+async fn ordinary_run_with_definitions(par: Par, mut definitions: Vec<Definition>) -> OrdinaryRun {
     let mut manager = InMemoryStoreManager::new();
     let store = manager
         .r_space_stores()
@@ -820,7 +827,7 @@ async fn ordinary_run(par: Par) -> OrdinaryRun {
         space,
         Arc::new(HashMap::new()),
         false,
-        &mut Vec::new(),
+        &mut definitions,
         ExternalServices::noop(),
     )
     .await
@@ -1973,4 +1980,99 @@ async fn t11_truncation_is_resumable_and_resumption_is_faithful() {
 #[allow(dead_code)]
 fn _produce_counter_type_is_nameable(counter: BTreeMap<Produce, i32>) -> usize {
     counter.len()
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// T9 — the administrative closure of a trampoline (record 14845)
+// ══════════════════════════════════════════════════════════════════════════
+
+/// A latent installed FLT lowers to a trampoline. In a sandbox with the
+/// construct and pattern services, the administrative closure fires the
+/// construct COMM and the reply COMM after the one host COMM. The whole
+/// configuration is then the configuration of the ordinary reducer, whose
+/// construct service is an ordinary system process.
+#[tokio::test]
+async fn t9_a_closed_trampoline_reaches_the_ordinary_configuration() {
+    use mettail_elab::canonical::RhoValue;
+    use mettail_rholang_runtime::language_install::{
+        language_sandbox_definitions, InstallCandidate,
+    };
+    use mettail_rholang_runtime::{
+        EmptyRegistrySnapshot, LanguageInstallPolicy, LanguageInstallService,
+        RholangLanguageRuntime,
+    };
+
+    mettail_runtime::clear_var_cache();
+    let text = |value: &str| RhoValue::String(value.into());
+    let tiny = RhoValue::Map(BTreeMap::from([
+        ("mettail".into(), text("language/2")),
+        ("name".into(), text("Tiny")),
+        ("rights".into(), RhoValue::List(vec![text("Parse"), text("Construct")])),
+        ("types".into(), RhoValue::List(vec![text("Expr")])),
+        (
+            "terms".into(),
+            RhoValue::List(vec![RhoValue::Map(BTreeMap::from([
+                ("label".into(), text("Zero")),
+                ("category".into(), text("Expr")),
+                (
+                    "syntax".into(),
+                    RhoValue::List(vec![RhoValue::List(vec![text("lit"), text("0")])]),
+                ),
+            ]))]),
+        ),
+    ]));
+    let runtime = Arc::new(RholangLanguageRuntime::new(Arc::new(LanguageInstallService::new(
+        Arc::new(EmptyRegistrySnapshot),
+        LanguageInstallPolicy::default(),
+    ))));
+    let handle = runtime
+        .install(InstallCandidate::Canonical(tiny))
+        .expect("the Tiny language installs");
+    let proc = mettail_languages::rholang::Proc::parse_via_wpda(
+        r#"for(lambda <- @"t9.handle"){ @"t9.out"!(lambda:Expr`0`) | @"t9.done"!(1) }"#,
+    )
+    .expect("the trampoline source parses");
+    let program = mettail_rholang_runtime::lower_rholang_proc(&proc)
+        .expect("the trampoline source lowers")
+        .append(Par::default().with_sends(vec![Send {
+            chan: Some(chan("t9.handle")),
+            data: vec![handle],
+            persistent: false,
+            locally_free: Vec::new(),
+            connective_used: false,
+        }]));
+
+    let oracle = ordinary_run_with_definitions(
+        program.clone(),
+        language_sandbox_definitions(Arc::clone(&runtime)),
+    )
+    .await;
+    assert_eq!(
+        oracle.comms.len(),
+        3,
+        "teeth: the ordinary run fires the host COMM, the construct COMM and the reply COMM"
+    );
+
+    let sandbox = SpeculativeSandbox::with_language_services(runtime, Vec::new(), true)
+        .await
+        .expect("a sandbox with the language services");
+    sandbox
+        .fund_from_standalone(&host_budget(HOST_UNITS))
+        .expect("fund the sandbox");
+    sandbox
+        .saturate(program, seed())
+        .await
+        .expect("saturate the program");
+    let enabled = sandbox.enabled().expect("E(S)");
+    assert_eq!(enabled.len(), 1, "the one host COMM is the only trace step");
+    sandbox
+        .fire(enabled[0].clone())
+        .await
+        .expect("fire the host COMM");
+    assert!(sandbox.enabled().expect("E(S)").is_empty());
+    assert_eq!(
+        content_fingerprint(&sandbox.snapshot()),
+        oracle.fingerprint,
+        "the closed configuration is the ordinary configuration"
+    );
 }

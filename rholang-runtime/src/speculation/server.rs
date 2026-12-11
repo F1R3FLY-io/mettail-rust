@@ -1533,7 +1533,8 @@ impl LookaheadEngine {
                         .with_definitions(guest.definitions())
                 },
                 None => LookaheadRequest::new(subject, lookahead)
-                    .with_projection(LeafProjection::Configuration),
+                    .with_projection(LeafProjection::Configuration)
+                    .with_installed_runtime(self.installed_runtime.clone()),
             }
         }
         .with_trace_mode(match versioned {

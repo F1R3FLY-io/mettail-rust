@@ -172,6 +172,8 @@ pub struct LookaheadRequest {
     pub(crate) installed_bindings: Vec<AdmittedLookaheadBinding>,
     /// The live directory used to revalidate each installed owner at every
     /// guest step and before publication; snapshots alone are not authority.
+    /// With a runtime, the sandbox also gets the construct and pattern
+    /// services of the runtime (record 14845).
     pub(crate) installed_runtime: Option<Arc<RholangLanguageRuntime>>,
     /// The fingerprint labels of the languages that a v4 request grants for
     /// inert `Data` occurrences. The provider accepts an installed root of
@@ -233,6 +235,18 @@ impl LookaheadRequest {
     /// With the fingerprint labels of the granted `Data` languages.
     pub(crate) fn with_installed_data_fingerprints(mut self, fingerprints: Vec<String>) -> Self {
         self.installed_data_fingerprints = fingerprints;
+        self
+    }
+
+    /// With the live language runtime of the engine, if it has one, for a
+    /// request with no installed slot. The sandbox then gets the construct
+    /// and pattern services, so a latent FLT in the subject does not stall
+    /// (record 14845).
+    pub(crate) fn with_installed_runtime(
+        mut self,
+        runtime: Option<Arc<RholangLanguageRuntime>>,
+    ) -> Self {
+        self.installed_runtime = runtime;
         self
     }
 }
@@ -436,10 +450,20 @@ impl LookaheadService {
             installed_runtime,
             installed_data_fingerprints,
         } = request;
-        let sandbox = if standalone {
-            SpeculativeSandbox::with_definitions_for_standalone(definitions).await
-        } else {
-            SpeculativeSandbox::with_definitions(definitions).await
+        // A request with a live runtime gets the construct and pattern
+        // services of that runtime (record 14845). Without them, the
+        // trampoline of a latent FLT stalls the rest of its body.
+        let sandbox = match (installed_runtime.as_ref(), standalone) {
+            (Some(runtime), _) => {
+                SpeculativeSandbox::with_language_services(
+                    Arc::clone(runtime),
+                    definitions,
+                    standalone,
+                )
+                .await
+            },
+            (None, true) => SpeculativeSandbox::with_definitions_for_standalone(definitions).await,
+            (None, false) => SpeculativeSandbox::with_definitions(definitions).await,
         };
         let sandbox = match sandbox {
             Ok(sandbox) => sandbox,

@@ -1,6 +1,6 @@
 # Installed GSLT lookahead in F1R3Lang
 
-Status: partial implementation. The direct-root route and the route with one or more top-level FLTs beside host processes run through the public F1R3Lang evaluation path. The full contract below is not yet complete. A `Latent` or `Pattern` occurrence still refuses. The occurrence scan finds the nested and transported occurrences, also in PathMap keys and values and in zipper cursors. It gives each one a path and a class. A version 2 claim or a version 4 grant keeps a `Data` occurrence inert (see [Refusal matrix](#refusal-matrix) and [Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)).
+Status: partial implementation. The direct-root route and the route with one or more top-level FLTs beside host processes run through the public F1R3Lang evaluation path. The full contract below is not yet complete. A `Latent` or `Pattern` occurrence still refuses. The occurrence scan finds the nested and transported occurrences, also in PathMap keys and values and in zipper cursors. It gives each one a path and a class. A version 2 claim or a version 4 grant keeps a `Data` occurrence inert (see [Refusal matrix](#refusal-matrix) and [Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)). The sandbox has the construct and pattern services, and it fires them as administrative reduction (see [Sandbox services and the administrative closure](#sandbox-services-and-the-administrative-closure)).
 
 ## Outcome and existing machinery
 
@@ -70,7 +70,7 @@ The refusal matrix gives the result of each installed occurrence of a lookahead 
 | Data root | Inert under a grant. It activates under that grant when a body evaluates it. | A v2 claim or a v4 grant admits the occurrence as inert. Activation comes with batch L2. Until then, a COMM that moves the FLT into process position drops it without a signal, as ordinary evaluation does. |
 | Two different grant handles for one fingerprint (v4) | A top-level FLT of that fingerprint needs a claim. A Data FLT of that fingerprint is refused (OQ1). | As decided. |
 | Latent root that the scan finds in a body | Inert under a v2 claim or a v4 grant. A v2 claim on a Latent occurrence is accepted as inert. | Refused under v2 and v4. Batch P2 keeps the interim refusal until batch L3 of record 14840 lands. |
-| Latent installed FLT (trampoline) | Activates when its body runs. | Not built (batches L1 and L2). The sandbox has no construct service, so the trampoline stalls. |
+| Latent installed FLT (trampoline) | Activates when its body runs. | The administrative closure of the sandbox runs the trampoline (batch L1), so its body runs as in ordinary evaluation. Until batch L2, the FLT is then dropped without a signal, as ordinary evaluation drops it. |
 | Activation without exactly one grant | Abort. | Not built (batch L2). |
 | Activation under a grant without `Reduce` | Inert (OQ19). | Not built (batch L2). |
 | Activation that holds a name, or a construct error | Abort. | Not built (batch L2). |
@@ -105,6 +105,57 @@ A version 2 root claim overlaps every other path, so a version 2 request has one
 ![Admission scans the subject, refuses a version 1 subject with an occurrence, and checks that the version 2 claims cover the roster. A claim on a Latent or Pattern occurrence is refused. A claim on a Data occurrence keeps it inert with a live owner, and a root claim is a slot with Reduce. Publication checks every owner again.](figures/installed-occurrence-admission.svg)
 
 The diagram source is [PlantUML](figures/installed-occurrence-admission.puml). Blue is structure, green is an accepted claim, violet is the publication check, red is a refusal, and gray is a request without claims.
+
+### Sandbox services and the administrative closure
+
+Batch L1 of record 14840 (record 14845) gives the lookahead sandbox two installed-language services: FLT construction and FLT pattern preparation. `language_sandbox_definitions` in [language_install.rs](../../../rholang-runtime/src/language_install.rs) holds them. The sandbox gets them beside the request definitions when the request has a live language runtime. The sandbox matcher resolves the prepared FLT patterns of that runtime, as the matcher of an ordinary run does.
+
+A *latent FLT* is an installed FLT with a run-time selector in a body. The lowering makes it a *trampoline*: `new ret in { construct!(req) | for (r <- ret) { body' } }`, with `*r` at the site of the FLT. A receive with an installed FLT pattern has a second trampoline on the pattern band. Without the services, the request of a trampoline stays pending, so the rest of the body never runs.
+
+**Rule (owner answer OQ10 (a), verbatim).** "Option 1, each lookead step corresponds to a rewrite transition, not a COMM event. Multiple COMMs might be required for a single rewrite transition." The construct COMM, the pattern COMM and the reply COMM of a trampoline are administrative reduction. They are never trace steps, and the bound `[0]` includes them.
+
+**The administrative closure.** The sandbox runs `administrative_closure` after `saturate` and after each `fire`. Report 27 calls this closure settle. It reads $`E(S)`$, the enabled rendezvous of the state $`S`$, in its deterministic order. It fires the first eligible rendezvous with no trace step, and it repeats until no rendezvous is eligible. Two kinds of rendezvous are eligible:
+
+1. **A service rendezvous.** Its one channel is the construct or the pattern channel, and its continuation is the installed system process. No program continuation waits on that channel. The closure decodes the request and records its reply name, its handle and its category.
+2. **A confined reply.** Its one channel is a reply name that the closure recorded. The channel has one datum and one linear continuation with one bind. The name is one private name, and it occurs nowhere else in the store.
+
+A request that does not decode stays a host COMM. A reply that fails the confinement check also stays a host COMM. A program receive on the construct channel makes the service rendezvous ineligible, so both rendezvous stay host COMMs.
+
+**Why confinement makes eager firing sound.** No other process holds a confined name, so no other COMM can use it. Only a private name can be confined, because a program can compute a public name at run time. The store search reads every datum, channel, join, continuation pattern and continuation body. An unreadable term counts as an occurrence.
+
+Let $`\rightarrow_a`$ be one administrative COMM, and let $`S \xrightarrow{\ell} S'`$ be one visible step with the label $`\ell`$. An *interleaved run* mixes the two kinds of steps. An *eager run* fires every administrative step before each visible step. Theorem 13 of the activation model, `confined_admin_closure_preserves_traces` in [LookaheadLatentActivation.v](../../../formal/rocq/runtime_grammar/theories/LookaheadLatentActivation.v), states that both kinds of runs give the same visible traces $`L`$. In the model, $`\mathit{settle}`$ is the closure:
+
+```math
+\mathit{interleaved}(S, L, S') \Rightarrow \mathit{eager}(\mathit{settle}(S), L, \mathit{settle}(S'))
+\qquad
+\mathit{eager}(\mathit{settle}(S), L, S') \Rightarrow \mathit{interleaved}(S, L, S')
+```
+
+The theorem has four hypotheses. The closure reaches its result by administrative steps, and the result has no administrative step. Administrative steps commute, and an administrative step never disables a visible step. The run-time confinement check discharges the last hypothesis.
+
+**Metering.** The closure fires through the checked commit of `fire`. The sandbox budget meters each closure COMM as a COMM (DR-131), and the closure adds no metering seam.
+
+**Sandboxes that are not standalone.** `fire` refuses outside a standalone CostV2 sandbox, and the closure fires through `fire`. So in a legacy or consensus request, a trampoline that the closure must fire makes saturation fail. The exploration then gives one failure with an empty trace, where the trampoline stalled before. This fails closed (coordinator decision of 2026-12-10).
+
+**Relation to the τ classes.** The step display already treats some COMMs as machinery. `RuntimeTauClass` in [language.rs](../../../runtime/src/language.rs) names the drive, subst, AC and float families of compiled guests. `TauChannelClassifier` in [step.rs](../../../rholang-runtime/src/step.rs) finds them by their reserved channel names, and the display hides these τ COMMs by default. The administrative closure has the same intent for the trampoline COMMs of installed languages, and it adds no τ class. It decides by the construct and pattern band channels and by confinement. It also fires these COMMs eagerly, so they are never steps of a lookahead trace. A τ COMM stays a step that only the display hides.
+
+**Excluded services.** The install and theorem services change shared state, so they stay out of the sandbox. The parse and semantic services also stay out in M1. An explicit call to one of these services stays pending, as it did before batch L1.
+
+![The administrative closure reads the enabled rendezvous of the sandbox state in order. It fires each service rendezvous and each confined reply with no trace step, and it stops when no rendezvous is eligible. Host COMMs stay enabled.](figures/installed-lookahead-administrative-closure.svg)
+
+The diagram source is [PlantUML](figures/installed-lookahead-administrative-closure.puml). Blue is a sandbox step, green is an administrative COMM, and violet is the settled state.
+
+The tests are in [administrative_closure_tests.rs](../../../rholang-runtime/src/speculation/administrative_closure_tests.rs), and `t9_a_closed_trampoline_reaches_the_ordinary_configuration` of [s1_speculative_sandbox.rs](../../../rholang-runtime/tests/s1_speculative_sandbox.rs) compares the whole closed configuration with the ordinary reducer:
+
+| Test | Result |
+|---|---|
+| `latent_flt_body_runs_like_ordinary_evaluation` | The body of a latent FLT runs in the sandbox as in ordinary evaluation. |
+| `construct_and_reply_are_not_trace_steps` | The trace has the host COMM only, and the budget meters both closure COMMs. |
+| `unconfined_reply_stays_a_host_step` | A reply name that another process holds gives a host COMM. |
+| `foreign_receive_on_construct_channel_blocks_settle` | A program receive on the construct channel blocks the closure. |
+| `install_service_is_absent_in_sandbox` | The sandbox has the construct and pattern services only. |
+| `installed_pattern_receive_matches_in_sandbox` | A receive with an installed FLT pattern matches as in ordinary evaluation (owner answer OQ14 (a)). |
+| `settle_order_does_not_change_the_state` | Each firing order of the eligible rendezvous gives the same state. |
 
 ### Multi-slot lookahead and version 4 grants
 

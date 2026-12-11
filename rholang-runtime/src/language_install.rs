@@ -3239,6 +3239,19 @@ pub fn language_runtime_definitions_with_theorem_checker(
     definitions
 }
 
+/// The installed-language services of a lookahead sandbox (design report 27
+/// section 5.1, record 14845): FLT construction and FLT pattern preparation
+/// only. The trampoline of a latent installed FLT needs them, and the
+/// sandbox fires them as administrative reduction (owner rule OQ10 (a)). The
+/// install, theorem, parse and semantic services change shared state or stay
+/// out in M1, so an explicit call to them stays pending in the sandbox.
+pub fn language_sandbox_definitions(runtime: Arc<RholangLanguageRuntime>) -> Vec<Definition> {
+    vec![
+        language_flt_construct_definition(runtime.clone()),
+        language_flt_pattern_definition(runtime),
+    ]
+}
+
 /// Machine boundary for structural construction through an installed language.
 /// The request is one ordinary Rho list datum:
 ///
@@ -3398,12 +3411,12 @@ pub(crate) struct FltConstructCall {
     pub(crate) reply: Par,
 }
 
-struct FltPatternCall {
-    handle: Par,
-    pieces: Vec<RuntimeTemplatePiece>,
-    holes: Vec<NamedRuntimeTemplateHole>,
-    category: String,
-    reply: Par,
+pub(crate) struct FltPatternCall {
+    pub(crate) handle: Par,
+    pub(crate) pieces: Vec<RuntimeTemplatePiece>,
+    pub(crate) holes: Vec<NamedRuntimeTemplateHole>,
+    pub(crate) category: String,
+    pub(crate) reply: Par,
 }
 
 struct LanguageParseCall {
@@ -3676,7 +3689,9 @@ pub(crate) fn decode_flt_construct_call(
     })
 }
 
-fn decode_flt_pattern_call(datum: &Par) -> Result<FltPatternCall, FltConstructWireError> {
+pub(crate) fn decode_flt_pattern_call(
+    datum: &Par,
+) -> Result<FltPatternCall, FltConstructWireError> {
     let fields = exact_list(datum).ok_or(FltConstructWireError::Shape(
         "expected [abi, handle, pieces, holes, root-category, reply]",
     ))?;
@@ -4640,6 +4655,23 @@ pub(crate) mod tests {
             .authorize(&handle, LanguageRight::Construct)
             .expect("exact immutable installed pair");
         (runtime, token, installed)
+    }
+
+    /// A runtime with the `Tiny` language installed with the Parse, Construct
+    /// and Match rights, and the handle of `Tiny`. The settle tests of record
+    /// 14845 build their latent FLTs with it.
+    pub(crate) fn tiny_runtime_fixture() -> (Arc<RholangLanguageRuntime>, Par) {
+        let runtime = Arc::new(RholangLanguageRuntime::new(Arc::new(LanguageInstallService::new(
+            Arc::new(MemoryRegistry::default()),
+            LanguageInstallPolicy::default(),
+        ))));
+        let handle = runtime
+            .install(InstallCandidate::Canonical(tiny_value(
+                "Tiny",
+                l([s("Parse"), s("Construct"), s("Match")]),
+            )))
+            .expect("the Tiny language installs");
+        (runtime, handle)
     }
 
     /// An inline theory with terms and rewrites and no projection: the probe

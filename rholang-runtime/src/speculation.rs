@@ -310,6 +310,7 @@ use async_trait::async_trait;
 use crypto::rust::hash::blake2b512_random::Blake2b512Random;
 use models::rhoapi::tagged_continuation::TaggedCont;
 use models::rhoapi::{BindPattern, ListParWithRandom, Par, TaggedContinuation};
+use models::rust::rholang::par_children::visit_canonical_par_tree;
 use rho_pure_eval::Env;
 use rholang::rust::interpreter::accounting::costs::Cost;
 use rholang::rust::interpreter::accounting::has_cost::HasCost;
@@ -323,7 +324,7 @@ use rspace_plus_plus::rspace::checkpoint::{Checkpoint, SoftCheckpoint};
 use rspace_plus_plus::rspace::errors::RSpaceError;
 use rspace_plus_plus::rspace::hashing::blake2b256_hash::Blake2b256Hash;
 use rspace_plus_plus::rspace::hashing::stable_hash_provider::EventCodecEpoch;
-use rspace_plus_plus::rspace::hot_store::HotStoreState;
+use rspace_plus_plus::rspace::hot_store::{shard_of, HotStoreState};
 use rspace_plus_plus::rspace::internal::{Datum, ProduceCandidate, Row, WaitingContinuation};
 use rspace_plus_plus::rspace::rspace::RSpace;
 use rspace_plus_plus::rspace::rspace_interface::{
@@ -336,6 +337,7 @@ use rspace_plus_plus::rspace::trace::event::Produce;
 use rspace_plus_plus::rspace::trace::Log;
 
 use crate::guard_par_substrate::{GuardRefusalLedger, SubstrateGuardMatcher};
+use crate::language_install::RholangLanguageRuntime;
 
 /// The concrete tuplespace the sandbox runs over.
 pub type Space = RSpace<Par, BindPattern, ListParWithRandom, TaggedContinuation>;
@@ -565,6 +567,35 @@ pub struct FiredStep {
     /// Whether the fired continuation was a system process (`ScalaBodyRef`)
     /// rather than a Rholang body (`ParBody`).
     pub system_process: bool,
+}
+
+/// The channels of the installed-language services of a sandbox: FLT
+/// construction and FLT pattern preparation (design report 27 section 5.1).
+struct SandboxServices {
+    construct: Par,
+    pattern: Par,
+}
+
+/// One service request that [`SpeculativeSandbox::administrative_closure`] fired: its reply
+/// name, the language handle and the root category of the request.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ServiceReply {
+    /// The name on which the service replies.
+    pub reply: Par,
+    /// The language handle of the request.
+    pub handle: Par,
+    /// The root category of the request.
+    pub category: String,
+}
+
+/// What one administrative closure did. Its COMMs are no trace steps (owner
+/// rule OQ10 (a)), but the sandbox budget meters each of them as a COMM.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct AdministrativeClosureReport {
+    /// The COMMs that the closure fired.
+    pub comms: usize,
+    /// The service requests that the closure fired, in firing order.
+    pub replies: Vec<ServiceReply>,
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1395,6 +1426,10 @@ pub struct SpeculativeSandbox {
     /// space at construction; there is no setter, and no guest payload, source
     /// syntax or cost grade reaches this choice.
     standalone: bool,
+    /// The installed-language services, set only by
+    /// [`SpeculativeSandbox::with_language_services`]. The administrative closure fires their
+    /// rendezvous and the confined replies as administrative reduction.
+    services: Option<SandboxServices>,
 }
 
 impl SpeculativeSandbox {
@@ -1438,7 +1473,8 @@ impl SpeculativeSandbox {
     /// processes a generated language installs. Speculation over a language's
     /// terms needs them for the same reason ordinary execution does.
     pub async fn with_definitions(definitions: Vec<Definition>) -> Result<Self, SpeculationError> {
-        Self::with_definitions_and_authority(definitions, false).await
+        Self::with_definitions_and_authority(definitions, false, SubstrateGuardMatcher::new(), None)
+            .await
     }
 
     /// The trusted standalone host builds a fresh local CostV2 sandbox per
@@ -1447,12 +1483,44 @@ impl SpeculativeSandbox {
     pub(crate) async fn with_definitions_for_standalone(
         definitions: Vec<Definition>,
     ) -> Result<Self, SpeculationError> {
-        Self::with_definitions_and_authority(definitions, true).await
+        Self::with_definitions_and_authority(definitions, true, SubstrateGuardMatcher::new(), None)
+            .await
+    }
+
+    /// A sandbox with the installed-language services of `runtime` beside
+    /// `definitions` (design report 27 section 5.1, record 14845): FLT
+    /// construction and FLT pattern preparation
+    /// ([`language_sandbox_definitions`](crate::language_install::language_sandbox_definitions)).
+    /// The matcher resolves the prepared FLT patterns of the same runtime, as
+    /// the matcher of an ordinary run does. [`administrative_closure`](Self::administrative_closure) fires
+    /// their rendezvous with no trace step.
+    pub async fn with_language_services(
+        runtime: Arc<RholangLanguageRuntime>,
+        mut definitions: Vec<Definition>,
+        standalone: bool,
+    ) -> Result<Self, SpeculationError> {
+        definitions
+            .extend(crate::language_install::language_sandbox_definitions(Arc::clone(&runtime)));
+        let channels = SandboxServices {
+            construct: mettail_rholang_codegen::LANGUAGE_FLT_CONSTRUCT_BAND
+                .channel(0, crate::language_install::LANGUAGE_FLT_CONSTRUCT_ABI_V1),
+            pattern: mettail_rholang_codegen::LANGUAGE_FLT_PATTERN_BAND
+                .channel(0, crate::language_install::LANGUAGE_FLT_PATTERN_ABI_V1),
+        };
+        Self::with_definitions_and_authority(
+            definitions,
+            standalone,
+            SubstrateGuardMatcher::with_language_runtime(runtime),
+            Some(channels),
+        )
+        .await
     }
 
     async fn with_definitions_and_authority(
         mut definitions: Vec<Definition>,
         standalone: bool,
+        guards: SubstrateGuardMatcher,
+        services: Option<SandboxServices>,
     ) -> Result<Self, SpeculationError> {
         let mut manager = InMemoryStoreManager::new();
         // `{error}`, not `{error:?}`: a `Bootstrap` detail is carried into
@@ -1464,7 +1532,6 @@ impl SpeculativeSandbox {
             .r_space_stores()
             .await
             .map_err(|error| SpeculationError::Bootstrap(format!("in-memory stores: {error}")))?;
-        let guards = SubstrateGuardMatcher::new();
         // ★ The refusal ledger, taken before the decider is boxed. `fire` reads it to tell a
         // rendezvous that did not address this configuration (`NotFired`) from one whose `where`
         // guard could not be DECIDED — distinct from a stale candidate. The
@@ -1512,6 +1579,7 @@ impl SpeculativeSandbox {
             baseline,
             guard_refusals,
             standalone,
+            services,
         })
     }
 
@@ -1664,8 +1732,13 @@ impl SpeculativeSandbox {
     /// `Reduce::eval_par` computes `split(index, …)` eagerly, before any future
     /// is polled, and five runs of a 16-wide `new` fan on eight worker threads
     /// are byte-identical — `x1_stratified_monotonicity.rs::r1`.)
+    ///
+    /// A sandbox with installed-language services then runs
+    /// [`administrative_closure`](Self::administrative_closure), so administrative quiescence includes the
+    /// trampolines of the installed FLTs (owner rule OQ10 (a)).
     pub async fn saturate(&self, par: Par, rand: Blake2b512Random) -> Result<(), SpeculationError> {
         self.runtime.inj(par, Env::new(), rand).await?;
+        self.administrative_closure().await?;
         Ok(())
     }
 
@@ -1722,7 +1795,92 @@ impl SpeculativeSandbox {
     /// Returns [`SpeculationError::NotFired`] if the rendezvous does not address
     /// this configuration — a stale index, or one enumerated against a different
     /// state.
+    ///
+    /// A sandbox with installed-language services then runs
+    /// [`administrative_closure`](Self::administrative_closure). The settled COMMs are part of this step: they
+    /// add no trace step, and the sandbox budget meters each of them.
     pub async fn fire(&self, rendezvous: Rendezvous) -> Result<FiredStep, SpeculationError> {
+        let step = self.fire_step(rendezvous).await?;
+        self.administrative_closure().await?;
+        Ok(step)
+    }
+
+    /// The administrative closure of design report 27 section 5.1, which the
+    /// report calls settle (record 14845, owner rule OQ10 (a)): fire each
+    /// enabled rendezvous of these two kinds, with no trace step, until
+    /// neither kind is enabled.
+    ///
+    /// 1. A service rendezvous: its one channel is the construct or the
+    ///    pattern channel, its continuation is the installed system process,
+    ///    and no other continuation waits on the channel. The closure decodes
+    ///    the request and records its reply name, handle and category.
+    /// 2. A confined reply: its one channel is a recorded reply name with one
+    ///    datum and one linear single-bind continuation, and the name occurs
+    ///    nowhere else in the store. No other process holds the name, so no
+    ///    other COMM can use it, and eager firing keeps the visible traces
+    ///    (model `confined_admin_closure_preserves_traces`).
+    ///
+    /// A reply that fails the confinement check stays an ordinary host COMM.
+    /// The closure picks the first eligible rendezvous of `E(S)`, so its
+    /// result is deterministic. A sandbox without services fires nothing.
+    pub async fn administrative_closure(
+        &self,
+    ) -> Result<AdministrativeClosureReport, SpeculationError> {
+        self.administrative_closure_by(|_| 0).await
+    }
+
+    /// [`administrative_closure`](Self::administrative_closure) with `pick` choosing among the eligible
+    /// rendezvous, in `E(S)` order. Tests use it to fire in another order.
+    pub(crate) async fn administrative_closure_by(
+        &self,
+        mut pick: impl FnMut(usize) -> usize,
+    ) -> Result<AdministrativeClosureReport, SpeculationError> {
+        let mut report = AdministrativeClosureReport::default();
+        let Some(services) = self.services.as_ref() else {
+            return Ok(report);
+        };
+        while let Some((rendezvous, request)) =
+            self.next_administrative(services, &report.replies, &mut pick)?
+        {
+            report.replies.extend(request);
+            self.fire_step(rendezvous).await?;
+            report.comms += 1;
+        }
+        Ok(report)
+    }
+
+    /// The rendezvous that `pick` chooses among the eligible rendezvous of
+    /// `E(S)`, in `E(S)` order, with the request of a service rendezvous.
+    /// `None` when no rendezvous of `E(S)` is eligible.
+    fn next_administrative(
+        &self,
+        services: &SandboxServices,
+        replies: &[ServiceReply],
+        pick: &mut impl FnMut(usize) -> usize,
+    ) -> Result<Option<(Rendezvous, Option<ServiceReply>)>, SpeculationError> {
+        let enabled = self.enabled()?;
+        if enabled.is_empty() {
+            return Ok(None);
+        }
+        let state = self.snapshot();
+        let mut eligible = Vec::with_capacity(enabled.len());
+        for rendezvous in enabled {
+            if let Some(request) = service_request(services, &rendezvous, &state) {
+                eligible.push((rendezvous, Some(request)));
+            } else if is_confined_reply(&rendezvous, replies, &state) {
+                eligible.push((rendezvous, None));
+            }
+        }
+        if eligible.is_empty() {
+            return Ok(None);
+        }
+        let chosen = pick(eligible.len()) % eligible.len();
+        Ok(Some(eligible.swap_remove(chosen)))
+    }
+
+    /// One checked COMM with its dispatch and its peek restore: the body of
+    /// [`fire`](Self::fire) before the administrative closure.
+    async fn fire_step(&self, rendezvous: Rendezvous) -> Result<FiredStep, SpeculationError> {
         let name = RendezvousName::of(&rendezvous);
         let persistent = rendezvous.continuation.persist;
         let peek = !rendezvous.continuation.peeks.is_empty();
@@ -1965,6 +2123,155 @@ impl SpeculativeSandbox {
         }
     }
 }
+
+// ══════════════════════════════════════════════════════════════════════════
+// The administrative closure (design report 27 section 5.1)
+// ══════════════════════════════════════════════════════════════════════════
+
+/// The request of `rendezvous` when it is a service rendezvous: its one
+/// channel is the construct or the pattern channel, its continuation is the
+/// installed system process, and no other continuation waits on the channel.
+/// A request that does not decode is no service rendezvous: it stays a host
+/// COMM, and the service refuses it when the branch fires it.
+fn service_request(
+    services: &SandboxServices,
+    rendezvous: &Rendezvous,
+    state: &SpeculativeState,
+) -> Option<ServiceReply> {
+    let [channel] = rendezvous.channels.as_slice() else {
+        return None;
+    };
+    let construct = *channel == services.construct;
+    if !(construct || *channel == services.pattern)
+        || !matches!(
+            rendezvous.continuation.continuation.tagged_cont,
+            Some(TaggedCont::ScalaBodyRef(_))
+        )
+        || user_waiting(state, channel) != 0
+    {
+        return None;
+    }
+    let [candidate] = rendezvous.data_candidates.as_slice() else {
+        return None;
+    };
+    let [request] = candidate.removed_datum.pars.as_slice() else {
+        return None;
+    };
+    if construct {
+        let call = crate::language_install::decode_flt_construct_call(request).ok()?;
+        Some(ServiceReply {
+            reply: call.reply,
+            handle: call.handle,
+            category: call.category,
+        })
+    } else {
+        let call = crate::language_install::decode_flt_pattern_call(request).ok()?;
+        Some(ServiceReply {
+            reply: call.reply,
+            handle: call.handle,
+            category: call.category,
+        })
+    }
+}
+
+/// Whether `rendezvous` is a confined reply: its one channel is a recorded
+/// reply name with one datum and one linear single-bind continuation, and the
+/// name occurs nowhere else in the store.
+fn is_confined_reply(
+    rendezvous: &Rendezvous,
+    replies: &[ServiceReply],
+    state: &SpeculativeState,
+) -> bool {
+    let [channel] = rendezvous.channels.as_slice() else {
+        return false;
+    };
+    let continuation = &rendezvous.continuation;
+    replies.iter().any(|reply| reply.reply == *channel)
+        // Only a private name can be confined: a program can compute a
+        // public name at run time, so the store search below cannot find
+        // every holder of it.
+        && crate::language_install::single_private_name_id_ignoring_cache(channel).is_some()
+        && !continuation.persist
+        && continuation.peeks.is_empty()
+        && continuation.patterns.len() == 1
+        && rendezvous.data_candidates.len() == 1
+        && state.data[shard_of(channel)]
+            .get(channel)
+            .map_or(0, Vec::len)
+            == 1
+        && user_waiting(state, channel) == 1
+        && !name_occurs_elsewhere(state, channel)
+}
+
+/// The continuations of the program, not the installed system processes,
+/// that wait on `channel` alone.
+fn user_waiting(state: &SpeculativeState, channel: &Par) -> usize {
+    let group = vec![channel.clone()];
+    state.continuations[shard_of(&group)]
+        .get(&group)
+        .map_or(0, Vec::len)
+}
+
+/// Whether the store holds `name` anywhere but as the channel of its one
+/// datum and of its one waiting continuation: in a datum, a continuation
+/// pattern or body, another channel or a join. A term that the visitor
+/// cannot read counts as an occurrence, so the check fails closed.
+fn name_occurs_elsewhere(state: &SpeculativeState, name: &Par) -> bool {
+    let mentions = |par: &Par| {
+        let mut found = false;
+        let read = visit_canonical_par_tree(par, |node| {
+            found |= node
+                .unforgeables
+                .iter()
+                .any(|unforgeable| name.unforgeables.contains(unforgeable));
+        });
+        found || read.is_err()
+    };
+    let group = vec![name.clone()];
+    for (channel, data) in state.data.iter().flat_map(|shard| shard.iter()) {
+        if (channel != name && mentions(channel))
+            || data
+                .iter()
+                .any(|datum| datum.a.pars.iter().any(|par| mentions(par)))
+        {
+            return true;
+        }
+    }
+    for (channels, waiting) in state.continuations.iter().flat_map(|shard| shard.iter()) {
+        if *channels != group && channels.iter().any(|channel| mentions(channel)) {
+            return true;
+        }
+        for continuation in waiting {
+            let body = match &continuation.continuation.tagged_cont {
+                Some(TaggedCont::ParBody(body)) => body.body.as_ref(),
+                _ => None,
+            };
+            if continuation
+                .patterns
+                .iter()
+                .flat_map(|pattern| pattern.patterns.iter())
+                .any(|par| mentions(par))
+                || body.is_some_and(|par| mentions(par))
+            {
+                return true;
+            }
+        }
+    }
+    state
+        .joins
+        .iter()
+        .flat_map(|shard| shard.iter())
+        .any(|(channel, joins)| {
+            (channel != name && mentions(channel))
+                || joins
+                    .iter()
+                    .any(|join| *join != group && join.iter().any(|par| mentions(par)))
+        })
+}
+
+/// Tests of the administrative closure (record 14845).
+#[cfg(test)]
+mod administrative_closure_tests;
 
 // ══════════════════════════════════════════════════════════════════════════
 // State comparison

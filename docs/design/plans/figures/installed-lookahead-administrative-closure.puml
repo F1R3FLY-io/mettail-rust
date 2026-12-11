@@ -1,0 +1,30 @@
+@startuml installed-lookahead-administrative-closure
+skinparam backgroundColor white
+skinparam defaultFontName Sans
+skinparam ActivityBorderColor #445566
+skinparam ArrowColor #445566
+title The administrative closure of the lookahead sandbox
+
+start
+:saturate the subject, or fire one host COMM; <<#DDEEFF>>
+while (is a rendezvous of the state eligible?) is (yes)
+  if (is it a service rendezvous?) then (yes)
+    :fire it with no trace step,
+    then record its reply name,
+    handle and category; <<#DDF5DD>>
+  else (it is a confined reply)
+    :fire it with no trace step; <<#DDF5DD>>
+  endif
+endwhile (no)
+:settled state: each host COMM stays enabled; <<#EEDDFF>>
+stop
+
+note right
+  **Service rendezvous**: the construct or pattern
+  channel, the installed system process, and no
+  program receive on the channel.
+  **Confined reply**: a recorded private reply name,
+  one datum, one linear receive with one bind, and
+  no other holder of the name in the store.
+end note
+@enduml
