@@ -1,12 +1,14 @@
 # Installed GSLT lookahead in F1R3Lang
 
-Status: partial implementation. The direct-root route and the route with one or more top-level FLTs beside host processes run through the public F1R3Lang evaluation path. The full contract below is not yet complete. A version 2 claim or a version 4 grant keeps a `Latent` occurrence inert, and a grant with `Match` keeps a `Pattern` occurrence inert. The occurrence scan finds the nested and transported occurrences, also in PathMap keys and values and in zipper cursors. It gives each one a path and a class. A version 2 claim or a version 4 grant keeps a `Data` occurrence inert (see [Refusal matrix](#refusal-matrix) and [Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)). The sandbox has the construct and pattern services, and it fires them as administrative reduction (see [Sandbox services and the administrative closure](#sandbox-services-and-the-administrative-closure)).
+Status: partial implementation. The direct-root route and the route with one or more top-level FLTs beside host processes run through the public F1R3Lang evaluation path. The full contract below is not yet complete. A version 2 claim or a version 4 grant keeps a `Latent` occurrence inert, and a grant with `Match` keeps a `Pattern` occurrence inert. The occurrence scan finds the nested and transported occurrences, also in PathMap keys and values and in zipper cursors. It gives each one a path and a class. A version 2 claim or a version 4 grant keeps a `Data` occurrence inert (see [Refusal matrix](#refusal-matrix) and [Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)). The sandbox has the construct and pattern services, and it fires them as administrative reduction (see [Sandbox services and the administrative closure](#sandbox-services-and-the-administrative-closure)). A host step that puts an installed FLT in process position activates it. The provider admits it as a slot under its grant (see [Activation and dynamic slots](#activation-and-dynamic-slots)).
 
 ## Outcome and existing machinery
 
 An ordinary Rholang application must be able to install a Theory/Module, construct an FLT with its syntax, and evaluate a send carrying that FLT with the existing lookahead suffixes, `x!(P)[n]` and `x!(P)[*]`. The result must retain every authorized execution trace, including successful, failed, and truncated branches, and be consumable through the approved PathMap interface.
 
 Reuse the [lookahead request server](../../../rholang-runtime/src/speculation/server.rs), [breadth-first explorer](../../../rholang-runtime/src/speculation/search.rs), [service](../../../rholang-runtime/src/speculation/service.rs), and [delivery layer](../../../rholang-runtime/src/speculation/delivery.rs). The Rholang grammar and lowering already emit their request channels ([grammar](../../../languages/src/rholang.rs), [lowering](../../../rholang-runtime/src/rholang_ast.rs)). The current prototype registers a fixed, macro-generated Lambda guest with an in-Rholang prelude and seed. A dynamically installed GSLT instead has a checked semantic image and the [semantic transition kernel](../../../dovetail-runtime/src/semantic_transition_kernel.rs); it does not automatically have that prelude. Treating its reflected term as an inert, completed process would be an incorrect result, not a supported fallback.
+
+**Activation rule.** A reflected installed root becomes active when the host evaluator puts it in process position. Activation is part of the host step that runs the body, and it is not a step of its own. The COMMs of a trampoline (the construct request and its reply) are administrative reduction of that step. One lookahead step is one rewrite transition, which can need many COMMs (owner answer OQ10). A `new` body runs at once, so an FLT in it is active at bound zero. A receive body runs when its COMM fires, so an FLT in it stays latent until then. Ordinary evaluation still drops an active FLT, as the reducer does today: an FLT reduces only in lookahead (owner ruling of 2026-12-10). The rule is that of section 3.3 of design report 27, and record 14846 builds it ([Activation and dynamic slots](#activation-and-dynamic-slots)).
 
 That rule applies to an FLT that the request makes a slot: the subject root, or one top-level expression of the root. An FLT that the subject holds as data, for example a PathMap key, a map value or a zipper cursor element, is a value. Under the owner ruling of 2026-12-10 ("lookahead only"), an FLT reduces only in lookahead and through the explicit semantic endpoints. In lookahead, a claimed `Data` occurrence stays inert until a host body evaluates it. That activation is the work of batches L1 and L2 of record 14840. The [refusal matrix](#refusal-matrix) gives the result for each position.
 
@@ -67,17 +69,17 @@ The refusal matrix gives the result of each installed occurrence of a lookahead 
 | Case | Decided result | Current behavior |
 |---|---|---|
 | Top-level root | Slot (v2, v3, v4). | A v2 root claim admits one slot. Version 3 admits one slot for each claim, and version 4 one slot for each top-level FLT. |
-| Data root | Inert under a grant. It activates under that grant when a body evaluates it. | A v2 claim or a v4 grant admits the occurrence as inert. Activation comes with batch L2. Until then, a COMM that moves the FLT into process position drops it without a signal, as ordinary evaluation does. |
+| Data root | Inert under a grant. It activates under that grant when a body evaluates it. | As decided. A v2 claim or a v4 grant admits the occurrence as inert, and the pre-scan reports it when a body evaluates it (batch L2). |
 | Two different grant handles for one fingerprint (v4) | A top-level FLT of that fingerprint needs a claim. A Data FLT of that fingerprint is refused (OQ1). | As decided. |
 | Latent root that the scan finds in a body | Inert under a v2 claim or a v4 grant. A v2 claim on a Latent occurrence is accepted as inert. | As decided (batch L3). The owner of the v2 claim also joins the activation grants of the request. |
-| Latent installed FLT (trampoline) | Activates when its body runs. | The administrative closure of the sandbox runs the trampoline (batch L1), so its body runs as in ordinary evaluation. Until batch L2, the FLT is then dropped without a signal, as ordinary evaluation drops it. |
-| Activation without exactly one grant | Abort. | Not built (batch L2). |
-| Activation under a grant without `Reduce` | Inert (OQ19). | Not built (batch L2). |
-| Activation that holds a name, or a construct error | Abort. | Not built (batch L2). |
-| Activation through `EMethod`, `Match`, `If`, `Bundle` or a cost-signed term | Abort (OQ12). | Not built (batch L2). |
-| Live envelope before F1 | Abort. | No live envelope exists before batch F1. |
+| Latent installed FLT (trampoline) | Activates when its body runs. | As decided. The administrative closure runs the trampoline (batch L1). The pre-scan of the confined reply reports the root with its request (batch L2). |
+| Activation without exactly one grant | Abort. | As decided: the host edge is one failure leaf. A construct request must name the grant that the root selects. An explorer with no provider aborts on every activation. |
+| Activation under a grant without `Reduce` | Inert (OQ19). | As decided: the root adds no slot, and the branch continues. |
+| Activation that holds a name, or a construct error | Abort. | As decided: the admission refuses a root with a name other than an installed tag, and a construct error fails the step. |
+| Activation through `EMethod`, `Match`, `If`, `Bundle` or a cost-signed term | Abort (OQ12). | As decided: the pre-scan refuses such a term when it reaches an installed tag after substitution. |
+| Live envelope before F1 | Abort. | No live envelope exists before batch F1: a fill that holds a name fails the construction, which aborts the step. |
 | Pattern root | Never a slot or a claim (OQ14). It is inert under a grant with the `Match` right after the L1 sandbox test passes, and refused otherwise. | As decided (batch L3). The grant must be the one grant of its language. A v2 request has grants only from its claims on Latent occurrences. |
-| v1 subject that activates a root | Abort. | Version 1 refuses a subject with any occurrence before a sandbox exists. |
+| v1 subject that activates a root | Abort. | Version 1 refuses a subject with any occurrence before a sandbox exists. A host-only exploration refuses each activation, also that of a trampoline. |
 
 The matrix has no slot-limit row, because the owner removed the slot limit (OQ13).
 
@@ -158,6 +160,63 @@ The tests are in [administrative_closure_tests.rs](../../../rholang-runtime/src/
 | `install_service_is_absent_in_sandbox` | The sandbox has the construct and pattern services only. |
 | `installed_pattern_receive_matches_in_sandbox` | A receive with an installed FLT pattern matches as in ordinary evaluation (owner answer OQ14 (a)). |
 | `settle_order_does_not_change_the_state` | Each firing order of the eligible rendezvous gives the same state. |
+
+### Activation and dynamic slots
+
+Record 14846 (batch L2 of design report 27, sections 5.2 to 5.6) captures the roots that a host step puts in process position. It admits each one as a slot. The model is [LookaheadLatentActivation.v](../../../formal/rocq/runtime_grammar/theories/LookaheadLatentActivation.v) (M0e, revision r3), and its [property map](../../../formal/rocq/runtime_grammar/property-maps/LookaheadLatentActivation.json) links each theorem to its test.
+
+**The pre-scan.** [`administrative_roots`](../../../rholang-runtime/src/speculation/activation.rs) runs before the reducer drops a root. It reads the injected program in `saturate_activating`. It reads each fired body and its environment in `dispatch`, also the body of each confined reply. It walks only the administrative region:
+
+1. A top-level expression that is an installed root is an activation with origin `Direct`.
+2. A top-level variable reads its value through the public N substitution (`substitute_no_sort`), and the walk continues in that value as a process. A root there has origin `Value`. When the body is the confined reply of a recorded request, the origin is `Construct` with the handle and category of that request.
+3. The body of a `new` is walked under `env.shift(bind_count)`, as the N substitution walks it, so the new names stay opaque.
+
+The walk skips sends, whose data stay data, and receives, whose bodies stay latent. A method, a match, a conditional, a bundle or a cost-signed term evaluates its operands. R cannot place a root that such a term reaches. When such a term reaches an installed tag after substitution, the step aborts (owner answer OQ12 (a)). The pre-scan is therefore sound, and it is complete for the programs of the R lowering except a method result that holds a root.
+
+**Admission.** The explorer passes the activations to `CheckedGuestProvider::initial` and `after_host_comm`, and `resume` passes none. [`admit_activation`](../../../rholang-runtime/src/speculation/installed_provider.rs) takes each root in order:
+
+1. Select the one grant whose fingerprint the root has (`GrantSet::select`). A construct request must name that grant.
+2. Check that the grant is live. Without `Reduce` the root stays inert, adds no slot, and the branch continues (owner answer OQ19).
+3. Refuse a root that holds a `GPrivate`, `GDeployId`, `GDeployerId` or `GSysAuthToken` other than an installed tag (ruling 9290).
+4. Re-admit the root with `checked_input` under its category. A construct request gives its root category. Else the v2 claim of the grant gives its category, else the root constructor does (owner answer OQ1).
+5. Charge the retained bytes of its key to the codec budget of its language, and append its slot.
+
+A refusal at the subject refuses the request. A refusal after a host COMM makes that host edge one failure leaf, and the search goes on (owner answer OQ3).
+
+**Dynamic slots.** Let $`S`$ be the slots before a host step and $`a_1, \dots, a_m`$ its activations. The slots after the step are
+
+```math
+S' = S \mathbin{+\!\!+} [\, \mathit{slot}(a_i) \mid 1 \le i \le m,\ \mathit{admit}(a_i) = \mathsf{slot} \,]
+```
+
+so the slots of the request bindings come first, in locator order, and each activated slot follows in activation order. The published composite appends the slot expressions to `reify(host)` without sorting, so this order is the canonical order. It reads no term, which the model hypotheses `canonical_insert_keeps_order` and `canonical_order_ignores_terms` need. A reified host holds no top-level expression, so slot $`i`$ has the locator $`(\texttt{"expr"}, h + i)`$ with $`h = 0`$. Slots are a multiset: each run of a body is a new instance, and a persistent receive gives one slot for each firing. No slot limit exists beyond phlogiston and the byte limits of the reply (owner answer OQ13).
+
+**Owner records.** `GuestSlotState::binding_index` names an owner record. Let $`k`$ be the number of request bindings. Index $`i < k`$ names request binding $`i`$, and index $`i \ge k`$ names admitted activation $`i - k`$. Each record holds the handle of its grant, the installed language and the category of its root. Thus `checked_input` and the rewrite roster treat an activated slot as a bound one. The installed provider forces EveryTrace, and an activation adds no sleep set.
+
+**Budgets.** The closure COMMs are metered as COMMs. The pre-scan adds no budget: it reads each node of the administrative region once, and the reducer evaluates and charges that region right after it. Admission uses the `ReflectedCodecBudget` of the language of the grant. No new metering seam exists (decisions D11 and D12).
+
+![One host step with activation: the COMM fires, the pre-scan reads the body, the reducer runs it, the closure settles the trampolines and pre-scans each confined reply, and the provider admits each root under its grant, keeps it inert without Reduce, or refuses the edge.](figures/installed-lookahead-activation.svg)
+
+The diagram source is [PlantUML](figures/installed-lookahead-activation.puml). Blue is a host step, green is the administrative closure, violet is the admission, gray is an inert root, and red is a refusal.
+
+The tests are in [activation_tests.rs](../../../rholang-runtime/src/speculation/activation_tests.rs), and five public tests run in the node (`prepared_route_tests::latent_activation`).
+
+| Test | Result |
+|---|---|
+| `receive_body_flt_activates_one_slot` | A receive body activates its FLT when the receive fires, with no extra trace step. |
+| `persistent_receive_activates_a_slot_per_firing` | Each firing of a persistent receive adds one slot, also for equal terms. |
+| `new_body_flt_is_active_at_zero_bound` | An FLT in a `new` body is a slot of the saturated root. |
+| `hole_takes_the_value_bound_at_activation` | Each instance fills its hole with the value that its receive bound. |
+| `data_flt_evaluated_by_a_body_activates_under_grant` | A data root is inert under its grant until a body evaluates it. |
+| `nested_trampolines_activate_each_root_once` | Two trampolines settled in one step give two slots. |
+| `activation_without_grant_aborts` | No grant, or a grant of another language, makes the host edge one failure leaf. |
+| `name_fill_aborts_at_activation` | A name fill fails the construction, and a root with a name fails admission. |
+| `method_reached_root_aborts` | A method that can return a root aborts the step. |
+| `activated_slot_steps_under_its_grant` | The activated slot reduces under its grant at `["expr", 0]`. |
+| `host_projection_equals_host_only_exploration` | Without slots and guest steps, each run is a prefix of the ordinary run, and one run has all of it. |
+| `prescan_matches_reference_evaluator` | The pre-scan agrees with a reference evaluator of the activation rule. |
+| `reroot_roundtrip_with_activated_slots` | Re-rooting the view of a reached configuration gives that configuration, and no step forges an inert fingerprint. |
+| `canonical_slot_order_is_stable` | A host step appends slots, and a guest step changes its own slot in place. |
 
 ### Multi-slot lookahead and version 4 grants
 

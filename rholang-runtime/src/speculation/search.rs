@@ -173,6 +173,7 @@ use rholang::rust::interpreter::metering::MeteredMachine;
 use rspace_plus_plus::rspace::errors::RSpaceError;
 use rspace_plus_plus::rspace::hashing::blake2b256_hash::Blake2b256Hash;
 
+use super::activation::{refusal, Activation};
 use super::{
     content_fingerprint_digest, CheckedGuestConfiguration, GuestRewriteIdentity, ReductionTrace,
     Rendezvous, RendezvousName, ResumableBranch, SpeculationError, SpeculativeSandbox,
@@ -707,6 +708,12 @@ pub(crate) struct CheckedGuestEdge {
     pub successor: CheckedGuestConfiguration,
 }
 
+/// The guest side of one host edge: the next configuration, or the refusal
+/// of an activation of the edge. A refused activation makes the edge one
+/// failure leaf, and the search goes on (owner answer OQ3, design report 27
+/// section 5.3).
+pub(crate) type HostEdge = Result<CheckedGuestConfiguration, SpeculationError>;
+
 /// The installed guest side of the SAME BFS. Each call must return a complete,
 /// atomically checked roster or an error; a partial roster is never explored.
 /// The provider owns live authority checks, bounded charges, exact input
@@ -719,10 +726,14 @@ pub(crate) trait CheckedGuestProvider: Send {
         Ok(submitted.clone())
     }
 
+    /// Check the slots of the submitted subject, then admit the roots that
+    /// its saturation activated (design report 27 section 5.3). A refused
+    /// activation of the subject refuses the request.
     fn initial(
         &mut self,
         submitted: &Par,
         saturated_host: &SpeculativeState,
+        activated: &[Activation],
     ) -> Result<CheckedGuestConfiguration, SpeculationError>;
 
     fn complete_roster(
@@ -732,12 +743,16 @@ pub(crate) trait CheckedGuestProvider: Send {
     ) -> Result<Vec<CheckedGuestEdge>, SpeculationError>;
 
     /// Re-scan and revalidate paths after a host COMM; old binding indices and
-    /// positions cannot be assumed to still name the same guest values.
+    /// positions cannot be assumed to still name the same guest values. Then
+    /// admit the roots that the COMM activated (design report 27 section
+    /// 5.3). An error refuses the request. A refused activation is a
+    /// [`HostEdge`] error instead.
     fn after_host_comm(
         &mut self,
         previous: &CheckedGuestConfiguration,
         host: &SpeculativeState,
-    ) -> Result<CheckedGuestConfiguration, SpeculationError>;
+        activated: &[Activation],
+    ) -> Result<HostEdge, SpeculationError>;
 }
 
 /// A rendezvous's index-free identity: the `Consume` content hash and the
@@ -997,25 +1012,35 @@ impl<'sandbox> Explorer<'sandbox> {
             Some(provider) => provider.prepare_host_program(&input)?,
             None => input.clone(),
         };
-        if let Err(error) = self.sandbox.saturate(host_program, rand).await {
+        // An explorer with no provider has no grant to admit a root with, so
+        // an activation of the subject aborts it (design report 27 section 5.3).
+        let saturated = match self.sandbox.saturate_activating(host_program, rand).await {
+            Ok(activated) if activated.is_empty() || self.checked_guest.is_some() => Ok(activated),
+            Ok(_) => Err(refusal("a host-only lookahead has no grant for an activated root")),
+            Err(error) => Err(error),
+        };
+        let activated = match saturated {
+            Ok(activated) => activated,
             // ★ A root that cannot even be saturated is ONE aborted branch with
             // an EMPTY trace — not an `Err`. Out of phlogistons arrives here
             // when the deploy cannot afford the injection at all, and the FIPS
             // is explicit that running out of gas is a `failure`, not an
             // infrastructure fault.
-            return Ok(Exploration {
-                success: Vec::new(),
-                truncated: Vec::new(),
-                failure: vec![AbortedLeaf::of(ReductionTrace::from_process(input), &error)],
-                stats: ExplorationStats {
-                    consumed: self.sandbox.consumed(),
-                    ..ExplorationStats::default()
-                },
-            });
-        }
+            Err(error) => {
+                return Ok(Exploration {
+                    success: Vec::new(),
+                    truncated: Vec::new(),
+                    failure: vec![AbortedLeaf::of(ReductionTrace::from_process(input), &error)],
+                    stats: ExplorationStats {
+                        consumed: self.sandbox.consumed(),
+                        ..ExplorationStats::default()
+                    },
+                })
+            },
+        };
         let root = self.sandbox.snapshot();
         let guest = match self.checked_guest.as_mut() {
-            Some(provider) => Some(provider.initial(&input, &root)?),
+            Some(provider) => Some(provider.initial(&input, &root, &activated)?),
             None => None,
         };
         let root_process = match &guest {
@@ -1064,7 +1089,8 @@ impl<'sandbox> Explorer<'sandbox> {
         for handle in handles.iter() {
             let guest = match (&mut self.checked_guest, &handle.guest) {
                 (Some(provider), Some(guest)) => {
-                    let checked = provider.after_host_comm(guest, &handle.state)?;
+                    // `resume` passes no activation (design report 27 section 5.3).
+                    let checked = provider.after_host_comm(guest, &handle.state, &[])??;
                     if checked != *guest {
                         return Err(SpeculationError::Bootstrap(
                             "resumed guest slots or configuration changed during live revalidation"
@@ -1326,20 +1352,37 @@ impl<'sandbox> Explorer<'sandbox> {
 
                     match self.sandbox.fire(live[index].clone()).await {
                         Ok(step) => {
-                            stats.edges_fired += 1;
-                            fired_earlier.push((semantic.clone(), resource_set.clone()));
                             let child_state = self.sandbox.snapshot();
-                            let child_guest = match (&mut self.checked_guest, &node_guest) {
-                                (Some(provider), Some(guest)) => {
-                                    Some(provider.after_host_comm(guest, &child_state)?)
+                            let host_edge = match (&mut self.checked_guest, &node_guest) {
+                                (Some(provider), Some(guest)) => provider
+                                    .after_host_comm(guest, &child_state, &step.activated)?
+                                    .map(Some),
+                                // An explorer with no provider has no grant to
+                                // admit a root with (design report 27 section 5.3).
+                                (None, None) => match step.activated.as_slice() {
+                                    [] => Ok(None),
+                                    [_, ..] => Err(refusal(
+                                        "a host-only lookahead has no grant for an activated root",
+                                    )),
                                 },
-                                (None, None) => None,
                                 _ => {
                                     return Err(SpeculationError::Bootstrap(
                                         "mixed search lost its checked guest state".into(),
                                     ))
                                 },
                             };
+                            // Owner answer OQ3: a refused activation makes this
+                            // host edge one failure leaf, as a raised step does.
+                            let child_guest = match host_edge {
+                                Ok(child_guest) => child_guest,
+                                Err(error) => {
+                                    report.aborted += 1;
+                                    failure.push(AbortedLeaf::of(node_trace.clone(), &error));
+                                    continue;
+                                },
+                            };
+                            stats.edges_fired += 1;
+                            fired_earlier.push((semantic.clone(), resource_set.clone()));
                             let child_process = match &child_guest {
                                 Some(guest) => guest.public_configuration.clone(),
                                 None => super::delivery::reify(&child_state).map_err(|error| {
@@ -1514,6 +1557,7 @@ mod checked_guest_search_tests {
             &mut self,
             _submitted: &Par,
             _saturated_host: &SpeculativeState,
+            _activated: &[Activation],
         ) -> Result<CheckedGuestConfiguration, SpeculationError> {
             Ok(configuration(0))
         }
@@ -1557,9 +1601,10 @@ mod checked_guest_search_tests {
             &mut self,
             previous: &CheckedGuestConfiguration,
             _host: &SpeculativeState,
-        ) -> Result<CheckedGuestConfiguration, SpeculationError> {
+            _activated: &[Activation],
+        ) -> Result<HostEdge, SpeculationError> {
             self.revalidations.fetch_add(1, Ordering::SeqCst);
-            Ok(previous.clone())
+            Ok(Ok(previous.clone()))
         }
     }
 
@@ -1789,6 +1834,7 @@ mod checked_guest_search_tests {
             &mut self,
             _submitted: &Par,
             _host: &SpeculativeState,
+            _activated: &[Activation],
         ) -> Result<CheckedGuestConfiguration, SpeculationError> {
             Ok(configuration(0))
         }
@@ -1838,8 +1884,9 @@ mod checked_guest_search_tests {
             &mut self,
             previous: &CheckedGuestConfiguration,
             _host: &SpeculativeState,
-        ) -> Result<CheckedGuestConfiguration, SpeculationError> {
-            Ok(previous.clone())
+            _activated: &[Activation],
+        ) -> Result<HostEdge, SpeculationError> {
+            Ok(Ok(previous.clone()))
         }
     }
 
@@ -1953,6 +2000,7 @@ mod checked_guest_search_tests {
             &mut self,
             _submitted: &Par,
             _host: &SpeculativeState,
+            _activated: &[Activation],
         ) -> Result<CheckedGuestConfiguration, SpeculationError> {
             Ok(configuration(0))
         }
@@ -1969,7 +2017,8 @@ mod checked_guest_search_tests {
             &mut self,
             _previous: &CheckedGuestConfiguration,
             _host: &SpeculativeState,
-        ) -> Result<CheckedGuestConfiguration, SpeculationError> {
+            _activated: &[Activation],
+        ) -> Result<HostEdge, SpeculationError> {
             Err(SpeculationError::Bootstrap("checked owner revoked after host COMM".into()))
         }
     }
@@ -2136,6 +2185,7 @@ mod checked_guest_search_tests {
             &mut self,
             _submitted: &Par,
             host: &SpeculativeState,
+            _activated: &[Activation],
         ) -> Result<CheckedGuestConfiguration, SpeculationError> {
             Self::composite(host)
         }
@@ -2152,9 +2202,10 @@ mod checked_guest_search_tests {
             &mut self,
             _previous: &CheckedGuestConfiguration,
             host: &SpeculativeState,
-        ) -> Result<CheckedGuestConfiguration, SpeculationError> {
+            _activated: &[Activation],
+        ) -> Result<HostEdge, SpeculationError> {
             self.calls.fetch_add(1, Ordering::SeqCst);
-            Self::composite(host)
+            Self::composite(host).map(Ok)
         }
     }
 

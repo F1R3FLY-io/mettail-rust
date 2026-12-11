@@ -12,6 +12,13 @@
 //! reaches this provider. A v4 request names the languages of its granted
 //! `Data` occurrences, and the provider accepts an installed root of those
 //! languages in a host value.
+//!
+//! A host step can also put an installed root in process position (design
+//! report 27 section 3.3, record 14846). The provider admits each such
+//! activation under the one grant of its language and appends its slot after
+//! the slots of the request bindings, in activation order. Slots are a
+//! multiset: each run of a body is a new instance, and no slot limit exists
+//! beyond phlogiston (owner answer OQ13).
 
 use std::sync::Arc;
 
@@ -19,7 +26,9 @@ use mettail_dovetail_runtime::{
     SemanticInputLimits, SemanticResourceReceipt, SemanticTransitionDecision,
     SemanticTransitionInput, SemanticTransitionLimits,
 };
-use mettail_grammar_core::{InstallCommitment, LanguageRight, TheoryResourceProfileV1};
+use mettail_grammar_core::{
+    CategoryId, InstallCommitment, InstalledLanguage, LanguageRight, TheoryResourceProfileV1,
+};
 use mettail_rholang_codegen::{
     encode_dynamic_native_label, DynamicNativeRef, ReflectedCodecBudget, ReflectedPositionalContext,
 };
@@ -34,11 +43,12 @@ use crate::language_install::{exact_expr, grammar_fingerprint_label, RholangLang
 use crate::semantic_service::InstalledSemanticBundle;
 use crate::semantic_wire::encode_normalization_step_v1;
 
+use super::activation::{holds_name, Activation, ActivationOrigin};
 use super::occurrences::{
-    scan_top_level_reflected_exprs_granted, split_preflighted_top_level_exprs,
-    validate_reifiable_host_par_granted,
+    installed_root_fingerprint, scan_top_level_reflected_exprs_granted,
+    split_preflighted_top_level_exprs, validate_reifiable_host_par_granted,
 };
-use super::search::{CheckedGuestEdge, CheckedGuestProvider};
+use super::search::{CheckedGuestEdge, CheckedGuestProvider, HostEdge};
 use super::server::{AdmittedLookaheadBinding, GrantSet};
 use super::{
     CheckedGuestConfiguration, GuestRewriteIdentity, GuestSlotState, SpeculationError,
@@ -99,8 +109,14 @@ pub(crate) struct InstalledCheckedGuestProvider {
     data_fingerprints: Vec<String>,
     /// The grant set of the request, normalized at admission (record
     /// 14847). A pattern root is inert under the one grant of its language
-    /// when that grant gives `Match`.
+    /// when that grant gives `Match`. An activated root is admitted under
+    /// the one grant of its language (record 14846).
     grants: GrantSet,
+    /// The owner records of the activated slots, one for each admitted
+    /// activation, in admission order: the handle of the grant that the
+    /// fingerprint of the root selected, and the category of the root (record
+    /// 14846). Slot owner `bindings.len() + i` is record `i`.
+    activated: Vec<AdmittedLookaheadBinding>,
     // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
     // host: RuntimeBudget,
     staged_guests: Option<Vec<Par>>,
@@ -142,10 +158,23 @@ impl InstalledCheckedGuestProvider {
             bindings,
             data_fingerprints,
             grants,
+            activated: Vec::new(),
             // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
             // host,
             staged_guests: None,
         })
+    }
+
+    /// The owner record of slot owner `index`: a request binding, or the
+    /// record of an admitted activation (record 14846).
+    fn owner(&self, index: usize) -> Result<&AdmittedLookaheadBinding, SpeculationError> {
+        match index.checked_sub(self.bindings.len()) {
+            None => Ok(&self.bindings[index]),
+            Some(record) => self
+                .activated
+                .get(record)
+                .ok_or_else(|| refuse("installed lookahead slot names no owner record")),
+        }
     }
 
     /// Whether the slots are top-level expressions beside host processes. A
@@ -157,12 +186,12 @@ impl InstalledCheckedGuestProvider {
             .is_none_or(|binding| binding.top_level_expr.is_some())
     }
 
-    /// Run one operation of slot `slot` under one budget from the limits of
-    /// the slot language. An operation on the whole configuration uses the
-    /// budget of slot 0.
+    /// Run one operation under one budget from the limits of `language`, the
+    /// language of the slot. An operation on the whole configuration uses the
+    /// language of the first request binding.
     fn metered<T>(
         &self,
-        slot: usize,
+        language: Option<&InstalledLanguage>,
         operation: impl FnOnce(
             &mut ReflectedCodecBudget<'_, fn() -> bool>,
             SemanticTransitionLimits,
@@ -171,10 +200,8 @@ impl InstalledCheckedGuestProvider {
         let policy = self.runtime.service().policy().semantic_service;
         // A request with no slot runs its whole-configuration operations
         // under the policy of the runtime alone (record 14847).
-        let limits = match self.bindings.get(slot) {
-            Some(binding) => {
-                policy.effective(binding.installed.language_core().theory.limits, policy)
-            },
+        let limits = match language {
+            Some(language) => policy.effective(language.language_core().theory.limits, policy),
             None => policy,
         };
         // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
@@ -210,13 +237,12 @@ impl InstalledCheckedGuestProvider {
 
     fn live_owner<C: FnMut() -> bool>(
         &self,
-        slot: usize,
+        binding: &AdmittedLookaheadBinding,
         budget: &mut ReflectedCodecBudget<'_, C>,
     ) -> Result<(), SpeculationError> {
         budget
             .charge(1, 0)
             .map_err(|_| refuse("installed lookahead owner check exhausted budget"))?;
-        let binding = &self.bindings[slot];
         let live = self
             .runtime
             .service()
@@ -229,18 +255,26 @@ impl InstalledCheckedGuestProvider {
         Ok(())
     }
 
-    /// Check that a configuration has one slot for each binding, in binding
-    /// order, and that a root configuration publishes its one slot.
+    /// Check that a configuration has one slot for each request binding, in
+    /// binding order, then one slot for each admitted activation, each naming
+    /// an owner record (record 14846), and that a root configuration
+    /// publishes its one slot.
     fn check_slots(
         &self,
         configuration: &CheckedGuestConfiguration,
     ) -> Result<(), SpeculationError> {
-        let ordered = configuration.slots.len() == self.bindings.len()
-            && configuration
-                .slots
+        let bound = self.bindings.len().min(configuration.slots.len());
+        let (bindings, activated) = configuration.slots.split_at(bound);
+        let ordered = bindings.len() == self.bindings.len()
+            && bindings
                 .iter()
                 .enumerate()
-                .all(|(index, slot)| slot.binding_index == index);
+                .all(|(index, slot)| slot.binding_index == index)
+            && activated.iter().all(|slot| {
+                slot.binding_index
+                    .checked_sub(self.bindings.len())
+                    .is_some_and(|record| record < self.activated.len())
+            });
         let root_published = self.composite()
             || configuration
                 .slots
@@ -280,13 +314,13 @@ impl InstalledCheckedGuestProvider {
 
     fn checked_input<C: FnMut() -> bool>(
         &self,
-        slot: usize,
+        installed: &InstalledLanguage,
+        category: CategoryId,
         value: &Par,
         adapter: &InstalledFltAdapter<'_>,
         limits: SemanticTransitionLimits,
         budget: &mut ReflectedCodecBudget<'_, C>,
     ) -> Result<SemanticTransitionInput, SpeculationError> {
-        let binding = &self.bindings[slot];
         let native = match exact_expr(value) {
             Some(ExprInstance::GString(text)) => Some(DynamicNativeRef::Text(text)),
             Some(ExprInstance::GInt(integer)) => {
@@ -297,7 +331,7 @@ impl InstalledCheckedGuestProvider {
         };
         let reflected_native = if let Some(native) = native {
             let fingerprint =
-                grammar_fingerprint_label(binding.installed.commitment().language_fingerprint);
+                grammar_fingerprint_label(installed.commitment().language_fingerprint);
             let context = ReflectedPositionalContext::new(&fingerprint, budget)
                 .map_err(|_| refuse("installed lookahead native reflection exhausted budget"))?;
             let label = encode_dynamic_native_label(native, budget)
@@ -314,7 +348,7 @@ impl InstalledCheckedGuestProvider {
         adapter
             .to_kernel(
                 reflected_native.as_ref().unwrap_or(value),
-                binding.category,
+                category,
                 SemanticInputLimits {
                     work: limits.work,
                     nodes: limits.term_nodes,
@@ -457,9 +491,9 @@ impl InstalledCheckedGuestProvider {
     ) -> Result<Vec<CheckedGuestEdge>, SpeculationError> {
         let composite = self.composite();
         let checked = &current.slots[slot];
-        self.metered(slot, |budget, limits| {
-            self.live_owner(slot, budget)?;
-            let binding = &self.bindings[slot];
+        let binding = self.owner(checked.binding_index)?;
+        self.metered(Some(binding.installed.as_ref()), |budget, limits| {
+            self.live_owner(binding, budget)?;
             let prepared = InstalledSemanticBundle::prepare_rewrite_roster(
                 self.runtime.service().table(),
                 &binding.handle,
@@ -472,7 +506,14 @@ impl InstalledCheckedGuestProvider {
             }
             let adapter = InstalledFltAdapter::new(prepared.installed(), budget)
                 .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
-            let input = self.checked_input(slot, &checked.value, &adapter, limits, budget)?;
+            let input = self.checked_input(
+                &binding.installed,
+                binding.category,
+                &checked.value,
+                &adapter,
+                limits,
+                budget,
+            )?;
             if input.exact_key().as_bytes() != checked.exact_key {
                 return Err(refuse("installed lookahead root changed under its binding"));
             }
@@ -579,7 +620,14 @@ impl InstalledCheckedGuestProvider {
                     commitment,
                     &occurrence.resource,
                 )?;
-                let admitted = self.checked_input(slot, &output, &adapter, limits, budget)?;
+                let admitted = self.checked_input(
+                    &binding.installed,
+                    binding.category,
+                    &output,
+                    &adapter,
+                    limits,
+                    budget,
+                )?;
                 let key = admitted.exact_key().as_bytes();
                 budget
                     .charge(key.len(), key.len())
@@ -619,7 +667,7 @@ impl InstalledCheckedGuestProvider {
                 // only and keeps every other slot.
                 let mut slots = current.slots.clone();
                 slots[slot] = GuestSlotState {
-                    binding_index: slot,
+                    binding_index: checked.binding_index,
                     value: output.clone(),
                     exact_key: key.to_vec(),
                 };
@@ -637,16 +685,173 @@ impl InstalledCheckedGuestProvider {
             Ok(edges)
         })
     }
+
+    /// Admit the installed roots that one host step activated and append
+    /// their slots to `slots`, in activation order (design report 27 section
+    /// 5.3, record 14846). A root that stays inert (owner answer OQ19) adds no
+    /// slot. A refusal of any root refuses the whole step and keeps no record
+    /// of it.
+    fn admit_activations(
+        &mut self,
+        mut slots: Vec<GuestSlotState>,
+        activated: &[Activation],
+    ) -> Result<Vec<GuestSlotState>, SpeculationError> {
+        match (activated, self.composite()) {
+            ([], _) => return Ok(slots),
+            // A root request has an empty host part, so nothing activates.
+            (_, false) => return Err(refuse("installed lookahead root request activated a root")),
+            (_, true) => {},
+        }
+        slots
+            .try_reserve(activated.len())
+            .map_err(|_| refuse("installed lookahead slot roster allocation failed"))?;
+        self.activated
+            .try_reserve(activated.len())
+            .map_err(|_| refuse("installed lookahead owner record allocation failed"))?;
+        let recorded = self.activated.len();
+        for activation in activated {
+            match self.admit_activation(activation) {
+                Ok(Some(owner)) => {
+                    slots.push(GuestSlotState {
+                        binding_index: self.bindings.len() + self.activated.len(),
+                        value: activation.root.clone(),
+                        exact_key: owner.input.exact_key().as_bytes().to_vec(),
+                    });
+                    self.activated.push(owner);
+                },
+                Ok(None) => {},
+                Err(refusal) => {
+                    self.activated.truncate(recorded);
+                    return Err(refusal);
+                },
+            }
+        }
+        Ok(slots)
+    }
+
+    /// Admit one activated root (design report 27 sections 4.1 and 5.3):
+    ///
+    /// 1. select the one grant of the language of the root; a construct
+    ///    request must name that grant;
+    /// 2. check that the grant is live; without `Reduce` the root stays inert
+    ///    and `None` is the result (owner answer OQ19);
+    /// 3. refuse a root that holds an unforgeable name (ruling 9290);
+    /// 4. re-admit the root exactly under its category: the root category of
+    ///    a construct request, else the category of the claim, else the
+    ///    category of the root constructor (owner answer OQ1);
+    /// 5. charge the retained bytes of its key.
+    ///
+    /// The result is the owner record of the new slot.
+    fn admit_activation(
+        &self,
+        activation: &Activation,
+    ) -> Result<Option<AdmittedLookaheadBinding>, SpeculationError> {
+        let root = &activation.root;
+        // The language of the root is known only after this read, so the
+        // read runs under the policy of the runtime.
+        let grant = self.metered(None, |budget, _limits| {
+            let fingerprint = installed_root_fingerprint(root, budget)
+                .map_err(|_| refuse("installed lookahead activated root could not be read"))?
+                .ok_or_else(|| {
+                    refuse("installed lookahead activated value is not an installed root")
+                })?;
+            self.grants
+                .select(&fingerprint, None)
+                .cloned()
+                .ok_or_else(|| {
+                    refuse("installed lookahead activation does not have exactly one grant")
+                })
+        })?;
+        if let ActivationOrigin::Construct { handle, .. } = &activation.origin {
+            let requested = self
+                .runtime
+                .resolve_all(handle, &[])
+                .map_err(|_| refuse("installed lookahead construct handle is not live"))?;
+            if requested != grant.handle {
+                return Err(refuse("installed lookahead construct handle is not the root grant"));
+            }
+        }
+        let table = self.runtime.service().table();
+        table
+            .authorize_all(&grant.handle, &[])
+            .map_err(|_| refuse("installed lookahead activation grant is revoked"))?;
+        if !grant.handle.rights().contains(LanguageRight::Reduce) {
+            return Ok(None);
+        }
+        let installed = table
+            .authorize(&grant.handle, LanguageRight::Reduce)
+            .map_err(|_| refuse("installed lookahead activation grant lacks Reduce"))?;
+        let (category, sort, input) =
+            self.metered(Some(installed.as_ref()), |budget, limits| {
+                if holds_name(root, budget)
+                    .map_err(|_| refuse("installed lookahead activated root could not be read"))?
+                {
+                    return Err(refuse(
+                        "installed lookahead activated root holds an unforgeable name",
+                    ));
+                }
+                let adapter = InstalledFltAdapter::new(&installed, budget)
+                    .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
+                let declared = match &activation.origin {
+                    ActivationOrigin::Construct { category, .. } => Some(category.as_str()),
+                    ActivationOrigin::Value | ActivationOrigin::Direct => grant.category.as_deref(),
+                };
+                let (category, sort) = match declared {
+                    Some(name) => adapter.select_category(name, budget).map_err(|_| {
+                        refuse("installed lookahead activation category is not bound by its grant")
+                    })?,
+                    None => adapter
+                        .root_category(root, budget)
+                        .ok()
+                        .flatten()
+                        .ok_or_else(|| {
+                            refuse(
+                                "installed lookahead root constructor does not select one category",
+                            )
+                        })?,
+                };
+                let input =
+                    self.checked_input(&installed, category, root, &adapter, limits, budget)?;
+                let retained_bytes = input
+                    .exact_key()
+                    .as_bytes()
+                    .len()
+                    .checked_mul(2)
+                    .ok_or_else(|| refuse("installed lookahead retained root is too large"))?;
+                budget
+                    .charge(2, retained_bytes)
+                    .map_err(|_| refuse("installed lookahead retained root exceeds budget"))?;
+                Ok((category, sort, input))
+            })?;
+        Ok(Some(AdmittedLookaheadBinding {
+            path: Vec::new(),
+            top_level_expr: None,
+            handle: grant.handle,
+            installed,
+            sort,
+            category,
+            context: 0,
+            input,
+        }))
+    }
 }
 
 impl CheckedGuestProvider for InstalledCheckedGuestProvider {
     fn prepare_host_program(&mut self, submitted: &Par) -> Result<Par, SpeculationError> {
+        // A root subject is its one slot, so its host part is empty (model
+        // `inject` of LookaheadLatentActivation.v reduces the host part). The
+        // root never reaches the host evaluator, so the pre-scan of the
+        // saturation does not report it as an activation (record 14846).
         if !self.composite() {
-            return Ok(submitted.clone());
+            return Ok(Par::default());
         }
-        let (host_program, guests) = self.metered(0, |budget, _limits| {
-            for slot in 0..self.bindings.len() {
-                self.live_owner(slot, budget)?;
+        let first = self
+            .bindings
+            .first()
+            .map(|binding| binding.installed.as_ref());
+        let (host_program, guests) = self.metered(first, |budget, _limits| {
+            for binding in &self.bindings {
+                self.live_owner(binding, budget)?;
             }
             let occurrences =
                 scan_top_level_reflected_exprs_granted(submitted, &self.data_fingerprints, budget)
@@ -687,6 +892,7 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
         &mut self,
         submitted: &Par,
         saturated_host: &SpeculativeState,
+        activated: &[Activation],
     ) -> Result<CheckedGuestConfiguration, SpeculationError> {
         let composite = self.composite();
         if !composite {
@@ -706,13 +912,19 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
         slots
             .try_reserve_exact(guests.len())
             .map_err(|_| refuse("installed lookahead slot roster allocation failed"))?;
-        for (slot, guest) in guests.iter().enumerate() {
-            let key = self.metered(slot, |budget, limits| {
-                self.live_owner(slot, budget)?;
-                let binding = &self.bindings[slot];
+        for (slot, (guest, binding)) in guests.iter().zip(&self.bindings).enumerate() {
+            let key = self.metered(Some(binding.installed.as_ref()), |budget, limits| {
+                self.live_owner(binding, budget)?;
                 let adapter = InstalledFltAdapter::new(&binding.installed, budget)
                     .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
-                let checked = self.checked_input(slot, guest, &adapter, limits, budget)?;
+                let checked = self.checked_input(
+                    &binding.installed,
+                    binding.category,
+                    guest,
+                    &adapter,
+                    limits,
+                    budget,
+                )?;
                 if checked.exact_key().as_bytes() != binding.input.exact_key().as_bytes() {
                     return Err(refuse(
                         "installed lookahead submitted root differs from admitted owner binding",
@@ -734,8 +946,16 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
                 exact_key: key,
             });
         }
+        // A refused activation of the subject refuses the request (model
+        // `host_projection_complete`, second outcome).
+        let slots = self.admit_activations(slots, activated)?;
         let public_configuration = if composite {
-            self.metered(0, |budget, _limits| {
+            let guests: Vec<Par> = slots.iter().map(|slot| slot.value.clone()).collect();
+            let first = self
+                .bindings
+                .first()
+                .map(|binding| binding.installed.as_ref());
+            self.metered(first, |budget, _limits| {
                 self.composite_public(saturated_host, &guests, budget)
             })?
         } else {
@@ -760,7 +980,11 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
                 .iter()
                 .map(|slot| slot.value.clone())
                 .collect();
-            self.metered(0, |budget, _limits| {
+            let first = self
+                .bindings
+                .first()
+                .map(|binding| binding.installed.as_ref());
+            self.metered(first, |budget, _limits| {
                 if self.composite_public(host, &guests, budget)? != current.public_configuration {
                     return Err(refuse(
                         "installed composite public state differs from checked host and guest",
@@ -794,18 +1018,27 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
         &mut self,
         previous: &CheckedGuestConfiguration,
         host: &SpeculativeState,
-    ) -> Result<CheckedGuestConfiguration, SpeculationError> {
+        activated: &[Activation],
+    ) -> Result<HostEdge, SpeculationError> {
         let composite = self.composite();
         if !composite {
             Self::require_empty_host(host)?;
         }
         self.check_slots(previous)?;
-        for (slot, state) in previous.slots.iter().enumerate() {
-            self.metered(slot, |budget, limits| {
-                self.live_owner(slot, budget)?;
-                let adapter = InstalledFltAdapter::new(&self.bindings[slot].installed, budget)
+        for state in &previous.slots {
+            let binding = self.owner(state.binding_index)?;
+            self.metered(Some(binding.installed.as_ref()), |budget, limits| {
+                self.live_owner(binding, budget)?;
+                let adapter = InstalledFltAdapter::new(&binding.installed, budget)
                     .map_err(|_| refuse("installed lookahead FLT adapter could not be prepared"))?;
-                let input = self.checked_input(slot, &state.value, &adapter, limits, budget)?;
+                let input = self.checked_input(
+                    &binding.installed,
+                    binding.category,
+                    &state.value,
+                    &adapter,
+                    limits,
+                    budget,
+                )?;
                 if input.exact_key().as_bytes() != state.exact_key {
                     return Err(refuse("installed lookahead root changed after host COMM"));
                 }
@@ -819,19 +1052,23 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
                     .map_err(|_| refuse("installed lookahead retained root exceeds budget"))
             })?;
         }
+        // Owner answer OQ3: a refused activation makes this host edge one
+        // failure leaf, and the search goes on.
+        let slots = match self.admit_activations(previous.slots.clone(), activated) {
+            Ok(slots) => slots,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
         if composite {
-            let guests: Vec<Par> = previous
-                .slots
-                .iter()
-                .map(|slot| slot.value.clone())
-                .collect();
-            Ok(CheckedGuestConfiguration {
-                slots: previous.slots.clone(),
-                public_configuration: self
-                    .metered(0, |budget, _limits| self.composite_public(host, &guests, budget))?,
-            })
+            let guests: Vec<Par> = slots.iter().map(|slot| slot.value.clone()).collect();
+            let first = self
+                .bindings
+                .first()
+                .map(|binding| binding.installed.as_ref());
+            let public_configuration = self
+                .metered(first, |budget, _limits| self.composite_public(host, &guests, budget))?;
+            Ok(Ok(CheckedGuestConfiguration { slots, public_configuration }))
         } else {
-            Ok(previous.clone())
+            Ok(Ok(previous.clone()))
         }
     }
 }
@@ -1068,7 +1305,7 @@ mod tests {
         .expect("direct root is supported");
         let empty = SpeculativeState::default();
         let root = provider
-            .initial(&subject, &empty)
+            .initial(&subject, &empty, &[])
             .expect("checked initial root");
         let edges = provider
             .complete_roster(&empty, &root)
@@ -1219,7 +1456,7 @@ mod tests {
                 .map_err(|error| TestCaseError::fail(format!("provider: {error:?}")))?;
                 let empty = SpeculativeState::default();
                 let root = provider
-                    .initial(&subject, &empty)
+                    .initial(&subject, &empty, &[])
                     .map_err(|error| TestCaseError::fail(format!("provider root: {error:?}")))?;
                 let remaining_before_roster = host.remaining().value;
                 let prior_charges = host.get_log();
@@ -1588,7 +1825,9 @@ mod tests {
                 .prepare_host_program(subject)
                 .expect("split at every slot");
             assert!(host_program.exprs.is_empty(), "every expression is a slot");
-            let initial = provider.initial(subject, &empty).expect("checked slots");
+            let initial = provider
+                .initial(subject, &empty, &[])
+                .expect("checked slots");
             let edges = provider
                 .complete_roster(&empty, &initial)
                 .expect("complete roster");

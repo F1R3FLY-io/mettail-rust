@@ -942,8 +942,10 @@ mod grant_routing_tests {
     use crate::language_install::grammar_fingerprint_label;
 
     /// The provider makes each top-level FLT a slot, so it refuses an FLT
-    /// that no binding names. The same request with no grant runs host-only,
-    /// where the FLT is an inert value of the configuration.
+    /// that no binding names. The same request with no grant runs host-only.
+    /// There the FLT is an activation of the subject, and a host-only
+    /// lookahead has no grant to admit it, so the run is one failure (record
+    /// 14846, refusal matrix row "v1 subject that activates a root").
     #[tokio::test]
     async fn grant_only_request_uses_provider() {
         let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
@@ -981,6 +983,7 @@ mod grant_routing_tests {
                 token: token.clone(),
                 handle,
                 fingerprint,
+                category: None,
             })
             .expect("one grant");
         let granted = LookaheadService::serve_local(request(grants), seed(), &host).await;
@@ -995,7 +998,7 @@ mod grant_routing_tests {
         let response = host_only
             .outcome
             .expect("a request with no grant runs host-only");
-        assert_eq!(response.success.len(), 1);
-        assert!(response.failure.is_empty());
+        assert!(response.success.is_empty());
+        assert_eq!(response.failure.len(), 1, "the activated FLT has no grant");
     }
 }

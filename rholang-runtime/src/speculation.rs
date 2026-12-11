@@ -284,6 +284,10 @@ pub(crate) mod installed_provider;
 /// Stack-safe structural scan of installed guest occurrences in a request.
 pub(crate) mod occurrences;
 
+/// Activation capture: the installed roots that a host step puts in process
+/// position, and the confinement check of the administrative closure.
+pub mod activation;
+
 /// **Stage 2 — result assembly.** A configuration reified as a process, and the
 /// three collections `x!(P)[n]` places on `x`.
 pub mod delivery;
@@ -310,7 +314,6 @@ use async_trait::async_trait;
 use crypto::rust::hash::blake2b512_random::Blake2b512Random;
 use models::rhoapi::tagged_continuation::TaggedCont;
 use models::rhoapi::{BindPattern, ListParWithRandom, Par, TaggedContinuation};
-use models::rust::rholang::par_children::visit_canonical_par_tree;
 use rho_pure_eval::Env;
 use rholang::rust::interpreter::accounting::costs::Cost;
 use rholang::rust::interpreter::accounting::has_cost::HasCost;
@@ -324,7 +327,7 @@ use rspace_plus_plus::rspace::checkpoint::{Checkpoint, SoftCheckpoint};
 use rspace_plus_plus::rspace::errors::RSpaceError;
 use rspace_plus_plus::rspace::hashing::blake2b256_hash::Blake2b256Hash;
 use rspace_plus_plus::rspace::hashing::stable_hash_provider::EventCodecEpoch;
-use rspace_plus_plus::rspace::hot_store::{shard_of, HotStoreState};
+use rspace_plus_plus::rspace::hot_store::HotStoreState;
 use rspace_plus_plus::rspace::internal::{Datum, ProduceCandidate, Row, WaitingContinuation};
 use rspace_plus_plus::rspace::rspace::RSpace;
 use rspace_plus_plus::rspace::rspace_interface::{
@@ -567,6 +570,10 @@ pub struct FiredStep {
     /// Whether the fired continuation was a system process (`ScalaBodyRef`)
     /// rather than a Rholang body (`ParBody`).
     pub system_process: bool,
+    /// The installed roots that the step put in process position: those of
+    /// the fired body, then those of the administrative closure after it, in
+    /// firing order (design report 27 section 5.2, record 14846).
+    pub activated: Vec<activation::Activation>,
 }
 
 /// The channels of the installed-language services of a sandbox: FLT
@@ -596,6 +603,9 @@ pub struct AdministrativeClosureReport {
     pub comms: usize,
     /// The service requests that the closure fired, in firing order.
     pub replies: Vec<ServiceReply>,
+    /// The installed roots that the confined replies put in process
+    /// position, in firing order (record 14846).
+    pub activated: Vec<activation::Activation>,
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1039,9 +1049,11 @@ fn trace_extend_guest_digest(
 // ══════════════════════════════════════════════════════════════════════════
 
 /// One exact installed guest slot in a composite speculative configuration.
-/// `binding_index` selects the checked, sealed request binding; it is not a
-/// caller-supplied owner token. The provider re-admits `value` against that
-/// binding and verifies `exact_key` after every host COMM or guest rewrite.
+/// `binding_index` selects the checked, sealed owner record of the slot: a
+/// request binding, or the record that the admission of an activated root
+/// made under its grant (record 14846). It is not a caller-supplied owner
+/// token. The provider re-admits `value` against that record and verifies
+/// `exact_key` after every host COMM or guest rewrite.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GuestSlotState {
     pub binding_index: usize,
@@ -1737,9 +1749,28 @@ impl SpeculativeSandbox {
     /// [`administrative_closure`](Self::administrative_closure), so administrative quiescence includes the
     /// trampolines of the installed FLTs (owner rule OQ10 (a)).
     pub async fn saturate(&self, par: Par, rand: Blake2b512Random) -> Result<(), SpeculationError> {
-        self.runtime.inj(par, Env::new(), rand).await?;
-        self.administrative_closure().await?;
-        Ok(())
+        self.saturate_activating(par, rand).await.map(drop)
+    }
+
+    /// [`saturate`](Self::saturate), with the installed roots that the
+    /// injection and its administrative closure put in process position, in
+    /// firing order (design report 27 section 5.2, record 14846). The
+    /// explorer admits them as slots or aborts.
+    pub async fn saturate_activating(
+        &self,
+        par: Par,
+        rand: Blake2b512Random,
+    ) -> Result<Vec<activation::Activation>, SpeculationError> {
+        let environment = Env::new();
+        let mut activated = activation::administrative_roots(
+            &self.runtime.reducer.substitute,
+            &par,
+            &environment,
+            None,
+        )?;
+        self.runtime.inj(par, environment, rand).await?;
+        activated.extend(self.administrative_closure().await?.activated);
+        Ok(activated)
     }
 
     /// `E(S)` — every rendezvous the current configuration admits, in
@@ -1800,8 +1831,9 @@ impl SpeculativeSandbox {
     /// [`administrative_closure`](Self::administrative_closure). The settled COMMs are part of this step: they
     /// add no trace step, and the sandbox budget meters each of them.
     pub async fn fire(&self, rendezvous: Rendezvous) -> Result<FiredStep, SpeculationError> {
-        let step = self.fire_step(rendezvous).await?;
-        self.administrative_closure().await?;
+        let mut step = self.fire_step(rendezvous, None).await?;
+        step.activated
+            .extend(self.administrative_closure().await?.activated);
         Ok(step)
     }
 
@@ -1842,8 +1874,21 @@ impl SpeculativeSandbox {
         while let Some((rendezvous, request)) =
             self.next_administrative(services, &report.replies, &mut pick)?
         {
+            // A confined reply carries the value of its recorded request, so
+            // the roots that its body activates have that request as origin.
+            let reply = match &request {
+                Some(_) => None,
+                None => rendezvous.channels.first().and_then(|channel| {
+                    report
+                        .replies
+                        .iter()
+                        .find(|reply| reply.reply == *channel)
+                        .cloned()
+                }),
+            };
             report.replies.extend(request);
-            self.fire_step(rendezvous).await?;
+            let step = self.fire_step(rendezvous, reply.as_ref()).await?;
+            report.activated.extend(step.activated);
             report.comms += 1;
         }
         Ok(report)
@@ -1867,7 +1912,7 @@ impl SpeculativeSandbox {
         for rendezvous in enabled {
             if let Some(request) = service_request(services, &rendezvous, &state) {
                 eligible.push((rendezvous, Some(request)));
-            } else if is_confined_reply(&rendezvous, replies, &state) {
+            } else if activation::is_confined_reply(&rendezvous, replies, &state) {
                 eligible.push((rendezvous, None));
             }
         }
@@ -1879,8 +1924,13 @@ impl SpeculativeSandbox {
     }
 
     /// One checked COMM with its dispatch and its peek restore: the body of
-    /// [`fire`](Self::fire) before the administrative closure.
-    async fn fire_step(&self, rendezvous: Rendezvous) -> Result<FiredStep, SpeculationError> {
+    /// [`fire`](Self::fire) before the administrative closure. `reply` is the
+    /// recorded request when the COMM is a confined reply of the closure.
+    async fn fire_step(
+        &self,
+        rendezvous: Rendezvous,
+        reply: Option<&ServiceReply>,
+    ) -> Result<FiredStep, SpeculationError> {
         let name = RendezvousName::of(&rendezvous);
         let persistent = rendezvous.continuation.persist;
         let peek = !rendezvous.continuation.peeks.is_empty();
@@ -1923,7 +1973,9 @@ impl SpeculativeSandbox {
         payloads.extend(results.iter().map(|result| result.matched_datum.clone()));
 
         // (2) dispatch, which saturates.
-        let system_process = self.dispatch(continuation.continuation, payloads).await?;
+        let (system_process, activated) = self
+            .dispatch(continuation.continuation, payloads, reply)
+            .await?;
 
         // (3) the peek restore — the second stratum.
         let peek_restores = match peek {
@@ -1937,6 +1989,7 @@ impl SpeculativeSandbox {
             peek,
             peek_restores,
             system_process,
+            activated,
         })
     }
 
@@ -2066,16 +2119,20 @@ impl SpeculativeSandbox {
         Ok(restored)
     }
 
-    /// Evaluate a fired continuation. Returns whether it was a system process.
+    /// Evaluate a fired continuation. Returns whether it was a system process,
+    /// and the installed roots that the body put in process position.
     ///
     /// See the module header for why this is spelled out rather than delegated
     /// to `Reduce::continue_consume_process`, and why the `ParBody` arm uses
     /// `eval` where `RholangAndScalaDispatcher::dispatch` uses `eval_with_path`.
+    /// The pre-scan of the `ParBody` arm reads the body and its environment
+    /// before the reducer drops the roots (design report 27 section 5.2).
     async fn dispatch(
         &self,
         continuation: TaggedContinuation,
         payloads: Vec<ListParWithRandom>,
-    ) -> Result<bool, SpeculationError> {
+        reply: Option<&ServiceReply>,
+    ) -> Result<(bool, Vec<activation::Activation>), SpeculationError> {
         match &continuation.tagged_cont {
             Some(TaggedCont::ParBody(body_with_random)) => {
                 // `dispatch.rs`'s `ParBody` arm, verbatim except for `eval`.
@@ -2088,11 +2145,17 @@ impl SpeculativeSandbox {
                         .map(|payload| Blake2b512Random::from_bytes(&payload.random_state)),
                 );
                 let body = body_with_random.body.clone().unwrap_or_default();
+                let activated = activation::administrative_roots(
+                    &self.runtime.reducer.substitute,
+                    &body,
+                    &environment,
+                    reply,
+                )?;
                 self.runtime
                     .reducer
                     .eval(body, &environment, Blake2b512Random::merge(randoms))
                     .await?;
-                Ok(false)
+                Ok((false, activated))
             },
             Some(TaggedCont::ScalaBodyRef(_)) => {
                 // A system process. The dispatch table's functions are plain
@@ -2116,10 +2179,10 @@ impl SpeculativeSandbox {
                         Default::default(),
                     )
                     .await?;
-                Ok(true)
+                Ok((true, Vec::new()))
             },
             // `TaggedContinuation { tagged_cont: None }` is `dispatch`'s `Skip`.
-            None => Ok(false),
+            None => Ok((false, Vec::new())),
         }
     }
 }
@@ -2147,7 +2210,7 @@ fn service_request(
             rendezvous.continuation.continuation.tagged_cont,
             Some(TaggedCont::ScalaBodyRef(_))
         )
-        || user_waiting(state, channel) != 0
+        || activation::user_waiting(state, channel) != 0
     {
         return None;
     }
@@ -2174,104 +2237,13 @@ fn service_request(
     }
 }
 
-/// Whether `rendezvous` is a confined reply: its one channel is a recorded
-/// reply name with one datum and one linear single-bind continuation, and the
-/// name occurs nowhere else in the store.
-fn is_confined_reply(
-    rendezvous: &Rendezvous,
-    replies: &[ServiceReply],
-    state: &SpeculativeState,
-) -> bool {
-    let [channel] = rendezvous.channels.as_slice() else {
-        return false;
-    };
-    let continuation = &rendezvous.continuation;
-    replies.iter().any(|reply| reply.reply == *channel)
-        // Only a private name can be confined: a program can compute a
-        // public name at run time, so the store search below cannot find
-        // every holder of it.
-        && crate::language_install::single_private_name_id_ignoring_cache(channel).is_some()
-        && !continuation.persist
-        && continuation.peeks.is_empty()
-        && continuation.patterns.len() == 1
-        && rendezvous.data_candidates.len() == 1
-        && state.data[shard_of(channel)]
-            .get(channel)
-            .map_or(0, Vec::len)
-            == 1
-        && user_waiting(state, channel) == 1
-        && !name_occurs_elsewhere(state, channel)
-}
-
-/// The continuations of the program, not the installed system processes,
-/// that wait on `channel` alone.
-fn user_waiting(state: &SpeculativeState, channel: &Par) -> usize {
-    let group = vec![channel.clone()];
-    state.continuations[shard_of(&group)]
-        .get(&group)
-        .map_or(0, Vec::len)
-}
-
-/// Whether the store holds `name` anywhere but as the channel of its one
-/// datum and of its one waiting continuation: in a datum, a continuation
-/// pattern or body, another channel or a join. A term that the visitor
-/// cannot read counts as an occurrence, so the check fails closed.
-fn name_occurs_elsewhere(state: &SpeculativeState, name: &Par) -> bool {
-    let mentions = |par: &Par| {
-        let mut found = false;
-        let read = visit_canonical_par_tree(par, |node| {
-            found |= node
-                .unforgeables
-                .iter()
-                .any(|unforgeable| name.unforgeables.contains(unforgeable));
-        });
-        found || read.is_err()
-    };
-    let group = vec![name.clone()];
-    for (channel, data) in state.data.iter().flat_map(|shard| shard.iter()) {
-        if (channel != name && mentions(channel))
-            || data
-                .iter()
-                .any(|datum| datum.a.pars.iter().any(|par| mentions(par)))
-        {
-            return true;
-        }
-    }
-    for (channels, waiting) in state.continuations.iter().flat_map(|shard| shard.iter()) {
-        if *channels != group && channels.iter().any(|channel| mentions(channel)) {
-            return true;
-        }
-        for continuation in waiting {
-            let body = match &continuation.continuation.tagged_cont {
-                Some(TaggedCont::ParBody(body)) => body.body.as_ref(),
-                _ => None,
-            };
-            if continuation
-                .patterns
-                .iter()
-                .flat_map(|pattern| pattern.patterns.iter())
-                .any(|par| mentions(par))
-                || body.is_some_and(|par| mentions(par))
-            {
-                return true;
-            }
-        }
-    }
-    state
-        .joins
-        .iter()
-        .flat_map(|shard| shard.iter())
-        .any(|(channel, joins)| {
-            (channel != name && mentions(channel))
-                || joins
-                    .iter()
-                    .any(|join| *join != group && join.iter().any(|par| mentions(par)))
-        })
-}
-
 /// Tests of the administrative closure (record 14845).
 #[cfg(test)]
 mod administrative_closure_tests;
+
+/// Tests of activation capture and dynamic slots (record 14846).
+#[cfg(test)]
+mod activation_tests;
 
 // ══════════════════════════════════════════════════════════════════════════
 // State comparison

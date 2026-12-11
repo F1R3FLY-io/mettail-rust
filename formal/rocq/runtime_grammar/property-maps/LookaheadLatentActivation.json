@@ -2,16 +2,17 @@
   "task": 14844,
   "related_task": [
     14845,
+    14846,
     14847
   ],
-  "implementation_revision": "uncommitted working trees of batches L1 and L3 on R 0823bf3d587bbbe0a25d9c681a9e9a82b6c3d926 and N 48a9b0b7b93fa08f79e1f8a6702297e97acf9ff6; the sha256 values identify the sources",
-  "tested_revision": "uncommitted working trees of batches L1 and L3 on R 0823bf3d587bbbe0a25d9c681a9e9a82b6c3d926 and N 48a9b0b7b93fa08f79e1f8a6702297e97acf9ff6, gate l1l3b of 2026-12-10: R census 7241 of 7242 passed (the one failure is the baseline failure host_profile::tests::compiled_compound_provider_binds_exact_typed_inverse_roster), R integ 106 of 106, R dovetail 248 of 248, R s1_speculative_sandbox 18 of 18, N gate l1l3b on N 48a9b0b7b: prepared_route_tests 29 of 29",
+  "implementation_revision": "uncommitted working trees of batch L2 on R f12f3616 (M0e r3) and N 9716d869d; the sha256 values identify the sources",
+  "tested_revision": "GATE: phase 2 of batch L2 writes the gate tag and its counts here",
   "new_theorems": 35,
   "models": {
     "path": "formal/rocq/runtime_grammar/theories/LookaheadLatentActivation.v",
-    "sha256": "1053a89ab938fadaac5cf4ec37e7056eba1cffcdda056b4f19377c20063da226",
-    "receipt": "formal/rocq/runtime_grammar/evidence/20261209-latent-activation-r2/model-check.json",
-    "zero_admission": "formal/rocq/runtime_grammar/evidence/20261209-latent-activation-r2/zero-admission.json"
+    "sha256": "3620c1646c28b0f8b9882ccbc7e9741de7e0c24cc495116fa13c30e0a02f071f",
+    "receipt": "formal/rocq/runtime_grammar/evidence/20261211-latent-activation-r3/model-check.json",
+    "zero_admission": "formal/rocq/runtime_grammar/evidence/20261211-latent-activation-r3/zero-admission.json"
   },
   "owner_theorems": [
     {
@@ -73,7 +74,7 @@
     "formal/rocq/runtime_grammar/property-maps/LookaheadMultiSlot.json",
     "formal/rocq/runtime_grammar/property-maps/LookaheadOccurrenceAdmission.json"
   ],
-  "limits": "M0e r2 (R 4a62744d3) states the laws. Following ruling D9, no Rocq model states Rust behavior; the Rust tests check the Rust side of each law. Batches L1 and L3 check the laws below that have tests. Batch L2 adds the activation tests. The section hypotheses inject_forges_no_fingerprint and host_edge_forges_no_fingerprint are Rust facts: no settle COMM and no host step makes an inert root of a language that the request does not grant. No L1 or L3 test checks them; the L2 reroot test does (open point 3 of the L1 and L3 notes).",
+  "limits": "M0e r3 (R f12f3616) states the laws. Following ruling D9, no Rocq model states Rust behavior; the Rust tests check the Rust side of each law. Batches L1, L2 and L3 check the laws below. The premise new_roots_granted of theorems 10 and 11 is a Rust fact: each new inert fingerprint after the injection or a host step is already present, or exactly one live handle of the grant list of the request selects it. reroot_roundtrip_with_activated_slots checks the stronger r2 condition (no new inert fingerprint) on programs without constructions into data. A latent FLT in a data position makes a new Data root: batch C1 extends the test to granted constructions into data and makes the host-only explorer refuse a root without a live grant (coordinator decision 1 of 2026-12-11). The pre-scan aborts where R cannot decide without evaluation (owner answer OQ12 (a)), so it is sound and complete for the programs of the R lowering except a method result that holds a root.",
   "correspondence": [
     {
       "boundary": "The administrative closure (settle in report 27) fires each service rendezvous and each confined reply with no trace step. Eager firing keeps the visible traces, and each firing order gives one state. A reply that another process holds, and a service channel with a program receive, stay host COMMs. The closed configuration of a trampoline is the configuration of the ordinary reducer.",
@@ -118,31 +119,87 @@
       ]
     },
     {
-      "boundary": "A request with grants and no slot runs through the installed provider. Its host projection is the host-only exploration.",
+      "boundary": "A request with grants and no slot runs through the installed provider. Without the slots and the guest steps, each installed run is a prefix of the ordinary run of the same program, and one installed run has all of it. A host-only lookahead has no grant, so an activation of its subject is one failure.",
       "models": [
         "LookaheadLatentActivation.host_projection_sound",
         "LookaheadLatentActivation.host_projection_complete"
       ],
       "tests": [
         "speculation::service::grant_routing_tests::grant_only_request_uses_provider",
-        "pending: batch L2 (record 14846) adds the test host_projection_equals_host_only_exploration"
+        "speculation::activation_tests::host_projection_equals_host_only_exploration"
       ]
     },
     {
-      "boundary": "Activation: slots after a host edge, one slot for each activation, failure of an inadmissible activation, the zero bound, re-rooting, the continuation law and EveryTrace with dynamic slots.",
+      "boundary": "A host step adds one slot for each root that it puts in process position, after the slots that it keeps. Each run of a body is a new instance, so equal terms are two slots. A hole takes the value bound when the body runs. A data root is inert under its grant until a body evaluates it.",
       "models": [
         "LookaheadLatentActivation.slots_after_host_edge",
-        "LookaheadLatentActivation.guest_edge_frame_dynamic",
         "LookaheadLatentActivation.slots_come_from_activations",
-        "LookaheadLatentActivation.one_slot_per_activation",
-        "LookaheadLatentActivation.inadmissible_activation_is_one_failure",
-        "LookaheadLatentActivation.zero_bound_activates_administrative_roots",
+        "LookaheadLatentActivation.one_slot_per_activation"
+      ],
+      "tests": [
+        "speculation::activation_tests::receive_body_flt_activates_one_slot",
+        "speculation::activation_tests::persistent_receive_activates_a_slot_per_firing",
+        "speculation::activation_tests::hole_takes_the_value_bound_at_activation",
+        "speculation::activation_tests::data_flt_evaluated_by_a_body_activates_under_grant",
+        "speculation::activation_tests::nested_trampolines_activate_each_root_once",
+        "node rust::api::repl_grpc_service::prepared_route_tests::latent_activation::public_lookahead_activates_latent_flt_after_one_step",
+        "node rust::api::repl_grpc_service::prepared_route_tests::latent_activation::public_lookahead_persistent_receive_one_slot_per_firing",
+        "node rust::api::repl_grpc_service::prepared_route_tests::latent_activation::public_lookahead_latent_body_host_part_runs"
+      ]
+    },
+    {
+      "boundary": "new is administrative, so a root in a new body is a slot of the saturated root configuration, before any step.",
+      "models": [
+        "LookaheadLatentActivation.zero_bound_activates_administrative_roots"
+      ],
+      "tests": [
+        "speculation::activation_tests::new_body_flt_is_active_at_zero_bound",
+        "node rust::api::repl_grpc_service::prepared_route_tests::latent_activation::public_lookahead_new_body_flt_active_at_zero_bound"
+      ]
+    },
+    {
+      "boundary": "An activation without exactly one grant, a root that holds a name, a construct error, and a root that a method, a match, a conditional, a bundle or a cost-signed term reaches each make the host edge one failure leaf. A grant without Reduce keeps the root inert (owner answer OQ19).",
+      "models": [
+        "LookaheadLatentActivation.inadmissible_activation_is_one_failure"
+      ],
+      "tests": [
+        "speculation::activation_tests::activation_without_grant_aborts",
+        "speculation::activation_tests::name_fill_aborts_at_activation",
+        "speculation::activation_tests::method_reached_root_aborts",
+        "node rust::api::repl_grpc_service::prepared_route_tests::latent_activation::public_lookahead_latent_flt_without_grant_fails"
+      ]
+    },
+    {
+      "boundary": "An activated slot reduces under the language of its grant at the locator [\"expr\", i]. A guest step changes its own slot in place, and a host step appends; the slot order reads no term.",
+      "models": [
+        "LookaheadLatentActivation.guest_edge_frame_dynamic",
+        "LookaheadLatentActivation.canonical_insert_keeps_order",
+        "LookaheadLatentActivation.canonical_order_ignores_terms"
+      ],
+      "tests": [
+        "speculation::activation_tests::activated_slot_steps_under_its_grant",
+        "speculation::activation_tests::canonical_slot_order_is_stable"
+      ]
+    },
+    {
+      "boundary": "The public view of a reached configuration, re-admitted with its slot expressions as top-level slots under the same grants, saturates to the same configuration. The premise new_roots_granted holds: the injection and each host step of the generated programs make no inert root with a new fingerprint.",
+      "models": [
         "LookaheadLatentActivation.reroot_roundtrip_dynamic",
         "LookaheadLatentActivation.continuation_law_dynamic",
+        "LookaheadLatentActivation.new_roots_granted"
+      ],
+      "tests": [
+        "speculation::activation_tests::reroot_roundtrip_with_activated_slots"
+      ]
+    },
+    {
+      "boundary": "The pre-scan reports the roots that the evaluation of a body puts in process position, with their origins, and refuses a root that a method reaches. The installed provider forces EveryTrace, and an activation adds no sleep set.",
+      "models": [
         "LookaheadLatentActivation.every_trace_dynamic"
       ],
       "tests": [
-        "pending: batch L2 (record 14846) adds the test"
+        "speculation::activation_tests::prescan_matches_reference_evaluator",
+        "speculation::activation_tests::host_projection_equals_host_only_exploration"
       ]
     }
   ],
@@ -182,6 +239,36 @@
       "sha256": "0059d0ee7b7d27e3b9e1eca71e1a99dab8b892342f86831def9e3d7b5b521eb8",
       "symbol": "LookaheadSite, LookaheadAuthority, Drive::open_lookahead_site, Drive::close_lookahead_site, Drive::record_latent_grant, Drive::enter_body",
       "change": "The lowering writes a v4 grant for each run-time selector of a latent FLT that a binder outside the payload binds."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/activation.rs",
+      "sha256": "0723a0dcbe66a834d8cbe8205262c084813bb03d4b917eee4d3c69f02d560a6f",
+      "symbol": "Activation, ActivationOrigin, administrative_roots, holds_name, is_confined_reply",
+      "change": "New: the pre-scan, the name check of an activated root, and the confinement check moved from speculation.rs."
+    },
+    {
+      "path": "rholang-runtime/src/speculation.rs",
+      "sha256": "a7a75fd98f098d7cd0a3e3e530aa79ff73842d9145b1726e8369ae884abd788d",
+      "symbol": "FiredStep::activated, SpeculativeSandbox::saturate_activating, fire_step, dispatch",
+      "change": "The sandbox reports the activations of each injection, COMM and confined reply."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/search.rs",
+      "sha256": "2e5daa683c7cdd15b94934a7b5eb174b47a450d4724532ce4a799533e4735565",
+      "symbol": "CheckedGuestProvider::initial, CheckedGuestProvider::after_host_comm, HostEdge, Explorer::explore",
+      "change": "The explorer passes the activations; a refused activation is one failure leaf, and an explorer with no provider refuses every activation."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "sha256": "6f398a9ccae0f7dcf2ef900d6b7caf4e34723b888310d1b6d2148d809be9a93e",
+      "symbol": "InstalledCheckedGuestProvider::admit_activations, admit_activation, owner, check_slots",
+      "change": "Dynamic slots: one owner record for each admitted activation, appended after the slots of the request bindings."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "d334ac6e54f04fc74aefa3e8c55fb4dea7034223447caa588ea9a8d526e44592",
+      "symbol": "RequestGrant::category",
+      "change": "A v2 claim on a Latent occurrence keeps its declared category for activation."
     }
   ],
   "routes": [
@@ -199,6 +286,11 @@
       "path": "rholang-runtime/src/speculation/server.rs",
       "symbol": "LookaheadEngine::admit_subject (v2), LookaheadEngine::admit_grant_subject (v4)",
       "route": "roster -> v2: claim each non-Pattern occurrence, Data and Latent claims inert, Latent owners are grants, each Pattern occurrence under one grant with Match; v4: Data and Latent roots under one grant, Pattern roots under one grant with Match (all through GrantSet::select) -> grant set -> provider when a slot or a grant exists"
+    },
+    {
+      "path": "rholang-runtime/src/speculation.rs",
+      "symbol": "SpeculativeSandbox::dispatch, InstalledCheckedGuestProvider::after_host_comm",
+      "route": "host COMM -> dispatch: pre-scan of the body and its environment -> reducer.eval -> administrative closure: each confined reply body pre-scanned with its recorded request -> FiredStep.activated -> after_host_comm: revalidate the slots -> admit_activation for each root (grant, construct handle, live owner, Reduce or inert, name check, category, checked_input, retained bytes) -> append the slots -> composite_public; a refusal is one failure leaf"
     }
   ]
 }

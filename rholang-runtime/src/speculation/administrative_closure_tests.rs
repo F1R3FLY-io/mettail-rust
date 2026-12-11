@@ -30,27 +30,28 @@ use proptest::prelude::*;
 use proptest::strategy::ValueTree;
 use proptest::test_runner::TestRunner;
 use rholang::rust::interpreter::accounting::cost_accounting::CostAccounting;
+use rspace_plus_plus::rspace::hot_store::shard_of;
 
-fn seed(case: u64) -> Blake2b512Random {
+pub(super) fn seed(case: u64) -> Blake2b512Random {
     let mut bytes = [0u8; 128];
     bytes[..8].copy_from_slice(&case.to_le_bytes());
     Blake2b512Random::create_from_bytes(&bytes)
 }
 
-fn int(value: i64) -> Par {
+pub(super) fn int(value: i64) -> Par {
     new_gint_par(value, Vec::new(), false)
 }
 
-fn public(name: &str) -> Par {
+pub(super) fn public(name: &str) -> Par {
     new_gstring_par(name.into(), Vec::new(), false)
 }
 
-fn send(channel: Par, datum: Par) -> Par {
+pub(super) fn send(channel: Par, datum: Par) -> Par {
     new_send_par(channel, vec![datum], false, Vec::new(), false, Vec::new(), false)
 }
 
 /// `for (_ <- channel) { body }`, linear, with one bind.
-fn receive(channel: Par, body: Par) -> Par {
+pub(super) fn receive(channel: Par, body: Par) -> Par {
     new_receive_par(
         vec![ReceiveBind {
             patterns: vec![new_freevar_par(0, Vec::new())],
@@ -96,14 +97,14 @@ fn trampoline(handle: &Par, index: i64) -> (Par, Par) {
 }
 
 /// The Rholang `source`, parsed and lowered.
-fn lowered(source: &str) -> Par {
+pub(super) fn lowered(source: &str) -> Par {
     let proc = Proc::parse_via_wpda(source).expect("the test source parses");
     crate::rholang_ast::lower_rholang_proc(&proc).expect("the test source lowers")
 }
 
 /// A funded standalone sandbox with the construct and pattern services of
 /// `runtime`.
-async fn language_sandbox(runtime: &Arc<RholangLanguageRuntime>) -> SpeculativeSandbox {
+pub(super) async fn language_sandbox(runtime: &Arc<RholangLanguageRuntime>) -> SpeculativeSandbox {
     let sandbox = SpeculativeSandbox::with_language_services(Arc::clone(runtime), Vec::new(), true)
         .await
         .expect("a sandbox with the language services");

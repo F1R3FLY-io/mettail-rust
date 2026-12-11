@@ -618,7 +618,10 @@ fn materialize<'s, C: FnMut() -> bool>(
     Ok(term.to_par())
 }
 
-fn installed_root_fingerprint<C: FnMut() -> bool>(
+/// The language fingerprint of an installed root: one exact reflected list
+/// whose head is an installed tag. Activation admission selects the grant
+/// of an activated root with it (record 14846).
+pub(crate) fn installed_root_fingerprint<C: FnMut() -> bool>(
     term: &Par,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<Option<String>, ScanError> {
@@ -628,7 +631,10 @@ fn installed_root_fingerprint<C: FnMut() -> bool>(
     reflected_list_fingerprint(items, budget)
 }
 
-fn reflected_list_fingerprint<C: FnMut() -> bool>(
+/// The language fingerprint of a reflected list whose head is an installed
+/// tag. The pre-scan of activation capture reads each top-level list and
+/// each visited head with it (record 14846).
+pub(crate) fn reflected_list_fingerprint<C: FnMut() -> bool>(
     items: &[Par],
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<Option<String>, ScanError> {

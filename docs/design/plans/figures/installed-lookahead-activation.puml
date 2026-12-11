@@ -1,0 +1,52 @@
+@startuml installed-lookahead-activation
+skinparam backgroundColor white
+skinparam defaultFontName Sans
+skinparam ActivityBorderColor #445566
+skinparam ArrowColor #445566
+title One host step with activation (record 14846)
+
+start
+:fire one host COMM (one trace step); <<#DDEEFF>>
+:pre-scan the body and its environment:
+top-level roots, variable values,
+new bodies; skip sends and receives; <<#DDEEFF>>
+if (does a method, match, conditional,
+bundle or cost-signed term reach a root?) then (yes)
+  :the host edge is one failure leaf (OQ12); <<#FFDDDD>>
+  stop
+else (no)
+endif
+:the reducer runs the body
+and drops each root; <<#DDEEFF>>
+while (is a service rendezvous or a confined reply eligible?) is (yes)
+  :fire it with no trace step; <<#DDF5DD>>
+  :pre-scan the body of a confined reply:
+  its roots have origin Construct; <<#DDF5DD>>
+endwhile (no)
+:FiredStep.activated; <<#DDEEFF>>
+:after_host_comm(previous, host, activated):
+revalidate the slots that the step keeps; <<#EEDDFF>>
+repeat :admit_activation of the next root; <<#EEDDFF>>
+  if (exactly one grant, and a construct
+  request names that grant?) then (no)
+    :the host edge is one failure leaf (OQ3); <<#FFDDDD>>
+    stop
+  else (yes)
+  endif
+  if (does the grant give Reduce?) then (no)
+    :the root stays inert (OQ19); <<#EEEEEE>>
+  else (yes)
+    if (name check, category and checked_input pass?) then (no)
+      :the host edge is one failure leaf; <<#FFDDDD>>
+      stop
+    else (yes)
+      :charge the retained bytes and
+      append the slot (locator ["expr", h + i], h = 0); <<#EEDDFF>>
+    endif
+  endif
+repeat while (is another root left?) is (yes)
+->no;
+:next configuration: reify(host), then the slots
+in canonical order; <<#EEDDFF>>
+stop
+@enduml

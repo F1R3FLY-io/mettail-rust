@@ -621,11 +621,21 @@ impl LookaheadEngine {
                                 fingerprint: grammar_fingerprint_label(
                                     admitted.installed.commitment().language_fingerprint,
                                 ),
+                                category: None,
                             };
                             // The owner of a Latent claim joins the
-                            // activation grants (record 14847).
+                            // activation grants (record 14847) with the
+                            // declared category of the claim (record
+                            // 14846). Two categories of one owner refuse the
+                            // request.
                             if matches!(class, OccurrenceClass::Latent) {
-                                grants.insert(grant.clone())?;
+                                grants.insert(RequestGrant {
+                                    category: match binding.category {
+                                        ClaimCategory::Declared(name) => Some(name.to_owned()),
+                                        ClaimCategory::RootConstructor => None,
+                                    },
+                                    ..grant.clone()
+                                })?;
                             }
                             claimed.insert(grant)?;
                             inert.push(AdmittedDataOccurrence { handle: admitted.handle });
@@ -763,6 +773,7 @@ impl LookaheadEngine {
                     token: token.clone(),
                     handle,
                     fingerprint,
+                    category: None,
                 })?;
             }
             let arena = OccurrenceArena::new();
@@ -2030,6 +2041,12 @@ pub(crate) struct RequestGrant {
     pub(crate) token: Par,
     pub(crate) handle: InstalledLanguageHandle,
     pub(crate) fingerprint: String,
+    /// The declared category of the v2 claim on a `Latent` occurrence that
+    /// made this grant. A v4 grant has none. An activated root that is not
+    /// the value of a construct request takes this category, else the
+    /// category of its root constructor (record 14846, owner answer OQ1). Two
+    /// such claims of one handle with two categories refuse the request.
+    pub(crate) category: Option<String>,
 }
 
 /// The grants of an admitted request, normalized once at admission: sorted by
@@ -2046,11 +2063,16 @@ pub(crate) struct GrantSet {
 }
 
 impl GrantSet {
-    /// Add `grant`. An equal handle counts as one grant. A new grant follows
-    /// the grants with an equal or a lower fingerprint label.
+    /// Add `grant`. An equal handle counts as one grant. An equal handle with
+    /// another declared category is ambiguous, so the request is refused
+    /// (record 14846). A new grant follows the grants with an equal or a lower
+    /// fingerprint label.
     pub(crate) fn insert(&mut self, grant: RequestGrant) -> Result<(), String> {
-        if self.contains(&grant.handle) {
-            return Ok(());
+        if let Some(kept) = self.grants.iter().find(|kept| kept.handle == grant.handle) {
+            return match kept.category == grant.category {
+                true => Ok(()),
+                false => Err("v2 Latent claims of one owner declare two categories".into()),
+            };
         }
         self.grants
             .try_reserve(1)
@@ -3562,6 +3584,79 @@ mod tests {
         assert_eq!(rest["reply"].len(), 2);
         assert_eq!(pathmap_length(&rest["reply"][0]), 1, "one trace with no step");
         assert_eq!(pathmap_length(&rest["reply"][1]), 0);
+    }
+
+    /// Record 14846: two v2 claims on Latent occurrences of one owner with two
+    /// categories make the category of an activation ambiguous, so admission
+    /// refuses the request before a sandbox exists, as it refuses overlapping
+    /// claims. Two claims of one owner with one category give one grant.
+    #[tokio::test]
+    async fn v2_latent_claims_with_two_categories_refuse() {
+        use crate::lookahead::spec_envelope_v2;
+        use mettail_grammar_core::RuntimeTemplatePiece;
+        use models::rhoapi::New;
+
+        // The `Flag` theory has two categories without a native carrier.
+        let (runtime, token, _) = crate::language_install::tests::selected_projection::fixture();
+        let construct = |source: &str, category: &str| {
+            runtime
+                .construct_template(
+                    &token,
+                    &[RuntimeTemplatePiece::Text(source.into())],
+                    &[],
+                    Some(category),
+                    &std::collections::BTreeMap::new(),
+                )
+                .expect("installed Flag constructor")
+        };
+        let (on, off, boxed) = (
+            construct("on", "Flag"),
+            construct("off", "Flag"),
+            construct("box(on)", "Holder"),
+        );
+        let engine = LookaheadEngine::new().with_language_runtime(Arc::new(runtime));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "two Latent categories"));
+        // `Par` implements `Drop`, so the subjects are built by pushes.
+        let latent = |bodies: [Par; 2]| {
+            let mut subject = Par::default();
+            for body in bodies {
+                subject.news.push(New { p: Some(body), ..New::default() });
+            }
+            subject
+        };
+        let claims = |categories: [&str; 2]| {
+            categories
+                .iter()
+                .zip(0u32..)
+                .map(|(category, path)| crate::lookahead::LookaheadOwnerBinding {
+                    path: vec![path],
+                    handle: token.clone(),
+                    expected_category: (*category).into(),
+                    context: 0,
+                })
+                .collect::<Vec<_>>()
+        };
+
+        let (_, slots, inert, _, grants) = engine
+            .admit_subject(
+                spec_envelope_v2(latent([on.clone(), off]), claims(["Flag", "Flag"])),
+                &host,
+                true,
+            )
+            .expect("two claims of one owner with one category are one grant");
+        assert!(slots.is_empty());
+        assert_eq!(inert.len(), 2);
+        assert_eq!(grants.labels(None).len(), 1);
+
+        let refused = engine
+            .admit_subject(
+                spec_envelope_v2(latent([on, boxed]), claims(["Flag", "Holder"])),
+                &host,
+                true,
+            )
+            .err()
+            .expect("two categories of one owner are ambiguous");
+        assert!(refused.contains("two categories"), "{refused}");
     }
 
     /// The Rholang `source`, parsed and lowered.
