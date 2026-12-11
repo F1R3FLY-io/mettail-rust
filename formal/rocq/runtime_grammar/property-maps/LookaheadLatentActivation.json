@@ -1,0 +1,204 @@
+{
+  "task": 14844,
+  "related_task": [
+    14845,
+    14847
+  ],
+  "implementation_revision": "uncommitted working trees of batches L1 and L3 on R 0823bf3d587bbbe0a25d9c681a9e9a82b6c3d926 and N 48a9b0b7b93fa08f79e1f8a6702297e97acf9ff6; the sha256 values identify the sources",
+  "tested_revision": "uncommitted working trees of batches L1 and L3 on R 0823bf3d587bbbe0a25d9c681a9e9a82b6c3d926 and N 48a9b0b7b93fa08f79e1f8a6702297e97acf9ff6, gate l1l3b of 2026-12-10: R census 7241 of 7242 passed (the one failure is the baseline failure host_profile::tests::compiled_compound_provider_binds_exact_typed_inverse_roster), R integ 106 of 106, R dovetail 248 of 248, R s1_speculative_sandbox 18 of 18, N gate l1l3b on N 48a9b0b7b: prepared_route_tests 29 of 29",
+  "new_theorems": 35,
+  "models": {
+    "path": "formal/rocq/runtime_grammar/theories/LookaheadLatentActivation.v",
+    "sha256": "1053a89ab938fadaac5cf4ec37e7056eba1cffcdda056b4f19377c20063da226",
+    "receipt": "formal/rocq/runtime_grammar/evidence/20261209-latent-activation-r2/model-check.json",
+    "zero_admission": "formal/rocq/runtime_grammar/evidence/20261209-latent-activation-r2/zero-admission.json"
+  },
+  "owner_theorems": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLanguageAuthority.v",
+      "line": 175,
+      "theorem": "authorize_all_covers_every_requested_right",
+      "use": "Admission checks the rights of an owner with authorize_all: Reduce for a slot, none for an inert occurrence, Match for a pattern root under a grant."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLanguageAuthority.v",
+      "line": 215,
+      "theorem": "fingerprint_or_commitment_is_not_authority",
+      "use": "A fingerprint or a tag only selects among the handles that a request grants or claims. It never grants authority."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLanguageAuthority.v",
+      "line": 234,
+      "theorem": "reused_handle_attenuation_cannot_amplify",
+      "use": "Two handles of one language, also an attenuated one, give no more rights than their owner, so a grant cannot amplify a claim."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/GuardedReplyPublication.v",
+      "line": 54,
+      "theorem": "revoked_authority_is_refused",
+      "use": "The publication guard refuses a revoked slot owner or a revoked inert owner."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/GuardedReplyPublication.v",
+      "line": 189,
+      "theorem": "mutation_requires_live_authority_at_its_actual_boundary",
+      "use": "The publication guard checks live authority at the produce commit, the boundary of the reply."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v",
+      "line": 370,
+      "theorem": "admitted_binding_has_unique_live_authority",
+      "use": "Each admitted binding and each selected grant has one live owner (admit_binding, select_grant)."
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/CrossLanguageSeparation.v",
+      "line": 49,
+      "theorem": "fingerprint_injective",
+      "use": "The fingerprint label of a root selects one language."
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/CrossLanguageSeparation.v",
+      "line": 87,
+      "theorem": "a_root_cannot_be_owned_by_both_languages",
+      "use": "A root has at most one owner language, so a grant selected by fingerprint is the owner of the root."
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/CrossLanguageSeparation.v",
+      "line": 129,
+      "theorem": "wrong_root_is_rejected",
+      "use": "A root of another language than its claim or grant is refused (the fingerprint check of admit_binding)."
+    }
+  ],
+  "reused_maps": [
+    "formal/rocq/runtime_grammar/property-maps/LookaheadMultiSlot.json",
+    "formal/rocq/runtime_grammar/property-maps/LookaheadOccurrenceAdmission.json"
+  ],
+  "limits": "M0e r2 (R 4a62744d3) states the laws. Following ruling D9, no Rocq model states Rust behavior; the Rust tests check the Rust side of each law. Batches L1 and L3 check the laws below that have tests. Batch L2 adds the activation tests. The section hypotheses inject_forges_no_fingerprint and host_edge_forges_no_fingerprint are Rust facts: no settle COMM and no host step makes an inert root of a language that the request does not grant. No L1 or L3 test checks them; the L2 reroot test does (open point 3 of the L1 and L3 notes).",
+  "correspondence": [
+    {
+      "boundary": "The administrative closure (settle in report 27) fires each service rendezvous and each confined reply with no trace step. Eager firing keeps the visible traces, and each firing order gives one state. A reply that another process holds, and a service channel with a program receive, stay host COMMs. The closed configuration of a trampoline is the configuration of the ordinary reducer.",
+      "models": [
+        "LookaheadLatentActivation.confined_admin_closure_preserves_traces",
+        "LookaheadLatentActivation.confined_admin_closure_same_visible_traces"
+      ],
+      "tests": [
+        "speculation::administrative_closure_tests::construct_and_reply_are_not_trace_steps",
+        "speculation::administrative_closure_tests::settle_order_does_not_change_the_state",
+        "speculation::administrative_closure_tests::unconfined_reply_stays_a_host_step",
+        "speculation::administrative_closure_tests::foreign_receive_on_construct_channel_blocks_settle",
+        "speculation::administrative_closure_tests::latent_flt_body_runs_like_ordinary_evaluation",
+        "speculation::administrative_closure_tests::install_service_is_absent_in_sandbox",
+        "speculation::administrative_closure_tests::installed_pattern_receive_matches_in_sandbox",
+        "rholang-runtime test s1_speculative_sandbox::t9_a_closed_trampoline_reaches_the_ordinary_configuration"
+      ]
+    },
+    {
+      "boundary": "A v2 claim keeps a Latent occurrence inert, and its owner joins the activation grants. A v4 grant keeps a Latent root inert. An unclaimed Latent occurrence of a v2 request leaves the roster uncovered.",
+      "models": [
+        "LookaheadLatentActivation.claimed_occurrence_is_inert",
+        "LookaheadLatentActivation.claimed_latent_root_is_inert",
+        "LookaheadLatentActivation.unclaimed_latent_root_needs_live_grant",
+        "LookaheadLatentActivation.latent_root_stays_inert",
+        "LookaheadLatentActivation.claim_handles_are_checked"
+      ],
+      "tests": [
+        "speculation::server::tests::v2_latent_claim_is_inert",
+        "node rust::api::repl_grpc_service::prepared_route_tests::lookahead_roster::public_lookahead_keeps_a_claimed_latent_flt_inert"
+      ]
+    },
+    {
+      "boundary": "The grant of an activation comes from the request: the lowering writes a v4 grant for each run-time selector of a latent FLT that a binder outside the payload binds, and no grant for a selector that the payload binds.",
+      "models": [
+        "LookaheadLatentActivation.slot_grant_in_request",
+        "LookaheadLatentActivation.slot_grant_is_grant_or_claim"
+      ],
+      "tests": [
+        "speculation::server::tests::lowering_grants_latent_selector",
+        "speculation::server::tests::inner_selector_gets_no_grant"
+      ]
+    },
+    {
+      "boundary": "A request with grants and no slot runs through the installed provider. Its host projection is the host-only exploration.",
+      "models": [
+        "LookaheadLatentActivation.host_projection_sound",
+        "LookaheadLatentActivation.host_projection_complete"
+      ],
+      "tests": [
+        "speculation::service::grant_routing_tests::grant_only_request_uses_provider",
+        "pending: batch L2 (record 14846) adds the test host_projection_equals_host_only_exploration"
+      ]
+    },
+    {
+      "boundary": "Activation: slots after a host edge, one slot for each activation, failure of an inadmissible activation, the zero bound, re-rooting, the continuation law and EveryTrace with dynamic slots.",
+      "models": [
+        "LookaheadLatentActivation.slots_after_host_edge",
+        "LookaheadLatentActivation.guest_edge_frame_dynamic",
+        "LookaheadLatentActivation.slots_come_from_activations",
+        "LookaheadLatentActivation.one_slot_per_activation",
+        "LookaheadLatentActivation.inadmissible_activation_is_one_failure",
+        "LookaheadLatentActivation.zero_bound_activates_administrative_roots",
+        "LookaheadLatentActivation.reroot_roundtrip_dynamic",
+        "LookaheadLatentActivation.continuation_law_dynamic",
+        "LookaheadLatentActivation.every_trace_dynamic"
+      ],
+      "tests": [
+        "pending: batch L2 (record 14846) adds the test"
+      ]
+    }
+  ],
+  "production_changes": [
+    {
+      "path": "rholang-runtime/src/language_install.rs",
+      "sha256": "73c43a00c0e7ef494490b594b370a726bd47d1cc4f932f7cd8450fdaa0aa503d",
+      "symbol": "language_sandbox_definitions, decode_flt_pattern_call, FltPatternCall, tests::tiny_runtime_fixture",
+      "change": "The sandbox service bundle holds the construct and pattern services only. Settle can decode a pattern request."
+    },
+    {
+      "path": "rholang-runtime/src/speculation.rs",
+      "sha256": "5c13dbd528bfa558637f58bf00fb1f7c5321f80a514597091dbb639fb3bbabd8",
+      "symbol": "SpeculativeSandbox::with_language_services, administrative_closure, administrative_closure_by, next_administrative, fire_step, ServiceReply, AdministrativeClosureReport, service_request, is_confined_reply, user_waiting, name_occurs_elsewhere",
+      "change": "The administrative closure runs after saturate and after each fire and fires the administrative rendezvous through the checked commit of fire. A confined reply is one private name (language_install::single_private_name_id_ignoring_cache)."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/service.rs",
+      "sha256": "c7107e7efebd06d0c8503327d14ef8cfc52bee22f170788b54ac26332624afb2",
+      "symbol": "LookaheadRequest::with_installed_runtime, LookaheadRequest::with_installed_grants, LookaheadService::serve_with_authority",
+      "change": "A request with a runtime gets the sandbox services. A request with a slot or a grant runs through the provider."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "sha256": "8061e52a4b25383c0c953e40d01c29fbcbd3ddee723484b7d844b2606f87e074",
+      "symbol": "RequestGrant, GrantSet (insert, select, labels, owners), LookaheadEngine::admit_subject, LookaheadEngine::admit_grant_subject",
+      "change": "Admission normalizes the grants once into one grant set, and GrantSet::select is the one selection rule. Latent claims and grants keep Latent roots inert. A Pattern root is inert under one grant with Match. Grant-only requests are routed to the provider. Host-only requests carry the runtime."
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "sha256": "bfa70698f6ba36656cff03f2e2d3d4582a0fceeb484a64f0de8c825afeb25775",
+      "symbol": "InstalledCheckedGuestProvider::new, composite, metered, prepare_host_program, composite_public",
+      "change": "The provider takes the grant set of admission, accepts grants with no slot, and accepts a pattern root under one grant with Match (GrantSet::labels)."
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast.rs",
+      "sha256": "0059d0ee7b7d27e3b9e1eca71e1a99dab8b892342f86831def9e3d7b5b521eb8",
+      "symbol": "LookaheadSite, LookaheadAuthority, Drive::open_lookahead_site, Drive::close_lookahead_site, Drive::record_latent_grant, Drive::enter_body",
+      "change": "The lowering writes a v4 grant for each run-time selector of a latent FLT that a binder outside the payload binds."
+    }
+  ],
+  "routes": [
+    {
+      "path": "rholang-runtime/src/speculation.rs",
+      "symbol": "SpeculativeSandbox::administrative_closure",
+      "route": "E(S) in order -> service rendezvous (band channel, installed system process, no program receive) -> decode, record reply -> fire_step; or confined reply (recorded private name, one datum, one linear single-bind receive, no other holder) -> fire_step; repeat until none is eligible"
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast.rs",
+      "symbol": "Drive::record_latent_grant",
+      "route": "lookahead site opens -> enter_body or a pattern trampoline finds a latent FLT -> selector index i >= w - w_s -> grant lowered at the site -> request: S1 grants then latent grants (v4), latent grants only (v4 with no claim), or v2"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/server.rs",
+      "symbol": "LookaheadEngine::admit_subject (v2), LookaheadEngine::admit_grant_subject (v4)",
+      "route": "roster -> v2: claim each non-Pattern occurrence, Data and Latent claims inert, Latent owners are grants, each Pattern occurrence under one grant with Match; v4: Data and Latent roots under one grant, Pattern roots under one grant with Match (all through GrantSet::select) -> grant set -> provider when a slot or a grant exists"
+    }
+  ]
+}

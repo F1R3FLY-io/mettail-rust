@@ -39,7 +39,7 @@ use super::occurrences::{
     validate_reifiable_host_par_granted,
 };
 use super::search::{CheckedGuestEdge, CheckedGuestProvider};
-use super::server::AdmittedLookaheadBinding;
+use super::server::{AdmittedLookaheadBinding, GrantSet};
 use super::{
     CheckedGuestConfiguration, GuestRewriteIdentity, GuestSlotState, SpeculationError,
     SpeculativeState,
@@ -94,11 +94,13 @@ pub(crate) struct InstalledCheckedGuestProvider {
     /// top-level bindings with strictly increasing expression indexes. Slot
     /// `i` of every configuration belongs to binding `i`.
     bindings: Vec<AdmittedLookaheadBinding>,
-    /// The fingerprint labels of the languages that a v4 request grants for
-    /// inert `Data` occurrences. A host value may hold an installed root of
-    /// one of these languages. Every other installed root in a host value is
-    /// refused.
+    /// The fingerprint labels of the languages whose inert roots a host value
+    /// may hold. Every other installed root in a host value is refused.
     data_fingerprints: Vec<String>,
+    /// The grant set of the request, normalized at admission (record
+    /// 14847). A pattern root is inert under the one grant of its language
+    /// when that grant gives `Match`.
+    grants: GrantSet,
     // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
     // host: RuntimeBudget,
     staged_guests: Option<Vec<Par>>,
@@ -109,6 +111,7 @@ impl InstalledCheckedGuestProvider {
         runtime: Arc<RholangLanguageRuntime>,
         bindings: Vec<AdmittedLookaheadBinding>,
         data_fingerprints: Vec<String>,
+        grants: GrantSet,
         // Changed by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16):
         // the provider no longer charges the host. The parameter was `host`.
         _host: RuntimeBudget,
@@ -126,27 +129,32 @@ impl InstalledCheckedGuestProvider {
             && bindings
                 .windows(2)
                 .all(|pair| pair[0].top_level_expr < pair[1].top_level_expr);
-        if !(root || top_level) {
+        // A request with grants and no slot (record 14847).
+        let grant_only = bindings.is_empty() && !grants.is_empty();
+        if !(root || top_level || grant_only) {
             return Err(refuse(
-                "installed lookahead requires one closed root binding or closed top-level \
-                 bindings in expression order",
+                "installed lookahead requires one closed root binding, closed top-level \
+                 bindings in expression order, or a grant",
             ));
         }
         Ok(Self {
             runtime,
             bindings,
             data_fingerprints,
+            grants,
             // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
             // host,
             staged_guests: None,
         })
     }
 
-    /// Whether the slots are top-level expressions beside host processes.
+    /// Whether the slots are top-level expressions beside host processes. A
+    /// request with no slot is composite, with the whole subject as its host
+    /// program.
     fn composite(&self) -> bool {
         self.bindings
             .first()
-            .is_some_and(|binding| binding.top_level_expr.is_some())
+            .is_none_or(|binding| binding.top_level_expr.is_some())
     }
 
     /// Run one operation of slot `slot` under one budget from the limits of
@@ -161,8 +169,14 @@ impl InstalledCheckedGuestProvider {
         ) -> Result<T, SpeculationError>,
     ) -> Result<T, SpeculationError> {
         let policy = self.runtime.service().policy().semantic_service;
-        let limits =
-            policy.effective(self.bindings[slot].installed.language_core().theory.limits, policy);
+        // A request with no slot runs its whole-configuration operations
+        // under the policy of the runtime alone (record 14847).
+        let limits = match self.bindings.get(slot) {
+            Some(binding) => {
+                policy.effective(binding.installed.language_core().theory.limits, policy)
+            },
+            None => policy,
+        };
         // Disabled by the DR-131 extension to F1R3Lang (user decision 1 of 2026-10-16): host work is not metered.
         // let available = self.host.remaining().value.max(0) as u64;
         // let ceiling = limits.execution.work.min(available);
@@ -322,6 +336,7 @@ impl InstalledCheckedGuestProvider {
         budget: &mut ReflectedCodecBudget<'_, C>,
     ) -> Result<Par, SpeculationError> {
         let granted = self.data_fingerprints.as_slice();
+        let match_granted = self.grants.labels(Some(LanguageRight::Match));
         for (channel, data) in host.data.iter().flat_map(|shard| shard.iter()) {
             validate_reifiable_host_par_granted(
                 channel,
@@ -363,14 +378,16 @@ impl InstalledCheckedGuestProvider {
                 budget
                     .charge(1, std::mem::size_of_val(continuation))
                     .map_err(|_| refuse("installed lookahead continuation exceeds budget"))?;
-                // A grant never covers a pattern root: an installed FLT in a
-                // host pattern stays refused (owner answer OQ14).
+                // A pattern root is inert under the one grant of its
+                // language when that grant gives `Match` (owner answer
+                // OQ14 (a)). Every other installed FLT in a host pattern is
+                // refused.
                 for pattern in continuation.patterns.iter() {
                     for value in &pattern.patterns {
                         validate_reifiable_host_par_granted(
                             value,
                             COMPOSITE_REIFICATION_DEPTH,
-                            &[],
+                            &match_granted,
                             budget,
                         )
                         .map_err(|_| {
@@ -653,6 +670,11 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
                     return Err(refuse("installed composite owner changed before saturation"));
                 }
                 indexes.push(occurrence.index);
+            }
+            // A request with no slot keeps its whole subject as the host
+            // program (record 14847).
+            if indexes.is_empty() {
+                return Ok((submitted.clone(), Vec::new()));
             }
             split_preflighted_top_level_exprs(submitted, &indexes)
                 .ok_or_else(|| refuse("installed composite locator disappeared after preflight"))
@@ -1040,6 +1062,7 @@ mod tests {
                 input,
             }],
             Vec::new(),
+            GrantSet::default(),
             host,
         )
         .expect("direct root is supported");
@@ -1190,6 +1213,7 @@ mod tests {
                         input: binding_input,
                     }],
                     Vec::new(),
+                    GrantSet::default(),
                     host.clone(),
                 )
                 .map_err(|error| TestCaseError::fail(format!("provider: {error:?}")))?;
@@ -1467,9 +1491,14 @@ mod tests {
         sandbox
             .fund_from_standalone(&host)
             .expect("fund local sandbox");
-        let provider =
-            InstalledCheckedGuestProvider::new(Arc::clone(&runtime), bindings, Vec::new(), host)
-                .expect("two closed top-level slots");
+        let provider = InstalledCheckedGuestProvider::new(
+            Arc::clone(&runtime),
+            bindings,
+            Vec::new(),
+            GrantSet::default(),
+            host,
+        )
+        .expect("two closed top-level slots");
         let mut explorer = Explorer::with_checked_guest_provider(&sandbox, provider);
         let cut = explorer
             .explore(subject, Blake2b512Random::create_from_bytes(&[23; 128]), Lookahead::Steps(1))
@@ -1551,6 +1580,7 @@ mod tests {
                 Arc::clone(&runtime),
                 bindings,
                 Vec::new(),
+                GrantSet::default(),
                 host.clone(),
             )
             .expect("closed top-level slots");
@@ -1607,6 +1637,7 @@ mod tests {
             Arc::clone(&runtime),
             vec![binding],
             Vec::new(),
+            GrantSet::default(),
             host,
         )
         .expect("one checked top-level guest");
@@ -1667,6 +1698,7 @@ mod tests {
                         Arc::clone(&runtime),
                         vec![binding],
                         Vec::new(),
+                        GrantSet::default(),
                         host.clone(),
                     )
                     .expect("installed provider");

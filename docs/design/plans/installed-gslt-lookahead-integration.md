@@ -1,6 +1,6 @@
 # Installed GSLT lookahead in F1R3Lang
 
-Status: partial implementation. The direct-root route and the route with one or more top-level FLTs beside host processes run through the public F1R3Lang evaluation path. The full contract below is not yet complete. A `Latent` or `Pattern` occurrence still refuses. The occurrence scan finds the nested and transported occurrences, also in PathMap keys and values and in zipper cursors. It gives each one a path and a class. A version 2 claim or a version 4 grant keeps a `Data` occurrence inert (see [Refusal matrix](#refusal-matrix) and [Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)). The sandbox has the construct and pattern services, and it fires them as administrative reduction (see [Sandbox services and the administrative closure](#sandbox-services-and-the-administrative-closure)).
+Status: partial implementation. The direct-root route and the route with one or more top-level FLTs beside host processes run through the public F1R3Lang evaluation path. The full contract below is not yet complete. A version 2 claim or a version 4 grant keeps a `Latent` occurrence inert, and a grant with `Match` keeps a `Pattern` occurrence inert. The occurrence scan finds the nested and transported occurrences, also in PathMap keys and values and in zipper cursors. It gives each one a path and a class. A version 2 claim or a version 4 grant keeps a `Data` occurrence inert (see [Refusal matrix](#refusal-matrix) and [Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)). The sandbox has the construct and pattern services, and it fires them as administrative reduction (see [Sandbox services and the administrative closure](#sandbox-services-and-the-administrative-closure)).
 
 ## Outcome and existing machinery
 
@@ -22,7 +22,7 @@ The versioned internal request has three checked installed-guest forms. Version 
 
 The provider splits the admitted top-level expressions before host saturation, then uses the existing breadth-first explorer for both host `COMM` edges and checked guest one-step rewrite edges. It rebuilds each public composite configuration from the host RSpace snapshot and the retained guest slot; it does not reparse theory source or run whole guest normalization as one edge. The root public trace begins with the submitted process and its saturated configuration. Each guest rewrite contributes a complete proof marker followed by its successor configuration; a host `COMM` contributes its successor configuration. Thus a host `COMM` independent of a guest proof can occur at every boundary of that proof path, and no equal-target rewrite proof is coalesced. The public Regex test derives the number of mixed schedules from the guest-only trace lengths and checks their queryable PathMap entries.
 
-This is deliberately a restricted, fail-closed slice. The occurrence scan reports nested and transported FLTs with their paths and classes, also inside PathMaps and zippers (see [Occurrence paths and classes](#occurrence-paths-and-classes)). Version 1 refuses them, and version 2 needs a claim for each of them. Version 4 needs exactly one grant for the language of each `Data` FLT. A claim or a grant keeps a `Data` occurrence inert, and a `Latent` or `Pattern` occurrence is refused (see [Refusal matrix](#refusal-matrix)). The provider accepts one closed root binding, or closed top-level bindings in expression order. Active guest children below the root, cross-owner morphisms, and provider-aware resumption of an installed guest are not inferred from tags or silently downgraded to host-only search. The current host-only resume API explicitly refuses a retained installed guest. These cases remain acceptance work under the broader contract below.
+This is deliberately a restricted, fail-closed slice. The occurrence scan reports nested and transported FLTs with their paths and classes, also inside PathMaps and zippers (see [Occurrence paths and classes](#occurrence-paths-and-classes)). Version 1 refuses them, and version 2 needs a claim for each of them. Version 4 needs exactly one grant for the language of each `Data` FLT. A claim or a grant keeps a `Data` or a `Latent` occurrence inert. A grant with `Match` keeps a `Pattern` occurrence inert (see [Refusal matrix](#refusal-matrix)). The provider accepts one closed root binding, closed top-level bindings in expression order, or grants with no slot. Active guest children below the root, cross-owner morphisms, and provider-aware resumption of an installed guest are not inferred from tags or silently downgraded to host-only search. The current host-only resume API explicitly refuses a retained installed guest. These cases remain acceptance work under the broader contract below.
 
 ### Resource settlement across refusals
 
@@ -69,14 +69,14 @@ The refusal matrix gives the result of each installed occurrence of a lookahead 
 | Top-level root | Slot (v2, v3, v4). | A v2 root claim admits one slot. Version 3 admits one slot for each claim, and version 4 one slot for each top-level FLT. |
 | Data root | Inert under a grant. It activates under that grant when a body evaluates it. | A v2 claim or a v4 grant admits the occurrence as inert. Activation comes with batch L2. Until then, a COMM that moves the FLT into process position drops it without a signal, as ordinary evaluation does. |
 | Two different grant handles for one fingerprint (v4) | A top-level FLT of that fingerprint needs a claim. A Data FLT of that fingerprint is refused (OQ1). | As decided. |
-| Latent root that the scan finds in a body | Inert under a v2 claim or a v4 grant. A v2 claim on a Latent occurrence is accepted as inert. | Refused under v2 and v4. Batch P2 keeps the interim refusal until batch L3 of record 14840 lands. |
+| Latent root that the scan finds in a body | Inert under a v2 claim or a v4 grant. A v2 claim on a Latent occurrence is accepted as inert. | As decided (batch L3). The owner of the v2 claim also joins the activation grants of the request. |
 | Latent installed FLT (trampoline) | Activates when its body runs. | The administrative closure of the sandbox runs the trampoline (batch L1), so its body runs as in ordinary evaluation. Until batch L2, the FLT is then dropped without a signal, as ordinary evaluation drops it. |
 | Activation without exactly one grant | Abort. | Not built (batch L2). |
 | Activation under a grant without `Reduce` | Inert (OQ19). | Not built (batch L2). |
 | Activation that holds a name, or a construct error | Abort. | Not built (batch L2). |
 | Activation through `EMethod`, `Match`, `If`, `Bundle` or a cost-signed term | Abort (OQ12). | Not built (batch L2). |
 | Live envelope before F1 | Abort. | No live envelope exists before batch F1. |
-| Pattern root | Never a slot or a claim (OQ14). It is inert under a grant with the `Match` right after the L1 sandbox test passes, and refused otherwise. | Refused. A claim on it is refused, and without a claim the claims do not cover the roster. |
+| Pattern root | Never a slot or a claim (OQ14). It is inert under a grant with the `Match` right after the L1 sandbox test passes, and refused otherwise. | As decided (batch L3). The grant must be the one grant of its language. A v2 request has grants only from its claims on Latent occurrences. |
 | v1 subject that activates a root | Abort. | Version 1 refuses a subject with any occurrence before a sandbox exists. |
 
 The matrix has no slot-limit row, because the owner removed the slot limit (OQ13).
@@ -84,7 +84,7 @@ The matrix has no slot-limit row, because the owner removed the slot limit (OQ13
 **Admission rule.** Let $`R`$ be the occurrences of the roster at child paths, and let $`\ell(o)`$ be the child path of an occurrence $`o`$. A version 2 request refuses a roster with a root slot, because only a version 3 claim names a root slot. Let $`C`$ be the claims of the request. The claim paths must be strictly ordered, and no claim path may be a prefix of another. A claim $`c \in C`$ has the path $`p(c)`$ and the owner handle $`h(c)`$. Let $`\kappa(p)`$ be the class of the roster occurrence at the path $`p`$, or $`\bot`$ when no roster occurrence has that path. A claim on such a path names a native literal root, which has no tag for the scan to find. Admission first requires that the claims cover the roster:
 
 ```math
-\{\, \ell(o) \mid o \in R \,\} \subseteq \{\, p(c) \mid c \in C \,\}
+\{\, \ell(o) \mid o \in R,\ \kappa(o) \neq \mathsf{Pattern} \,\} \subseteq \{\, p(c) \mid c \in C \,\}
 ```
 
 Then it gives each claim one result:
@@ -92,17 +92,19 @@ Then it gives each claim one result:
 ```math
 \mathit{admit}(c) =
 \begin{cases}
-\mathsf{inert} & \text{if } \kappa(p(c)) = \mathsf{Data} \text{ and } h(c) \text{ is live} \\
+\mathsf{inert} & \text{if } \kappa(p(c)) \in \{\mathsf{Data}, \mathsf{Latent}\} \text{ and } h(c) \text{ is live} \\
 \mathsf{slot} & \text{if } \kappa(p(c)) \in \{\mathsf{TopLevel}, \bot\} \text{ and } \mathsf{Reduce} \in \mathit{rights}(h(c)) \\
 \mathsf{refuse} & \text{otherwise}
 \end{cases}
 ```
 
+Let $`G`$ be the owners of the claims on `Latent` occurrences, the activation grants of the request (batch L3). A `Pattern` occurrence $`o`$ has no claim. It is inert when exactly one handle $`g \in G`$ has its fingerprint $`\mathit{fp}(o)`$ and $`\mathsf{Match} \in \mathit{rights}(g)`$. Otherwise the claims do not cover the roster, and the request is refused.
+
 Each accepted claim also needs a term with the fingerprint of the owner, or a supported native literal, at its path. The owner must bind the declared category, and the checked decode of the term must succeed. One refused claim refuses the whole request before a sandbox exists. At each produce commit, publication checks the owners in one registry snapshot. The owner of a slot must still grant `Reduce`, and the owner of an inert occurrence must still be live.
 
 A version 2 root claim overlaps every other path, so a version 2 request has one root slot, or only inert claims and native-literal claims. A native-literal claim below the root reaches the provider, and the provider refuses it, because the provider accepts only a root slot or top-level slots.
 
-![Admission scans the subject, refuses a version 1 subject with an occurrence, and checks that the version 2 claims cover the roster. A claim on a Latent or Pattern occurrence is refused. A claim on a Data occurrence keeps it inert with a live owner, and a root claim is a slot with Reduce. Publication checks every owner again.](figures/installed-occurrence-admission.svg)
+![Admission scans the subject, refuses a version 1 subject with an occurrence, and checks that the version 2 claims cover the roster. A claim on a Pattern occurrence is refused. A claim on a Data or Latent occurrence keeps it inert with a live owner, and a root claim is a slot with Reduce. A Pattern occurrence is inert under one activation grant with Match. Publication checks every owner again.](figures/installed-occurrence-admission.svg)
 
 The diagram source is [PlantUML](figures/installed-occurrence-admission.puml). Blue is structure, green is an accepted claim, violet is the publication check, red is a refusal, and gray is a request without claims.
 
@@ -209,7 +211,8 @@ Admission then applies these rules:
 2. A claimed slot has the category of its claim, and the checked decode must accept its term at that category.
 3. An unclaimed slot has the category of its root constructor (owner answer OQ1). A root label that names no constructor, or a constructor of two syntax sorts, refuses the request.
 4. Each `Data` FLT $`d`$ needs $`\mathit{select}(G, \mathit{fp}(d)) \neq \bot`$, and that grant must be live.
-5. A `Latent` FLT and a `Pattern` FLT refuse the request.
+5. Each `Latent` FLT $`l`$ needs $`\mathit{select}(G, \mathit{fp}(l)) \neq \bot`$, and it stays inert (batch L3).
+6. A `Pattern` FLT $`q`$ is never a slot or a claim. It needs $`\mathit{select}(G, \mathit{fp}(q)) = g \neq \bot`$ with $`\mathsf{Match} \in \mathit{rights}(g)`$, and it stays inert (owner answer OQ14 (a)).
 
 One refusal refuses the whole request before a sandbox exists. The node then puts one report on `^spec-err` and no datum on the reply channel. Thus two different handles for one fingerprint need claims for the slots of that fingerprint, and they refuse a `Data` FLT of that fingerprint.
 
@@ -221,7 +224,7 @@ One refusal refuses the whole request before a sandbox exists. The node then put
 
 The edge changes slot $`i`$ only, and it keeps the host state (model `guest_step_frame`). A host COMM changes $`H`$ and keeps every slot (model `host_step_preserves_slots`). The roster lists each proof once (model `roster_lists_each_proof_once`). EveryTrace keeps each interleaving as a separate trace and uses no sleep set (model `every_trace_multi`). `x!(P)[0]` returns $`[P, S]`$, where $`S`$ is the public configuration after host saturation and slot admission. Each slot operation uses one budget from the limits of its own language.
 
-![A version 4 request resolves its grants, scans the classes of its FLTs, gives each top-level FLT a slot under one grant, and refuses a Latent or Pattern FLT and a Data FLT without exactly one grant. The search then fires host COMMs and the guest edges of each slot, and each guest edge changes its own slot only.](figures/installed-multi-slot-lookahead.svg)
+![A version 4 request resolves its grants, scans the classes of its FLTs, gives each top-level FLT a slot under one grant, and refuses a Data or Latent FLT without exactly one grant and a Pattern FLT without one grant with Match. The search then fires host COMMs and the guest edges of each slot, and each guest edge changes its own slot only.](figures/installed-multi-slot-lookahead.svg)
 
 The diagram source is [PlantUML](figures/installed-multi-slot-lookahead.puml). Blue is the request, and orange is a scan. Green is an accepted slot or an inert FLT, violet is the search and the publication check, and red is a refusal.
 
@@ -236,6 +239,30 @@ The diagram source is [PlantUML](figures/installed-multi-slot-lookahead.puml). B
 **Version 3.** Version 3 keeps its envelope `[3, subject, claims]`. It needs exactly one claim for each top-level FLT, in strictly increasing index order. It has no grant, so it refuses an installed root in a host child.
 
 **Continuation.** The continuation law, $`[n]`$ then $`[k]`$ equals $`[n + k]`$, holds up to the renaming of sandbox names (models `reroot_roundtrip` and `continuation_law_multi`). A re-sent state needs no claim when each slot fingerprint has exactly one grant. Otherwise it needs the claims of the state. The renaming of sandbox names is a Rust fact, and the tests of batch C1 check it.
+
+### Grants for latent FLTs
+
+Batch L3 of record 14840 (record 14847) gives the authority of a latent FLT. Owner answer OQ11 (a) keeps grants explicit: a request names each handle that it grants, and a tag never grants authority.
+
+**The grant rule.** The lowering walks the whole payload $`P`$ of `x!(P)[n]` and `x!(P)[*]`, nested receive and `new` bodies included. A run-time selector of a latent FLT that a binder outside $`P`$ binds becomes a version 4 grant. A selector that a binder of $`P`$ binds gets no grant. Its activation aborts unless the caller supplies the handle with `using` (record 14839) or with a raw version 4 request.
+
+The lowering finds the binder of a selector with de Bruijn indexes. Let $`w_s`$ be the number of binders in scope at the lookahead site, and let $`w`$ be that number at the latent FLT. The payload adds the $`w - w_s`$ innermost binders, which have the indexes below $`w - w_s`$. So a selector with the index $`i`$ is bound outside the payload exactly when this holds:
+
+```math
+i \geq w - w_s
+```
+
+The grant is the selector, lowered in the environment of the site. A binder of the payload that shadows an outer binder gives the selector an index below $`w - w_s`$, so that selector gets no grant. The lowering keeps each grant once, in the order of first use.
+
+**Request forms.** A payload with top-level FLTs gives a version 4 request. Its grants are the selectors of these FLTs (batch S1), then the latent grants. A payload with latent grants only gives a version 4 request with grants, no claim and no slot. Every other payload gives the version 2 request with no claim, as before.
+
+**Admission.** A version 2 claim on a `Latent` occurrence keeps the occurrence inert, and its owner joins the activation grants of the request. A version 4 grant keeps a `Latent` root inert when it is the one grant of the language of the root. A `Pattern` root is never a slot or a claim. It is inert when exactly one grant has its language and that grant gives `Match` (owner answer OQ14 (a)). A version 2 request has grants only from its claims on `Latent` occurrences.
+
+**Grant set.** Admission normalizes the grants once into one grant set (`GrantSet` in [server.rs](../../../rholang-runtime/src/speculation/server.rs)). The set is sorted by the fingerprint of the language of each grant, and it holds no two equal handles. So the index of a grant does not depend on the order of the request, and it stays stable across a continuation. Admission, the pattern check of the provider and the publication of a configuration select a grant only through `GrantSet::select`, the rule `select_grant` of the model.
+
+**Routing.** A request with a grant and no slot runs through the installed provider. With no slot, the whole subject is the host program, and the provider checks each published configuration as for a composite state. The refusal matrix row "Activation without exactly one grant" holds the authority rule of an activation. Batch L2 builds activation.
+
+The tests are `lowering_grants_latent_selector`, `inner_selector_gets_no_grant` and `v2_latent_claim_is_inert` in [server.rs](../../../rholang-runtime/src/speculation/server.rs), and `grant_only_request_uses_provider` in [service.rs](../../../rholang-runtime/src/speculation/service.rs). The node test `public_lookahead_keeps_a_claimed_latent_flt_inert` sends a claimed latent FLT through the public route.
 
 ### Occurrence paths and classes
 
@@ -329,16 +356,16 @@ A subject whose keys and cursors the runtime encoder wrote scans with no codec e
 **Admission by class.** Admission uses the roster as follows:
 
 - Version 1 refuses a subject with any occurrence.
-- Version 2 needs exactly one claim for each reported path, and it refuses a root slot. The class of the occurrence at the path selects the result of the claim, as the [refusal matrix](#refusal-matrix) gives. A `Data` claim keeps its occurrence inert, a root claim makes a slot, and a `Latent` or `Pattern` claim is refused. A claim can also name a native literal root, which has no tag for the scan to find. Such a claim is a slot claim.
+- Version 2 needs exactly one claim for each reported path, and it refuses a root slot. The class of the occurrence at the path selects the result of the claim, as the [refusal matrix](#refusal-matrix) gives. A `Data` or `Latent` claim keeps its occurrence inert, a root claim makes a slot, and a `Pattern` claim is refused. A `Pattern` occurrence needs no claim: exactly one activation grant with `Match` must have its language. A claim can also name a native literal root, which has no tag for the scan to find. Such a claim is a slot claim.
 - Version 3 names each root slot with one claim, in strictly increasing index order. It refuses an installed root hidden in a host child, also in a PathMap or a zipper.
-- Version 4 makes each root slot a slot under one grant. It admits a `Data` root under the one grant of its language and refuses a `Latent` or `Pattern` root ([Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)).
+- Version 4 makes each root slot a slot under one grant. It admits a `Data` or a `Latent` root under the one grant of its language. It admits a `Pattern` root under that grant when the grant gives `Match` ([Multi-slot lookahead and version 4 grants](#multi-slot-lookahead-and-version-4-grants)).
 - The clone preflight of a version 3 guest walks the guest items with the same walk. It enters each nested installed root as guest syntax: an exact list and a composite `Par` with a reflected list alike. A tag inside a guest is not an owner claim. Admission then checks the guest term with its installed owner (`admit_binding`).
 - Under version 1 and version 2, a host-only subject with PathMaps or zippers has an empty roster and passes.
-- The provider accepts one closed root binding, or closed top-level bindings in expression order. Admission keeps each inert occurrence out of the slot list, so an inert occurrence never reaches the provider as a slot.
+- The provider accepts one closed root binding, closed top-level bindings in expression order, or grants with no slot. Admission keeps each inert occurrence out of the slot list, so an inert occurrence never reaches the provider as a slot.
 
 The scan does not visit `cost_signed_terms` or `cost_stacks`, so an FLT in a cost-signed body is not in the roster. These fields carry the `CostSig` and `CostStack` syntax of the old base. The replacement of the base drops that syntax, so the scan does not cover it. This follows owner decision D11 of 2026-12-09 and rule 12 of the takeover plan.
 
-The provider checks each host value of a composite state with the same walk before reification. That check refuses a hidden installed root. Under version 4, it enters a root of a granted `Data` language as host data in a datum, a channel, a guard or a body. It still refuses an installed root in a pattern. It also counts the levels of decoded keys and cursor elements toward its depth limit of 64 (`COMPOSITE_REIFICATION_DEPTH`). This count is conservative, because protobuf writes a PathMap trie as bytes. The limit is older than the scan, and the scan itself adds no depth limit. The limit is a current difference from [section 6 of the PathMap trie contract](../exploring/SPEC-pathmap-trie-transfer.md#6-stack-safe-traversal-contract), which forbids traversal-depth caps.
+The provider checks each host value of a composite state with the same walk before reification. That check refuses a hidden installed root. It enters a root of a granted language as host data in a datum, a channel, a guard or a body. Under version 4, a granted language is a language that exactly one grant has. Under version 2, it is the language of a `Data` or `Latent` claim. In a pattern, it enters only a root of a language whose one grant gives `Match`. It also counts the levels of decoded keys and cursor elements toward its depth limit of 64 (`COMPOSITE_REIFICATION_DEPTH`). This count is conservative, because protobuf writes a PathMap trie as bytes. The limit is older than the scan, and the scan itself adds no depth limit. The limit is a current difference from [section 6 of the PathMap trie contract](../exploring/SPEC-pathmap-trie-transfer.md#6-stack-safe-traversal-contract), which forbids traversal-depth caps.
 
 ## Authority and effects
 

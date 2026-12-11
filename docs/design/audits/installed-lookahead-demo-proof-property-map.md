@@ -6,8 +6,10 @@ The broader executable correspondence remains under `mettail-m2-lookahead-execut
 
 The principal source model is [InstalledLookaheadEveryTrace.v](../../../formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v).
 [LookaheadTraceDelivery.v](../../../formal/rocq/rho_bridge/theories/LookaheadTraceDelivery.v) and [LookaheadUnsignedBound.v](../../../formal/rocq/rho_bridge/theories/LookaheadUnsignedBound.v) state adjacent public-wire obligations.
-The admitted runtime domain is one closed installed root or one exact top-level reflected expression beside ordinary Rholang processes.
-Nested or transported guests and multiple active guest slots are refused.
+The admitted runtime domain is one closed installed root, or closed top-level reflected expressions beside ordinary Rholang processes (batch S1).
+Version 3 claims and version 4 grants admit several active guest slots (batch S1).
+A claim or a grant keeps a nested or transported guest inert (batches P2, S1 and L3).
+The campaign property maps [LookaheadOccurrenceAdmission.json](../../../formal/rocq/runtime_grammar/property-maps/LookaheadOccurrenceAdmission.json), [LookaheadMultiSlot.json](../../../formal/rocq/runtime_grammar/property-maps/LookaheadMultiSlot.json) and [LookaheadLatentActivation.json](../../../formal/rocq/runtime_grammar/property-maps/LookaheadLatentActivation.json) link these laws to their tests.
 
 The public host-only resume API refuses retained installed guests.
 The same `Explorer` can resume a retained guest with its live checked provider.

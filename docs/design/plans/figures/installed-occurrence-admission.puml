@@ -1,5 +1,5 @@
 @startuml
-title Admission of a lookahead request by occurrence class (batch P2, record 12034)
+title Admission of a lookahead request by occurrence class (batches P2 and L3, records 12034 and 14847)
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam ArrowColor #37474F
@@ -34,50 +34,58 @@ if (Do two claim paths overlap,\nor does the root hold a reflected expression sl
 else (no)
 endif
 while (Is there a next roster occurrence?) is (yes)
-  if (Does a claim name its path?) then (no)
-    :Refuse: the claims do not cover the roster.; <<#FFCDD2>>
-    kill
-  else (yes)
-  endif
   switch (Class of the occurrence)
-  case (TopLevel or Data)
-    :Keep the claim.; <<#DCEEFF>>
-  case (Latent)
-    :Refuse until latent activation (batch L3).; <<#FFCDD2>>
-    kill
   case (Pattern)
-    :Refuse: never a slot or a claim (OQ14).; <<#FFCDD2>>
-    kill
+    if (Does a claim name its path?) then (yes)
+      :Refuse: never a slot or a claim (OQ14).; <<#FFCDD2>>
+      kill
+    else (no)
+      :Check it after the claims.; <<#DCEEFF>>
+    endif
+  case (TopLevel, Data or Latent)
+    if (Does a claim name its path?) then (no)
+      :Refuse: the claims do not cover the roster.; <<#FFCDD2>>
+      kill
+    else (yes)
+      :Keep the claim.; <<#DCEEFF>>
+    endif
   endswitch
 endwhile (no)
 while (Is there a next claim?) is (yes)
   :Look up the term at the claim path.; <<#DCEEFF>>
-  if (Is the claim on a Data occurrence?) then (yes)
+  if (Is the claim on a Data or Latent occurrence?) then (yes)
     :Check a live owner, the fingerprint,
     the category and the checked decode.
     No right is needed.; <<#C8E6C9>>
-    :Keep the owner as an inert Data occurrence.; <<#C8E6C9>>
+    :Keep the owner as an inert occurrence.
+    The owner of a Latent claim is also a grant.; <<#C8E6C9>>
   else (no: the root or a native literal)
     :Check the owner for Reduce, the fingerprint,
     the category and the checked decode.; <<#C8E6C9>>
     :Keep the binding as a slot.; <<#C8E6C9>>
   endif
 endwhile (no)
-if (Is there a slot?) then (yes)
+if (Does one grant with Match have the language of each Pattern occurrence?) then (no)
+  :Refuse: the claims do not cover the roster.; <<#FFCDD2>>
+  kill
+else (yes)
+  :Keep each Pattern occurrence inert.; <<#C8E6C9>>
+endif
+if (Is there a slot or a grant?) then (yes)
   :Explore with the installed provider.
-  It reduces each slot.; <<#DCEEFF>>
+  It reduces each slot and checks each inert root.; <<#DCEEFF>>
 else (no)
   :Explore the subject
   without an installed provider.
   No provider reduces an inert occurrence.; <<#DCEEFF>>
 endif
 :At each produce commit, check each slot owner for Reduce
-and each Data owner for liveness, in one registry snapshot.; <<#E1BEE7>>
+and each inert owner for liveness, in one registry snapshot.; <<#E1BEE7>>
 stop
 
 floating note right
   A v2 root claim overlaps every other path.
   So a v2 request has one root slot,
-  or only inert Data claims and native-literal claims.
+  or only inert claims and native-literal claims.
 end note
 @enduml

@@ -2151,6 +2151,87 @@ mod tests {
         })
     }
 
+    /// The `Par` nodes that the walk visits with `RootRule::Enter`, each
+    /// encoded, less the decoded cursor elements and the nodes below them,
+    /// which only the walk visits. A reflected list of a composite `Par`
+    /// stands for no node, so only its items count.
+    fn entered_walk_nodes(subject: &Par) -> Vec<Vec<u8>> {
+        use prost::Message;
+
+        let mut work = 0;
+        let mut cancelled = || false;
+        let mut budget =
+            ReflectedCodecBudget::new(&mut work, 100_000_000, 100_000_000, &mut cancelled);
+        let arena = OccurrenceArena::new();
+        // The encoded cursor elements that the walk has still to reach.
+        let mut cursors: Vec<Vec<u8>> = Vec::new();
+        let mut zippers = |par: &Par,
+                           budget: &mut ReflectedCodecBudget<'_, _>,
+                           cursors: &mut Vec<Vec<u8>>| {
+            for expr in &par.exprs {
+                if let Some(ExprInstance::EZipperBody(zipper)) = &expr.expr_instance {
+                    for element in decode_cursor(zipper, &arena, budget).expect("an encoded cursor")
+                    {
+                        cursors.push(element.encode_to_vec());
+                    }
+                }
+            }
+        };
+        let mut nodes = vec![subject.encode_to_vec()];
+        zippers(subject, &mut budget, &mut cursors);
+        let sources = expand(OccurrenceTerm::Par(subject), false, &mut budget, None)
+            .expect("the walk expands the subject");
+        let mut stack = vec![Level::new(sources, OccurrenceClass::Data)];
+        while let Some(level) = stack.last_mut() {
+            let Some(child) = level
+                .next_child(&arena, &mut budget)
+                .expect("the walk reads each child")
+            else {
+                stack.pop();
+                continue;
+            };
+            if let OccurrenceTerm::Par(par) = child.term {
+                let node = par.encode_to_vec();
+                // Equal nodes have equal subtrees, so the first equal node
+                // can stand for the cursor element in the multiset.
+                if let Some(index) = cursors.iter().position(|cursor| *cursor == node) {
+                    cursors.swap_remove(index);
+                    continue;
+                }
+                nodes.push(node);
+                zippers(par, &mut budget, &mut cursors);
+            }
+            let sources =
+                expand(child.term, false, &mut budget, None).expect("the walk expands a child");
+            stack.push(Level::new(sources, OccurrenceClass::Data));
+        }
+        assert!(cursors.is_empty(), "the walk visits each cursor element");
+        nodes
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(128))]
+
+        /// Audit B, item P1-1 (2026-12-10): with `RootRule::Enter`, the walk
+        /// visits the `Par` nodes that N `visit_canonical_par_tree` visits,
+        /// less the cursor elements, which only the walk decodes. The
+        /// generated subjects have no cost field. This guards the second
+        /// enumeration of the `Par` schema against drift of N `par_children`.
+        #[test]
+        fn entered_walk_visits_the_canonical_par_tree(subject in generated_subject()) {
+            use models::rust::rholang::par_children::visit_canonical_par_tree;
+            use prost::Message;
+
+            let mut walked = entered_walk_nodes(&subject);
+            let mut canonical = Vec::new();
+            visit_canonical_par_tree(&subject, |node| canonical.push(node.encode_to_vec()))
+                .expect("generated subjects have canonical PathMap keys");
+            walked.sort();
+            canonical.sort();
+            prop_assert_eq!(walked, canonical);
+        }
+    }
+
     proptest! {
         #![proptest_config(ProptestConfig::with_cases(128))]
 

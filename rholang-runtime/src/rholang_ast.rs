@@ -1537,6 +1537,51 @@ enum DirectLookaheadBinding {
     TopLevel(Vec<Par>),
 }
 
+/// A lookahead site while the drive lowers its payload (record 14847, owner
+/// answer OQ11 (a)). `grants` holds the handle of each run-time selector of a
+/// latent FLT of the payload that a binder outside the payload binds, in the
+/// order of first use and with no duplicate.
+struct LookaheadSite {
+    env: EnvId,
+    grants: Vec<Par>,
+}
+
+/// The authority of a lookahead request: the binding of its payload head,
+/// joined with the grants of the latent FLTs of its payload.
+enum LookaheadAuthority {
+    /// A v2 root claim. A root payload is one FLT result with no body, so
+    /// it has no latent FLT.
+    Root(crate::lookahead::LookaheadOwnerBinding),
+    /// The grants of a v4 request with no claim.
+    Grants(Vec<Par>),
+    /// A host-only v2 request with no claim.
+    Host,
+}
+
+impl LookaheadAuthority {
+    fn of(
+        binding: Option<Box<DirectLookaheadBinding>>,
+        latent: Vec<Par>,
+    ) -> Result<Self, RholangAstLowerError> {
+        Ok(match binding.map(|binding| *binding) {
+            Some(DirectLookaheadBinding::Root(owner)) => Self::Root(owner),
+            Some(DirectLookaheadBinding::TopLevel(mut grants)) => {
+                grants
+                    .try_reserve(latent.len())
+                    .map_err(|_| RholangAstLowerError::ScopeArenaAllocationFailed)?;
+                for grant in latent {
+                    if !grants.contains(&grant) {
+                        grants.push(grant);
+                    }
+                }
+                Self::Grants(grants)
+            },
+            None if latent.is_empty() => Self::Host,
+            None => Self::Grants(latent),
+        })
+    }
+}
+
 /// A continuation: the post-order half of one arm, plus whatever that arm needs to remember.
 enum Kont<'a> {
     /// `parts.try_fold(Par::default(), append)` — the `PPar` bag.
@@ -2564,6 +2609,8 @@ struct Drive<'a> {
     /// The lexical selector of each staged FLT result. A lookahead over that result
     /// can retain the capability even though its source FLT was replaced by `*result`.
     direct_flt_results: HashMap<FreeVar<String>, Arc<FltNode>>,
+    /// The lookahead sites whose payloads the drive lowers now, innermost last.
+    lookahead_sites: Vec<LookaheadSite>,
     /// A fresh lexical environment, materialised at most once. Public lowering
     /// retains its root options/resolver/admission policy; the explicit harness
     /// keeps the recursive oracle's `BoundEnv::new()` convention. Neither case
@@ -2719,6 +2766,7 @@ fn drive_machine_preparing(
         stacks: Stacks::new_preparing(seed_job, reservation, source_preparation)?,
         pattern_states: Vec::new(),
         direct_flt_results: HashMap::new(),
+        lookahead_sites: Vec::new(),
         empty_env: None,
         source_preparation,
         parsed_source,
@@ -3109,6 +3157,7 @@ impl<'a> Drive<'a> {
             // the lowering emits a speculation REQUEST and no send at all.
             Proc::PLookaheadAll(subject) => {
                 let (channel, payload, binding) = self.lookahead_operand(subject.as_ref(), env)?;
+                self.open_lookahead_site(env)?;
                 self.push_children(
                     Kont::SpecAll { binding: binding.map(Box::new) },
                     [channel, payload],
@@ -3117,6 +3166,7 @@ impl<'a> Drive<'a> {
             Proc::PLookahead(subject, bound) => {
                 let (channel, payload, binding) = self.lookahead_operand(subject.as_ref(), env)?;
                 let bound = lookahead_bound(bound.as_ref())?;
+                self.open_lookahead_site(env)?;
                 self.push_children(
                     Kont::SpecN { bound, binding: binding.map(Box::new) },
                     [channel, payload],
@@ -3593,6 +3643,64 @@ impl<'a> Drive<'a> {
         }))
     }
 
+    /// Open a lookahead site at `env` before its payload is lowered (record
+    /// 14847).
+    fn open_lookahead_site(&mut self, env: EnvId) -> Result<(), RholangAstLowerError> {
+        self.lookahead_sites
+            .try_reserve(1)
+            .map_err(|_| RholangAstLowerError::ScopeArenaAllocationFailed)?;
+        self.lookahead_sites
+            .push(LookaheadSite { env, grants: Vec::new() });
+        Ok(())
+    }
+
+    /// Close the innermost lookahead site after its payload is lowered, and
+    /// give the grants of its latent FLTs.
+    fn close_lookahead_site(&mut self) -> Vec<Par> {
+        self.lookahead_sites
+            .pop()
+            .expect("rholang lowering: a lookahead request closed without its site")
+            .grants
+    }
+
+    /// Record the grant of the latent FLT `node` for the innermost lookahead
+    /// site (record 14847, owner answer OQ11 (a)). The binders that the
+    /// payload adds take the de Bruijn indexes below the difference of the
+    /// two scope widths. A selector at a higher index is bound outside the
+    /// payload, so it becomes a grant, lowered in the environment of the
+    /// site. A selector that the payload binds gets no grant.
+    fn record_latent_grant(
+        &mut self,
+        node: &FltNode,
+        env: EnvId,
+    ) -> Result<(), RholangAstLowerError> {
+        let Some(site) = self.lookahead_sites.last().map(|site| site.env) else {
+            return Ok(());
+        };
+        let grant = {
+            let current = self.envs.get(env);
+            let outer = self.envs.get(site);
+            let Some(inner) = current.scope_width.checked_sub(outer.scope_width) else {
+                return Ok(());
+            };
+            match flt_selector_level(node, current) {
+                Some(index) if index >= inner => lower_proc_var(&node.selector, outer)?,
+                _ => return Ok(()),
+            }
+        };
+        let site = self
+            .lookahead_sites
+            .last_mut()
+            .expect("rholang lowering: the innermost lookahead site exists");
+        if !site.grants.contains(&grant) {
+            site.grants
+                .try_reserve(1)
+                .map_err(|_| RholangAstLowerError::ScopeArenaAllocationFailed)?;
+            site.grants.push(grant);
+        }
+        Ok(())
+    }
+
     fn lookahead_payload_binding(
         &self,
         payload: &Proc,
@@ -3674,6 +3782,7 @@ impl<'a> Drive<'a> {
             self.source_preparation,
             self.stacks.reservation,
         )? {
+            self.record_latent_grant(&node, env)?;
             let ret_var = FreeVar::fresh_named("__mtl_flt_ret".to_string());
             let result_var = FreeVar::fresh_named("__mtl_flt_result".to_string());
             let result_drop =
@@ -4297,46 +4406,36 @@ impl<'a> Drive<'a> {
             Kont::SpecAll { binding } => {
                 let payload = self.stacks.pop_value()?;
                 let channel = self.stacks.pop_value()?;
-                let request = match binding {
-                    Some(binding) => match *binding {
-                        DirectLookaheadBinding::Root(owner) => {
-                            crate::lookahead::spec_all_request_v2(payload, vec![owner], channel)
-                        },
-                        DirectLookaheadBinding::TopLevel(grants) => {
-                            crate::lookahead::spec_all_request_v4(
-                                payload,
-                                grants,
-                                Vec::new(),
-                                channel,
-                            )
-                        },
+                let latent = self.close_lookahead_site();
+                let request = match LookaheadAuthority::of(binding, latent)? {
+                    LookaheadAuthority::Root(owner) => {
+                        crate::lookahead::spec_all_request_v2(payload, vec![owner], channel)
                     },
-                    None => crate::lookahead::spec_all_request_v2(payload, Vec::new(), channel),
+                    LookaheadAuthority::Grants(grants) => {
+                        crate::lookahead::spec_all_request_v4(payload, grants, Vec::new(), channel)
+                    },
+                    LookaheadAuthority::Host => {
+                        crate::lookahead::spec_all_request_v2(payload, Vec::new(), channel)
+                    },
                 };
                 self.stacks.value(request)?;
             },
             Kont::SpecN { bound, binding } => {
                 let payload = self.stacks.pop_value()?;
                 let channel = self.stacks.pop_value()?;
-                let request = match binding {
-                    Some(binding) => match *binding {
-                        DirectLookaheadBinding::Root(owner) => crate::lookahead::spec_n_request_v2(
-                            payload,
-                            bound,
-                            vec![owner],
-                            channel,
-                        ),
-                        DirectLookaheadBinding::TopLevel(grants) => {
-                            crate::lookahead::spec_n_request_v4(
-                                payload,
-                                bound,
-                                grants,
-                                Vec::new(),
-                                channel,
-                            )
-                        },
+                let latent = self.close_lookahead_site();
+                let request = match LookaheadAuthority::of(binding, latent)? {
+                    LookaheadAuthority::Root(owner) => {
+                        crate::lookahead::spec_n_request_v2(payload, bound, vec![owner], channel)
                     },
-                    None => {
+                    LookaheadAuthority::Grants(grants) => crate::lookahead::spec_n_request_v4(
+                        payload,
+                        bound,
+                        grants,
+                        Vec::new(),
+                        channel,
+                    ),
+                    LookaheadAuthority::Host => {
                         crate::lookahead::spec_n_request_v2(payload, bound, Vec::new(), channel)
                     },
                 };
@@ -4689,6 +4788,7 @@ impl<'a> Drive<'a> {
             {
                 continue;
             }
+            self.record_latent_grant(node, env)?;
             let ret_var = FreeVar::fresh_named("__mtl_flt_pattern_ret".to_string());
             let token_var = FreeVar::fresh_named("__mtl_flt_pattern_token".to_string());
             let env_new =

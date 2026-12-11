@@ -235,10 +235,15 @@ enum Envelope {
 }
 
 /// The result of admission: the subject, its slots in locator order, its
-/// inert `Data` owners and the fingerprint labels of its granted `Data`
-/// languages.
-type AdmittedSubject =
-    (Par, Vec<AdmittedLookaheadBinding>, Vec<AdmittedDataOccurrence>, Vec<String>);
+/// inert owners, the fingerprint labels of the languages whose inert roots a
+/// host value may hold, and the grant set of the request (record 14847).
+type AdmittedSubject = (
+    Par,
+    Vec<AdmittedLookaheadBinding>,
+    Vec<AdmittedDataOccurrence>,
+    Vec<String>,
+    GrantSet,
+);
 
 /// The weight of each charged-back COMM on the host's lane. In the merged node
 /// `reserve_comm` lowers the host's budget by this weight, so it must stay one unit:
@@ -499,9 +504,11 @@ impl LookaheadEngine {
     ///   grant `Reduce`.
     /// - A claim on a `Data` occurrence keeps the occurrence inert. Its owner
     ///   must be live, and the owner needs no right.
-    /// - A claim on a `Latent` occurrence is refused until latent activation
-    ///   exists.
-    /// - A `Pattern` occurrence is never a slot or a claim.
+    /// - A claim on a `Latent` occurrence also keeps it inert, and its owner
+    ///   joins the activation grants of the request (record 14847).
+    /// - A `Pattern` occurrence is never a slot or a claim. It needs no claim,
+    ///   and it is inert when exactly one activation grant has its language
+    ///   and gives `Match` (owner answer OQ14 (a)).
     ///
     /// A claim on a path outside the roster names a native literal, which has
     /// no tag for the scan to find. Such a claim is a slot claim, like a claim
@@ -511,7 +518,7 @@ impl LookaheadEngine {
         wire_subject: Par,
         host: &RuntimeBudget,
         versioned: bool,
-    ) -> Result<(Par, Vec<AdmittedLookaheadBinding>, Vec<AdmittedDataOccurrence>), String> {
+    ) -> Result<AdmittedSubject, String> {
         if !versioned {
             let arena = OccurrenceArena::new();
             if !self
@@ -520,9 +527,9 @@ impl LookaheadEngine {
             {
                 return Err("legacy lookahead request cannot authorize an installed FLT".into());
             }
-            return Ok((wire_subject, Vec::new(), Vec::new()));
+            return Ok((wire_subject, Vec::new(), Vec::new(), Vec::new(), GrantSet::default()));
         }
-        let (slots, inert) = {
+        let (slots, inert, claimed, grants) = {
             let (subject, bindings) = self
                 .parse_envelope_and_charge(&wire_subject, host)?
                 .ok_or_else(|| "v2 request requires [2, subject, owner-bindings]".to_string())?;
@@ -542,33 +549,36 @@ impl LookaheadEngine {
                 );
             }
             let mut inert_count = 0;
+            let mut patterns: Vec<&str> = Vec::new();
             for occurrence in &roster.paths {
-                if bindings
+                let claimed = bindings
                     .binary_search_by(|binding| binding.path.cmp(&occurrence.path))
-                    .is_err()
-                {
-                    return Err(
-                        "v2 owner bindings do not cover the exact installed occurrence roster"
-                            .into(),
-                    );
-                }
-                match occurrence.class {
-                    OccurrenceClass::TopLevel => {},
-                    OccurrenceClass::Data => inert_count += 1,
-                    // Latent activation does not exist yet, so a claim on a
-                    // Latent occurrence keeps its interim refusal.
-                    OccurrenceClass::Latent => {
-                        return Err("v2 owner binding cannot claim a latent occurrence before \
-                                    latent activation"
-                            .into());
-                    },
-                    OccurrenceClass::Pattern => {
+                    .is_ok();
+                match (occurrence.class, claimed) {
+                    (OccurrenceClass::Pattern, true) => {
                         return Err("v2 owner binding cannot claim a pattern occurrence".into());
                     },
+                    // A pattern occurrence needs a grant, checked below.
+                    (OccurrenceClass::Pattern, false) => {
+                        patterns
+                            .try_reserve(1)
+                            .map_err(|_| "v2 pattern roster allocation failed".to_string())?;
+                        patterns.push(occurrence.fingerprint.as_str());
+                    },
+                    (_, false) => {
+                        return Err(
+                            "v2 owner bindings do not cover the exact installed occurrence roster"
+                                .into(),
+                        );
+                    },
+                    (OccurrenceClass::TopLevel, true) => {},
+                    // A claim keeps a Data or a Latent occurrence inert
+                    // (record 14847).
+                    (OccurrenceClass::Data | OccurrenceClass::Latent, true) => inert_count += 1,
                 }
             }
-            if bindings.is_empty() {
-                (Vec::new(), Vec::new())
+            let (slots, inert, claimed, grants) = if bindings.is_empty() {
+                (Vec::new(), Vec::new(), GrantSet::default(), GrantSet::default())
             } else {
                 let runtime = self
                     .installed_runtime
@@ -584,6 +594,8 @@ impl LookaheadEngine {
                 inert
                     .try_reserve(inert_count)
                     .map_err(|_| "v2 admitted binding roster allocation failed".to_string())?;
+                let mut claimed = GrantSet::default();
+                let mut grants = GrantSet::default();
                 for binding in &bindings {
                     // Each lookup decodes into its own arena. The arena ends
                     // with the admission of its binding.
@@ -595,7 +607,7 @@ impl LookaheadEngine {
                         .binary_search_by(|occurrence| occurrence.path.cmp(&binding.path))
                         .map(|index| roster.paths[index].class)
                     {
-                        Ok(OccurrenceClass::Data) => {
+                        Ok(class @ (OccurrenceClass::Data | OccurrenceClass::Latent)) => {
                             let admitted = self.admit_binding(
                                 binding,
                                 &term,
@@ -603,9 +615,22 @@ impl LookaheadEngine {
                                 ClaimAuthority::Inert,
                                 host,
                             )?;
+                            let grant = RequestGrant {
+                                token: binding.token.clone(),
+                                handle: admitted.handle.clone(),
+                                fingerprint: grammar_fingerprint_label(
+                                    admitted.installed.commitment().language_fingerprint,
+                                ),
+                            };
+                            // The owner of a Latent claim joins the
+                            // activation grants (record 14847).
+                            if matches!(class, OccurrenceClass::Latent) {
+                                grants.insert(grant.clone())?;
+                            }
+                            claimed.insert(grant)?;
                             inert.push(AdmittedDataOccurrence { handle: admitted.handle });
                         },
-                        // The loop above refused each Latent and Pattern
+                        // The loop above refused each claim on a Pattern
                         // occurrence. Any other claim names the root, or a
                         // native literal, which has no tag for the scan to find.
                         _ => slots.push(self.admit_binding(
@@ -617,15 +642,29 @@ impl LookaheadEngine {
                         )?),
                     }
                 }
-                (slots, inert)
+                (slots, inert, claimed, grants)
+            };
+            // A pattern occurrence is inert under exactly one activation
+            // grant of its language with `Match` (owner answer OQ14 (a)).
+            if patterns.iter().any(|fingerprint| {
+                grants
+                    .select(fingerprint, Some(LanguageRight::Match))
+                    .is_none()
+            }) {
+                return Err(
+                    "v2 owner bindings do not cover the exact installed occurrence roster".into()
+                );
             }
+            (slots, inert, claimed, grants)
         };
         // The exact envelope has already been parsed and charged. Move its
         // subject out after all borrowed claims expire; cloning it here would
         // duplicate arbitrary caller-controlled structure without metering.
         let subject = take_envelope_subject(wire_subject)
             .ok_or_else(|| "validated v2 envelope lost its subject".to_string())?;
-        Ok((subject, slots, inert))
+        // A host value may hold an installed root of the language of each
+        // claim, under the one claim owner of that language.
+        Ok((subject, slots, inert, claimed.labels(None), grants))
     }
 
     /// Admit a v3 request: one claim for each top-level FLT of the subject,
@@ -677,13 +716,17 @@ impl LookaheadEngine {
     /// - An unclaimed top-level FLT takes the one grant with its language
     ///   fingerprint and the category of its root constructor.
     /// - Each top-level FLT is a slot, so its grant must give `Reduce`.
-    /// - Each `Data` FLT needs exactly one grant with its fingerprint. Two
-    ///   different handles for one fingerprint refuse it.
-    /// - A `Latent` FLT and a `Pattern` FLT refuse the request.
+    /// - Each `Data` FLT and each `Latent` FLT needs exactly one grant with
+    ///   its fingerprint, and it stays inert (record 14847). Two different
+    ///   handles for one fingerprint refuse it.
+    /// - A `Pattern` FLT is never a slot or a claim. It needs exactly one grant
+    ///   with its fingerprint, and that grant must give `Match` (owner answer
+    ///   OQ14 (a)).
     ///
-    /// The result holds the slots in expression order, each grant as an inert
-    /// owner for the publication guard, and the fingerprint labels of the
-    /// `Data` languages for the provider.
+    /// The result holds the slots in expression order, and each grant as an
+    /// inert owner for the publication guard and as an activation grant. It
+    /// also holds the fingerprint labels that exactly one grant has: a host
+    /// value may hold an installed root of these languages.
     fn admit_grant_subject(
         &self,
         wire_subject: Par,
@@ -693,23 +736,20 @@ impl LookaheadEngine {
             .installed_runtime
             .as_ref()
             .ok_or_else(|| "v4 installed language runtime is not bound".to_string())?;
-        let (slots, owners, data_fingerprints) = {
+        let (slots, owners, data_fingerprints, grants) = {
             let (subject, grant_tokens, claims) = self
                 .parse_envelope_v4_and_charge(&wire_subject)?
                 .ok_or_else(|| "v4 request requires [4, subject, grants, claims]".to_string())?;
             if claims.iter().any(|claim| claim.context != 0) {
                 return Err("v4 top-level guest must be closed".into());
             }
-            let mut grants: Vec<RequestGrant<'_>> = Vec::new();
-            grants
-                .try_reserve_exact(grant_tokens.len())
-                .map_err(|_| "v4 grant roster allocation failed".to_string())?;
+            let mut grants = GrantSet::default();
             for token in grant_tokens {
                 let handle = runtime
                     .resolve_all(token, ClaimAuthority::Inert.rights())
                     .map_err(|_| "v4 grant is not a live installed owner".to_string())?;
                 // Model `matching_grants`: equal handles count as one grant.
-                if grants.iter().any(|grant| grant.handle == handle) {
+                if grants.contains(&handle) {
                     continue;
                 }
                 let installed = runtime
@@ -719,43 +759,44 @@ impl LookaheadEngine {
                     .map_err(|_| "v4 grant is no longer live".to_string())?;
                 let fingerprint =
                     grammar_fingerprint_label(installed.commitment().language_fingerprint);
-                grants.push(RequestGrant { token, handle, fingerprint });
+                grants.insert(RequestGrant {
+                    token: token.clone(),
+                    handle,
+                    fingerprint,
+                })?;
             }
             let arena = OccurrenceArena::new();
             let roster = self.scan_and_charge(subject, &arena, host)?;
-            let mut data_fingerprints: Vec<String> = Vec::new();
             for occurrence in &roster.paths {
                 match occurrence.class {
                     // An installed subject is one top-level FLT at the empty
                     // path. The top-level scan below makes it slot 0.
                     OccurrenceClass::TopLevel => {},
-                    // Model `check_data`.
-                    OccurrenceClass::Data => {
-                        if select_grant(&grants, &occurrence.fingerprint).is_none() {
-                            return Err(
-                                "v4 Data FLT does not have exactly one grant for its language"
-                                    .into(),
-                            );
-                        }
-                        if !data_fingerprints.contains(&occurrence.fingerprint) {
-                            data_fingerprints
-                                .try_reserve(1)
-                                .map_err(|_| "v4 grant roster allocation failed".to_string())?;
-                            data_fingerprints.push(occurrence.fingerprint.clone());
+                    // Model `check_data`. A grant keeps a Latent FLT inert as
+                    // it keeps a Data FLT inert (record 14847).
+                    OccurrenceClass::Data | OccurrenceClass::Latent => {
+                        if grants.select(&occurrence.fingerprint, None).is_none() {
+                            return Err("v4 Data or Latent FLT does not have exactly one grant \
+                                        for its language"
+                                .into());
                         }
                     },
-                    // Latent activation does not exist yet, so a Latent
-                    // occurrence keeps its interim refusal.
-                    OccurrenceClass::Latent => {
-                        return Err(
-                            "v4 cannot admit a latent occurrence before latent activation".into()
-                        );
-                    },
+                    // Owner answer OQ14 (a).
                     OccurrenceClass::Pattern => {
-                        return Err("v4 cannot admit a pattern occurrence".into());
+                        if grants
+                            .select(&occurrence.fingerprint, Some(LanguageRight::Match))
+                            .is_none()
+                        {
+                            return Err("v4 pattern FLT does not have exactly one grant with \
+                                        Match for its language"
+                                .into());
+                        }
                     },
                 }
             }
+            // A host value may hold an installed root of each language that
+            // exactly one grant has.
+            let data_fingerprints = grants.labels(None);
             let occurrences = self.scan_top_level_and_charge(subject, &data_fingerprints, host)?;
             // Model `claims_well_placed`: each claim names a top-level FLT.
             if claims.iter().any(|claim| {
@@ -779,17 +820,20 @@ impl LookaheadEngine {
                     unclaimed.push(None);
                     continue;
                 }
-                let grant = select_grant(&grants, &occurrence.fingerprint).ok_or_else(|| {
-                    "v4 top-level FLT does not have exactly one grant for its language".to_string()
-                })?;
-                unclaimed.push(Some(grant.token));
+                let grant = grants
+                    .select(&occurrence.fingerprint, None)
+                    .ok_or_else(|| {
+                        "v4 top-level FLT does not have exactly one grant for its language"
+                            .to_string()
+                    })?;
+                unclaimed.push(Some(&grant.token));
             }
             for claim in &claims {
                 // Model `claimed_grant`: the claim names one of the grants.
                 let handle = runtime
                     .resolve_all(claim.token, ClaimAuthority::Inert.rights())
                     .map_err(|_| "v4 claim grant is not a live installed owner".to_string())?;
-                if !grants.iter().any(|grant| grant.handle == handle) {
+                if !grants.contains(&handle) {
                     return Err("v4 claim names a handle that is not a grant".into());
                 }
             }
@@ -801,20 +845,12 @@ impl LookaheadEngine {
                 runtime,
                 host,
             )?;
-            let mut owners = Vec::new();
-            owners
-                .try_reserve_exact(grants.len())
-                .map_err(|_| "v4 grant roster allocation failed".to_string())?;
-            owners.extend(
-                grants
-                    .into_iter()
-                    .map(|grant| AdmittedDataOccurrence { handle: grant.handle }),
-            );
-            (slots, owners, data_fingerprints)
+            let owners = grants.owners();
+            (slots, owners, data_fingerprints, grants)
         };
         let subject = take_envelope_subject(wire_subject)
             .ok_or_else(|| "validated v4 envelope lost its subject".to_string())?;
-        Ok((subject, slots, owners, data_fingerprints))
+        Ok((subject, slots, owners, data_fingerprints, grants))
     }
 
     /// Make one slot for each top-level FLT of a v3 or v4 subject, in
@@ -1449,26 +1485,28 @@ impl LookaheadEngine {
         let host = bound_host.funding();
 
         let admitted: Result<AdmittedSubject, String> = match envelope {
-            Envelope::TopLevel => self
-                .admit_top_level_subject(subject, host)
-                .map(|(subject, bindings)| (subject, bindings, Vec::new(), Vec::new())),
-            Envelope::Grants => self.admit_grant_subject(subject, host),
-            Envelope::Legacy | Envelope::Paths => self
-                .admit_subject(subject, host, versioned)
-                .map(|(subject, bindings, data)| (subject, bindings, data, Vec::new())),
-        };
-        let (subject, installed_bindings, data_occurrences, data_fingerprints) = match admitted {
-            Ok(admitted) => admitted,
-            Err(message) => {
-                publisher
-                    .publish(
-                        request_error_datum(ErrorCode::Bootstrap, &message),
-                        &spec(SPEC_ERR_CHANNEL),
-                    )
-                    .await?;
-                return Ok(Vec::new());
+            Envelope::TopLevel => {
+                self.admit_top_level_subject(subject, host)
+                    .map(|(subject, bindings)| {
+                        (subject, bindings, Vec::new(), Vec::new(), GrantSet::default())
+                    })
             },
+            Envelope::Grants => self.admit_grant_subject(subject, host),
+            Envelope::Legacy | Envelope::Paths => self.admit_subject(subject, host, versioned),
         };
+        let (subject, installed_bindings, data_occurrences, data_fingerprints, grants) =
+            match admitted {
+                Ok(admitted) => admitted,
+                Err(message) => {
+                    publisher
+                        .publish(
+                            request_error_datum(ErrorCode::Bootstrap, &message),
+                            &spec(SPEC_ERR_CHANNEL),
+                        )
+                        .await?;
+                    return Ok(Vec::new());
+                },
+            };
         if !(installed_bindings.is_empty() && data_occurrences.is_empty()) {
             let runtime = self
                 .installed_runtime
@@ -1482,7 +1520,7 @@ impl LookaheadEngine {
         }
 
         // ── which guest, if any ──────────────────────────────────────────
-        let guest = match if installed_bindings.is_empty() {
+        let guest = match if installed_bindings.is_empty() && grants.is_empty() {
             self.guest_for(&subject)
         } else {
             Ok(None)
@@ -1506,7 +1544,9 @@ impl LookaheadEngine {
 
         // ★ `prelude | seed(⟦P⟧)` for a registered guest; the bare subject otherwise. This
         // is the line the module header's `prelude` warning is about.
-        let request = if !installed_bindings.is_empty() {
+        // A request with a slot or a grant runs through the installed
+        // provider (record 14847).
+        let request = if !(installed_bindings.is_empty() && grants.is_empty()) {
             let projection = if installed_bindings.len() == 1
                 && installed_bindings[0].path.is_empty()
                 && installed_bindings[0].top_level_expr.is_none()
@@ -1518,12 +1558,13 @@ impl LookaheadEngine {
             let runtime = self
                 .installed_runtime
                 .as_ref()
-                .expect("admitted installed bindings require a live runtime")
+                .expect("admitted installed bindings or grants require a live runtime")
                 .clone();
             LookaheadRequest::new(subject, lookahead)
                 .with_projection(projection)
                 .with_installed_bindings(runtime, installed_bindings)
                 .with_installed_data_fingerprints(data_fingerprints)
+                .with_installed_grants(grants)
         } else {
             match guest {
                 Some(guest) => {
@@ -1928,9 +1969,9 @@ pub(crate) struct AdmittedLookaheadBinding {
     pub(crate) input: SemanticTransitionInput,
 }
 
-/// A claimed `Data` occurrence. The occurrence is a value in the subject, and
-/// no provider reduces it, so it stays inert. Admission checked that its
-/// owner was live and that the owner binds the declared category.
+/// A claimed `Data` or `Latent` occurrence. The occurrence is a value in the
+/// subject, and no provider reduces it, so it stays inert. Admission checked
+/// that its owner was live and that the owner binds the declared category.
 /// Publication checks again that the owner is live. A v4 request gives one
 /// such owner for each grant, so publication checks every grant again.
 pub(crate) struct AdmittedDataOccurrence {
@@ -1982,27 +2023,94 @@ enum ClaimCategory<'a> {
     RootConstructor,
 }
 
-/// One distinct grant of a v4 request: its wire token, its live handle and
-/// the fingerprint label of its language.
-struct RequestGrant<'a> {
-    token: &'a Par,
-    handle: InstalledLanguageHandle,
-    fingerprint: String,
+/// One distinct grant of a request: its wire token, its live handle and the
+/// fingerprint label of its language.
+#[derive(Clone)]
+pub(crate) struct RequestGrant {
+    pub(crate) token: Par,
+    pub(crate) handle: InstalledLanguageHandle,
+    pub(crate) fingerprint: String,
 }
 
-/// The one grant with `fingerprint` (model `select_grant`). The grants hold
-/// no two equal handles, so a second match is a different handle, and the
-/// result is `None`.
-fn select_grant<'g, 'a>(
-    grants: &'g [RequestGrant<'a>],
-    fingerprint: &str,
-) -> Option<&'g RequestGrant<'a>> {
-    let mut matching = grants
-        .iter()
-        .filter(|grant| grant.fingerprint == fingerprint);
-    match (matching.next(), matching.next()) {
-        (Some(grant), None) => Some(grant),
-        _ => None,
+/// The grants of an admitted request, normalized once at admission: sorted by
+/// the fingerprint label of their language, with no two equal handles (model
+/// `matching_grants`). A v4 request grants each handle of its grant list. A v2
+/// request grants the owner of each claim on a `Latent` occurrence (record
+/// 14847). Admission, the pattern check of the provider and the publication
+/// of a configuration select a grant only through [`GrantSet::select`]. The
+/// order does not depend on the request, so the index of a grant stays stable
+/// across a continuation.
+#[derive(Clone, Default)]
+pub(crate) struct GrantSet {
+    grants: Vec<RequestGrant>,
+}
+
+impl GrantSet {
+    /// Add `grant`. An equal handle counts as one grant. A new grant follows
+    /// the grants with an equal or a lower fingerprint label.
+    pub(crate) fn insert(&mut self, grant: RequestGrant) -> Result<(), String> {
+        if self.contains(&grant.handle) {
+            return Ok(());
+        }
+        self.grants
+            .try_reserve(1)
+            .map_err(|_| "grant roster allocation failed".to_string())?;
+        let position = self
+            .grants
+            .partition_point(|kept| kept.fingerprint <= grant.fingerprint);
+        self.grants.insert(position, grant);
+        Ok(())
+    }
+
+    /// Whether `handle` is one of the grants.
+    fn contains(&self, handle: &InstalledLanguageHandle) -> bool {
+        self.grants.iter().any(|grant| grant.handle == *handle)
+    }
+
+    /// The one grant with `fingerprint` (model `select_grant`). With `right`,
+    /// that grant must also give `right` (owner answer OQ14 (a) for `Match`).
+    /// The set holds no two equal handles, so a second grant with
+    /// `fingerprint` is a different handle, and the result is `None`.
+    pub(crate) fn select(
+        &self,
+        fingerprint: &str,
+        right: Option<LanguageRight>,
+    ) -> Option<&RequestGrant> {
+        let mut matching = self
+            .grants
+            .iter()
+            .filter(|grant| grant.fingerprint == fingerprint);
+        match (matching.next(), matching.next()) {
+            (Some(grant), None) => right
+                .is_none_or(|right| grant.handle.rights().contains(right))
+                .then_some(grant),
+            _ => None,
+        }
+    }
+
+    /// The fingerprint labels for which [`select`](Self::select) finds a
+    /// grant with `right`, each once, in the order of the set.
+    pub(crate) fn labels(&self, right: Option<LanguageRight>) -> Vec<String> {
+        let mut labels = Vec::with_capacity(self.grants.len());
+        for grant in &self.grants {
+            if self.select(&grant.fingerprint, right).is_some() {
+                labels.push(grant.fingerprint.clone());
+            }
+        }
+        labels
+    }
+
+    /// Whether the request has no grant.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.grants.is_empty()
+    }
+
+    /// Each grant as an inert owner, for the publication guard.
+    fn owners(&self) -> Vec<AdmittedDataOccurrence> {
+        self.grants
+            .iter()
+            .map(|grant| AdmittedDataOccurrence { handle: grant.handle.clone() })
+            .collect()
     }
 }
 
@@ -2616,7 +2724,7 @@ mod tests {
                 context: 0,
             }],
         );
-        let (admitted, bindings, data) = engine
+        let (admitted, bindings, data, ..) = engine
             .admit_subject(envelope, &host, true)
             .expect("explicit Scalar owner admits the native root");
         assert_eq!(admitted, subject);
@@ -2974,7 +3082,7 @@ mod tests {
                                 .remove(0)
                         })
                         .collect();
-                    let (legacy_host, legacy_claims, legacy_data) = engine
+                    let (legacy_host, legacy_claims, legacy_data, ..) = engine
                         .admit_subject(ordinary.clone(), &host, false)
                         .map_err(|error| {
                             TestCaseError::fail(format!("ordinary legacy host refused: {error}"))
@@ -2985,7 +3093,7 @@ mod tests {
 
                     let v2 = spec_envelope_v2(ordinary.clone(), Vec::new());
                     prop_assert!(engine.admit_top_level_subject(v2.clone(), &host).is_err());
-                    let (v2_host, v2_claims, v2_data) =
+                    let (v2_host, v2_claims, v2_data, ..) =
                         engine.admit_subject(v2, &host, true).map_err(|error| {
                             TestCaseError::fail(format!("ordinary v2 host refused: {error}"))
                         })?;
@@ -3045,14 +3153,14 @@ mod tests {
         let engine = LookaheadEngine::new();
         let host = RuntimeBudget::new(Cost::create(10_000_000, "host-only PathMap admission"));
 
-        let (legacy, legacy_claims, legacy_data) = engine
+        let (legacy, legacy_claims, legacy_data, ..) = engine
             .admit_subject(subject.clone(), &host, false)
             .expect("a host-only PathMap subject has an empty roster");
         assert_eq!(legacy, subject);
         assert!(legacy_claims.is_empty());
         assert!(legacy_data.is_empty());
 
-        let (versioned, versioned_claims, versioned_data) = engine
+        let (versioned, versioned_claims, versioned_data, ..) = engine
             .admit_subject(spec_envelope_v2(subject.clone(), Vec::new()), &host, true)
             .expect("v2 needs no owner binding for a host-only PathMap subject");
         assert_eq!(versioned, subject);
@@ -3227,7 +3335,7 @@ mod tests {
         let host = RuntimeBudget::new(Cost::create(10_000_000, "projection-less v4 admission"));
         let subject = guest.append(held(vec![new_gint_par(1, Vec::new(), false)]));
 
-        let (admitted, slots, owners, _) = engine
+        let (admitted, slots, owners, _, ..) = engine
             .admit_grant_subject(
                 spec_envelope_v4(subject.clone(), vec![token.clone()], Vec::new()),
                 &host,
@@ -3273,7 +3381,7 @@ mod tests {
         let engine = LookaheadEngine::new().with_language_runtime(Arc::clone(&runtime));
         let host = RuntimeBudget::new(Cost::create(10_000_000, "inert Data claims"));
 
-        let (admitted, slots, data) = engine
+        let (admitted, slots, data, ..) = engine
             .admit_subject(
                 spec_envelope_v2(subject.clone(), owner_claims(&token, &paths)),
                 &host,
@@ -3338,7 +3446,7 @@ mod tests {
         let engine = LookaheadEngine::new().with_language_runtime(Arc::clone(&runtime));
         let host = RuntimeBudget::new(Cost::create(10_000_000, "Data claim authority"));
 
-        let (_, slots, data) = engine
+        let (_, slots, data, ..) = engine
             .admit_subject(
                 spec_envelope_v2(subject.clone(), owner_claims(&token, &paths)),
                 &host,
@@ -3387,15 +3495,19 @@ mod tests {
         assert!(revoked_error.contains("not a live installed owner"), "{revoked_error}");
     }
 
-    #[test]
-    fn latent_claim_refuses() {
-        use crate::lookahead::spec_envelope_v2;
+    /// Record 14847: a v2 claim on a Latent occurrence keeps it inert, and
+    /// its owner joins the activation grants. The request runs through the
+    /// installed provider, which accepts the inert root in the body. Report
+    /// 25 refused this claim (owner answer OQ7).
+    #[tokio::test]
+    async fn v2_latent_claim_is_inert() {
+        use crate::lookahead::{spec_all_request_v2, spec_envelope_v2};
         use models::rhoapi::{New, Receive, ReceiveBind};
 
         let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
         let guest = regex_guest(&runtime, &token);
         let engine = LookaheadEngine::new().with_language_runtime(Arc::new(runtime));
-        let host = RuntimeBudget::new(Cost::create(10_000_000, "Latent claim refusal"));
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "inert Latent claim"));
         // `Par` implements `Drop`, so the subjects are built by pushes.
         let mut receive_body = Par::default();
         receive_body.receives.push(Receive {
@@ -3409,21 +3521,131 @@ mod tests {
         });
         let mut new_body = Par::default();
         new_body.news.push(New { p: Some(guest), ..New::default() });
-        for (subject, path) in [(receive_body, vec![2]), (new_body, vec![0])] {
-            let claimed = engine
+        for (subject, path) in [(receive_body.clone(), vec![2]), (new_body, vec![0])] {
+            let (admitted, slots, inert, _, grants) = engine
                 .admit_subject(
                     spec_envelope_v2(subject.clone(), owner_claims(&token, &[path])),
                     &host,
                     true,
                 )
-                .err()
-                .expect("a Latent occurrence is not a claim before latent activation");
-            assert!(claimed.contains("cannot claim a latent occurrence"), "{claimed}");
+                .expect("a v2 claim keeps a Latent occurrence inert");
+            assert_eq!(admitted, subject);
+            assert!(slots.is_empty());
+            assert_eq!(inert.len(), 1);
+            assert_eq!(
+                grants.labels(None).len(),
+                1,
+                "the owner of a Latent claim is an activation grant"
+            );
             let unclaimed = engine
                 .admit_subject(spec_envelope_v2(subject, Vec::new()), &host, true)
                 .err()
                 .expect("an unclaimed Latent occurrence leaves the roster uncovered");
             assert!(unclaimed.contains("do not cover"), "{unclaimed}");
+        }
+
+        let request = spec_all_request_v2(
+            receive_body,
+            owner_claims(&token, &[vec![2]]),
+            spec_channel_par("reply"),
+        );
+        let rest = crate::run_normalized_par_with_standalone_lookahead_engine(
+            &request,
+            &engine,
+            &["reply", SPEC_ERR_CHANNEL],
+        )
+        .await
+        .expect("lookahead over an inert Latent occurrence runs");
+        assert!(rest[SPEC_ERR_CHANNEL].is_empty(), "{:?}", rest[SPEC_ERR_CHANNEL]);
+        assert_eq!(rest["reply"].len(), 2);
+        assert_eq!(pathmap_length(&rest["reply"][0]), 1, "one trace with no step");
+        assert_eq!(pathmap_length(&rest["reply"][1]), 0);
+    }
+
+    /// The Rholang `source`, parsed and lowered.
+    fn lowered_source(source: &str) -> Par {
+        let proc = mettail_languages::rholang::Proc::parse_via_wpda(source)
+            .expect("the test source parses");
+        crate::rholang_ast::lower_rholang_proc(&proc).expect("the test source lowers")
+    }
+
+    /// The data of each send on `channel` in `lowered`, outside the payload
+    /// of any request.
+    fn lowered_requests(lowered: &Par, channel: &str) -> Vec<Vec<Par>> {
+        let channel = spec_channel_par(channel);
+        let mut pending = vec![lowered];
+        let mut found = Vec::new();
+        while let Some(par) = pending.pop() {
+            for send in &par.sends {
+                if send.chan.as_ref() == Some(&channel) {
+                    found.push(send.data.clone());
+                }
+            }
+            pending.extend(par.news.iter().filter_map(|new| new.p.as_ref()));
+            pending.extend(
+                par.receives
+                    .iter()
+                    .filter_map(|receive| receive.body.as_ref()),
+            );
+        }
+        found
+    }
+
+    /// Record 14847: the lowering walks the whole payload, nested receive and
+    /// `new` bodies included. The run-time selector of a latent FLT that a
+    /// binder outside the payload binds is the one grant of a v4 request
+    /// with no claim.
+    #[test]
+    fn lowering_grants_latent_selector() {
+        use crate::language_install::exact_list;
+        use models::rust::utils::new_boundvar_par;
+
+        mettail_runtime::clear_var_cache();
+        for source in [
+            r#"for(lambda <- @"HANDLE"){
+                 @"results"!(for(_ <- @"go"){ lambda:Expr`0` })[*]
+               }"#,
+            r#"for(lambda <- @"HANDLE"){
+                 @"results"!(new inner in { for(_ <- inner){ @"out"!(lambda:Expr`0`) } })[*]
+               }"#,
+        ] {
+            let lowered = lowered_source(source);
+            assert!(lowered_requests(&lowered, SPEC_ALL_V2_CHANNEL).is_empty(), "{source}");
+            let requests = lowered_requests(&lowered, SPEC_ALL_V4_CHANNEL);
+            assert_eq!(requests.len(), 1, "{source}");
+            let envelope = exact_list(&requests[0][0]).expect("a v4 envelope");
+            assert_eq!(envelope.len(), 4, "{source}");
+            assert_eq!(envelope[0], new_gint_par(4, Vec::new(), false));
+            assert_eq!(
+                exact_list(&envelope[2]).expect("the grants").to_vec(),
+                vec![new_boundvar_par(0, Vec::new(), false)],
+                "{source}"
+            );
+            assert!(exact_list(&envelope[3]).expect("the claims").is_empty(), "{source}");
+        }
+    }
+
+    /// Record 14847: a selector that a binder of the payload binds gets no
+    /// grant, also when it shadows a binder outside the payload. The request
+    /// stays a v2 request with no claim.
+    #[test]
+    fn inner_selector_gets_no_grant() {
+        use crate::language_install::exact_list;
+
+        mettail_runtime::clear_var_cache();
+        for source in [
+            r#"@"results"!(for(lambda <- @"HANDLE"){ lambda:Expr`0` })[*]"#,
+            r#"for(lambda <- @"OUTER"){
+                 @"results"!(for(lambda <- @"HANDLE"){ lambda:Expr`0` })[*]
+               }"#,
+        ] {
+            let lowered = lowered_source(source);
+            assert!(lowered_requests(&lowered, SPEC_ALL_V4_CHANNEL).is_empty(), "{source}");
+            let requests = lowered_requests(&lowered, SPEC_ALL_V2_CHANNEL);
+            assert_eq!(requests.len(), 1, "{source}");
+            let envelope = exact_list(&requests[0][0]).expect("a v2 envelope");
+            assert_eq!(envelope[0], new_gint_par(2, Vec::new(), false));
+            assert!(exact_list(&envelope[2]).expect("the claims").is_empty(), "{source}");
         }
     }
 
@@ -3551,7 +3773,7 @@ mod tests {
                     engine.admit_subject(subject.clone(), &host, false).is_err(),
                     !paths.is_empty()
                 );
-                let (admitted, slots, inert) = engine
+                let (admitted, slots, inert, ..) = engine
                     .admit_subject(
                         spec_envelope_v2(subject.clone(), owner_claims(&token, &paths)),
                         &host,
@@ -3610,7 +3832,7 @@ mod tests {
                     &host,
                     true,
                 );
-                let (actual, bindings, data) = admitted.map_err(|error| {
+                let (actual, bindings, data, ..) = admitted.map_err(|error| {
                     TestCaseError::fail(format!("valid native Scalar owner refused: {error}"))
                 })?;
                 prop_assert_eq!(actual, subject.clone());
@@ -3743,7 +3965,7 @@ mod tests {
                     ),
                     Err(error) if error.contains("not authorized for Reduce")
                 ));
-                let (actual, bindings, data) = engine
+                let (actual, bindings, data, ..) = engine
                     .admit_subject(request(letter, old_token.clone()), &host, true)
                     .map_err(|error| {
                         TestCaseError::fail(format!("live initial owner refused: {error}"))
@@ -3775,7 +3997,7 @@ mod tests {
                     engine.admit_subject(request(letter, old_token.clone()), &host, true),
                     Err(error) if error.contains("not authorized for Reduce")
                 ));
-                let (actual, bindings, data) = engine
+                let (actual, bindings, data, ..) = engine
                     .admit_subject(request(letter, fresh_token.clone()), &host, true)
                     .map_err(|error| {
                         TestCaseError::fail(format!("fresh generation refused: {error}"))
@@ -3828,7 +4050,7 @@ mod tests {
                             context: 0,
                         }],
                     );
-                    let (admitted, bindings, data) = engine
+                    let (admitted, bindings, data, ..) = engine
                         .admit_subject(envelope, &host, true)
                         .expect("installed Scalar admission");
                     prop_assert!(data.is_empty());
@@ -4056,7 +4278,7 @@ mod tests {
         };
 
         let subject = two_slots.clone().append(data.clone());
-        let (admitted, slots, owners, granted) = engine
+        let (admitted, slots, owners, granted, ..) = engine
             .admit_grant_subject(
                 spec_envelope_v4(subject.clone(), vec![token.clone(), token.clone()], Vec::new()),
                 &host,
@@ -4085,7 +4307,7 @@ mod tests {
         }
 
         let claims = vec![claim(&token, 0), claim(&narrowed, 1)];
-        let (_, slots, owners, _) = engine
+        let (_, slots, owners, _, ..) = engine
             .admit_grant_subject(
                 spec_envelope_v4(
                     two_slots.clone(),
@@ -4151,7 +4373,7 @@ mod tests {
             let runtime = Arc::new(runtime);
             let engine = LookaheadEngine::new().with_language_runtime(Arc::clone(&runtime));
             let host = RuntimeBudget::new(Cost::create(10_000_000, "every handle at publication"));
-            let (_, slots, owners, granted) = engine
+            let (_, slots, owners, granted, ..) = engine
                 .admit_grant_subject(
                     spec_envelope_v4(subject, vec![token.clone(), other_token.clone()], Vec::new()),
                     &host,
@@ -4159,7 +4381,10 @@ mod tests {
                 .expect("two slots of one language and a Data FLT of another admit");
             assert_eq!(slots.len(), 2);
             assert_eq!(owners.len(), 2);
-            assert_eq!(granted.len(), 1);
+            // Changed by batch L3 (record 14847, deviation accepted by the
+            // coordinator on 2026-12-10): a host value may hold a root of each
+            // language that exactly one grant has, here both languages.
+            assert_eq!(granted.len(), 2);
             let guard = InstalledLookaheadPublication::new(
                 Arc::clone(runtime.service().table()),
                 &slots,
@@ -4254,13 +4479,13 @@ mod tests {
         ]);
         let host = RuntimeBudget::unmetered();
         let engine = LookaheadEngine::new();
-        let (legacy, bindings, data) = engine
+        let (legacy, bindings, data, ..) = engine
             .admit_subject(host_subject.clone(), &host, false)
             .expect("v1 channel preserves host list data");
         assert_eq!(legacy, host_subject);
         assert!(bindings.is_empty());
         assert!(data.is_empty());
-        let (versioned, bindings, data) = engine
+        let (versioned, bindings, data, ..) = engine
             .admit_subject(host_subject, &host, true)
             .expect("same datum is the v2 envelope only on the v2 channel");
         assert_eq!(versioned, spec_channel_par("ordinary-host-data"));
@@ -4276,7 +4501,7 @@ mod tests {
         let subject = wire_list(vec![spec_channel_par("retained-child")]);
         let child_storage = exact_list(&subject).expect("subject list").as_ptr();
         let envelope = spec_envelope_v2(subject, Vec::new());
-        let (admitted, bindings, data) = LookaheadEngine::new()
+        let (admitted, bindings, data, ..) = LookaheadEngine::new()
             .admit_subject(envelope, &RuntimeBudget::unmetered(), true)
             .expect("empty v2 binding roster preserves the host subject");
         assert!(bindings.is_empty());

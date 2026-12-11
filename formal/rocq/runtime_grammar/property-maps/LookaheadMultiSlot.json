@@ -17,6 +17,62 @@
     "formal/rocq/runtime_grammar/property-maps/LookaheadOccurrenceAdmission.json",
     "formal/rocq/runtime_grammar/property-maps/LookaheadBoundedTraces.json"
   ],
+  "owner_theorems": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLanguageAuthority.v",
+      "line": 175,
+      "theorem": "authorize_all_covers_every_requested_right",
+      "use": "Admission checks the rights of an owner with authorize_all: Reduce for a slot, none for an inert occurrence, Match for a pattern root under a grant."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLanguageAuthority.v",
+      "line": 215,
+      "theorem": "fingerprint_or_commitment_is_not_authority",
+      "use": "A fingerprint or a tag only selects among the handles that a request grants or claims. It never grants authority."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLanguageAuthority.v",
+      "line": 234,
+      "theorem": "reused_handle_attenuation_cannot_amplify",
+      "use": "Two handles of one language, also an attenuated one, give no more rights than their owner, so a grant cannot amplify a claim."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/GuardedReplyPublication.v",
+      "line": 54,
+      "theorem": "revoked_authority_is_refused",
+      "use": "The publication guard refuses a revoked slot owner or a revoked inert owner."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/GuardedReplyPublication.v",
+      "line": 189,
+      "theorem": "mutation_requires_live_authority_at_its_actual_boundary",
+      "use": "The publication guard checks live authority at the produce commit, the boundary of the reply."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v",
+      "line": 370,
+      "theorem": "admitted_binding_has_unique_live_authority",
+      "use": "Each admitted binding and each selected grant has one live owner (admit_binding, select_grant)."
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/CrossLanguageSeparation.v",
+      "line": 49,
+      "theorem": "fingerprint_injective",
+      "use": "The fingerprint label of a root selects one language."
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/CrossLanguageSeparation.v",
+      "line": 87,
+      "theorem": "a_root_cannot_be_owned_by_both_languages",
+      "use": "A root has at most one owner language, so a grant selected by fingerprint is the owner of the root."
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/CrossLanguageSeparation.v",
+      "line": 129,
+      "theorem": "wrong_root_is_rejected",
+      "use": "A root of another language than its claim or grant is refused (the fingerprint check of admit_binding)."
+    }
+  ],
   "limits": [
     "Model before code: M0b r2 (R 4a62744d3) states the laws. Batch S1 adds no theorem. Following ruling D9, no Rocq model states Rust behavior; the Rust tests below check the Rust side of each law.",
     "Continuation laws: reroot_roundtrip, reroot_roundtrip_claimed, continuation_law_multi and continuation_law_multi_claimed belong to batch C1 (tests continuation_law_multi_slot, live_envelope_readmits and public_lookahead_continues_multi_slot_state). Their restated premises stay explicit: the renaming of sandbox names is a Rust fact that the C1 tests check, and a claim-free re-send needs exactly one grant for each slot fingerprint; otherwise the re-send carries the state claims. S1 maps no test to them.",

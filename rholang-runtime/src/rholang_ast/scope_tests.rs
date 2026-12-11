@@ -291,6 +291,7 @@ fn public_fresh_pattern_environment_does_not_reenable_harness() {
             .expect("scope fixture storage"),
         pattern_states: Vec::new(),
         direct_flt_results: HashMap::new(),
+        lookahead_sites: Vec::new(),
         empty_env: None,
         source_preparation: SourcePreparation::Original,
         parsed_source: None,

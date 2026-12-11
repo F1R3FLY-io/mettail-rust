@@ -87,7 +87,7 @@ use super::search::{
     charge_host_comms, AbortedLeaf, ErrorCode, Exploration, Explorer, Lookahead, QuiescentLeaf,
     TraceMode, TruncatedLeaf,
 };
-use super::server::AdmittedLookaheadBinding;
+use super::server::{AdmittedLookaheadBinding, GrantSet};
 #[cfg(test)]
 use super::RendezvousName;
 use super::{ReductionTrace, ResumableBranch, SpeculationError, SpeculativeSandbox};
@@ -175,10 +175,14 @@ pub struct LookaheadRequest {
     /// With a runtime, the sandbox also gets the construct and pattern
     /// services of the runtime (record 14845).
     pub(crate) installed_runtime: Option<Arc<RholangLanguageRuntime>>,
-    /// The fingerprint labels of the languages that a v4 request grants for
-    /// inert `Data` occurrences. The provider accepts an installed root of
-    /// these languages in a host value and refuses every other one.
+    /// The fingerprint labels of the languages whose inert roots a host value
+    /// may hold. The provider accepts an installed root of these languages in
+    /// a host value and refuses every other one.
     pub(crate) installed_data_fingerprints: Vec<String>,
+    /// The grant set of the request, normalized at admission (record 14847).
+    /// A request with a grant and no slot also runs through the installed
+    /// provider.
+    pub(crate) installed_grants: GrantSet,
 }
 
 impl LookaheadRequest {
@@ -195,6 +199,7 @@ impl LookaheadRequest {
             installed_bindings: Vec::new(),
             installed_runtime: None,
             installed_data_fingerprints: Vec::new(),
+            installed_grants: GrantSet::default(),
         }
     }
 
@@ -235,6 +240,12 @@ impl LookaheadRequest {
     /// With the fingerprint labels of the granted `Data` languages.
     pub(crate) fn with_installed_data_fingerprints(mut self, fingerprints: Vec<String>) -> Self {
         self.installed_data_fingerprints = fingerprints;
+        self
+    }
+
+    /// With the grant set of the request (record 14847).
+    pub(crate) fn with_installed_grants(mut self, grants: GrantSet) -> Self {
+        self.installed_grants = grants;
         self
     }
 
@@ -449,6 +460,7 @@ impl LookaheadService {
             installed_bindings,
             installed_runtime,
             installed_data_fingerprints,
+            installed_grants,
         } = request;
         // A request with a live runtime gets the construct and pattern
         // services of that runtime (record 14845). Without them, the
@@ -478,18 +490,22 @@ impl LookaheadService {
         }
         let program = prelude.append(subject);
         let outcome = async {
-            let mut explorer = if installed_bindings.is_empty() {
+            // A request with a slot or a grant runs through the installed
+            // provider (record 14847).
+            let mut explorer = if installed_bindings.is_empty() && installed_grants.is_empty() {
                 Explorer::with_mode(&sandbox, trace_mode)
             } else {
                 let runtime = installed_runtime.ok_or_else(|| {
                     SpeculationError::Bootstrap(
-                        "installed lookahead bindings have no live authority directory".into(),
+                        "installed lookahead bindings or grants have no live authority directory"
+                            .into(),
                     )
                 })?;
                 let provider = InstalledCheckedGuestProvider::new(
                     runtime,
                     installed_bindings,
                     installed_data_fingerprints,
+                    installed_grants,
                     host.clone(),
                 )?;
                 Explorer::with_checked_guest_provider(&sandbox, provider)
@@ -915,5 +931,71 @@ mod wire_shape_tests {
             message.chars().count()
         );
         assert!(message.contains("(elided,"), "and it says it was cut: {message}");
+    }
+}
+
+/// Record 14847: a request with a grant and no slot runs through the
+/// installed provider.
+#[cfg(test)]
+mod grant_routing_tests {
+    use super::*;
+    use crate::language_install::grammar_fingerprint_label;
+
+    /// The provider makes each top-level FLT a slot, so it refuses an FLT
+    /// that no binding names. The same request with no grant runs host-only,
+    /// where the FLT is an inert value of the configuration.
+    #[tokio::test]
+    async fn grant_only_request_uses_provider() {
+        let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();
+        let guest = runtime
+            .construct_template(
+                &token,
+                &[mettail_grammar_core::RuntimeTemplatePiece::Text("a+".into())],
+                &[],
+                Some("Pattern"),
+                &std::collections::BTreeMap::new(),
+            )
+            .expect("installed Pattern constructor");
+        let handle = runtime.resolve_all(&token, &[]).expect("a live grant");
+        let fingerprint = grammar_fingerprint_label(
+            runtime
+                .service()
+                .table()
+                .authorize_all(&handle, &[])
+                .expect("a live language")
+                .commitment()
+                .language_fingerprint,
+        );
+        let runtime = Arc::new(runtime);
+        let host = RuntimeBudget::new(Cost::create(10_000_000, "grant-only routing"));
+        let request = |grants: GrantSet| {
+            LookaheadRequest::new(guest.clone(), Lookahead::Unbounded)
+                .with_installed_bindings(Arc::clone(&runtime), Vec::new())
+                .with_installed_grants(grants)
+        };
+        let seed = || Blake2b512Random::create_from_bytes(&[14; 128]);
+
+        let mut grants = GrantSet::default();
+        grants
+            .insert(crate::speculation::server::RequestGrant {
+                token: token.clone(),
+                handle,
+                fingerprint,
+            })
+            .expect("one grant");
+        let granted = LookaheadService::serve_local(request(grants), seed(), &host).await;
+        let refusal = granted
+            .outcome
+            .err()
+            .expect("the provider refuses a top-level FLT that is not a slot");
+        assert!(refusal.to_string().contains("slot count"), "{refusal}");
+
+        let host_only =
+            LookaheadService::serve_local(request(GrantSet::default()), seed(), &host).await;
+        let response = host_only
+            .outcome
+            .expect("a request with no grant runs host-only");
+        assert_eq!(response.success.len(), 1);
+        assert!(response.failure.is_empty());
     }
 }
