@@ -36,6 +36,32 @@
     The statements that change are listed under "Restatements of revision
     r1" below.
 
+    ** Revision r3: new inert roots under a grant
+
+    Revision r2 assumed, as two section hypotheses, that the administrative
+    reduction and a host step make no inert root with a new fingerprint.
+    That is false for legitimate programs: the trampoline of a latent FLT
+    holds no root until its construct COMM runs, so a construction into a
+    datum makes a new inert root, also under a grant (the code facts of
+    batch L2, record 14846).  Revision r3 replaces the two hypotheses by
+    the premise [new_roots_granted grants] of the laws that need them: a
+    new inert root after the administrative reduction or a host step is
+    allowed only when exactly one handle of [grants] has its fingerprint
+    and that handle is live (the select-by-fingerprint and live check of
+    [Multi.check_data]); every other new inert root stays excluded.  The
+    premise names the grant list of a request, which the section does not
+    fix, so it is a premise and not a section hypothesis.  Batch C1 makes
+    it a fact of the Rust code: the explorer refuses a state that holds a
+    root that no live grant covers.  Theorems 10 and 11 and the lemmas
+    behind them ([host_granted_initial], [reached_host_granted] and
+    [inert_fingerprint_keeps_live_grant]) take the premise
+    [new_roots_granted (activation_grants grants claims)], and
+    [host_granted_step] takes it for the grant list of its steps; no other
+    statement changes.  [witness_granted_construction_into_datum] is a
+    construction into a datum under a granted handle: it violates the r2
+    hypothesis on host steps, it satisfies the r3 premise, and its run
+    reaches the datum.
+
     Owner rulings that apply:
     - OQ1 and OQ11 (2026-12-09): explicit v4 grants.  A grant is a language
       handle.  A slot and an activation each need exactly one grant of the
@@ -66,8 +92,10 @@
     - D9 (2026-12-08): the file states language semantics only.  The
       capture of activations, settle, reification and the kernel roster are
       section variables.  Each Rust fact that a law needs is an explicit
-      section hypothesis.  No hypothesis is an axiom: Part 6 gives one
-      instance that satisfies all of them.
+      section hypothesis, or an explicit premise of the law when it names
+      the grant list of a request ([new_roots_granted], revision r3).  No
+      hypothesis is an axiom: Part 6 gives one instance that satisfies all
+      of them and the premise.
 
     ** The origin of an activation is abstract
 
@@ -264,12 +292,11 @@
       grants_unambiguous (activation_grants grants claims)].  The premise
       is needed: in [witness_ambiguous_claims_break_reroot] two claims
       with two handles of one fingerprint pass, and re-rooting without the
-      claims finds no unique grant.  Theorems 10 and 11 also need two new
-      section hypotheses ([inject_forges_no_fingerprint] and
-      [host_edge_forges_no_fingerprint], the M0b hypotheses for Data
-      occurrences read on both classes): [forged_data_root_breaks_reroot]
-      shows a host step that makes a Data root without a grant, after
-      which re-rooting refuses.
+      claims finds no unique grant.  Theorems 10 and 11 also need the
+      premise [new_roots_granted (activation_grants grants claims)]
+      (revision r3): [forged_data_root_breaks_reroot] shows a host step
+      that makes a Data root that no grant covers, after which re-rooting
+      refuses.
 
     ** Model choices of revision r2
 
@@ -798,21 +825,25 @@ Section LatentActivation.
   Hypothesis host_edge_settles :
     forall host next roots,
       In (inl (next, roots)) (host_edges host) -> inject (reify next) = inl (next, []).
-  (** Revision r2.  The reserved FLT tags are unforgeable (ruling 9290), as
-      in M0b ([saturation_forges_no_data] and [host_edge_forges_no_data]),
-      read on the Data and the Latent occurrences: the administrative
-      reduction and a host step make no inert root with a new
-      fingerprint.  Only re-rooting (theorems 10 and 11) uses them. *)
-  Hypothesis inject_forges_no_fingerprint :
-    forall part host roots fingerprint,
-      inject part = inl (host, roots) ->
-      In fingerprint (inert_fingerprints (reify host)) ->
-      In fingerprint (inert_fingerprints part).
-  Hypothesis host_edge_forges_no_fingerprint :
-    forall host next roots fingerprint,
-      In (inl (next, roots)) (host_edges host) ->
-      In fingerprint (inert_fingerprints (reify next)) ->
-      In fingerprint (inert_fingerprints (reify host)).
+  (** Revision r3.  The new inert roots of a step have a grant: the
+      administrative reduction and a host step make no inert root with a
+      new fingerprint, unless one live grant of [grants] covers the
+      fingerprint (the grant that [select] gives is live, as in
+      [Multi.check_data]).  A construction into a datum makes such a root
+      (batch L2).  Re-rooting (theorems 10 and 11) takes it as a premise
+      for the grant list of the request; batch C1 makes it a fact of the
+      Rust code. *)
+  Definition new_roots_granted (grants : list Handle) : Prop :=
+    (forall part host roots fingerprint,
+       inject part = inl (host, roots) ->
+       In fingerprint (inert_fingerprints (reify host)) ->
+       In fingerprint (inert_fingerprints part) \/
+       exists handle, select grants fingerprint = Some handle /\ grant_live handle = true) /\
+    (forall host next roots fingerprint,
+       In (inl (next, roots)) (host_edges host) ->
+       In fingerprint (inert_fingerprints (reify next)) ->
+       In fingerprint (inert_fingerprints (reify host)) \/
+       exists handle, select grants fingerprint = Some handle /\ grant_live handle = true).
 
   (** A slot list is in canonical order when the canonical insert of its
       slots, one by one, rebuilds it. *)
@@ -3159,17 +3190,20 @@ Section LatentActivation.
       inert_fingerprints grants (reify (Multi.configuration_host configuration)).
 
   (** At admission each inert root has one live grant: the check of the
-      unclaimed Data and Latent roots selects it, and a claimed Data or
-      Latent root selects the handle of its claim when the grant list of the
-      request has no second handle with its fingerprint. *)
+      unclaimed Data and Latent roots selects it, a claimed Data or Latent
+      root selects the handle of its claim when the grant list of the
+      request has no second handle with its fingerprint, and a new root of
+      the administrative reduction has the grant that [new_roots_granted]
+      gives. *)
   Lemma host_granted_initial :
     forall grants claims subject configuration,
       claims = [] \/
       Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      new_roots_granted (activation_grants grants claims) ->
       saturate grants claims subject = inl configuration ->
       host_granted (activation_grants grants claims) configuration.
   Proof.
-    intros grants claims subject configuration Hclaims Hsaturate.
+    intros grants claims subject configuration Hclaims Hnew Hsaturate.
     destruct (saturate_success grants claims subject configuration Hsaturate)
       as [top_slots [host [roots [_ [Hinert [Hinject [_ Hconfiguration]]]]]]].
     subst configuration.
@@ -3177,8 +3211,8 @@ Section LatentActivation.
     unfold host_granted, Multi.data_granted.
     cbn [initial_configuration Multi.configuration_host].
     intros fingerprint Hfingerprint.
-    pose proof (inject_forges_no_fingerprint _ host roots fingerprint Hinject Hfingerprint)
-      as Hpart.
+    destruct (proj1 Hnew _ host roots fingerprint Hinject Hfingerprint) as [Hpart|Hcovered];
+      [|exact Hcovered].
     assert (Hclaimable :
       exists path, In (path, fingerprint) (claimable_occurrences (host_part subject))).
     { unfold inert_fingerprints, data_fingerprints in Hpart.
@@ -3208,20 +3242,21 @@ Section LatentActivation.
 
   Lemma host_granted_step :
     forall grants configuration label next,
+      new_roots_granted grants ->
       host_granted grants configuration ->
       In (Bounded.Fired label next) (dynamic_steps grants configuration) ->
       host_granted grants next.
   Proof.
-    intros grants configuration label next Hgranted Hin.
+    intros grants configuration label next Hnew Hgranted Hin.
     unfold host_granted, Multi.data_granted in *.
     destruct (fired_cases grants configuration label next Hin) as
       [[next_host [roots [Hhost [_ [_ Hnext]]]]]|
        [index [slot [proof [term [_ [_ [_ Hnext]]]]]]]];
       subst next.
     - cbn [host_successor Multi.configuration_host].
-      intros fingerprint Hfingerprint. apply Hgranted.
-      exact (host_edge_forges_no_fingerprint _ next_host roots fingerprint Hhost
-               Hfingerprint).
+      intros fingerprint Hfingerprint.
+      destruct (proj2 Hnew _ next_host roots fingerprint Hhost Hfingerprint)
+        as [Hbefore|Hcovered]; [apply Hgranted; exact Hbefore|exact Hcovered].
     - cbn [guest_successor Multi.configuration_host]. exact Hgranted.
   Qed.
 
@@ -3229,18 +3264,19 @@ Section LatentActivation.
     forall grants claims bound subject trace final,
       claims = [] \/
       Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      new_roots_granted (activation_grants grants claims) ->
       In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       host_granted (activation_grants grants claims) final.
   Proof.
-    intros grants claims bound subject trace final Hclaims Hin.
+    intros grants claims bound subject trace final Hclaims Hnew Hin.
     exact (Multi.explore_reached_invariant (dynamic_steps (activation_grants grants claims))
              view (saturate grants claims) (host_granted (activation_grants grants claims))
              bound subject
              (fun initial Hsaturate =>
-                host_granted_initial grants claims subject initial Hclaims Hsaturate)
+                host_granted_initial grants claims subject initial Hclaims Hnew Hsaturate)
              (fun configuration label next Hgranted Hstep =>
                 host_granted_step (activation_grants grants claims) configuration label next
-                  Hgranted Hstep)
+                  Hnew Hgranted Hstep)
              trace final Hin).
   Qed.
 
@@ -3251,14 +3287,15 @@ Section LatentActivation.
     forall grants claims bound subject trace final fingerprint,
       claims = [] \/
       Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      new_roots_granted (activation_grants grants claims) ->
       In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       In fingerprint (inert_fingerprints (reify (Multi.configuration_host final))) ->
       exists handle,
         select (activation_grants grants claims) fingerprint = Some handle /\
         grant_live handle = true.
   Proof.
-    intros grants claims bound subject trace final fingerprint Hclaims Hin Hfingerprint.
-    exact (reached_host_granted grants claims bound subject trace final Hclaims Hin
+    intros grants claims bound subject trace final fingerprint Hclaims Hnew Hin Hfingerprint.
+    exact (reached_host_granted grants claims bound subject trace final Hclaims Hnew Hin
              fingerprint Hfingerprint).
   Qed.
 
@@ -3291,18 +3328,22 @@ Section LatentActivation.
       view with the grants of the activations and no claim (design 27
       section 5.4, C1: "A continuation must pass the grants of activated
       slots").  With claims, the grant list must give one handle for each
-      fingerprint ([witness_ambiguous_claims_break_reroot]). *)
+      fingerprint ([witness_ambiguous_claims_break_reroot]).  Revision r3:
+      each new inert root of a step needs a live grant of that list
+      ([new_roots_granted]; [forged_data_root_breaks_reroot] and
+      [witness_granted_construction_into_datum]). *)
   Theorem reroot_roundtrip_dynamic :
     forall grants claims bound subject trace final,
       claims = [] \/
       Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      new_roots_granted (activation_grants grants claims) ->
       In (Bounded.Reached trace final) (lookahead grants claims bound subject) ->
       saturate (activation_grants grants claims) [] (view final) = inl final.
   Proof.
-    intros grants claims bound subject trace final Hclaims Hin.
+    intros grants claims bound subject trace final Hclaims Hnew Hin.
     apply reroot_of_settled.
     - exact (reached_settled grants claims bound subject trace final Hin).
-    - exact (reached_host_granted grants claims bound subject trace final Hclaims Hin).
+    - exact (reached_host_granted grants claims bound subject trace final Hclaims Hnew Hin).
   Qed.
 
   (** Design 27 theorem 11: [[n]] followed by [[k]] is [[n + k]].  The
@@ -3312,6 +3353,7 @@ Section LatentActivation.
     forall grants claims bound extra subject,
       claims = [] \/
       Multi.grants_unambiguous handle_fingerprint (activation_grants grants claims) ->
+      new_roots_granted (activation_grants grants claims) ->
       lookahead grants claims (bound + extra) subject =
         flat_map (fun leaf =>
           match leaf with
@@ -3321,13 +3363,13 @@ Section LatentActivation.
           | Bounded.Failed trace error => [Bounded.Failed trace error]
           end) (lookahead grants claims bound subject).
   Proof.
-    intros grants claims bound extra subject Hclaims. unfold lookahead.
+    intros grants claims bound extra subject Hclaims Hnew. unfold lookahead.
     rewrite activation_grants_without_claims.
     apply (Multi.continuation_law_resent (dynamic_steps (activation_grants grants claims))
              view (saturate grants claims)
              (fun _ => saturate (activation_grants grants claims) []) bound extra subject).
     intros trace final Hin.
-    exact (reroot_roundtrip_dynamic grants claims bound subject trace final Hclaims Hin).
+    exact (reroot_roundtrip_dynamic grants claims bound subject trace final Hclaims Hnew Hin).
   Qed.
 
   (** *** Law 12: EveryTrace *)
@@ -3564,6 +3606,21 @@ Proof.
   exact Hin.
 Qed.
 
+(** Revision r3: the instance makes no new inert root, so the premise
+    [new_roots_granted] holds for every grant list. *)
+Lemma witness_new_roots_granted :
+  forall grants,
+    new_roots_granted witness_reify witness_inject witness_host_edges
+      witness_handle_fingerprint Nat.eq_dec Nat.eq_dec witness_grant_live
+      witness_data_occurrences witness_latent_occurrences grants.
+Proof.
+  intros grants. split.
+  - intros part host roots fingerprint Hinject Hin. left.
+    exact (witness_inject_forges_no_fingerprint part host roots fingerprint Hinject Hin).
+  - intros host next roots fingerprint Hedge Hin. left.
+    exact (witness_host_edge_forges_no_fingerprint host next roots fingerprint Hedge Hin).
+Qed.
+
 Example witness_canonical_insert_keeps_order :
   forall slots slot,
     Multi.canonical_insert_all witness_position [] slots = slots ->
@@ -3763,10 +3820,10 @@ Example witness_ambiguous_claims_break_reroot :
     inr (InertRootRefused (Multi.DataGrantNotUnique 2)).
 Proof. split; reflexivity. Qed.
 
-(** The two new section hypotheses are real premises of theorems 10 and
-    11: with a host COMM that makes a Data root of fingerprint 2 (which
-    [host_edge_forges_no_fingerprint] excludes), the run reaches the new
-    host, and re-rooting its view refuses. *)
+(** The premise [new_roots_granted] of theorems 10 and 11 is needed: with
+    a host COMM that makes a Data root of fingerprint 2, which no grant
+    covers, the run reaches the new host, and re-rooting its view
+    refuses. *)
 Definition forging_host_edges (host : WitnessHost)
     : list ((WitnessHost * list nat) + unit) :=
   [inl (Some (true, 2) :: host, [])].
@@ -3783,6 +3840,87 @@ Example forged_data_root_breaks_reroot :
        (Multi.mkConfiguration [Some (true, 2)] ([] : list (Multi.Slot nat nat)))) =
     inr (InertRootRefused (Multi.DataGrantNotUnique 2)).
 Proof. split; reflexivity. Qed.
+
+(** Revision r3.  A construction into a datum under a granted handle: the
+    same host COMM makes a Data root of fingerprint 2, and the live grant 4
+    covers it.  The step violates the r2 hypothesis that no host step makes
+    an inert root with a new fingerprint, it satisfies [new_roots_granted
+    [4]], the run with the bound 1 reaches the datum, and re-rooting gives
+    back every reached configuration. *)
+Example witness_granted_construction_into_datum :
+  ~ (forall host next (roots : list nat) fingerprint,
+       In (inl (next, roots)) (forging_host_edges host) ->
+       In fingerprint (inert_fingerprints witness_data_occurrences witness_latent_occurrences
+                         (witness_reify next)) ->
+       In fingerprint (inert_fingerprints witness_data_occurrences witness_latent_occurrences
+                         (witness_reify host))) /\
+  new_roots_granted witness_reify witness_inject forging_host_edges witness_handle_fingerprint
+    Nat.eq_dec Nat.eq_dec witness_grant_live witness_data_occurrences witness_latent_occurrences
+    [4] /\
+  lookahead witness_reify witness_inject forging_host_edges witness_flt_root
+    witness_embed witness_accept witness_term_root witness_guest_edges witness_marker
+    witness_position witness_handle_fingerprint Nat.eq_dec Nat.eq_dec witness_grant_live
+    witness_data_occurrences witness_latent_occurrences [4] [] 1 (Multi.mkPar [] []) =
+    [Bounded.Reached [Multi.mkPar [] []; Multi.mkPar [] []; Multi.mkPar [Some (true, 2)] []]
+       (Multi.mkConfiguration [Some (true, 2)] [])] /\
+  (forall bound trace final,
+     In (Bounded.Reached trace final)
+       (lookahead witness_reify witness_inject forging_host_edges witness_flt_root
+          witness_embed witness_accept witness_term_root witness_guest_edges witness_marker
+          witness_position witness_handle_fingerprint Nat.eq_dec Nat.eq_dec witness_grant_live
+          witness_data_occurrences witness_latent_occurrences [4] [] bound
+          (Multi.mkPar [] [])) ->
+     witness_saturate [4] [] (Multi.view witness_reify witness_embed final) = inl final).
+Proof.
+  assert (Hnew :
+    new_roots_granted witness_reify witness_inject forging_host_edges witness_handle_fingerprint
+      Nat.eq_dec Nat.eq_dec witness_grant_live witness_data_occurrences witness_latent_occurrences
+      [4]).
+  { split.
+    - intros part host roots fingerprint Hinject Hin. left.
+      exact (witness_inject_forges_no_fingerprint part host roots fingerprint Hinject Hin).
+    - intros host next roots fingerprint Hedge Hin.
+      destruct Hedge as [Hedge|[]]. injection Hedge as Hnext _. subst next.
+      unfold inert_fingerprints, data_fingerprints, witness_data_occurrences,
+        witness_latent_occurrences in Hin |- *.
+      cbn [witness_reify Multi.par_body witness_entries Bool.eqb map snd app] in Hin |- *.
+      destruct Hin as [Htwo|Hin].
+      + subst fingerprint. right. exists 4. split; reflexivity.
+      + left. rewrite (witness_entries_fingerprints true 1 0 host),
+          (witness_entries_fingerprints false 1 0 host) in Hin.
+        exact Hin. }
+  assert (Hsettles :
+    forall host next (roots : list nat),
+      In (inl (next, roots)) (forging_host_edges host) ->
+      witness_inject (witness_reify next) = inl (next, [])).
+  { intros host next roots _. reflexivity. }
+  split; [|split; [exact Hnew|split; [reflexivity|]]].
+  - intros Hno.
+    assert (Hedge :
+      In (inl ([Some (true, 2)], ([] : list nat))) (forging_host_edges [])).
+    { left. reflexivity. }
+    assert (Hnext :
+      In 2 (inert_fingerprints witness_data_occurrences witness_latent_occurrences
+              (witness_reify [Some (true, 2)]))).
+    { unfold inert_fingerprints, data_fingerprints, witness_data_occurrences,
+        witness_latent_occurrences.
+      simpl. left. reflexivity. }
+    pose proof (Hno [] [Some (true, 2)] [] 2 Hedge Hnext) as Hbefore.
+    unfold inert_fingerprints, data_fingerprints, witness_data_occurrences,
+      witness_latent_occurrences in Hbefore.
+    simpl in Hbefore. exact Hbefore.
+  - intros bound trace final Hin.
+    exact (reroot_roundtrip_dynamic witness_reify witness_inject forging_host_edges
+             witness_flt_root witness_embed witness_accept witness_term_root
+             witness_guest_edges witness_marker witness_position witness_handle_fingerprint
+             Nat.eq_dec Nat.eq_dec witness_grant_live witness_data_occurrences
+             witness_latent_occurrences
+             witness_flt_root_embed witness_reify_holds_no_root
+             witness_accepted_slot_accepts_again witness_guest_rewrite_accepts_again
+             witness_inject_settles Hsettles
+             witness_canonical_insert_keeps_order witness_canonical_order_ignores_terms
+             [4] [] bound (Multi.mkPar [] []) trace final (or_introl eq_refl) Hnew Hin).
+Qed.
 
 (** The laws apply to the instance.  Each application below type-checks
     only if the examples above have the types of the section hypotheses. *)
@@ -3819,9 +3957,9 @@ Proof.
            witness_flt_root_embed witness_reify_holds_no_root
            witness_accepted_slot_accepts_again witness_guest_rewrite_accepts_again
            witness_inject_settles witness_host_edge_settles
-           witness_inject_forges_no_fingerprint witness_host_edge_forges_no_fingerprint
            witness_canonical_insert_keeps_order witness_canonical_order_ignores_terms
-           grants [] bound subject trace final (or_introl eq_refl) Hin).
+           grants [] bound subject trace final (or_introl eq_refl)
+           (witness_new_roots_granted grants) Hin).
 Qed.
 
 (** The same law with a claim: the grant list [[4]] of the request has one
@@ -3849,10 +3987,9 @@ Proof.
            witness_flt_root_embed witness_reify_holds_no_root
            witness_accepted_slot_accepts_again witness_guest_rewrite_accepts_again
            witness_inject_settles witness_host_edge_settles
-           witness_inject_forges_no_fingerprint witness_host_edge_forges_no_fingerprint
            witness_canonical_insert_keeps_order witness_canonical_order_ignores_terms
            [] [mkLatentClaim [0] 4] bound (Multi.mkPar [Some (false, 2)] []) trace final
-           (or_intror Hunambiguous) Hin).
+           (or_intror Hunambiguous) (witness_new_roots_granted _) Hin).
 Qed.
 
 Example witness_inert_root_is_ignored :
@@ -3980,6 +4117,7 @@ Print Assumptions witness_inject_settles.
 Print Assumptions witness_host_edge_settles.
 Print Assumptions witness_inject_forges_no_fingerprint.
 Print Assumptions witness_host_edge_forges_no_fingerprint.
+Print Assumptions witness_new_roots_granted.
 Print Assumptions witness_canonical_insert_keeps_order.
 Print Assumptions witness_canonical_order_ignores_terms.
 Print Assumptions witness_top_level_root_without_reduce.
@@ -4000,6 +4138,7 @@ Print Assumptions witness_misplaced_claim_refuses.
 Print Assumptions witness_claim_paths_do_not_survive.
 Print Assumptions witness_ambiguous_claims_break_reroot.
 Print Assumptions forged_data_root_breaks_reroot.
+Print Assumptions witness_granted_construction_into_datum.
 Print Assumptions witness_slot_grant_in_request.
 Print Assumptions witness_reroot_roundtrip.
 Print Assumptions witness_reroot_roundtrip_claimed.
