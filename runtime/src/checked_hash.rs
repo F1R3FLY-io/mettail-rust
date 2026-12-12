@@ -64,6 +64,16 @@ pub trait CheckedIterativeHash: Hash {
 /// this flag is not a toolchain attestation. Ordinary hashing is unaffected.
 pub const CHECKED_FX_PROFILE_AVAILABLE: bool = cfg!(mettail_checked_fx_profile);
 
+/// Whether the checked profile was switched on for an UNAUDITED compiler.
+///
+/// TEMPORARY (f1r3lang-ca): true only when the build set
+/// `METTAIL_CHECKED_PROFILE_UNAUDITED=1` on a compiler other than the audited
+/// one. The checked hashing and comparison interfaces then run, but their work
+/// allowances have not been verified against this compiler's standard library.
+/// Tests and callers that report native correspondence must read this and say
+/// so. Removed, with the switch, before anything leaves the f1r3lang-ca branches.
+pub const CHECKED_PROFILE_UNAUDITED: bool = cfg!(mettail_checked_profile_unaudited);
+
 mod sealed {
     pub trait Leaf {
         // Called only after the constant-size inspection/arithmetic group is paid.

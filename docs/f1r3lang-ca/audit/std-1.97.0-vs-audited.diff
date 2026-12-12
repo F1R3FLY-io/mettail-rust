@@ -1,0 +1,4222 @@
+--- 1.97.0/library/core/src/cmp.rs
++++ audited/library/core/src/cmp.rs
+@@ -26,7 +26,10 @@
+ #![stable(feature = "rust1", since = "1.0.0")]
+ 
+ mod bytewise;
++mod clamp;
+ pub(crate) use bytewise::BytewiseEq;
++#[unstable(feature = "clamp_bounds", issue = "147781")]
++pub use clamp::ClampBounds;
+ 
+ use self::Ordering::*;
+ use crate::marker::{Destruct, PointeeSized};
+@@ -248,14 +251,26 @@
+ #[rustc_diagnostic_item = "PartialEq"]
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+ pub const trait PartialEq<Rhs: PointeeSized = Self>: PointeeSized {
+-    /// Tests for `self` and `other` values to be equal, and is used by `==`.
++    /// Equality operator `==`.
++    ///
++    /// Implementation of the "is equal to" operator `==`:
++    /// tests whether its arguments are equal.
+     #[must_use]
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_diagnostic_item = "cmp_partialeq_eq"]
+     fn eq(&self, other: &Rhs) -> bool;
+ 
+-    /// Tests for `!=`. The default implementation is almost always sufficient,
+-    /// and should not be overridden without very good reason.
++    /// Inequality operator `!=`.
++    ///
++    /// Implementation of the "is not equal to" or "is different from" operator `!=`:
++    /// tests whether its arguments are different.
++    ///
++    /// # Default implementation
++    /// The default implementation of the inequality operator simply calls
++    /// the implementation of the equality operator and negates the result.
++    ///
++    /// This default shouldn't be overridden without good reason,
++    /// such as when forwarding to another PartialEq implementation.
+     #[inline]
+     #[must_use]
+     #[stable(feature = "rust1", since = "1.0.0")]
+@@ -685,7 +700,7 @@
+ 
+ #[stable(feature = "reverse_cmp_key", since = "1.19.0")]
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<T: [const] PartialOrd> const PartialOrd for Reverse<T> {
++const impl<T: [const] PartialOrd> PartialOrd for Reverse<T> {
+     #[inline]
+     fn partial_cmp(&self, other: &Reverse<T>) -> Option<Ordering> {
+         other.0.partial_cmp(&self.0)
+@@ -711,7 +726,7 @@
+ 
+ #[stable(feature = "reverse_cmp_key", since = "1.19.0")]
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<T: [const] Ord> const Ord for Reverse<T> {
++const impl<T: [const] Ord> Ord for Reverse<T> {
+     #[inline]
+     fn cmp(&self, other: &Reverse<T>) -> Ordering {
+         other.0.cmp(&self.0)
+@@ -728,6 +743,54 @@
+     #[inline]
+     fn clone_from(&mut self, source: &Self) {
+         self.0.clone_from(&source.0)
++    }
++}
++
++/// A pair where ordering and equality work on only the `key`, ignoring the `value`.
++///
++/// Used to implement `Iterator::min_by_key` as `map`+`min`, for example.
++#[derive(Debug, Copy, Clone)]
++pub(crate) struct KeyAndValue<K, V> {
++    pub key: K,
++    pub value: V,
++}
++impl<K: PartialEq, V> PartialEq for KeyAndValue<K, V> {
++    #[inline]
++    fn eq(&self, other: &Self) -> bool {
++        self.key == other.key
++    }
++    #[inline]
++    fn ne(&self, other: &Self) -> bool {
++        self.key != other.key
++    }
++}
++impl<K: Eq, V> Eq for KeyAndValue<K, V> {}
++impl<K: PartialOrd, V> PartialOrd for KeyAndValue<K, V> {
++    #[inline]
++    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
++        PartialOrd::partial_cmp(&self.key, &other.key)
++    }
++    #[inline]
++    fn lt(&self, other: &Self) -> bool {
++        self.key < other.key
++    }
++    #[inline]
++    fn le(&self, other: &Self) -> bool {
++        self.key <= other.key
++    }
++    #[inline]
++    fn gt(&self, other: &Self) -> bool {
++        self.key > other.key
++    }
++    #[inline]
++    fn ge(&self, other: &Self) -> bool {
++        self.key >= other.key
++    }
++}
++impl<K: Ord, V> Ord for KeyAndValue<K, V> {
++    #[inline]
++    fn cmp(&self, other: &Self) -> Ordering {
++        Ord::cmp(&self.key, &other.key)
+     }
+ }
+ 
+@@ -1108,6 +1171,35 @@
+         } else {
+             self
+         }
++    }
++
++    /// Restrict a value to a certain range.
++    ///
++    /// This is equal to `max`, `min`, or `clamp`, depending on whether the range is `min..`,
++    /// `..=max`, or `min..=max`, respectively. Exclusive ranges are not permitted.
++    ///
++    /// # Panics
++    ///
++    /// Panics on `min..=max` if `min > max`.
++    ///
++    /// # Examples
++    ///
++    /// ```
++    /// #![feature(clamp_to)]
++    /// assert_eq!((-3).clamp_to(-2..=1), -2);
++    /// assert_eq!(0.clamp_to(-2..=1), 0);
++    /// assert_eq!(2.clamp_to(..=1), 1);
++    /// assert_eq!(5.clamp_to(7..), 7);
++    /// ```
++    #[must_use]
++    #[inline]
++    #[unstable(feature = "clamp_to", issue = "147781")]
++    fn clamp_to<R>(self, range: R) -> Self
++    where
++        Self: Sized + [const] Destruct,
++        R: [const] ClampBounds<Self>,
++    {
++        range.clamp(self)
+     }
+ }
+ 
+@@ -1861,6 +1953,214 @@
+     if f(&v2) < f(&v1) { [v2, v1] } else { [v1, v2] }
+ }
+ 
++/// Calls `mac` on lists of arguments from size `0` to `1 + count($y)`.
++macro impl_for_tuples_up_to($mac:ident! { $($x:ident, $($y:ident,)*)? }) {
++    $(impl_for_tuples_up_to! {
++        $mac! { $($y,)* }
++    })?
++    $mac! { $($x, $($y,)*)? }
++}
++
++/// Calls each `mac` on lists of arguments from size zero to twelve.
++macro impl_tuples($($mac:ident,)+) {
++    $(impl_for_tuples_up_to! { $mac! { x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, } })+
++}
++
++/// Implementation detail for [`smallest`] and [`largest`].
++/// Marker indicating that `Self` is a tuple where all members are of the same type.
++#[diagnostic::on_unimplemented(message = "`{Self}` is not a homogeneous tuple")]
++#[unstable(feature = "cmp_splat_internals", issue = "160728")]
++#[rustc_const_unstable(feature = "cmp_splat_internals", issue = "160728")]
++const trait HomogeneousTuple: crate::marker::Tuple {
++    /// The type of each item in this tuple.
++    type Item;
++}
++
++/// Implements [`HomogeneousTuple`] for a provided tuple.
++macro impl_homogeneous_tuple($($($x:ident,)+)?) {
++    $(
++        #[unstable(feature = "cmp_splat_internals", issue = "160728")]
++        #[rustc_const_unstable(feature = "cmp_splat_internals", issue = "160728")]
++        const impl<T> HomogeneousTuple for ($(${ignore($x)}T,)+) {
++            type Item = T;
++        }
++    )?
++}
++
++impl_tuples! {
++    impl_homogeneous_tuple,
++}
++
++/// Compares and returns the minimum of the provided values.
++///
++/// Returns the first argument if the comparison determines them to be equal.
++///
++/// Internally uses [`Ord::min`].
++///
++/// # Examples
++///
++/// ```
++/// #![feature(cmp_splat)]
++/// use std::cmp;
++///
++/// assert_eq!(cmp::smallest(1), 1);
++/// assert_eq!(cmp::smallest(1, 2), 1);
++/// assert_eq!(cmp::smallest(3, 2, 1), 1);
++/// assert_eq!(cmp::smallest(1, 2, 3, 4), 1);
++/// ```
++/// ```
++/// #![feature(cmp_splat)]
++/// use std::cmp::{self, Ordering};
++///
++/// #[derive(Eq)]
++/// struct Equal(&'static str);
++///
++/// impl PartialEq for Equal {
++///     fn eq(&self, other: &Self) -> bool { true }
++/// }
++/// impl PartialOrd for Equal {
++///     fn partial_cmp(&self, other: &Self) -> Option<Ordering> { Some(Ordering::Equal) }
++/// }
++/// impl Ord for Equal {
++///     fn cmp(&self, other: &Self) -> Ordering { Ordering::Equal }
++/// }
++///
++/// assert_eq!(cmp::smallest(Equal("v1"), Equal("v2")).0, "v1");
++/// ```
++///
++/// # Stability
++///
++/// This function is added in its current form as an experiment in variadic functions.
++/// In a future iteration of the feature, this function may be removed in favour of
++/// making [`min`] itself variadic instead.
++#[inline]
++#[must_use]
++#[unstable(feature = "cmp_splat", issue = "160728")]
++#[rustc_const_unstable(feature = "cmp_splat", issue = "160728")]
++#[expect(private_bounds, reason = "`SmallestArgs` is an internal implementation detail")]
++#[cfg(not(test))] // FIXME: splat interacts poorly with the double linking of `core` in tests
++pub const fn smallest<T: [const] Ord + [const] Destruct>(
++    #[rustc_splat] args: impl [const] SmallestArgs<Item = T>,
++) -> T {
++    SmallestArgs::smallest(args)
++}
++
++/// Implementation detail for [`smallest`].
++#[diagnostic::on_unimplemented(message = "`{Self}` is not a valid set of arguments for `smallest`")]
++#[unstable(feature = "cmp_splat_internals", issue = "160728")]
++#[rustc_const_unstable(feature = "cmp_splat_internals", issue = "160728")]
++const trait SmallestArgs: HomogeneousTuple {
++    /// Reduces all elements of a homogeneous tuple to its smallest value.
++    fn smallest(self) -> Self::Item;
++}
++
++/// Implements [`SmallestArgs`] for a provided tuple if applicable.
++macro impl_smallest_args($($x:ident, $($($y:ident,)+)?)?) {
++    $(
++        #[unstable(feature = "cmp_splat_internals", issue = "160728")]
++        #[rustc_const_unstable(feature = "cmp_splat_internals", issue = "160728")]
++        const impl<T> SmallestArgs for (T, $($(${ignore($y)}T,)+)?)
++        $(where T: [const] Destruct + [const] Ord, $(${ignore($y)})+)?
++        {
++            #[inline]
++            fn smallest(self) -> Self::Item {
++                let ($x, $($($y,)+)?) = self;
++                $($(let $x = $x.min($y);)+)?
++                $x
++            }
++        }
++    )?
++}
++
++impl_tuples! {
++    impl_smallest_args,
++}
++
++/// Compares and returns the maximum of the provided values.
++///
++/// Returns the last argument if the comparison determines them to be equal.
++///
++/// Internally uses [`Ord::max`].
++///
++/// # Examples
++///
++/// ```
++/// #![feature(cmp_splat)]
++/// use std::cmp;
++///
++/// assert_eq!(cmp::largest(1), 1);
++/// assert_eq!(cmp::largest(1, 2), 2);
++/// assert_eq!(cmp::largest(3, 2, 1), 3);
++/// assert_eq!(cmp::largest(1, 2, 3, 4), 4);
++/// ```
++/// ```
++/// #![feature(cmp_splat)]
++/// use std::cmp::{self, Ordering};
++///
++/// #[derive(Eq)]
++/// struct Equal(&'static str);
++///
++/// impl PartialEq for Equal {
++///     fn eq(&self, other: &Self) -> bool { true }
++/// }
++/// impl PartialOrd for Equal {
++///     fn partial_cmp(&self, other: &Self) -> Option<Ordering> { Some(Ordering::Equal) }
++/// }
++/// impl Ord for Equal {
++///     fn cmp(&self, other: &Self) -> Ordering { Ordering::Equal }
++/// }
++///
++/// assert_eq!(cmp::largest(Equal("v1"), Equal("v2")).0, "v2");
++/// ```
++///
++/// # Stability
++///
++/// This function is added in its current form as an experiment in variadic functions.
++/// In a future iteration of the feature, this function may be removed in favour of
++/// making [`max`] itself variadic instead.
++#[inline]
++#[must_use]
++#[unstable(feature = "cmp_splat", issue = "160728")]
++#[rustc_const_unstable(feature = "cmp_splat", issue = "160728")]
++#[expect(private_bounds, reason = "`LargestArgs` is an internal implementation detail")]
++#[cfg(not(test))] // FIXME: splat interacts poorly with the double linking of `core` in tests
++pub const fn largest<T: [const] Ord + [const] Destruct>(
++    #[rustc_splat] args: impl [const] LargestArgs<Item = T>,
++) -> T {
++    LargestArgs::largest(args)
++}
++
++/// Implementation detail for [`largest`].
++#[diagnostic::on_unimplemented(message = "`{Self}` is not a valid set of arguments for `largest`")]
++#[unstable(feature = "cmp_splat_internals", issue = "160728")]
++#[rustc_const_unstable(feature = "cmp_splat_internals", issue = "160728")]
++const trait LargestArgs: HomogeneousTuple {
++    /// Reduces all elements of a homogeneous tuple to its largest value.
++    fn largest(self) -> Self::Item;
++}
++
++/// Implements [`LargestArgs`] for a provided tuple if applicable.
++macro impl_largest_args($($x:ident, $($($y:ident,)+)?)?) {
++    $(
++        #[unstable(feature = "cmp_splat_internals", issue = "160728")]
++        #[rustc_const_unstable(feature = "cmp_splat_internals", issue = "160728")]
++        const impl<T> LargestArgs for (T, $($(${ignore($y)}T,)+)?)
++        $(where T: [const] Destruct + [const] Ord, $(${ignore($y)})+)?
++        {
++            #[inline]
++            fn largest(self) -> Self::Item {
++                let ($x, $($($y,)+)?) = self;
++                $($(let $x = $x.max($y);)+)?
++                $x
++            }
++        }
++    )?
++}
++
++impl_tuples! {
++    impl_largest_args,
++}
++
+ // Implementation of PartialEq, Eq, PartialOrd and Ord for primitive types
+ mod impls {
+     use crate::cmp::Ordering::{self, Equal, Greater, Less};
+@@ -1869,22 +2169,34 @@
+     use crate::ops::ControlFlow::{self, Break, Continue};
+     use crate::panic::const_assert;
+ 
+-    macro_rules! partial_eq_impl {
++    /// Implements `PartialEq` for primitive types.
++    ///
++    /// Primitive types have a compiler-defined primitive implementation of `==` and `!=`.
++    /// This implements the `PartialEq` trait in terms of those primitive implementations.
++    ///
++    /// NOTE: Calling this on a non-primitive type (such as `()`)
++    /// leads to an infinitely-looping self-recursive implementation.
++    macro_rules! impl_partial_eq_for_primitive {
+         ($($t:ty)*) => ($(
+             #[stable(feature = "rust1", since = "1.0.0")]
+             #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-            impl const PartialEq for $t {
++            const impl PartialEq for $t {
+                 #[inline]
+                 fn eq(&self, other: &Self) -> bool { *self == *other }
++                // Override the default to use the primitive implementation for `!=`.
+                 #[inline]
+                 fn ne(&self, other: &Self) -> bool { *self != *other }
+             }
+         )*)
+     }
+ 
++    impl_partial_eq_for_primitive! {
++        bool char usize u8 u16 u32 u64 u128 isize i8 i16 i32 i64 i128 f16 f32 f64 f128
++    }
++
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const PartialEq for () {
++    const impl PartialEq for () {
+         #[inline]
+         fn eq(&self, _other: &()) -> bool {
+             true
+@@ -1893,17 +2205,13 @@
+         fn ne(&self, _other: &()) -> bool {
+             false
+         }
+-    }
+-
+-    partial_eq_impl! {
+-        bool char usize u8 u16 u32 u64 u128 isize i8 i16 i32 i64 i128 f16 f32 f64 f128
+     }
+ 
+     macro_rules! eq_impl {
+         ($($t:ty)*) => ($(
+             #[stable(feature = "rust1", since = "1.0.0")]
+             #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-            impl const Eq for $t {}
++            const impl Eq for $t {}
+         )*)
+     }
+ 
+@@ -1952,7 +2260,7 @@
+         ($($t:ty)*) => ($(
+             #[stable(feature = "rust1", since = "1.0.0")]
+             #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-            impl const PartialOrd for $t {
++            const impl PartialOrd for $t {
+                 #[inline]
+                 fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+                     match (*self <= *other, *self >= *other) {
+@@ -1970,7 +2278,7 @@
+ 
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const PartialOrd for () {
++    const impl PartialOrd for () {
+         #[inline]
+         fn partial_cmp(&self, _: &()) -> Option<Ordering> {
+             Some(Equal)
+@@ -1979,7 +2287,7 @@
+ 
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const PartialOrd for bool {
++    const impl PartialOrd for bool {
+         #[inline]
+         fn partial_cmp(&self, other: &bool) -> Option<Ordering> {
+             Some(self.cmp(other))
+@@ -1990,11 +2298,40 @@
+ 
+     partial_ord_impl! { f16 f32 f64 f128 }
+ 
++    macro_rules! min_max_impl {
++        (char) => {
++            #[inline]
++            fn min(self, other: Self) -> Self {
++                let c = u32::min(self as u32, other as u32);
++                // SAFETY: it's one of the inputs
++                unsafe { char::from_u32_unchecked(c) }
++            }
++
++            #[inline]
++            fn max(self, other: Self) -> Self {
++                let c = u32::max(self as u32, other as u32);
++                // SAFETY: it's one of the inputs
++                unsafe { char::from_u32_unchecked(c) }
++            }
++        };
++        ($t:ident) => {
++            #[inline]
++            fn min(self, other: Self) -> Self {
++                crate::intrinsics::integer_min(self, other)
++            }
++
++            #[inline]
++            fn max(self, other: Self) -> Self {
++                crate::intrinsics::integer_max(self, other)
++            }
++        };
++    }
++
+     macro_rules! ord_impl {
+-        ($($t:ty)*) => ($(
++        ($($t:ident)*) => ($(
+             #[stable(feature = "rust1", since = "1.0.0")]
+             #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-            impl const PartialOrd for $t {
++            const impl PartialOrd for $t {
+                 #[inline]
+                 fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+                     Some(crate::intrinsics::three_way_compare(*self, *other))
+@@ -2005,7 +2342,7 @@
+ 
+             #[stable(feature = "rust1", since = "1.0.0")]
+             #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-            impl const Ord for $t {
++            const impl Ord for $t {
+                 #[inline]
+                 fn cmp(&self, other: &Self) -> Ordering {
+                     crate::intrinsics::three_way_compare(*self, *other)
+@@ -2030,13 +2367,15 @@
+                         self
+                     }
+                 }
++
++                min_max_impl!($t);
+             }
+         )*)
+     }
+ 
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const Ord for () {
++    const impl Ord for () {
+         #[inline]
+         fn cmp(&self, _other: &()) -> Ordering {
+             Equal
+@@ -2045,7 +2384,7 @@
+ 
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const Ord for bool {
++    const impl Ord for bool {
+         #[inline]
+         fn cmp(&self, other: &bool) -> Ordering {
+             // Casting to i8's and converting the difference to an Ordering generates
+@@ -2079,31 +2418,31 @@
+ 
+     ord_impl! { char usize u8 u16 u32 u64 u128 isize i8 i16 i32 i64 i128 }
+ 
+-    #[unstable(feature = "never_type", issue = "35121")]
++    #[stable(feature = "never_type", since = "CURRENT_RUSTC_VERSION")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const PartialEq for ! {
++    const impl PartialEq for ! {
+         #[inline]
+         fn eq(&self, _: &!) -> bool {
+             *self
+         }
+     }
+ 
+-    #[unstable(feature = "never_type", issue = "35121")]
++    #[stable(feature = "never_type", since = "CURRENT_RUSTC_VERSION")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const Eq for ! {}
+-
+-    #[unstable(feature = "never_type", issue = "35121")]
++    const impl Eq for ! {}
++
++    #[stable(feature = "never_type", since = "CURRENT_RUSTC_VERSION")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const PartialOrd for ! {
++    const impl PartialOrd for ! {
+         #[inline]
+         fn partial_cmp(&self, _: &!) -> Option<Ordering> {
+             *self
+         }
+     }
+ 
+-    #[unstable(feature = "never_type", issue = "35121")]
++    #[stable(feature = "never_type", since = "CURRENT_RUSTC_VERSION")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl const Ord for ! {
++    const impl Ord for ! {
+         #[inline]
+         fn cmp(&self, _: &!) -> Ordering {
+             *self
+@@ -2114,7 +2453,7 @@
+ 
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized, B: PointeeSized> const PartialEq<&B> for &A
++    const impl<A: PointeeSized, B: PointeeSized> PartialEq<&B> for &A
+     where
+         A: [const] PartialEq<B>,
+     {
+@@ -2129,7 +2468,7 @@
+     }
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized, B: PointeeSized> const PartialOrd<&B> for &A
++    const impl<A: PointeeSized, B: PointeeSized> PartialOrd<&B> for &A
+     where
+         A: [const] PartialOrd<B>,
+     {
+@@ -2172,7 +2511,7 @@
+     }
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized> const Ord for &A
++    const impl<A: PointeeSized> Ord for &A
+     where
+         A: [const] Ord,
+     {
+@@ -2183,13 +2522,13 @@
+     }
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized> const Eq for &A where A: [const] Eq {}
++    const impl<A: PointeeSized> Eq for &A where A: [const] Eq {}
+ 
+     // &mut pointers
+ 
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized, B: PointeeSized> const PartialEq<&mut B> for &mut A
++    const impl<A: PointeeSized, B: PointeeSized> PartialEq<&mut B> for &mut A
+     where
+         A: [const] PartialEq<B>,
+     {
+@@ -2204,7 +2543,7 @@
+     }
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized, B: PointeeSized> const PartialOrd<&mut B> for &mut A
++    const impl<A: PointeeSized, B: PointeeSized> PartialOrd<&mut B> for &mut A
+     where
+         A: [const] PartialOrd<B>,
+     {
+@@ -2247,7 +2586,7 @@
+     }
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized> const Ord for &mut A
++    const impl<A: PointeeSized> Ord for &mut A
+     where
+         A: [const] Ord,
+     {
+@@ -2258,11 +2597,11 @@
+     }
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized> const Eq for &mut A where A: [const] Eq {}
++    const impl<A: PointeeSized> Eq for &mut A where A: [const] Eq {}
+ 
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized, B: PointeeSized> const PartialEq<&mut B> for &A
++    const impl<A: PointeeSized, B: PointeeSized> PartialEq<&mut B> for &A
+     where
+         A: [const] PartialEq<B>,
+     {
+@@ -2278,7 +2617,7 @@
+ 
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-    impl<A: PointeeSized, B: PointeeSized> const PartialEq<&B> for &mut A
++    const impl<A: PointeeSized, B: PointeeSized> PartialEq<&B> for &mut A
+     where
+         A: [const] PartialEq<B>,
+     {
+--- 1.97.0/library/core/src/intrinsics/mod.rs
++++ audited/library/core/src/intrinsics/mod.rs
+@@ -55,13 +55,17 @@
+ 
+ use crate::ffi::{VaArgSafe, VaList};
+ use crate::marker::{ConstParamTy, DiscriminantKind, PointeeSized, Tuple};
++use crate::num::imp::libm;
+ use crate::{mem, ptr};
+ 
+ mod bounds;
+ pub mod fallback;
+ pub mod gpu;
++mod macros;
+ pub mod mir;
+ pub mod simd;
++
++use macros::intrinsic_dispatch_on_type;
+ 
+ // These imports are used for simplifying intra-doc links
+ #[allow(unused_imports)]
+@@ -94,7 +98,7 @@
+ /// For example, [`AtomicBool::compare_exchange`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_cxchg<
++pub const unsafe fn atomic_cxchg<
+     T: Copy,
+     const ORD_SUCC: AtomicOrdering,
+     const ORD_FAIL: AtomicOrdering,
+@@ -112,7 +116,7 @@
+ /// For example, [`AtomicBool::compare_exchange_weak`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_cxchgweak<
++pub const unsafe fn atomic_cxchgweak<
+     T: Copy,
+     const ORD_SUCC: AtomicOrdering,
+     const ORD_FAIL: AtomicOrdering,
+@@ -129,7 +133,9 @@
+ /// [`atomic`] types via the `load` method. For example, [`AtomicBool::load`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_load<T: Copy, const ORD: AtomicOrdering>(src: *const T) -> T;
++pub const unsafe fn atomic_load<T: Copy, const ORD: AtomicOrdering, const VOLATILE: bool>(
++    src: *const T,
++) -> T;
+ 
+ /// Stores the value at the specified memory location.
+ /// `T` must be an integer or pointer type.
+@@ -138,7 +144,10 @@
+ /// [`atomic`] types via the `store` method. For example, [`AtomicBool::store`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_store<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, val: T);
++pub const unsafe fn atomic_store<T: Copy, const ORD: AtomicOrdering, const VOLATILE: bool>(
++    dst: *mut T,
++    val: T,
++);
+ 
+ /// Stores the value at the specified memory location, returning the old value.
+ /// `T` must be an integer or pointer type.
+@@ -147,7 +156,7 @@
+ /// [`atomic`] types via the `swap` method. For example, [`AtomicBool::swap`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_xchg<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
++pub const unsafe fn atomic_xchg<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
+ 
+ /// Adds to the current value, returning the previous value.
+ /// `T` must be an integer or pointer type.
+@@ -157,7 +166,10 @@
+ /// [`atomic`] types via the `fetch_add` method. For example, [`AtomicIsize::fetch_add`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_xadd<T: Copy, U: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: U) -> T;
++pub const unsafe fn atomic_xadd<T: Copy, U: Copy, const ORD: AtomicOrdering>(
++    dst: *mut T,
++    src: U,
++) -> T;
+ 
+ /// Subtract from the current value, returning the previous value.
+ /// `T` must be an integer or pointer type.
+@@ -167,7 +179,10 @@
+ /// [`atomic`] types via the `fetch_sub` method. For example, [`AtomicIsize::fetch_sub`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_xsub<T: Copy, U: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: U) -> T;
++pub const unsafe fn atomic_xsub<T: Copy, U: Copy, const ORD: AtomicOrdering>(
++    dst: *mut T,
++    src: U,
++) -> T;
+ 
+ /// Bitwise and with the current value, returning the previous value.
+ /// `T` must be an integer or pointer type.
+@@ -177,7 +192,10 @@
+ /// [`atomic`] types via the `fetch_and` method. For example, [`AtomicBool::fetch_and`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_and<T: Copy, U: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: U) -> T;
++pub const unsafe fn atomic_and<T: Copy, U: Copy, const ORD: AtomicOrdering>(
++    dst: *mut T,
++    src: U,
++) -> T;
+ 
+ /// Bitwise nand with the current value, returning the previous value.
+ /// `T` must be an integer or pointer type.
+@@ -187,7 +205,10 @@
+ /// [`AtomicBool`] type via the `fetch_nand` method. For example, [`AtomicBool::fetch_nand`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_nand<T: Copy, U: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: U) -> T;
++pub const unsafe fn atomic_nand<T: Copy, U: Copy, const ORD: AtomicOrdering>(
++    dst: *mut T,
++    src: U,
++) -> T;
+ 
+ /// Bitwise or with the current value, returning the previous value.
+ /// `T` must be an integer or pointer type.
+@@ -197,7 +218,10 @@
+ /// [`atomic`] types via the `fetch_or` method. For example, [`AtomicBool::fetch_or`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_or<T: Copy, U: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: U) -> T;
++pub const unsafe fn atomic_or<T: Copy, U: Copy, const ORD: AtomicOrdering>(
++    dst: *mut T,
++    src: U,
++) -> T;
+ 
+ /// Bitwise xor with the current value, returning the previous value.
+ /// `T` must be an integer or pointer type.
+@@ -207,7 +231,10 @@
+ /// [`atomic`] types via the `fetch_xor` method. For example, [`AtomicBool::fetch_xor`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_xor<T: Copy, U: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: U) -> T;
++pub const unsafe fn atomic_xor<T: Copy, U: Copy, const ORD: AtomicOrdering>(
++    dst: *mut T,
++    src: U,
++) -> T;
+ 
+ /// Maximum with the current value using a signed comparison.
+ /// `T` must be a signed integer type.
+@@ -216,7 +243,7 @@
+ /// [`atomic`] signed integer types via the `fetch_max` method. For example, [`AtomicI32::fetch_max`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_max<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
++pub const unsafe fn atomic_max<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
+ 
+ /// Minimum with the current value using a signed comparison.
+ /// `T` must be a signed integer type.
+@@ -225,7 +252,7 @@
+ /// [`atomic`] signed integer types via the `fetch_min` method. For example, [`AtomicI32::fetch_min`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_min<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
++pub const unsafe fn atomic_min<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
+ 
+ /// Minimum with the current value using an unsigned comparison.
+ /// `T` must be an unsigned integer type.
+@@ -234,7 +261,7 @@
+ /// [`atomic`] unsigned integer types via the `fetch_min` method. For example, [`AtomicU32::fetch_min`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_umin<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
++pub const unsafe fn atomic_umin<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
+ 
+ /// Maximum with the current value using an unsigned comparison.
+ /// `T` must be an unsigned integer type.
+@@ -243,7 +270,7 @@
+ /// [`atomic`] unsigned integer types via the `fetch_max` method. For example, [`AtomicU32::fetch_max`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_umax<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
++pub const unsafe fn atomic_umax<T: Copy, const ORD: AtomicOrdering>(dst: *mut T, src: T) -> T;
+ 
+ /// An atomic fence.
+ ///
+@@ -251,7 +278,7 @@
+ /// [`atomic::fence`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_fence<const ORD: AtomicOrdering>();
++pub const unsafe fn atomic_fence<const ORD: AtomicOrdering>();
+ 
+ /// An atomic fence for synchronization within a single thread.
+ ///
+@@ -259,7 +286,7 @@
+ /// [`atomic::compiler_fence`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn atomic_singlethreadfence<const ORD: AtomicOrdering>();
++pub const unsafe fn atomic_singlethreadfence<const ORD: AtomicOrdering>();
+ 
+ /// The `prefetch` intrinsic is a hint to the code generator to insert a prefetch instruction
+ /// for the given address if supported; otherwise, it is a no-op.
+@@ -818,19 +845,19 @@
+ ///
+ /// // This is how the standard library does it. This is the best method, if
+ /// // you need to do something like this
+-/// fn split_at_stdlib<T>(slice: &mut [T], mid: usize)
++/// fn split_at_stdlib<T>(to_split: &mut [T], mid: usize)
+ ///                       -> (&mut [T], &mut [T]) {
+-///     let len = slice.len();
++///     let len = to_split.len();
+ ///     assert!(mid <= len);
+ ///     unsafe {
+-///         let ptr = slice.as_mut_ptr();
+-///         // This now has three mutable references pointing at the same
+-///         // memory. `slice`, the rvalue ret.0, and the rvalue ret.1.
+-///         // `slice` is never used after `let ptr = ...`, and so one can
+-///         // treat it as "dead", and therefore, you only have two real
+-///         // mutable slices.
+-///         (slice::from_raw_parts_mut(ptr, mid),
+-///          slice::from_raw_parts_mut(ptr.add(mid), len - mid))
++///         let ptr = to_split.as_mut_ptr();
++///         let fst = slice::from_raw_parts_mut(ptr, mid);
++///         let snd = slice::from_raw_parts_mut(ptr.add(mid), len - mid);
++///         // The function now has three mutable references to overlapping memory:
++///         // `to_split`, `fst`, and `snd`.
++///         // `to_split` is never used after `let ptr = ...` so it can be treated as "dead".
++///         // This leaves two "live" mutable slice references, `fst` and `snd`, with no overlap.
++///         (fst, snd)
+ ///     }
+ /// }
+ /// ```
+@@ -872,7 +899,8 @@
+ #[rustc_intrinsic_const_stable_indirect]
+ #[rustc_nounwind]
+ #[rustc_intrinsic]
+-pub const fn needs_drop<T: ?Sized>() -> bool;
++#[rustc_comptime]
++pub fn needs_drop<T: ?Sized>() -> bool;
+ 
+ /// Calculates the offset from a pointer.
+ ///
+@@ -989,20 +1017,20 @@
+ /// [`write_bytes`]: ptr::write_bytes
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn volatile_set_memory<T>(dst: *mut T, val: u8, count: usize);
++pub const unsafe fn volatile_set_memory<T>(dst: *mut T, val: u8, count: usize);
+ 
+ /// Performs a volatile load from the `src` pointer.
+ ///
+ /// The stabilized version of this intrinsic is [`core::ptr::read_volatile`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn volatile_load<T>(src: *const T) -> T;
++pub const unsafe fn volatile_load<T>(src: *const T) -> T;
+ /// Performs a volatile store to the `dst` pointer.
+ ///
+ /// The stabilized version of this intrinsic is [`core::ptr::write_volatile`].
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn volatile_store<T>(dst: *mut T, val: T);
++pub const unsafe fn volatile_store<T>(dst: *mut T, val: T);
+ 
+ /// Performs a volatile load from the `src` pointer
+ /// The pointer is not required to be aligned.
+@@ -1025,9 +1053,12 @@
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f16::sqrt`](../../std/primitive.f16.html#method.sqrt)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn sqrtf16(x: f16) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub fn sqrtf16(x: f16) -> f16 {
++    sqrtf32(x as f32) as f16
++}
+ /// Returns the square root of an `f32`
+ ///
+ /// The stabilized version of this intrinsic is
+@@ -1054,9 +1085,12 @@
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f16::powi`](../../std/primitive.f16.html#method.powi)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn powif16(a: f16, x: i32) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub fn powif16(a: f16, x: i32) -> f16 {
++    powif32(a as f32, x) as f16
++}
+ /// Raises an `f32` to an integer power.
+ ///
+ /// The stabilized version of this intrinsic is
+@@ -1079,247 +1113,211 @@
+ #[rustc_nounwind]
+ pub fn powif128(a: f128, x: i32) -> f128;
+ 
+-/// Returns the sine of an `f16`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f16::sin`](../../std/primitive.f16.html#method.sin)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn sinf16(x: f16) -> f16;
+-/// Returns the sine of an `f32`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f32::sin`](../../std/primitive.f32.html#method.sin)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn sinf32(x: f32) -> f32;
+-/// Returns the sine of an `f64`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f64::sin`](../../std/primitive.f64.html#method.sin)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn sinf64(x: f64) -> f64;
+-/// Returns the sine of an `f128`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f128::sin`](../../std/primitive.f128.html#method.sin)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn sinf128(x: f128) -> f128;
+-
+-/// Returns the cosine of an `f16`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f16::cos`](../../std/primitive.f16.html#method.cos)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn cosf16(x: f16) -> f16;
+-/// Returns the cosine of an `f32`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f32::cos`](../../std/primitive.f32.html#method.cos)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn cosf32(x: f32) -> f32;
+-/// Returns the cosine of an `f64`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f64::cos`](../../std/primitive.f64.html#method.cos)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn cosf64(x: f64) -> f64;
+-/// Returns the cosine of an `f128`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f128::cos`](../../std/primitive.f128.html#method.cos)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn cosf128(x: f128) -> f128;
++intrinsic_dispatch_on_type! {
++    /// Returns the sine of a floating-point value.
++    ///
++    /// The stabilized versions of this intrinsic are available on the float primitives via the
++    /// `sin` method. For example, [`f32::sin`](../../std/primitive.f32.html#method.sin).
++    #[rustc_nounwind]
++    #[inline]
++    #[rustc_intrinsic]
++    pub fn sin<T: bounds::FloatPrimitive>(x: T) -> T;
++
++    f16 => { sin(x as f32) as f16 }
++    f32 => {
++        cfg_select! {
++            all(target_env = "msvc", target_arch = "x86") => sin(x as f64) as f32,
++            _ => libm::likely_available::sinf(x),
++        }
++    }
++    f64 => { libm::likely_available::sin(x) }
++    f128 => { libm::maybe_available::sinf128(x) }
++}
++
++intrinsic_dispatch_on_type! {
++    /// Returns the cosine of a floating-point value.
++    ///
++    /// The stabilized versions of this intrinsic are available on the float primitives via the
++    /// `cos` method. For example, [`f32::cos`](../../std/primitive.f32.html#method.cos).
++    #[rustc_nounwind]
++    #[inline]
++    #[rustc_intrinsic]
++    pub fn cos<T: bounds::FloatPrimitive>(x: T) -> T;
++
++    f16 => { cos(x as f32) as f16 }
++    f32 => {
++        cfg_select! {
++            all(target_env = "msvc", target_arch = "x86") => cos(x as f64) as f32,
++            _ => libm::likely_available::cosf(x),
++        }
++    }
++    f64 => { libm::likely_available::cos(x) }
++    f128 => { libm::maybe_available::cosf128(x) }
++}
+ 
+ /// Raises an `f16` to an `f16` power.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f16::powf`](../../std/primitive.f16.html#method.powf)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn powf16(a: f16, x: f16) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub fn powf16(a: f16, x: f16) -> f16 {
++    powf32(a as f32, x as f32) as f16
++}
+ /// Raises an `f32` to an `f32` power.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f32::powf`](../../std/primitive.f32.html#method.powf)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn powf32(a: f32, x: f32) -> f32;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub fn powf32(a: f32, x: f32) -> f32 {
++    cfg_select! {
++        all(target_env = "msvc", target_arch = "x86") => powf64(a as f64, x as f64) as f32,
++        _ => libm::likely_available::powf(a, x),
++    }
++}
+ /// Raises an `f64` to an `f64` power.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f64::powf`](../../std/primitive.f64.html#method.powf)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn powf64(a: f64, x: f64) -> f64;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub fn powf64(a: f64, x: f64) -> f64 {
++    libm::likely_available::pow(a, x)
++}
+ /// Raises an `f128` to an `f128` power.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f128::powf`](../../std/primitive.f128.html#method.powf)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn powf128(a: f128, x: f128) -> f128;
+-
+-/// Returns the exponential of an `f16`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f16::exp`](../../std/primitive.f16.html#method.exp)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn expf16(x: f16) -> f16;
+-/// Returns the exponential of an `f32`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f32::exp`](../../std/primitive.f32.html#method.exp)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn expf32(x: f32) -> f32;
+-/// Returns the exponential of an `f64`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f64::exp`](../../std/primitive.f64.html#method.exp)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn expf64(x: f64) -> f64;
+-/// Returns the exponential of an `f128`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f128::exp`](../../std/primitive.f128.html#method.exp)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn expf128(x: f128) -> f128;
+-
+-/// Returns 2 raised to the power of an `f16`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f16::exp2`](../../std/primitive.f16.html#method.exp2)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn exp2f16(x: f16) -> f16;
+-/// Returns 2 raised to the power of an `f32`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f32::exp2`](../../std/primitive.f32.html#method.exp2)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn exp2f32(x: f32) -> f32;
+-/// Returns 2 raised to the power of an `f64`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f64::exp2`](../../std/primitive.f64.html#method.exp2)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn exp2f64(x: f64) -> f64;
+-/// Returns 2 raised to the power of an `f128`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f128::exp2`](../../std/primitive.f128.html#method.exp2)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn exp2f128(x: f128) -> f128;
+-
+-/// Returns the natural logarithm of an `f16`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f16::ln`](../../std/primitive.f16.html#method.ln)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn logf16(x: f16) -> f16;
+-/// Returns the natural logarithm of an `f32`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f32::ln`](../../std/primitive.f32.html#method.ln)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn logf32(x: f32) -> f32;
+-/// Returns the natural logarithm of an `f64`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f64::ln`](../../std/primitive.f64.html#method.ln)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn logf64(x: f64) -> f64;
+-/// Returns the natural logarithm of an `f128`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f128::ln`](../../std/primitive.f128.html#method.ln)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn logf128(x: f128) -> f128;
+-
+-/// Returns the base 10 logarithm of an `f16`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f16::log10`](../../std/primitive.f16.html#method.log10)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn log10f16(x: f16) -> f16;
+-/// Returns the base 10 logarithm of an `f32`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f32::log10`](../../std/primitive.f32.html#method.log10)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn log10f32(x: f32) -> f32;
+-/// Returns the base 10 logarithm of an `f64`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f64::log10`](../../std/primitive.f64.html#method.log10)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn log10f64(x: f64) -> f64;
+-/// Returns the base 10 logarithm of an `f128`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f128::log10`](../../std/primitive.f128.html#method.log10)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn log10f128(x: f128) -> f128;
+-
+-/// Returns the base 2 logarithm of an `f16`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f16::log2`](../../std/primitive.f16.html#method.log2)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn log2f16(x: f16) -> f16;
+-/// Returns the base 2 logarithm of an `f32`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f32::log2`](../../std/primitive.f32.html#method.log2)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn log2f32(x: f32) -> f32;
+-/// Returns the base 2 logarithm of an `f64`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f64::log2`](../../std/primitive.f64.html#method.log2)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn log2f64(x: f64) -> f64;
+-/// Returns the base 2 logarithm of an `f128`.
+-///
+-/// The stabilized version of this intrinsic is
+-/// [`f128::log2`](../../std/primitive.f128.html#method.log2)
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub fn log2f128(x: f128) -> f128;
+-
+-/// Returns `a * b + c` for `f16` values.
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub fn powf128(a: f128, x: f128) -> f128 {
++    libm::maybe_available::powf128(a, x)
++}
++
++intrinsic_dispatch_on_type! {
++    /// Returns the exponential of a floating-point value.
++    ///
++    /// The stabilized versions of this intrinsic are available on the float primitives via the
++    /// `exp` method. For example, [`f32::exp`](../../std/primitive.f32.html#method.exp).
++    #[rustc_nounwind]
++    #[inline]
++    #[rustc_intrinsic]
++    pub fn exp<T: bounds::FloatPrimitive>(x: T) -> T;
++
++    f16 => { exp(x as f32) as f16 }
++    f32 => {
++        cfg_select! {
++            all(target_env = "msvc", target_arch = "x86") => exp(x as f64) as f32,
++            _ => libm::likely_available::expf(x),
++        }
++    }
++    f64 => { libm::likely_available::exp(x) }
++    f128 => { libm::maybe_available::expf128(x) }
++}
++
++intrinsic_dispatch_on_type! {
++    /// Returns 2 raised to the power of a floating-point value.
++    ///
++    /// The stabilized versions of this intrinsic are available on the float primitives via the
++    /// `exp2` method. For example, [`f32::exp2`](../../std/primitive.f32.html#method.exp2).
++    #[rustc_nounwind]
++    #[inline]
++    #[rustc_intrinsic]
++    pub fn exp2<T: bounds::FloatPrimitive>(x: T) -> T;
++
++    f16 => { exp2(x as f32) as f16 }
++    f32 => {
++        cfg_select! {
++            all(target_env = "msvc", target_arch = "x86") => exp2(x as f64) as f32,
++            _ => libm::likely_available::exp2f(x),
++        }
++    }
++    f64 => { libm::likely_available::exp2(x) }
++    f128 => { libm::maybe_available::exp2f128(x) }
++}
++
++intrinsic_dispatch_on_type! {
++    /// Returns the natural logarithm of a floating-point value.
++    ///
++    /// The stabilized versions of this intrinsic are available on the float primitives via the
++    /// `ln` method. For example, [`f32::ln`](../../std/primitive.f32.html#method.ln).
++    #[rustc_nounwind]
++    #[inline]
++    #[rustc_intrinsic]
++    pub fn log<T: bounds::FloatPrimitive>(x: T) -> T;
++
++    f16 => { log(x as f32) as f16 }
++    f32 => {
++        cfg_select! {
++            all(target_env = "msvc", target_arch = "x86") => log(x as f64) as f32,
++            _ => libm::likely_available::logf(x),
++        }
++    }
++    f64 => { libm::likely_available::log(x) }
++    f128 => { libm::maybe_available::logf128(x) }
++}
++
++intrinsic_dispatch_on_type! {
++    /// Returns the base 10 logarithm of a floating-point value.
++    ///
++    /// The stabilized versions of this intrinsic are available on the float primitives via the
++    /// `log10` method. For example, [`f32::log10`](../../std/primitive.f32.html#method.log10).
++    #[rustc_nounwind]
++    #[inline]
++    #[rustc_intrinsic]
++    pub fn log10<T: bounds::FloatPrimitive>(x: T) -> T;
++
++    f16 => { log10(x as f32) as f16 }
++    f32 => {
++        cfg_select! {
++            all(target_env = "msvc", target_arch = "x86") => log10(x as f64) as f32,
++            _ => libm::likely_available::log10f(x),
++        }
++    }
++    f64 => { libm::likely_available::log10(x) }
++    f128 => { libm::maybe_available::log10f128(x) }
++}
++
++intrinsic_dispatch_on_type! {
++    /// Returns the base 2 logarithm of a floating-point value.
++    ///
++    /// The stabilized versions of this intrinsic are available on the float primitives via the
++    /// `log2` method. For example, [`f32::log2`](../../std/primitive.f32.html#method.log2).
++    #[rustc_nounwind]
++    #[inline]
++    #[rustc_intrinsic]
++    pub fn log2<T: bounds::FloatPrimitive>(x: T) -> T;
++
++    f16 => { log2(x as f32) as f16 }
++    f32 => {
++        cfg_select! {
++            all(target_env = "msvc", target_arch = "x86") => log2(x as f64) as f32,
++            _ => libm::likely_available::log2f(x),
++        }
++    }
++    f64 => { libm::likely_available::log2(x) }
++    f128 => { libm::maybe_available::log2f128(x) }
++}
++
++/// Returns `a * b + c` without rounding the intermediate result for `f16` values.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f16::mul_add`](../../std/primitive.f16.html#method.mul_add)
+ #[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn fmaf16(a: f16, b: f16, c: f16) -> f16;
+-/// Returns `a * b + c` for `f32` values.
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn fmaf16(a: f16, b: f16, c: f16) -> f16 {
++    // NOTE: f32 does not have sufficient precision, so use f64 instead.
++    // see also https://github.com/llvm/llvm-project/issues/128450#issuecomment-2727540179.
++    fmaf64(a as f64, b as f64, c as f64) as f16
++}
++/// Returns `a * b + c` without rounding the intermediate result for `f32` values.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f32::mul_add`](../../std/primitive.f32.html#method.mul_add)
+@@ -1327,7 +1325,7 @@
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+ pub const fn fmaf32(a: f32, b: f32, c: f32) -> f32;
+-/// Returns `a * b + c` for `f64` values.
++/// Returns `a * b + c` without rounding the intermediate result for `f64` values.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f64::mul_add`](../../std/primitive.f64.html#method.mul_add)
+@@ -1335,7 +1333,7 @@
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+ pub const fn fmaf64(a: f64, b: f64, c: f64) -> f64;
+-/// Returns `a * b + c` for `f128` values.
++/// Returns `a * b + c` without rounding the intermediate result for `f128` values.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f128::mul_add`](../../std/primitive.f128.html#method.mul_add)
+@@ -1354,9 +1352,12 @@
+ /// and add instructions. It is unspecified whether or not a fused operation
+ /// is selected, and that may depend on optimization level and context, for
+ /// example.
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn fmuladdf16(a: f16, b: f16, c: f16) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn fmuladdf16(a: f16, b: f16, c: f16) -> f16 {
++    a * b + c
++}
+ /// Returns `a * b + c` for `f32` values, non-deterministically executing
+ /// either a fused multiply-add or two operations with rounding of the
+ /// intermediate result.
+@@ -1367,9 +1368,12 @@
+ /// and add instructions. It is unspecified whether or not a fused operation
+ /// is selected, and that may depend on optimization level and context, for
+ /// example.
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn fmuladdf32(a: f32, b: f32, c: f32) -> f32;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn fmuladdf32(a: f32, b: f32, c: f32) -> f32 {
++    a * b + c
++}
+ /// Returns `a * b + c` for `f64` values, non-deterministically executing
+ /// either a fused multiply-add or two operations with rounding of the
+ /// intermediate result.
+@@ -1380,9 +1384,12 @@
+ /// and add instructions. It is unspecified whether or not a fused operation
+ /// is selected, and that may depend on optimization level and context, for
+ /// example.
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn fmuladdf64(a: f64, b: f64, c: f64) -> f64;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn fmuladdf64(a: f64, b: f64, c: f64) -> f64 {
++    a * b + c
++}
+ /// Returns `a * b + c` for `f128` values, non-deterministically executing
+ /// either a fused multiply-add or two operations with rounding of the
+ /// intermediate result.
+@@ -1393,18 +1400,24 @@
+ /// and add instructions. It is unspecified whether or not a fused operation
+ /// is selected, and that may depend on optimization level and context, for
+ /// example.
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn fmuladdf128(a: f128, b: f128, c: f128) -> f128;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn fmuladdf128(a: f128, b: f128, c: f128) -> f128 {
++    a * b + c
++}
+ 
+ /// Returns the largest integer less than or equal to an `f16`.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f16::floor`](../../std/primitive.f16.html#method.floor)
+ #[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn floorf16(x: f16) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn floorf16(x: f16) -> f16 {
++    floorf32(x as f32) as f16
++}
+ /// Returns the largest integer less than or equal to an `f32`.
+ ///
+ /// The stabilized version of this intrinsic is
+@@ -1435,9 +1448,12 @@
+ /// The stabilized version of this intrinsic is
+ /// [`f16::ceil`](../../std/primitive.f16.html#method.ceil)
+ #[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn ceilf16(x: f16) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn ceilf16(x: f16) -> f16 {
++    ceilf32(x as f32) as f16
++}
+ /// Returns the smallest integer greater than or equal to an `f32`.
+ ///
+ /// The stabilized version of this intrinsic is
+@@ -1468,9 +1484,12 @@
+ /// The stabilized version of this intrinsic is
+ /// [`f16::trunc`](../../std/primitive.f16.html#method.trunc)
+ #[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn truncf16(x: f16) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn truncf16(x: f16) -> f16 {
++    truncf32(x as f32) as f16
++}
+ /// Returns the integer part of an `f32`.
+ ///
+ /// The stabilized version of this intrinsic is
+@@ -1502,9 +1521,12 @@
+ /// The stabilized version of this intrinsic is
+ /// [`f16::round_ties_even`](../../std/primitive.f16.html#method.round_ties_even)
+ #[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn round_ties_even_f16(x: f16) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn round_ties_even_f16(x: f16) -> f16 {
++    round_ties_even_f32(x as f32) as f16
++}
+ 
+ /// Returns the nearest integer to an `f32`. Rounds half-way cases to the number with an even
+ /// least significant digit.
+@@ -1541,9 +1563,12 @@
+ /// The stabilized version of this intrinsic is
+ /// [`f16::round`](../../std/primitive.f16.html#method.round)
+ #[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-#[rustc_nounwind]
+-pub const fn roundf16(x: f16) -> f16;
++#[inline]
++#[rustc_intrinsic]
++#[rustc_nounwind]
++pub const fn roundf16(x: f16) -> f16 {
++    roundf32(x as f32) as f16
++}
+ /// Returns the nearest integer to an `f32`. Rounds half-way cases away from zero.
+ ///
+ /// The stabilized version of this intrinsic is
+@@ -1621,6 +1646,7 @@
+ /// Float addition that allows optimizations based on algebraic rules.
+ ///
+ /// Stabilized as [`f16::algebraic_add`], [`f32::algebraic_add`], [`f64::algebraic_add`] and [`f128::algebraic_add`].
++#[rustc_intrinsic_const_stable_indirect]
+ #[rustc_nounwind]
+ #[rustc_intrinsic]
+ pub const fn fadd_algebraic<T: bounds::FloatPrimitive>(a: T, b: T) -> T;
+@@ -1628,6 +1654,7 @@
+ /// Float subtraction that allows optimizations based on algebraic rules.
+ ///
+ /// Stabilized as [`f16::algebraic_sub`], [`f32::algebraic_sub`], [`f64::algebraic_sub`] and [`f128::algebraic_sub`].
++#[rustc_intrinsic_const_stable_indirect]
+ #[rustc_nounwind]
+ #[rustc_intrinsic]
+ pub const fn fsub_algebraic<T: bounds::FloatPrimitive>(a: T, b: T) -> T;
+@@ -1635,6 +1662,7 @@
+ /// Float multiplication that allows optimizations based on algebraic rules.
+ ///
+ /// Stabilized as [`f16::algebraic_mul`], [`f32::algebraic_mul`], [`f64::algebraic_mul`] and [`f128::algebraic_mul`].
++#[rustc_intrinsic_const_stable_indirect]
+ #[rustc_nounwind]
+ #[rustc_intrinsic]
+ pub const fn fmul_algebraic<T: bounds::FloatPrimitive>(a: T, b: T) -> T;
+@@ -1642,6 +1670,7 @@
+ /// Float division that allows optimizations based on algebraic rules.
+ ///
+ /// Stabilized as [`f16::algebraic_div`], [`f32::algebraic_div`], [`f64::algebraic_div`] and [`f128::algebraic_div`].
++#[rustc_intrinsic_const_stable_indirect]
+ #[rustc_nounwind]
+ #[rustc_intrinsic]
+ pub const fn fdiv_algebraic<T: bounds::FloatPrimitive>(a: T, b: T) -> T;
+@@ -1649,9 +1678,38 @@
+ /// Float remainder that allows optimizations based on algebraic rules.
+ ///
+ /// Stabilized as [`f16::algebraic_rem`], [`f32::algebraic_rem`], [`f64::algebraic_rem`] and [`f128::algebraic_rem`].
++#[rustc_intrinsic_const_stable_indirect]
+ #[rustc_nounwind]
+ #[rustc_intrinsic]
+ pub const fn frem_algebraic<T: bounds::FloatPrimitive>(a: T, b: T) -> T;
++
++/// Integer `min`imum, signed or unsigned depending on `T`.
++///
++/// Allowed only on `uN`, `iN`, `usize`, and `isize`.
++/// (Not on `bool` nor on `char`.)
++///
++/// Stabilized as [`u16::min`] and [`i64::min`] and similar.
++#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
++#[rustc_nounwind]
++#[rustc_intrinsic]
++#[miri::intrinsic_fallback_is_spec]
++pub const fn integer_min<T: [const] bounds::IntegerPrimitive>(a: T, b: T) -> T {
++    if a < b { a } else { b }
++}
++
++/// Integer `max`imum, signed or unsigned depending on `T`.
++///
++/// Allowed only on `uN`, `iN`, `usize`, and `isize`.
++/// (Not on `bool` nor on `char`.)
++///
++/// Stabilized as [`u16::max`] and [`i64::max`] and similar.
++#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
++#[rustc_nounwind]
++#[rustc_intrinsic]
++#[miri::intrinsic_fallback_is_spec]
++pub const fn integer_max<T: [const] bounds::IntegerPrimitive>(a: T, b: T) -> T {
++    if a < b { b } else { a }
++}
+ 
+ /// Returns the number of bits set in an integer type `T`
+ ///
+@@ -2054,7 +2112,8 @@
+     unsafe { unchecked_funnel_shr(x, x, shift % (mem::size_of::<T>() as u32 * 8)) }
+ }
+ 
+-/// Returns (a + b) mod 2<sup>N</sup>, where N is the width of T in bits.
++/// Wrapping (modular) addition. Computes `a + b`,
++/// wrapping around at the boundary of the type.
+ ///
+ /// Note that, unlike most intrinsics, this is safe to call;
+ /// it does not require an `unsafe` block.
+@@ -2068,7 +2127,8 @@
+ #[rustc_nounwind]
+ #[rustc_intrinsic]
+ pub const fn wrapping_add<T: Copy>(a: T, b: T) -> T;
+-/// Returns (a - b) mod 2<sup>N</sup>, where N is the width of T in bits.
++/// Wrapping (modular) subtraction. Computes `a - b`,
++/// wrapping around at the boundary of the type.
+ ///
+ /// Note that, unlike most intrinsics, this is safe to call;
+ /// it does not require an `unsafe` block.
+@@ -2082,7 +2142,8 @@
+ #[rustc_nounwind]
+ #[rustc_intrinsic]
+ pub const fn wrapping_sub<T: Copy>(a: T, b: T) -> T;
+-/// Returns (a * b) mod 2<sup>N</sup>, where N is the width of T in bits.
++/// Wrapping (modular) multiplication. Computes `a *
++/// b`, wrapping around at the boundary of the type.
+ ///
+ /// Note that, unlike most intrinsics, this is safe to call;
+ /// it does not require an `unsafe` block.
+@@ -2232,7 +2293,7 @@
+ 
+ /// Rust's "try catch" construct for unwinding. Invokes the function pointer `try_fn` with the
+ /// data pointer `data`, and calls `catch_fn` if unwinding occurs while `try_fn` runs.
+-/// Returns `1` if unwinding occurred and `catch_fn` was called; returns `0` otherwise.
++/// Returns `true` if unwinding occurred and `catch_fn` was called; returns `false` otherwise.
+ ///
+ /// `catch_fn` must not unwind.
+ ///
+@@ -2249,11 +2310,11 @@
+ /// version of this intrinsic, `std::panic::catch_unwind`.
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+-pub unsafe fn catch_unwind(
+-    _try_fn: fn(*mut u8),
+-    _data: *mut u8,
+-    _catch_fn: fn(*mut u8, *mut u8),
+-) -> i32;
++pub unsafe fn catch_unwind<Data: ptr::Thin>(
++    _try_fn: unsafe fn(*mut Data),
++    _data: *mut Data,
++    _catch_fn: unsafe fn(*mut Data, *mut u8),
++) -> bool;
+ 
+ /// Emits a `nontemporal` store, which gives a hint to the CPU that the data should not be held
+ /// in cache. Except for performance, this is fully equivalent to `ptr.write(val)`.
+@@ -2724,14 +2785,9 @@
+             // Do nothing
+             ret
+         } else {
+-            match cond {
+-                crate::option::Option::Some(cond) => {
+-                    if !cond(&ret) {
+-                        // Emit no unwind panic in case this was a safety requirement.
+-                        crate::panicking::panic_nounwind("failed ensures check");
+-                    }
+-                },
+-                crate::option::Option::None => {},
++            if let crate::option::Option::Some(cond) = cond && !cond(&ret) {
++                // Emit no unwind panic in case this was a safety requirement.
++                crate::panicking::panic_nounwind("failed ensures check");
+             }
+             ret
+         }
+@@ -2778,7 +2834,8 @@
+ #[unstable(feature = "core_intrinsics", issue = "none")]
+ #[rustc_intrinsic_const_stable_indirect]
+ #[rustc_intrinsic]
+-pub const fn size_of<T>() -> usize;
++#[rustc_comptime]
++pub fn size_of<T>() -> usize;
+ 
+ /// The minimum alignment of a type.
+ ///
+@@ -2797,7 +2854,8 @@
+ #[unstable(feature = "core_intrinsics", issue = "none")]
+ #[rustc_intrinsic_const_stable_indirect]
+ #[rustc_intrinsic]
+-pub const fn align_of<T>() -> usize;
++#[rustc_comptime]
++pub fn align_of<T>() -> usize;
+ 
+ /// The offset of a field inside a type.
+ ///
+@@ -2817,7 +2875,8 @@
+ #[rustc_intrinsic_const_stable_indirect]
+ #[rustc_intrinsic]
+ #[lang = "offset_of"]
+-pub const fn offset_of<T: PointeeSized>(variant: u32, field: u32) -> usize;
++#[rustc_comptime]
++pub fn offset_of<T: PointeeSized>(variant: u32, field: u32) -> usize;
+ 
+ /// The offset of a field queried by its field representing type.
+ ///
+@@ -2831,7 +2890,8 @@
+ #[rustc_intrinsic]
+ #[unstable(feature = "field_projections", issue = "145383")]
+ #[rustc_const_unstable(feature = "field_projections", issue = "145383")]
+-pub const fn field_offset<F: crate::field::Field>() -> usize;
++#[rustc_comptime]
++pub fn field_offset<F: crate::field::Field>() -> usize;
+ 
+ /// Returns the number of variants of the type `T` cast to a `usize`;
+ /// if `T` has no variants, returns `0`. Uninhabited variants will be counted.
+@@ -2845,7 +2905,8 @@
+ #[rustc_nounwind]
+ #[unstable(feature = "core_intrinsics", issue = "none")]
+ #[rustc_intrinsic]
+-pub const fn variant_count<T>() -> usize;
++#[rustc_comptime]
++pub fn variant_count<T>() -> usize;
+ 
+ /// The size of the referenced value in bytes.
+ ///
+@@ -2874,27 +2935,23 @@
+ pub const unsafe fn align_of_val<T: ?Sized>(ptr: *const T) -> usize;
+ 
+ #[rustc_intrinsic]
++#[rustc_comptime]
+ #[unstable(feature = "core_intrinsics", issue = "none")]
+ /// Check if a type represented by a `TypeId` implements a trait represented by a `TypeId`.
+ /// It can only be called at compile time, the backends do
+ /// not implement it. If it implements the trait the dyn metadata gets returned for vtable access.
+-pub const fn type_id_vtable(
++pub fn type_id_vtable(
+     _id: crate::any::TypeId,
+     _trait: crate::any::TypeId,
+-) -> Option<ptr::DynMetadata<*const ()>> {
+-    panic!(
+-        "`TypeId::trait_info_of` and `trait_info_of_trait_type_id` can only be called at compile-time"
+-    )
+-}
++) -> Option<ptr::DynMetadata<*const ()>>;
+ 
+ /// Compute the type information of a concrete type.
+ /// It can only be called at compile time, the backends do
+ /// not implement it.
+ #[rustc_intrinsic]
+ #[unstable(feature = "core_intrinsics", issue = "none")]
+-pub const fn type_of(_id: crate::any::TypeId) -> crate::mem::type_info::Type {
+-    panic!("`TypeId::info` can only be called at compile-time")
+-}
++#[rustc_comptime]
++pub fn type_of(_id: crate::any::TypeId) -> crate::mem::type_info::Type;
+ 
+ /// Gets a static string slice containing the name of a type.
+ ///
+@@ -2907,7 +2964,8 @@
+ #[rustc_nounwind]
+ #[unstable(feature = "core_intrinsics", issue = "none")]
+ #[rustc_intrinsic]
+-pub const fn type_name<T: ?Sized>() -> &'static str;
++#[rustc_comptime]
++pub fn type_name<T: ?Sized>() -> &'static str;
+ 
+ /// Gets an identifier which is globally unique to the specified type. This
+ /// function will return the same value for a type regardless of whichever
+@@ -2922,7 +2980,8 @@
+ #[rustc_nounwind]
+ #[unstable(feature = "core_intrinsics", issue = "none")]
+ #[rustc_intrinsic]
+-pub const fn type_id<T: ?Sized>() -> crate::any::TypeId;
++#[rustc_comptime]
++pub fn type_id<T: ?Sized>() -> crate::any::TypeId;
+ 
+ /// Tests (at compile-time) if two [`crate::any::TypeId`] instances identify the
+ /// same type. This is necessary because at const-eval time the actual discriminating
+@@ -2934,17 +2993,123 @@
+ #[rustc_intrinsic]
+ #[rustc_do_not_const_check]
+ pub const fn type_id_eq(a: crate::any::TypeId, b: crate::any::TypeId) -> bool {
+-    a.data == b.data
+-}
++    // SAFETY: we know `TypeId` is 16 bytes of initialized data.
++    // This is runtime-only code so we do not have to worry about provenance.
++    unsafe { crate::mem::transmute::<_, u128>(a) == crate::mem::transmute::<_, u128>(b) }
++}
++
++/// Returns whether the type represented by this `TypeId` is a signed integer.
++///
++/// The more user-friendly version of this intrinsic is [`core::any::TypeId::is_signed`].
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn type_id_is_signed(_id: crate::any::TypeId) -> bool;
+ 
+ /// Gets the size of the type represented by this `TypeId`.
+ ///
+-/// The stabilized version of this intrinsic is [`core::any::TypeId::size`].
++/// The more user-friendly version of this intrinsic is [`core::any::TypeId::size`].
+ #[rustc_intrinsic]
+ #[unstable(feature = "core_intrinsics", issue = "none")]
+-pub const fn size_of_type_id(_id: crate::any::TypeId) -> Option<usize> {
+-    panic!("`Type::size` can only be called at compile-time")
+-}
++#[rustc_comptime]
++pub fn size_of_type_id(_id: crate::any::TypeId) -> Option<usize>;
++
++/// Gets the number of variants of the type represented by this `TypeId`.
++///
++/// The more user-friendly version of this intrinsic is [`core::any::TypeId::variants`].
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn type_id_variants(_id: crate::any::TypeId) -> usize;
++
++/// Gets the name of the variant represented by the base `TypeId` and variant_idx.
++///
++/// The more user-friendly version of this intrinsic is [`core::mem::type_info::VariantId::name`].
++///
++/// [`TypeId`]: crate::any::TypeId
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn variant_name(_base: crate::any::TypeId, _variant_index: usize) -> &'static str;
++
++/// Returns true when the variant represented by the base `TypeId` and variant_idx is non
++/// exhaustive.
++///
++/// The more user-friendly version of this intrinsic is
++/// [`core::mem::type_info::VariantId::non_exhaustive`].
++///
++/// [`TypeId`]: crate::any::TypeId
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn variant_non_exhaustive(base: crate::any::TypeId, variant: usize) -> bool;
++
++/// Gets the number of fields at the given `variant_index` represented by this `TypeId`.
++///
++/// The more user-friendly version of this intrinsic is [`core::any::TypeId::fields`].
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn type_id_fields(_id: crate::any::TypeId, _variant_index: usize) -> usize;
++
++/// Gets the [`FieldRepresentingType`]'s `TypeId` at the given index of the type represented by this `TypeId`.
++///
++/// The more user-friendly version of this intrinsic is [`core::any::TypeId::field`].
++///
++/// [`FieldRepresentingType`]: crate::field::FieldRepresentingType
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn type_id_field_representing_type(
++    _id: crate::any::TypeId,
++    _variant_index: usize,
++    _field_index: usize,
++) -> crate::any::TypeId;
++
++/// Gets the actual field `TypeId` of the [`FieldRepresentingType`]'s `TypeId`.
++///
++/// The more user-friendly version of this intrinsic is [`core::mem::type_info::FieldId::type_id`].
++///
++/// [`FieldRepresentingType`]: crate::field::FieldRepresentingType
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn field_representing_type_actual_type_id(
++    _frt_type_id: crate::any::TypeId,
++) -> crate::any::TypeId;
++
++/// Gets the name of the field represented by the [`FieldRepresentingType`]'s `TypeId`.
++///
++/// The more user-friendly version of this intrinsic is [`core::mem::type_info::FieldId::name`].
++///
++/// [`FieldRepresentingType`]: crate::field::FieldRepresentingType
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn field_representing_type_name(_frt_type_id: crate::any::TypeId) -> &'static str;
++
++/// Gets the name of the field represented by the [`FieldRepresentingType`]'s `TypeId`.
++///
++/// The more user-friendly version of this intrinsic is [`core::mem::type_info::FieldId::name`].
++///
++/// [`FieldRepresentingType`]: crate::field::FieldRepresentingType
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn field_representing_type_offset(_frt_type_id: crate::any::TypeId) -> usize;
++
++/// Checks whether this type is non-exhaustive.
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn non_exhaustive(_id: crate::any::TypeId) -> bool;
++
++/// Returns the list of generic args on this type.
++/// Only meaningful for Adts, closures, ... Everything else returns an empty slice.
++#[rustc_intrinsic]
++#[unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_comptime]
++pub fn type_id_generics(_id: crate::any::TypeId) -> &'static [crate::mem::type_info::Generic];
+ 
+ /// Lowers in MIR to `Rvalue::Aggregate` with `AggregateKind::RawPtr`.
+ ///
+@@ -3406,42 +3571,58 @@
+ /// The stabilized versions of this intrinsic are available on the float
+ /// primitives via the `abs` method. For example, [`f32::abs`].
+ #[rustc_nounwind]
+-#[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-pub const fn fabs<T: bounds::FloatPrimitive>(x: T) -> T;
++#[rustc_const_unstable(feature = "core_intrinsics", issue = "none")]
++#[rustc_intrinsic_const_stable_indirect]
++#[rustc_intrinsic]
++#[miri::intrinsic_fallback_is_spec]
++pub const fn fabs<T: const bounds::FloatPrimitive>(x: T) -> T {
++    T::from_bits(x.to_bits() & !T::SIGN_MASK)
++}
+ 
+ /// Copies the sign from `y` to `x` for `f16` values.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f16::copysign`](../../std/primitive.f16.html#method.copysign)
+-#[rustc_nounwind]
+-#[rustc_intrinsic]
+-pub const fn copysignf16(x: f16, y: f16) -> f16;
++#[inline]
++#[rustc_nounwind]
++#[rustc_intrinsic]
++pub const fn copysignf16(x: f16, y: f16) -> f16 {
++    f16::from_bits((x.to_bits() & !f16::SIGN_MASK) | (y.to_bits() & f16::SIGN_MASK))
++}
+ 
+ /// Copies the sign from `y` to `x` for `f32` values.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f32::copysign`](../../std/primitive.f32.html#method.copysign)
+-#[rustc_nounwind]
+-#[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-pub const fn copysignf32(x: f32, y: f32) -> f32;
++#[inline]
++#[rustc_nounwind]
++#[rustc_intrinsic_const_stable_indirect]
++#[rustc_intrinsic]
++pub const fn copysignf32(x: f32, y: f32) -> f32 {
++    f32::from_bits((x.to_bits() & !f32::SIGN_MASK) | (y.to_bits() & f32::SIGN_MASK))
++}
+ /// Copies the sign from `y` to `x` for `f64` values.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f64::copysign`](../../std/primitive.f64.html#method.copysign)
+-#[rustc_nounwind]
+-#[rustc_intrinsic_const_stable_indirect]
+-#[rustc_intrinsic]
+-pub const fn copysignf64(x: f64, y: f64) -> f64;
++#[inline]
++#[rustc_nounwind]
++#[rustc_intrinsic_const_stable_indirect]
++#[rustc_intrinsic]
++pub const fn copysignf64(x: f64, y: f64) -> f64 {
++    f64::from_bits((x.to_bits() & !f64::SIGN_MASK) | (y.to_bits() & f64::SIGN_MASK))
++}
+ 
+ /// Copies the sign from `y` to `x` for `f128` values.
+ ///
+ /// The stabilized version of this intrinsic is
+ /// [`f128::copysign`](../../std/primitive.f128.html#method.copysign)
+-#[rustc_nounwind]
+-#[rustc_intrinsic]
+-pub const fn copysignf128(x: f128, y: f128) -> f128;
++#[inline]
++#[rustc_nounwind]
++#[rustc_intrinsic]
++pub const fn copysignf128(x: f128, y: f128) -> f128 {
++    f128::from_bits((x.to_bits() & !f128::SIGN_MASK) | (y.to_bits() & f128::SIGN_MASK))
++}
+ 
+ /// Generates the LLVM body for the automatic differentiation of `f` using Enzyme,
+ /// with `df` as the derivative function and `args` as its arguments.
+@@ -3492,13 +3673,15 @@
+ /// - `f`: The kernel function to offload.
+ /// - `workgroup_dim`: A 3D size specifying the number of workgroups to launch.
+ /// - `thread_dim`: A 3D size specifying the number of threads per workgroup.
++/// - `dyn_cache`: The amount of dynamic shared memory to request for the kernel.
++/// - `device_id`: The device to offload to. Use `-1` to select the default device.
+ /// - `args`: A tuple of arguments forwarded to `f`.
+ ///
+ /// Example usage (pseudocode):
+ ///
+ /// ```rust,ignore (pseudocode)
+ /// fn kernel(x: *mut [f64; 128]) {
+-///     core::intrinsics::offload(kernel_1, [256, 1, 1], [32, 1, 1], (x,))
++///     core::intrinsics::offload(kernel_1, [256, 1, 1], [32, 1, 1], 0, -1, (x,))
+ /// }
+ ///
+ /// #[cfg(target_os = "linux")]
+@@ -3521,8 +3704,20 @@
+     f: F,
+     workgroup_dim: [u32; 3],
+     thread_dim: [u32; 3],
++    dyn_cache: u32,
++    device_id: i32,
+     args: T,
+ ) -> R;
++
++/// Returns the number of offload devices available on the system.
++///
++/// Use this to discover which `device_id` values are valid to pass to
++/// [`offload`]. Devices are numbered from `0` to the returned value minus one.
++///
++/// Returns `0` if no offloading devices are present.
++#[rustc_nounwind]
++#[rustc_intrinsic]
++pub const fn offload_get_num_devices() -> i32;
+ 
+ /// Inform Miri that a given pointer definitely has a certain alignment.
+ #[cfg(miri)]
+@@ -3577,6 +3772,10 @@
+ #[rustc_intrinsic]
+ #[rustc_nounwind]
+ pub const fn va_copy<'f>(src: &VaList<'f>) -> VaList<'f> {
++    // This fallback body exploits the fact that our codegen backends all just use
++    // a plain memcpy to duplicate VaList. This assumption is wrong for Miri.
++    assert!(!cfg!(miri), "fallback body is incorrect under Miri");
++
+     src.duplicate()
+ }
+ 
+--- 1.97.0/library/alloc/src/vec/mod.rs
++++ audited/library/alloc/src/vec/mod.rs
+@@ -79,9 +79,7 @@
+ use core::hash::{Hash, Hasher};
+ #[cfg(not(no_global_oom_handling))]
+ use core::iter;
+-#[cfg(not(no_global_oom_handling))]
+-use core::marker::Destruct;
+-use core::marker::{Freeze, PhantomData};
++use core::marker::{Destruct, Freeze, PhantomData};
+ use core::mem::{self, Assume, ManuallyDrop, MaybeUninit, SizedTypeProperties, TransmuteFrom};
+ use core::ops::{self, Index, IndexMut, Range, RangeBounds};
+ use core::ptr::{self, NonNull};
+@@ -171,6 +169,9 @@
+ 
+ #[cfg(not(no_global_oom_handling))]
+ mod spec_extend;
++
++#[cfg(all(target_arch = "aarch64", target_feature = "sve"))]
++mod sve_retain;
+ 
+ /// A contiguous growable array type, written as `Vec<T>`, short for 'vector'.
+ ///
+@@ -621,7 +622,7 @@
+     /// use std::alloc::{alloc, Layout};
+     ///
+     /// fn main() {
+-    ///     let layout = Layout::array::<u32>(16).expect("overflow cannot happen");
++    ///     let layout = Layout::array::<u32>(16).expect("16 u32s take 64 bytes, so it shouldn't overflow");
+     ///
+     ///     let vec = unsafe {
+     ///         let mem = alloc(layout).cast::<u32>();
+@@ -642,6 +643,7 @@
+     #[stable(feature = "rust1", since = "1.0.0")]
+     #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
+     pub const unsafe fn from_raw_parts(ptr: *mut T, length: usize, capacity: usize) -> Self {
++        // SAFETY: Upheld by caller.
+         unsafe { Self::from_raw_parts_in(ptr, length, capacity, Global) }
+     }
+ 
+@@ -697,8 +699,6 @@
+     /// # Examples
+     ///
+     /// ```
+-    /// #![feature(box_vec_non_null)]
+-    ///
+     /// let v = vec![1, 2, 3];
+     ///
+     /// // Deconstruct the vector into parts.
+@@ -719,13 +719,11 @@
+     /// Using memory that was allocated elsewhere:
+     ///
+     /// ```rust
+-    /// #![feature(box_vec_non_null)]
+-    ///
+     /// use std::alloc::{alloc, Layout};
+     /// use std::ptr::NonNull;
+     ///
+     /// fn main() {
+-    ///     let layout = Layout::array::<u32>(16).expect("overflow cannot happen");
++    ///     let layout = Layout::array::<u32>(16).expect("16 u32s take 64 bytes, so it shouldn't overflow");
+     ///
+     ///     let vec = unsafe {
+     ///         let Some(mem) = NonNull::new(alloc(layout).cast::<u32>()) else {
+@@ -742,9 +740,10 @@
+     /// }
+     /// ```
+     #[inline]
+-    #[unstable(feature = "box_vec_non_null", issue = "130364")]
+-    #[rustc_const_unstable(feature = "box_vec_non_null", issue = "130364")]
++    #[stable(feature = "box_vec_non_null", since = "1.99.0")]
++    #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
+     pub const unsafe fn from_parts(ptr: NonNull<T>, length: usize, capacity: usize) -> Self {
++        // SAFETY: Upheld by caller.
+         unsafe { Self::from_parts_in(ptr, length, capacity, Global) }
+     }
+ 
+@@ -863,8 +862,6 @@
+     /// # Examples
+     ///
+     /// ```
+-    /// #![feature(box_vec_non_null)]
+-    ///
+     /// let v: Vec<i32> = vec![-1, 0, 1];
+     ///
+     /// let (ptr, len, cap) = v.into_parts();
+@@ -879,8 +876,8 @@
+     /// assert_eq!(rebuilt, [4294967295, 0, 1]);
+     /// ```
+     #[must_use = "losing the pointer will leak memory"]
+-    #[unstable(feature = "box_vec_non_null", issue = "130364")]
+-    #[rustc_const_unstable(feature = "box_vec_non_null", issue = "130364")]
++    #[stable(feature = "box_vec_non_null", since = "1.99.0")]
++    #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
+     pub const fn into_parts(self) -> (NonNull<T>, usize, usize) {
+         let (ptr, len, capacity) = self.into_raw_parts();
+         // SAFETY: A `Vec` always has a non-null pointer.
+@@ -903,10 +900,13 @@
+         // which is why we instead return a new slice in this case.
+         if self.capacity() == 0 || T::IS_ZST {
+             let me = ManuallyDrop::new(self);
++            // ignore-tidy-undocumented-unsafe
+             unsafe { slice::from_raw_parts(NonNull::<T>::dangling().as_ptr(), me.len) }
+         } else {
++            // ignore-tidy-undocumented-unsafe
+             unsafe { core::intrinsics::const_make_global(self.as_mut_ptr().cast()) };
+             let me = ManuallyDrop::new(self);
++            // ignore-tidy-undocumented-unsafe
+             unsafe { slice::from_raw_parts(me.as_ptr(), me.len) }
+         }
+     }
+@@ -1040,6 +1040,7 @@
+         if len == self.buf.capacity() {
+             self.buf.grow_one();
+         }
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             let end = self.as_mut_ptr().add(len);
+             ptr::write(end, value);
+@@ -1148,7 +1149,7 @@
+     /// v.push(3);
+     ///
+     /// // Deconstruct the vector into parts.
+-    /// let (p, len, cap, alloc) = v.into_raw_parts_with_alloc();
++    /// let (p, len, cap, alloc) = v.into_raw_parts_with_allocator();
+     ///
+     /// unsafe {
+     ///     // Overwrite memory with 4, 5, 6
+@@ -1170,7 +1171,7 @@
+     /// use std::alloc::{AllocError, Allocator, Global, Layout};
+     ///
+     /// fn main() {
+-    ///     let layout = Layout::array::<u32>(16).expect("overflow cannot happen");
++    ///     let layout = Layout::array::<u32>(16).expect("16 u32s take 64 bytes, so it shouldn't overflow");
+     ///
+     ///     let vec = unsafe {
+     ///         let mem = match Global.allocate(layout) {
+@@ -1201,6 +1202,7 @@
+             "Vec::from_raw_parts_in requires that length <= capacity",
+             (length: usize = length, capacity: usize = capacity) => length <= capacity
+         );
++        // SAFETY: Upheld by caller.
+         unsafe { Vec { buf: RawVec::from_raw_parts_in(ptr, capacity, alloc), len: length } }
+     }
+ 
+@@ -1263,7 +1265,7 @@
+     /// v.push(3);
+     ///
+     /// // Deconstruct the vector into parts.
+-    /// let (p, len, cap, alloc) = v.into_parts_with_alloc();
++    /// let (p, len, cap, alloc) = v.into_parts_with_allocator();
+     ///
+     /// unsafe {
+     ///     // Overwrite memory with 4, 5, 6
+@@ -1285,7 +1287,7 @@
+     /// use std::alloc::{AllocError, Allocator, Global, Layout};
+     ///
+     /// fn main() {
+-    ///     let layout = Layout::array::<u32>(16).expect("overflow cannot happen");
++    ///     let layout = Layout::array::<u32>(16).expect("16 u32s take 64 bytes, so it shouldn't overflow");
+     ///
+     ///     let vec = unsafe {
+     ///         let mem = match Global.allocate(layout) {
+@@ -1305,7 +1307,6 @@
+     #[inline]
+     #[unstable(feature = "allocator_api", issue = "32838")]
+     #[rustc_const_unstable(feature = "allocator_api", issue = "32838")]
+-    // #[unstable(feature = "box_vec_non_null", issue = "130364")]
+     pub const unsafe fn from_parts_in(
+         ptr: NonNull<T>,
+         length: usize,
+@@ -1317,6 +1318,7 @@
+             "Vec::from_parts_in requires that length <= capacity",
+             (length: usize = length, capacity: usize = capacity) => length <= capacity
+         );
++        // SAFETY: Upheld by caller.
+         unsafe { Vec { buf: RawVec::from_nonnull_in(ptr, capacity, alloc), len: length } }
+     }
+ 
+@@ -1346,7 +1348,7 @@
+     /// v.push(0);
+     /// v.push(1);
+     ///
+-    /// let (ptr, len, cap, alloc) = v.into_raw_parts_with_alloc();
++    /// let (ptr, len, cap, alloc) = v.into_raw_parts_with_allocator();
+     ///
+     /// let rebuilt = unsafe {
+     ///     // We can now make changes to the components, such as
+@@ -1360,11 +1362,12 @@
+     #[must_use = "losing the pointer will leak memory"]
+     #[unstable(feature = "allocator_api", issue = "32838")]
+     #[rustc_const_unstable(feature = "allocator_api", issue = "32838")]
+-    pub const fn into_raw_parts_with_alloc(self) -> (*mut T, usize, usize, A) {
++    pub const fn into_raw_parts_with_allocator(self) -> (*mut T, usize, usize, A) {
+         let mut me = ManuallyDrop::new(self);
+         let len = me.len();
+         let capacity = me.capacity();
+         let ptr = me.as_mut_ptr();
++        // ignore-tidy-undocumented-unsafe
+         let alloc = unsafe { ptr::read(me.allocator()) };
+         (ptr, len, capacity, alloc)
+     }
+@@ -1396,7 +1399,7 @@
+     /// v.push(0);
+     /// v.push(1);
+     ///
+-    /// let (ptr, len, cap, alloc) = v.into_parts_with_alloc();
++    /// let (ptr, len, cap, alloc) = v.into_parts_with_allocator();
+     ///
+     /// let rebuilt = unsafe {
+     ///     // We can now make changes to the components, such as
+@@ -1410,9 +1413,8 @@
+     #[must_use = "losing the pointer will leak memory"]
+     #[unstable(feature = "allocator_api", issue = "32838")]
+     #[rustc_const_unstable(feature = "allocator_api", issue = "32838")]
+-    // #[unstable(feature = "box_vec_non_null", issue = "130364")]
+-    pub const fn into_parts_with_alloc(self) -> (NonNull<T>, usize, usize, A) {
+-        let (ptr, len, capacity, alloc) = self.into_raw_parts_with_alloc();
++    pub const fn into_parts_with_allocator(self) -> (NonNull<T>, usize, usize, A) {
++        let (ptr, len, capacity, alloc) = self.into_raw_parts_with_allocator();
+         // SAFETY: A `Vec` always has a non-null pointer.
+         (unsafe { NonNull::new_unchecked(ptr) }, len, capacity, alloc)
+     }
+@@ -1531,7 +1533,7 @@
+     ///
+     ///     Ok(output)
+     /// }
+-    /// # process_data(&[1, 2, 3]).expect("why is the test harness OOMing on 12 bytes?");
++    /// # process_data(&[1, 2, 3]).expect("this test needs 12 bytes, so it shouldn't fail");
+     /// ```
+     #[stable(feature = "try_reserve", since = "1.57.0")]
+     pub fn try_reserve(&mut self, additional: usize) -> Result<(), TryReserveError> {
+@@ -1574,7 +1576,7 @@
+     ///
+     ///     Ok(output)
+     /// }
+-    /// # process_data(&[1, 2, 3]).expect("why is the test harness OOMing on 12 bytes?");
++    /// # process_data(&[1, 2, 3]).expect("this test needs 12 bytes, so it shouldn't fail");
+     /// ```
+     #[stable(feature = "try_reserve", since = "1.57.0")]
+     pub fn try_reserve_exact(&mut self, additional: usize) -> Result<(), TryReserveError> {
+@@ -1658,7 +1660,7 @@
+     /// let mut vec = Vec::with_capacity(10);
+     /// vec.extend([1, 2, 3]);
+     /// assert!(vec.capacity() >= 10);
+-    /// vec.try_shrink_to_fit().expect("why is the test harness failing to shrink to 12 bytes");
++    /// vec.try_shrink_to_fit().expect("for this test, shrink shouldn't fail");
+     /// assert!(vec.capacity() >= 3);
+     /// ```
+     #[unstable(feature = "vec_fallible_shrink", issue = "152350")]
+@@ -1688,7 +1690,7 @@
+     /// let mut vec = Vec::with_capacity(10);
+     /// vec.extend([1, 2, 3]);
+     /// assert!(vec.capacity() >= 10);
+-    /// vec.try_shrink_to(4).expect("why is the test harness failing to shrink to 12 bytes");
++    /// vec.try_shrink_to(4).expect("for this test, shrink shouldn't fail");
+     /// assert!(vec.capacity() >= 4);
+     /// vec.try_shrink_to(0).expect("this is a no-op and thus the allocator isn't involved.");
+     /// assert!(vec.capacity() >= 3);
+@@ -1731,19 +1733,23 @@
+     #[cfg(not(no_global_oom_handling))]
+     #[stable(feature = "rust1", since = "1.0.0")]
+     pub fn into_boxed_slice(mut self) -> Box<[T], A> {
++        self.shrink_to_fit();
++        let me = ManuallyDrop::new(self);
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+-            self.shrink_to_fit();
+-            let me = ManuallyDrop::new(self);
+             let buf = ptr::read(&me.buf);
+             let len = me.len();
+             buf.into_box(len).assume_init()
+         }
+     }
+ 
+-    /// Converts the Vec into a boxed array. This conversion will discard any spare capacity, if there is any, see [`Vec::shrink_to_fit`].
++    /// Converts the Vec into a boxed array. This conversion will discard any spare capacity,
++    /// if there is any, see [`Vec::shrink_to_fit`].
+     /// If you merely wish for a reference to an array, use [`as_array`](https://doc.rust-lang.org/stable/std/primitive.slice.html#method.as_array).
+     ///
+-    /// If `N` is not exactly equal to [`Vec::len`], then this method returns `None`.
++    /// # Errors
++    ///
++    /// Returns the original `Vec<T>` in the `Err` variant if [`Vec::len`] does not equal `N`.
+     ///
+     /// # Examples
+     ///
+@@ -1756,9 +1762,16 @@
+     /// ```
+     #[cfg(not(no_global_oom_handling))]
+     #[unstable(feature = "alloc_slice_into_array", issue = "148082")]
+-    #[must_use]
+     pub fn into_array<const N: usize>(self) -> Result<Box<[T; N], A>, Self> {
+-        if self.len() == N { Ok(self.into_boxed_slice().into_array().unwrap()) } else { Err(self) }
++        if self.len() == N {
++            // SAFETY: `Box::into_array` is guaranteed to return `Ok` if the
++            // length of the slice is equal to `N`.
++            // `self.into_boxed_slice().len()` is equal to `self.len()`,
++            // which we just checked.
++            Ok(unsafe { self.into_boxed_slice().into_array().unwrap_unchecked() })
++        } else {
++            Err(self)
++        }
+     }
+ 
+     /// Shortens the vector, keeping the first `len` elements and dropping
+@@ -1823,7 +1836,7 @@
+                 return;
+             }
+             let remaining_len = self.len - len;
+-            let s = ptr::slice_from_raw_parts_mut(self.as_mut_ptr().add(len), remaining_len);
++            let s = self.as_mut_ptr().add(len).cast_slice(remaining_len);
+             self.len = len;
+             ptr::drop_in_place(s);
+         }
+@@ -2072,7 +2085,7 @@
+     /// # Examples
+     ///
+     /// ```
+-    /// #![feature(box_vec_non_null)]
++    /// #![feature(vec_as_non_null)]
+     ///
+     /// // Allocate vector big enough for 4 elements.
+     /// let size = 4;
+@@ -2092,7 +2105,7 @@
+     /// Due to the aliasing guarantee, the following code is legal:
+     ///
+     /// ```rust
+-    /// #![feature(box_vec_non_null)]
++    /// #![feature(vec_as_non_null)]
+     ///
+     /// unsafe {
+     ///     let mut v = vec![0];
+@@ -2108,8 +2121,9 @@
+     /// [`as_mut_ptr`]: Vec::as_mut_ptr
+     /// [`as_ptr`]: Vec::as_ptr
+     /// [`as_non_null`]: Vec::as_non_null
+-    #[unstable(feature = "box_vec_non_null", issue = "130364")]
+-    #[rustc_const_unstable(feature = "box_vec_non_null", issue = "130364")]
++    #[unstable(feature = "vec_as_non_null", issue = "157843")]
++    #[rustc_const_unstable(feature = "vec_as_non_null", issue = "157843")]
++    #[rustc_as_ptr]
+     #[inline]
+     pub const fn as_non_null(&mut self) -> NonNull<T> {
+         self.buf.non_null()
+@@ -2211,7 +2225,8 @@
+     /// [`spare_capacity_mut()`]: Vec::spare_capacity_mut
+     #[inline]
+     #[stable(feature = "rust1", since = "1.0.0")]
+-    pub unsafe fn set_len(&mut self, new_len: usize) {
++    #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
++    pub const unsafe fn set_len(&mut self, new_len: usize) {
+         ub_checks::assert_unsafe_precondition!(
+             check_library_ub,
+             "Vec::set_len requires that new_len <= capacity()",
+@@ -2259,6 +2274,7 @@
+         if index >= len {
+             assert_failed(index, len);
+         }
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             // We replace self[index] with the last element. Note that if the
+             // bounds check above succeeds there must be a last element (which
+@@ -2346,6 +2362,7 @@
+             self.buf.grow_one();
+         }
+ 
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             // infallible
+             // The spot to put the new value
+@@ -2432,9 +2449,10 @@
+         if index >= len {
+             return None;
+         }
++        // infallible
++        let ret;
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+-            // infallible
+-            let ret;
+             {
+                 // the place we are taking from.
+                 let ptr = self.as_mut_ptr().add(index);
+@@ -2446,8 +2464,8 @@
+                 ptr::copy(ptr.add(1), ptr, len - index - 1);
+             }
+             self.set_len(len - 1);
+-            Some(ret)
+-        }
++        }
++        Some(ret)
+     }
+ 
+     /// Retains only the elements specified by the predicate.
+@@ -2510,6 +2528,22 @@
+         if original_len == 0 {
+             // Empty case: explicit return allows better optimization, vs letting compiler infer it
+             return;
++        }
++
++        #[cfg(all(target_arch = "aarch64", target_feature = "sve"))]
++        {
++            let long_enough = match mem::size_of::<T>() {
++                1 => original_len >= sve_retain::MIN_SVE_SIZE_1,
++                2 => original_len >= sve_retain::MIN_SVE_SIZE_2,
++                4 => original_len >= sve_retain::MIN_SVE_SIZE_4,
++                8 => original_len >= sve_retain::MIN_SVE_SIZE_8,
++                _ => false,
++            };
++            if long_enough {
++                // SAFETY: size_of::<T>() is 1, 2, 4 or 8, matching
++                // the kernel lane widths.
++                return unsafe { sve_retain::chunked_retain(self, f) };
++            }
+         }
+ 
+         // Vec: [Kept, Kept, Hole, Hole, Hole, Hole, Unchecked, Unchecked]
+@@ -2619,23 +2653,49 @@
+         self.dedup_by(|a, b| key(a) == key(b))
+     }
+ 
+-    /// Removes all but the first of consecutive elements in the vector satisfying a given equality
+-    /// relation.
+-    ///
+-    /// The `same_bucket` function is passed references to two elements from the vector and
+-    /// must determine if the elements compare equal. The elements are passed in opposite order
+-    /// from their order in the slice, so if `same_bucket(a, b)` returns `true`, `a` is removed.
+-    ///
+-    /// If the vector is sorted, this removes all duplicates.
++    /// Removes all but the first of consecutive elements in the vector that are
++    /// "equal" according to the given predicate function.
++    ///
++    /// The predicate `same_bucket(x, p)` is passed references to two elements.
++    /// If it returns `true`, the element `x` is removed from the vector.
++    ///
++    /// The element `p` occurs *before* `x` in the vector (`[.., p, .., x, ..]`),
++    /// so `same_bucket(x, p)` is receiving them in reversed order (unlike [`windows`]).
++    ///
++    /// If the vector is sorted, this removes all duplicates. For more complicated predicates
++    /// however, the order (ascending vs. descending) can matter.
++    ///
++    /// [`windows`]: slice::windows
+     ///
+     /// # Examples
+     ///
+     /// ```
+     /// let mut vec = vec!["foo", "bar", "Bar", "baz", "bar"];
+-    ///
+-    /// vec.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+-    ///
++    /// vec.dedup_by(|x, p| x.eq_ignore_ascii_case(p));
+     /// assert_eq!(vec, ["foo", "bar", "baz", "bar"]);
++    /// ```
++    ///
++    /// Both references passed to `same_bucket` are mutable.
++    /// This allows merging elements by mutating `p` and returning `true`:
++    ///
++    /// ```
++    /// let mut ranges = vec![1..2, 2..4, 2..5, 8..9];
++    ///
++    /// // Sort ranges by start, and if equal, by end (lexicographically)
++    /// // Sorting in reverse instead (`x.start.cmp(&p.start)...`) would later fail
++    /// ranges.sort_unstable_by(|p, x| p.start.cmp(&x.start).then(p.end.cmp(&x.end)));
++    ///
++    /// // Merge touching (`1..2` and `2..4`) and then overlapping (`1..4` and `2..5`) ranges
++    /// ranges.dedup_by(|x, p| {
++    ///     if p.end >= x.start {
++    ///         p.end = p.end.max(x.end);
++    ///         true
++    ///     } else {
++    ///         false
++    ///     }
++    /// });
++    ///
++    /// assert_eq!(ranges, [1..5, 8..9]);
+     /// ```
+     #[stable(feature = "dedup_by", since = "1.16.0")]
+     pub fn dedup_by<F>(&mut self, mut same_bucket: F)
+@@ -2653,13 +2713,15 @@
+         let mut first_duplicate_idx: usize = 1;
+         let start = self.as_mut_ptr();
+         while first_duplicate_idx != len {
+-            let found_duplicate = unsafe {
+-                // SAFETY: first_duplicate always in range [1..len)
++            let found_duplicate = {
++                // SAFETY: first_duplicate always in range [1..len).
+                 // Note that we start iteration from 1 so we never overflow.
+-                let prev = start.add(first_duplicate_idx.wrapping_sub(1));
+-                let current = start.add(first_duplicate_idx);
++                let prev = unsafe { start.add(first_duplicate_idx.wrapping_sub(1)) };
++                // ignore-tidy-undocumented-unsafe
++                let current = unsafe { start.add(first_duplicate_idx) };
+                 // We explicitly say in docs that references are reversed.
+-                same_bucket(&mut *current, &mut *prev)
++                // ignore-tidy-undocumented-unsafe
++                unsafe { same_bucket(&mut *current, &mut *prev) }
+             };
+             if found_duplicate {
+                 break;
+@@ -2689,9 +2751,9 @@
+             fn drop(&mut self) {
+                 /* This code gets executed when `same_bucket` panics */
+ 
+-                /* SAFETY: invariant guarantees that `read - write`
+-                 * and `len - read` never overflow and that the copy is always
+-                 * in-bounds. */
++                // SAFETY: invariant guarantees that `read - write`
++                // and `len - read` never overflow and that the copy is always
++                // in-bounds.
+                 unsafe {
+                     let ptr = self.vec.as_mut_ptr();
+                     let len = self.vec.len();
+@@ -2724,14 +2786,14 @@
+         // Construct gap first and then drop item to avoid memory corruption if `T::drop` panics.
+         let mut gap =
+             FillGapOnDrop { read: first_duplicate_idx + 1, write: first_duplicate_idx, vec: self };
++        // SAFETY: we checked that first_duplicate_idx in bounds before.
++        // If drop panics, `gap` would remove this item without drop.
+         unsafe {
+-            // SAFETY: we checked that first_duplicate_idx in bounds before.
+-            // If drop panics, `gap` would remove this item without drop.
+             ptr::drop_in_place(start.add(first_duplicate_idx));
+         }
+ 
+-        /* SAFETY: Because of the invariant, read_ptr, prev_ptr and write_ptr
+-         * are always in-bounds and read_ptr never aliases prev_ptr */
++        // SAFETY: Because of the invariant, read_ptr, prev_ptr and write_ptr
++        // are always in-bounds and read_ptr never aliases prev_ptr
+         unsafe {
+             while gap.read < len {
+                 let read_ptr = start.add(gap.read);
+@@ -2808,14 +2870,14 @@
+             return Err(value);
+         }
+ 
+-        unsafe {
+-            let end = self.as_mut_ptr().add(self.len);
+-            ptr::write(end, value);
+-            self.len += 1;
+-
+-            // SAFETY: We just wrote a value to the pointer that will live the lifetime of the reference.
+-            Ok(&mut *end)
+-        }
++        // ignore-tidy-undocumented-unsafe
++        let end = unsafe { self.as_mut_ptr().add(self.len) };
++        // ignore-tidy-undocumented-unsafe
++        unsafe { ptr::write(end, value) };
++        self.len += 1;
++
++        // SAFETY: We just wrote a value to the pointer that will live the lifetime of the reference.
++        Ok(unsafe { &mut *end })
+     }
+ 
+     /// Removes the last element from a vector and returns it, or [`None`] if it
+@@ -2844,8 +2906,9 @@
+         if self.len == 0 {
+             None
+         } else {
++            self.len -= 1;
++            // ignore-tidy-undocumented-unsafe
+             unsafe {
+-                self.len -= 1;
+                 core::hint::assert_unchecked(self.len < self.capacity());
+                 Some(ptr::read(self.as_ptr().add(self.len())))
+             }
+@@ -2918,6 +2981,7 @@
+     #[inline]
+     #[stable(feature = "append", since = "1.4.0")]
+     pub fn append(&mut self, other: &mut Self) {
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             self.append_elements(other.as_slice() as _);
+             other.set_len(0);
+@@ -2928,10 +2992,31 @@
+     #[cfg(not(no_global_oom_handling))]
+     #[inline]
+     unsafe fn append_elements(&mut self, other: *const [T]) {
++        self.reserve(other.len());
++        // ignore-tidy-undocumented-unsafe
++        unsafe {
++            self.append_elements_unreserved(other);
++        }
++    }
++
++    /// Appends elements to `self` from other buffer, returning [`TryReserveError`] on OOM.
++    #[inline]
++    unsafe fn try_append_elements(&mut self, other: *const [T]) -> Result<(), TryReserveError> {
++        self.try_reserve(other.len())?;
++        // ignore-tidy-undocumented-unsafe
++        unsafe {
++            self.append_elements_unreserved(other);
++        }
++        Ok(())
++    }
++
++    /// Appends elements to `self` from other buffer without reserving additional capacity.
++    #[inline]
++    unsafe fn append_elements_unreserved(&mut self, other: *const [T]) {
+         let count = other.len();
+-        self.reserve(count);
+         let len = self.len();
+         if count > 0 {
++            // ignore-tidy-undocumented-unsafe
+             unsafe {
+                 ptr::copy_nonoverlapping(other as *const T, self.as_mut_ptr().add(len), count)
+             };
+@@ -2989,6 +3074,7 @@
+         let len = self.len();
+         let Range { start, end } = slice::range(range, ..len);
+ 
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             // set self.vec length's to start, to be safe in case Drain is leaked
+             self.set_len(start);
+@@ -3128,6 +3214,7 @@
+         let mut other = Vec::with_capacity_in(other_len, self.allocator().clone());
+ 
+         // Unsafely `set_len` and copy items to `other`.
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             self.set_len(at);
+             other.set_len(other_len);
+@@ -3216,6 +3303,7 @@
+         A: 'a,
+     {
+         let mut me = ManuallyDrop::new(self);
++        // ignore-tidy-undocumented-unsafe
+         unsafe { slice::from_raw_parts_mut(me.as_mut_ptr(), me.len) }
+     }
+ 
+@@ -3248,11 +3336,13 @@
+     /// assert_eq!(&v, &[0, 1, 2]);
+     /// ```
+     #[stable(feature = "vec_spare_capacity", since = "1.60.0")]
+-    #[inline]
+-    pub fn spare_capacity_mut(&mut self) -> &mut [MaybeUninit<T>] {
++    #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
++    #[inline]
++    pub const fn spare_capacity_mut(&mut self) -> &mut [MaybeUninit<T>] {
+         // Note:
+         // This method is not implemented in terms of `split_at_spare_mut`,
+         // to prevent invalidation of pointers to the buffer.
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             slice::from_raw_parts_mut(
+                 self.as_mut_ptr().add(self.len) as *mut MaybeUninit<T>,
+@@ -3313,8 +3403,9 @@
+     /// assert_eq!(&v, &[1, 1, 2, 4, 8, 12, 16]);
+     /// ```
+     #[unstable(feature = "vec_split_at_spare", issue = "81944")]
+-    #[inline]
+-    pub fn split_at_spare_mut(&mut self) -> (&mut [T], &mut [MaybeUninit<T>]) {
++    #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
++    #[inline]
++    pub const fn split_at_spare_mut(&mut self) -> (&mut [T], &mut [MaybeUninit<T>]) {
+         // SAFETY:
+         // - len is ignored and so never changed
+         let (init, spare, _) = unsafe { self.split_at_spare_mut_with_len() };
+@@ -3324,7 +3415,7 @@
+     /// Safety: changing returned .2 (&mut usize) is considered the same as calling `.set_len(_)`.
+     ///
+     /// This method provides unique access to all vec parts at once in `extend_from_within`.
+-    unsafe fn split_at_spare_mut_with_len(
++    const unsafe fn split_at_spare_mut_with_len(
+         &mut self,
+     ) -> (&mut [T], &mut [MaybeUninit<T>], &mut usize) {
+         let ptr = self.as_mut_ptr();
+@@ -3390,10 +3481,10 @@
+             self.buf.shrink_to_fit(cap - cap_remainder);
+         }
+ 
+-        let (ptr, _, _, alloc) = self.into_raw_parts_with_alloc();
++        let (ptr, _, _, alloc) = self.into_raw_parts_with_allocator();
+ 
+         // SAFETY:
+-        // - `ptr` and `alloc` were just returned from `self.into_raw_parts_with_alloc()`
++        // - `ptr` and `alloc` were just returned from `self.into_raw_parts_with_allocator()`
+         // - `[T; N]` has the same alignment as `T`
+         // - `size_of::<[T; N]>() * cap / N == size_of::<T>() * cap`
+         // - `len / N <= cap / N` because `len <= cap`
+@@ -3463,10 +3554,10 @@
+             assert!(size_of::<T>() == size_of::<U>());
+             assert!(align_of::<T>() == align_of::<U>());
+         };
+-        let (ptr, length, capacity, alloc) = self.into_parts_with_alloc();
++        let (ptr, length, capacity, alloc) = self.into_parts_with_allocator();
+         debug_assert_eq!(length, 0);
+         // SAFETY:
+-        // - `ptr` and `alloc` were just returned from `self.into_raw_parts_with_alloc()`
++        // - `ptr` and `alloc` were just returned from `self.into_raw_parts_with_allocator()`
+         // - `T` & `U` have the same layout, so `capacity` does not need to be changed and we can safely use `alloc.dealloc` later
+         // - the original vector was cleared, so there is no problem with "transmuting" the stored values
+         unsafe { Vec::from_parts_in(ptr.cast::<U>(), length, capacity, alloc) }
+@@ -3599,6 +3690,23 @@
+     }
+ }
+ 
++impl<A: Allocator> Vec<u8, A> {
++    #[cfg_attr(
++        not(no_global_oom_handling),
++        expect(
++            dead_code,
++            reason = "currently only used in IO module when global OOM handling is disabled"
++        )
++    )]
++    pub(crate) fn try_extend_from_slice_of_bytes(
++        &mut self,
++        other: &[u8],
++    ) -> Result<(), TryReserveError> {
++        // ignore-tidy-undocumented-unsafe
++        unsafe { self.try_append_elements(other) }
++    }
++}
++
+ impl<T, A: Allocator, const N: usize> Vec<[T; N], A> {
+     /// Takes a `Vec<[T; N]>` and flattens it into a `Vec<T>`.
+     ///
+@@ -3621,9 +3729,12 @@
+     /// ```
+     #[stable(feature = "slice_flatten", since = "1.80.0")]
+     pub fn into_flattened(self) -> Vec<T, A> {
+-        let (ptr, len, cap, alloc) = self.into_raw_parts_with_alloc();
++        let (ptr, len, cap, alloc) = self.into_raw_parts_with_allocator();
+         let (new_len, new_cap) = if T::IS_ZST {
+-            (len.checked_mul(N).expect("vec len overflow"), usize::MAX)
++            (
++                len.checked_mul(N).expect("the product of vec len and N shouldn't overflow"),
++                usize::MAX,
++            )
+         } else {
+             // SAFETY:
+             // - `cap * N` cannot overflow because the allocation is already in
+@@ -3648,6 +3759,7 @@
+     fn extend_with(&mut self, n: usize, value: T) {
+         self.reserve(n);
+ 
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             let mut ptr = self.as_mut_ptr().add(self.len());
+             // Use SetLenOnDrop to work around bug where compiler
+@@ -3779,7 +3891,7 @@
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
+-impl<T, A: Allocator> const ops::Deref for Vec<T, A> {
++const impl<T, A: Allocator> ops::Deref for Vec<T, A> {
+     type Target = [T];
+ 
+     #[inline]
+@@ -3790,7 +3902,7 @@
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
+-impl<T, A: Allocator> const ops::DerefMut for Vec<T, A> {
++const impl<T, A: Allocator> ops::DerefMut for Vec<T, A> {
+     #[inline]
+     fn deref_mut(&mut self) -> &mut [T] {
+         self.as_mut_slice()
+@@ -3803,9 +3915,14 @@
+ #[cfg(not(no_global_oom_handling))]
+ #[stable(feature = "rust1", since = "1.0.0")]
+ impl<T: Clone, A: Allocator + Clone> Clone for Vec<T, A> {
++    /// Creates a new `Vec` by deep-copying the contents of an existing `Vec`.
++    ///
++    /// This method will allocate a new `Vec` and `clone` all of `self`'s contents
++    /// into it. The capacity of the duplicate `Vec` is not forced to match the
++    /// capacity of the original.
+     fn clone(&self) -> Self {
+         let alloc = self.allocator().clone();
+-        <[T]>::to_vec_in(&**self, alloc)
++        <[T]>::to_vec_in(self, alloc)
+     }
+ 
+     /// Overwrites the contents of `self` with a clone of the contents of `source`.
+@@ -3856,7 +3973,7 @@
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_index", issue = "143775")]
+-impl<T, I: [const] SliceIndex<[T]>, A: Allocator> const Index<I> for Vec<T, A> {
++const impl<T, I: [const] SliceIndex<[T]>, A: Allocator> Index<I> for Vec<T, A> {
+     type Output = I::Output;
+ 
+     #[inline]
+@@ -3867,7 +3984,7 @@
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_index", issue = "143775")]
+-impl<T, I: [const] SliceIndex<[T]>, A: Allocator> const IndexMut<I> for Vec<T, A> {
++const impl<T, I: [const] SliceIndex<[T]>, A: Allocator> IndexMut<I> for Vec<T, A> {
+     #[inline]
+     fn index_mut(&mut self, index: I) -> &mut Self::Output {
+         IndexMut::index_mut(&mut **self, index)
+@@ -3950,8 +4067,9 @@
+     /// ```
+     #[inline]
+     fn into_iter(self) -> Self::IntoIter {
++        let me = ManuallyDrop::new(self);
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+-            let me = ManuallyDrop::new(self);
+             let alloc = ManuallyDrop::new(ptr::read(me.allocator()));
+             let buf = me.buf.non_null();
+             let begin = buf.as_ptr();
+@@ -4033,6 +4151,7 @@
+                 let (lower, _) = iterator.size_hint();
+                 self.reserve(lower.saturating_add(1));
+             }
++            // ignore-tidy-undocumented-unsafe
+             unsafe {
+                 ptr::write(self.as_mut_ptr().add(len), element);
+                 // Since next() executes user code which can panic we have to bump the length
+@@ -4056,9 +4175,10 @@
+                 (low, high)
+             );
+             self.reserve(additional);
++            let ptr = self.as_mut_ptr();
++            let mut local_len = SetLenOnDrop::new(&mut self.len);
++            // ignore-tidy-undocumented-unsafe
+             unsafe {
+-                let ptr = self.as_mut_ptr();
+-                let mut local_len = SetLenOnDrop::new(&mut self.len);
+                 iterator.for_each(move |element| {
+                     ptr::write(ptr.add(local_len.current_len()), element);
+                     // Since the loop executes user code which can panic we have to update
+@@ -4276,13 +4396,17 @@
+ }
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+-unsafe impl<#[may_dangle] T, A: Allocator> Drop for Vec<T, A> {
++#[rustc_const_unstable(feature = "const_heap", issue = "79597")]
++const unsafe impl<#[may_dangle] T: [const] Destruct, A: [const] Allocator + [const] Destruct> Drop
++    for Vec<T, A>
++{
+     fn drop(&mut self) {
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             // use drop for [T]
+             // use a raw slice to refer to the elements of the vector as weakest necessary type;
+             // could avoid questions of validity in certain cases
+-            ptr::drop_in_place(ptr::slice_from_raw_parts_mut(self.as_mut_ptr(), self.len))
++            self.as_mut_ptr().cast_slice(self.len).drop_in_place()
+         }
+         // RawVec handles deallocation
+     }
+@@ -4290,7 +4414,7 @@
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_default", issue = "143894")]
+-impl<T> const Default for Vec<T> {
++const impl<T> Default for Vec<T> {
+     /// Creates an empty `Vec<T>`.
+     ///
+     /// The vector will not allocate until elements are pushed onto it.
+@@ -4495,7 +4619,10 @@
+ }
+ 
+ #[stable(feature = "array_try_from_vec", since = "1.48.0")]
+-impl<T, A: Allocator, const N: usize> TryFrom<Vec<T, A>> for [T; N] {
++#[rustc_const_unstable(feature = "const_convert", issue = "143773")]
++const impl<T: [const] Destruct, A: [const] Allocator + [const] Destruct, const N: usize>
++    TryFrom<Vec<T, A>> for [T; N]
++{
+     type Error = Vec<T, A>;
+ 
+     /// Gets the entire contents of the `Vec<T>` as an array,
+--- 1.97.0/library/alloc/src/string.rs
++++ audited/library/alloc/src/string.rs
+@@ -54,7 +54,7 @@
+ use core::ops::AddAssign;
+ use core::ops::{self, Range, RangeBounds};
+ use core::str::pattern::{Pattern, Utf8Pattern};
+-use core::{fmt, hash, ptr, slice};
++use core::{fmt, hash, hint, ptr, slice};
+ 
+ #[cfg(not(no_global_oom_handling))]
+ use crate::alloc::Allocator;
+@@ -583,7 +583,7 @@
+     /// [`U+FFFD REPLACEMENT CHARACTER`][U+FFFD], which looks like this: �
+     ///
+     /// [byteslice]: prim@slice
+-    /// [U+FFFD]: core::char::REPLACEMENT_CHARACTER
++    /// [U+FFFD]: char::REPLACEMENT_CHARACTER
+     ///
+     /// If you are sure that the byte slice is valid UTF-8, and you don't want
+     /// to incur the overhead of the conversion, there is an unsafe version
+@@ -668,7 +668,6 @@
+     /// Basic usage:
+     ///
+     /// ```
+-    /// #![feature(string_from_utf8_lossy_owned)]
+     /// // some bytes, in a vector
+     /// let sparkle_heart = vec![240, 159, 146, 150];
+     ///
+@@ -680,7 +679,6 @@
+     /// Incorrect bytes:
+     ///
+     /// ```
+-    /// #![feature(string_from_utf8_lossy_owned)]
+     /// // some invalid bytes
+     /// let input: Vec<u8> = b"Hello \xF0\x90\x80World".into();
+     /// let output = String::from_utf8_lossy_owned(input);
+@@ -689,7 +687,7 @@
+     /// ```
+     #[must_use]
+     #[cfg(not(no_global_oom_handling))]
+-    #[unstable(feature = "string_from_utf8_lossy_owned", issue = "129436")]
++    #[stable(feature = "string_from_utf8_lossy_owned", since = "1.99.0")]
+     pub fn from_utf8_lossy_owned(v: Vec<u8>) -> String {
+         if let Cow::Owned(string) = String::from_utf8_lossy(&v) {
+             string
+@@ -723,10 +721,22 @@
+     #[cfg(not(no_global_oom_handling))]
+     #[stable(feature = "rust1", since = "1.0.0")]
+     pub fn from_utf16(v: &[u16]) -> Result<String, FromUtf16Error> {
+-        // This isn't done via collect::<Result<_, _>>() for performance reasons.
+-        // FIXME: the function can be simplified again when #48994 is closed.
+-        let mut ret = String::with_capacity(v.len());
+-        for c in char::decode_utf16(v.iter().cloned()) {
++        Self::from_utf16_units(v.iter().cloned(), v.len())
++    }
++
++    /// Decodes an iterator of UTF-16 code units into a `String`, returning
++    /// [`Err`] on the first lone surrogate. `capacity` should be the number of
++    /// code units, which is used to preallocate the output buffer.
++    // This isn't done via collect::<Result<_, _>>() for performance reasons.
++    // FIXME: the function can be simplified again when #48994 is closed.
++    #[cfg(not(no_global_oom_handling))]
++    #[inline]
++    fn from_utf16_units(
++        units: impl Iterator<Item = u16>,
++        capacity: usize,
++    ) -> Result<String, FromUtf16Error> {
++        let mut ret = String::with_capacity(capacity);
++        for c in char::decode_utf16(units) {
+             let Ok(c) = c else {
+                 return Err(FromUtf16Error { kind: FromUtf16ErrorKind::LoneSurrogate });
+             };
+@@ -744,7 +754,7 @@
+     ///
+     /// [`from_utf8_lossy`]: String::from_utf8_lossy
+     /// [`Cow<'a, str>`]: crate::borrow::Cow "borrow::Cow"
+-    /// [U+FFFD]: core::char::REPLACEMENT_CHARACTER
++    /// [U+FFFD]: char::REPLACEMENT_CHARACTER
+     ///
+     /// # Examples
+     ///
+@@ -775,7 +785,6 @@
+     /// Basic usage:
+     ///
+     /// ```
+-    /// #![feature(str_from_utf16_endian)]
+     /// // 𝄞music
+     /// let v = &[0x34, 0xD8, 0x1E, 0xDD, 0x6d, 0x00, 0x75, 0x00,
+     ///           0x73, 0x00, 0x69, 0x00, 0x63, 0x00];
+@@ -788,16 +797,17 @@
+     /// assert!(String::from_utf16le(v).is_err());
+     /// ```
+     #[cfg(not(no_global_oom_handling))]
+-    #[unstable(feature = "str_from_utf16_endian", issue = "116258")]
++    #[stable(feature = "str_from_utf16_endian", since = "1.98.0")]
+     pub fn from_utf16le(v: &[u8]) -> Result<String, FromUtf16Error> {
+         let (chunks, []) = v.as_chunks::<2>() else {
+             return Err(FromUtf16Error { kind: FromUtf16ErrorKind::OddBytes });
+         };
++        // ignore-tidy-undocumented-unsafe
+         match (cfg!(target_endian = "little"), unsafe { v.align_to::<u16>() }) {
+             (true, ([], v, [])) => Self::from_utf16(v),
+-            _ => char::decode_utf16(chunks.iter().copied().map(u16::from_le_bytes))
+-                .collect::<Result<_, _>>()
+-                .map_err(|_| FromUtf16Error { kind: FromUtf16ErrorKind::LoneSurrogate }),
++            _ => {
++                Self::from_utf16_units(chunks.iter().copied().map(u16::from_le_bytes), chunks.len())
++            }
+         }
+     }
+ 
+@@ -810,14 +820,13 @@
+     ///
+     /// [`from_utf8_lossy`]: String::from_utf8_lossy
+     /// [`Cow<'a, str>`]: crate::borrow::Cow "borrow::Cow"
+-    /// [U+FFFD]: core::char::REPLACEMENT_CHARACTER
++    /// [U+FFFD]: char::REPLACEMENT_CHARACTER
+     ///
+     /// # Examples
+     ///
+     /// Basic usage:
+     ///
+     /// ```
+-    /// #![feature(str_from_utf16_endian)]
+     /// // 𝄞mus<invalid>ic<invalid>
+     /// let v = &[0x34, 0xD8, 0x1E, 0xDD, 0x6d, 0x00, 0x75, 0x00,
+     ///           0x73, 0x00, 0x1E, 0xDD, 0x69, 0x00, 0x63, 0x00,
+@@ -827,8 +836,9 @@
+     ///            String::from_utf16le_lossy(v));
+     /// ```
+     #[cfg(not(no_global_oom_handling))]
+-    #[unstable(feature = "str_from_utf16_endian", issue = "116258")]
++    #[stable(feature = "str_from_utf16_endian", since = "1.98.0")]
+     pub fn from_utf16le_lossy(v: &[u8]) -> String {
++        // ignore-tidy-undocumented-unsafe
+         match (cfg!(target_endian = "little"), unsafe { v.align_to::<u16>() }) {
+             (true, ([], v, [])) => Self::from_utf16_lossy(v),
+             (true, ([], v, [_remainder])) => Self::from_utf16_lossy(v) + "\u{FFFD}",
+@@ -850,7 +860,6 @@
+     /// Basic usage:
+     ///
+     /// ```
+-    /// #![feature(str_from_utf16_endian)]
+     /// // 𝄞music
+     /// let v = &[0xD8, 0x34, 0xDD, 0x1E, 0x00, 0x6d, 0x00, 0x75,
+     ///           0x00, 0x73, 0x00, 0x69, 0x00, 0x63];
+@@ -863,16 +872,17 @@
+     /// assert!(String::from_utf16be(v).is_err());
+     /// ```
+     #[cfg(not(no_global_oom_handling))]
+-    #[unstable(feature = "str_from_utf16_endian", issue = "116258")]
++    #[stable(feature = "str_from_utf16_endian", since = "1.98.0")]
+     pub fn from_utf16be(v: &[u8]) -> Result<String, FromUtf16Error> {
+         let (chunks, []) = v.as_chunks::<2>() else {
+             return Err(FromUtf16Error { kind: FromUtf16ErrorKind::OddBytes });
+         };
++        // ignore-tidy-undocumented-unsafe
+         match (cfg!(target_endian = "big"), unsafe { v.align_to::<u16>() }) {
+             (true, ([], v, [])) => Self::from_utf16(v),
+-            _ => char::decode_utf16(chunks.iter().copied().map(u16::from_be_bytes))
+-                .collect::<Result<_, _>>()
+-                .map_err(|_| FromUtf16Error { kind: FromUtf16ErrorKind::LoneSurrogate }),
++            _ => {
++                Self::from_utf16_units(chunks.iter().copied().map(u16::from_be_bytes), chunks.len())
++            }
+         }
+     }
+ 
+@@ -885,14 +895,13 @@
+     ///
+     /// [`from_utf8_lossy`]: String::from_utf8_lossy
+     /// [`Cow<'a, str>`]: crate::borrow::Cow "borrow::Cow"
+-    /// [U+FFFD]: core::char::REPLACEMENT_CHARACTER
++    /// [U+FFFD]: char::REPLACEMENT_CHARACTER
+     ///
+     /// # Examples
+     ///
+     /// Basic usage:
+     ///
+     /// ```
+-    /// #![feature(str_from_utf16_endian)]
+     /// // 𝄞mus<invalid>ic<invalid>
+     /// let v = &[0xD8, 0x34, 0xDD, 0x1E, 0x00, 0x6d, 0x00, 0x75,
+     ///           0x00, 0x73, 0xDD, 0x1E, 0x00, 0x69, 0x00, 0x63,
+@@ -902,8 +911,9 @@
+     ///            String::from_utf16be_lossy(v));
+     /// ```
+     #[cfg(not(no_global_oom_handling))]
+-    #[unstable(feature = "str_from_utf16_endian", issue = "116258")]
++    #[stable(feature = "str_from_utf16_endian", since = "1.98.0")]
+     pub fn from_utf16be_lossy(v: &[u8]) -> String {
++        // ignore-tidy-undocumented-unsafe
+         match (cfg!(target_endian = "big"), unsafe { v.align_to::<u16>() }) {
+             (true, ([], v, [])) => Self::from_utf16_lossy(v),
+             (true, ([], v, [_remainder])) => Self::from_utf16_lossy(v) + "\u{FFFD}",
+@@ -944,6 +954,7 @@
+     /// ```
+     #[must_use = "losing the pointer will leak memory"]
+     #[stable(feature = "vec_into_raw_parts", since = "1.93.0")]
++    #[inline]
+     pub fn into_raw_parts(self) -> (*mut u8, usize, usize) {
+         self.vec.into_raw_parts()
+     }
+@@ -987,6 +998,7 @@
+     #[inline]
+     #[stable(feature = "rust1", since = "1.0.0")]
+     pub unsafe fn from_raw_parts(buf: *mut u8, length: usize, capacity: usize) -> String {
++        // SAFETY: Upheld by caller.
+         unsafe { String { vec: Vec::from_raw_parts(buf, length, capacity) } }
+     }
+ 
+@@ -1111,6 +1123,19 @@
+         self.vec.extend_from_slice(string.as_bytes())
+     }
+ 
++    /// Appends a given string slice onto the end of this `String`, returning
++    /// [`TryReserveError`] otherwise.
++    #[cfg_attr(
++        not(no_global_oom_handling),
++        expect(
++            dead_code,
++            reason = "currently only used in IO module when global OOM handling is disabled"
++        )
++    )]
++    pub(crate) fn try_push_str(&mut self, string: &str) -> Result<(), TryReserveError> {
++        self.vec.try_extend_from_slice_of_bytes(string.as_bytes())
++    }
++
+     #[cfg(not(no_global_oom_handling))]
+     #[inline]
+     fn push_str_slice(&mut self, slice: &[&str]) {
+@@ -1118,6 +1143,7 @@
+         let additional: Saturating<usize> = slice.iter().map(|x| Saturating(x.len())).sum();
+         self.reserve(additional.0);
+         let (ptr, len, cap) = core::mem::take(self).into_raw_parts();
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             let mut dst = ptr.add(len);
+             for new in slice {
+@@ -1307,7 +1333,7 @@
+     ///
+     ///     Ok(output)
+     /// }
+-    /// # process_data("rust").expect("why is the test harness OOMing on 4 bytes?");
++    /// # process_data("rust").expect("reserving capacity for 12 bytes should never fail");
+     /// ```
+     #[stable(feature = "try_reserve", since = "1.57.0")]
+     pub fn try_reserve(&mut self, additional: usize) -> Result<(), TryReserveError> {
+@@ -1348,7 +1374,7 @@
+     ///
+     ///     Ok(output)
+     /// }
+-    /// # process_data("rust").expect("why is the test harness OOMing on 4 bytes?");
++    /// # process_data("rust").expect("reserving capacity for 12 bytes should never fail");
+     /// ```
+     #[stable(feature = "try_reserve", since = "1.57.0")]
+     pub fn try_reserve_exact(&mut self, additional: usize) -> Result<(), TryReserveError> {
+@@ -1506,6 +1532,7 @@
+     pub fn pop(&mut self) -> Option<char> {
+         let ch = self.chars().rev().next()?;
+         let newlen = self.len() - ch.len_utf8();
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             self.vec.set_len(newlen);
+         }
+@@ -1544,6 +1571,7 @@
+ 
+         let next = idx + ch.len_utf8();
+         let len = self.len();
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             ptr::copy(self.vec.as_ptr().add(next), self.vec.as_mut_ptr().add(idx), len - next);
+             self.vec.set_len(len - (next - idx));
+@@ -1617,6 +1645,7 @@
+             len += count;
+         }
+ 
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             self.vec.set_len(len);
+         }
+@@ -1654,53 +1683,57 @@
+     where
+         F: FnMut(char) -> bool,
+     {
+-        struct SetLenOnDrop<'a> {
++        let len = self.len();
++        if len == 0 {
++            // Explicit check results in better optimization
++            return;
++        }
++
++        struct PanicGuard<'a> {
+             s: &'a mut String,
+-            idx: usize,
+-            del_bytes: usize,
+-        }
+-
+-        impl<'a> Drop for SetLenOnDrop<'a> {
++            write: usize,
++        }
++
++        impl Drop for PanicGuard<'_> {
+             fn drop(&mut self) {
+-                let new_len = self.idx - self.del_bytes;
+-                debug_assert!(new_len <= self.s.len());
+-                unsafe { self.s.vec.set_len(new_len) };
++                debug_assert!(self.write <= self.s.len());
++                debug_assert!(str::from_utf8(&self.s.vec[..self.write]).is_ok());
++                // SAFETY: Restore the string length to the number of bytes written so far.
++                unsafe { self.s.vec.set_len(self.write) }
+             }
+         }
+ 
+-        let len = self.len();
+-        let mut guard = SetLenOnDrop { s: self, idx: 0, del_bytes: 0 };
+-
+-        while guard.idx < len {
+-            let ch =
+-                // SAFETY: `guard.idx` is positive-or-zero and less that len so the `get_unchecked`
+-                // is in bound. `self` is valid UTF-8 like string and the returned slice starts at
+-                // a unicode code point so the `Chars` always return one character.
+-                unsafe { guard.s.get_unchecked(guard.idx..len).chars().next().unwrap_unchecked() };
++        // Fast path: find the first character that should be removed or return early.
++        let mut chars = self.char_indices();
++        let (mut read, write) = loop {
++            let Some((idx, ch)) = chars.next() else { return };
++            if hint::unlikely(!f(ch)) {
++                break (idx + ch.len_utf8(), idx);
++            }
++        };
++        drop(chars);
++
++        // Slow path: at least one character is going to be removed.
++        let mut g = PanicGuard { s: self, write };
++        while read < len {
++            // SAFETY: `read` is within bound because `read` < `len`, so taking
++            // a slice with `len` is safe.
++            let ch = unsafe { g.s.get_unchecked(read..len).chars().next().unwrap_unchecked() };
+             let ch_len = ch.len_utf8();
+-
+-            if !f(ch) {
+-                guard.del_bytes += ch_len;
+-            } else if guard.del_bytes > 0 {
+-                // SAFETY: `guard.idx` is in bound and `guard.del_bytes` represent the number of
+-                // bytes that are erased from the string so the resulting `guard.idx -
+-                // guard.del_bytes` always represent a valid unicode code point.
+-                //
+-                // `guard.del_bytes` >= `ch.len_utf8()`, so taking a slice with `ch.len_utf8()` len
+-                // is safe.
+-                ch.encode_utf8(unsafe {
+-                    crate::slice::from_raw_parts_mut(
+-                        guard.s.as_mut_ptr().add(guard.idx - guard.del_bytes),
+-                        ch.len_utf8(),
+-                    )
+-                });
++            if f(ch) {
++                // SAFETY: `read` is on a char boundary, as guaranteed above; `g.write` is
++                // within bounds because it is always behind `read`.
++                unsafe {
++                    let ptr = g.s.vec.as_mut_ptr();
++                    ptr::copy(ptr.add(read), ptr.add(g.write), ch_len);
++                }
++                g.write += ch_len;
+             }
+-
+-            // Point idx to the next char
+-            guard.idx += ch_len;
+-        }
+-
+-        drop(guard);
++            read += ch_len;
++        }
++
++        // All bytes processed; commit the final length by dropping the guard.
++        drop(g);
+     }
+ 
+     /// Inserts a character into this `String` at byte position `idx`.
+@@ -1921,6 +1954,7 @@
+     pub fn split_off(&mut self, at: usize) -> String {
+         assert!(self.is_char_boundary(at));
+         let other = self.vec.split_off(at);
++        // ignore-tidy-undocumented-unsafe
+         unsafe { String::from_utf8_unchecked(other) }
+     }
+ 
+@@ -2097,6 +2131,7 @@
+             "end of range should be a character boundary"
+         );
+ 
++        // ignore-tidy-undocumented-unsafe
+         unsafe { self.as_mut_vec() }.splice(checked_range, replace_with.bytes());
+     }
+ 
+@@ -2182,6 +2217,7 @@
+     #[inline]
+     pub fn into_boxed_str(self) -> Box<str> {
+         let slice = self.vec.into_boxed_slice();
++        // ignore-tidy-undocumented-unsafe
+         unsafe { from_boxed_utf8_unchecked(slice) }
+     }
+ 
+@@ -2213,6 +2249,7 @@
+     #[inline]
+     pub fn leak<'a>(self) -> &'a mut str {
+         let slice = self.vec.leak();
++        // ignore-tidy-undocumented-unsafe
+         unsafe { from_utf8_unchecked_mut(slice) }
+     }
+ }
+@@ -2243,19 +2280,36 @@
+     /// invalid sequences, and [`String::from_utf8_lossy_owned`] for the
+     /// `String` function which corresponds to this function.
+     ///
+-    /// # Examples
+-    ///
+-    /// ```
+-    /// #![feature(string_from_utf8_lossy_owned)]
++    /// This is useful in conjunction with [`String::from_utf8`] when you need
++    /// to branch on whether the bytes are valid UTF-8, but still want to
++    /// recover a lossily converted `String` in the error case. Use
++    /// [`String::from_utf8_lossy_owned`] if you always need a lossily converted
++    /// `String`.
++    ///
++    /// Since the original [`String::from_utf8`] error records where validation
++    /// stopped, this method does not need to re-check the already valid prefix
++    /// of the byte sequence.
++    ///
++    /// # Examples
++    ///
++    /// ```
+     /// // some invalid bytes
+     /// let input: Vec<u8> = b"Hello \xF0\x90\x80World".into();
+-    /// let output = String::from_utf8(input).unwrap_or_else(|e| e.into_utf8_lossy());
++    ///
++    /// let (output, had_invalid_utf8) = match String::from_utf8(input) {
++    ///     Ok(output) => (output, false),
++    ///     Err(error) => {
++    ///         // The bytes were not valid UTF-8, but we can still recover a string.
++    ///         (error.into_utf8_lossy(), true)
++    ///     }
++    /// };
+     ///
+     /// assert_eq!(String::from("Hello �World"), output);
++    /// assert!(had_invalid_utf8);
+     /// ```
+     #[must_use]
+     #[cfg(not(no_global_oom_handling))]
+-    #[unstable(feature = "string_from_utf8_lossy_owned", issue = "129436")]
++    #[stable(feature = "string_from_utf8_lossy_owned", since = "1.99.0")]
+     pub fn into_utf8_lossy(self) -> String {
+         const REPLACEMENT: &str = "\u{FFFD}";
+ 
+@@ -2456,7 +2510,7 @@
+ #[cfg(not(no_global_oom_handling))]
+ #[unstable(feature = "ascii_char", issue = "110998")]
+ impl FromIterator<core::ascii::Char> for String {
+-    fn from_iter<T: IntoIterator<Item = core::ascii::Char>>(iter: T) -> Self {
++    fn from_iter<I: IntoIterator<Item = core::ascii::Char>>(iter: I) -> Self {
+         let buf = iter.into_iter().map(core::ascii::Char::to_u8).collect();
+         // SAFETY: `buf` is guaranteed to be valid UTF-8 because the `core::ascii::Char` type
+         // only contains ASCII values (0x00-0x7F), which are valid UTF-8.
+@@ -2467,7 +2521,7 @@
+ #[cfg(not(no_global_oom_handling))]
+ #[unstable(feature = "ascii_char", issue = "110998")]
+ impl<'a> FromIterator<&'a core::ascii::Char> for String {
+-    fn from_iter<T: IntoIterator<Item = &'a core::ascii::Char>>(iter: T) -> Self {
++    fn from_iter<I: IntoIterator<Item = &'a core::ascii::Char>>(iter: I) -> Self {
+         let buf = iter.into_iter().copied().map(core::ascii::Char::to_u8).collect();
+         // SAFETY: `buf` is guaranteed to be valid UTF-8 because the `core::ascii::Char` type
+         // only contains ASCII values (0x00-0x7F), which are valid UTF-8.
+@@ -2710,7 +2764,7 @@
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_default", issue = "143894")]
+-impl const Default for String {
++const impl Default for String {
+     /// Creates an empty `String`.
+     #[inline]
+     fn default() -> String {
+@@ -2848,20 +2902,18 @@
+     }
+ }
+ 
+-/// A type alias for [`Infallible`].
++/// A type alias for [`!`].
+ ///
+ /// This alias exists for backwards compatibility, and may be eventually deprecated.
+-///
+-/// [`Infallible`]: core::convert::Infallible "convert::Infallible"
+ #[stable(feature = "str_parse_error", since = "1.5.0")]
+-pub type ParseError = core::convert::Infallible;
++pub type ParseError = !;
+ 
+ #[cfg(not(no_global_oom_handling))]
+ #[stable(feature = "rust1", since = "1.0.0")]
+ impl FromStr for String {
+-    type Err = core::convert::Infallible;
+-    #[inline]
+-    fn from_str(s: &str) -> Result<String, Self::Err> {
++    type Err = !;
++    #[inline]
++    fn from_str(s: &str) -> Result<String, !> {
+         Ok(String::from(s))
+     }
+ }
+@@ -3308,7 +3360,7 @@
+ #[cfg(not(no_global_oom_handling))]
+ #[unstable(feature = "ascii_char", issue = "110998")]
+ impl<'a> FromIterator<core::ascii::Char> for Cow<'a, str> {
+-    fn from_iter<T: IntoIterator<Item = core::ascii::Char>>(it: T) -> Self {
++    fn from_iter<I: IntoIterator<Item = core::ascii::Char>>(it: I) -> Self {
+         Cow::Owned(FromIterator::from_iter(it))
+     }
+ }
+@@ -3430,7 +3482,7 @@
+     #[unstable(feature = "string_into_chars", issue = "133125")]
+     #[inline]
+     pub fn into_string(self) -> String {
+-        // Safety: `bytes` are kept in UTF-8 form, only removing whole `char`s at a time.
++        // SAFETY: `bytes` are kept in UTF-8 form, only removing whole `char`s at a time.
+         unsafe { String::from_utf8_unchecked(self.bytes.collect()) }
+     }
+ 
+@@ -3527,6 +3579,7 @@
+ #[stable(feature = "drain", since = "1.6.0")]
+ impl Drop for Drain<'_> {
+     fn drop(&mut self) {
++        // ignore-tidy-undocumented-unsafe
+         unsafe {
+             // Use Vec::drain. "Reaffirm" the bounds checks to avoid
+             // panic code being inserted again.
+--- 1.97.0/library/alloc/src/alloc.rs
++++ audited/library/alloc/src/alloc.rs
+@@ -52,16 +52,45 @@
+ /// Note: while this type is unstable, the functionality it provides can be
+ /// accessed through the [free functions in `alloc`](self#functions).
+ #[unstable(feature = "allocator_api", issue = "32838")]
+-#[derive(Copy, Clone, Default, Debug)]
++#[derive(Copy, Debug)]
++#[derive_const(Clone, Default)]
+ // the compiler needs to know when a Box uses the global allocator vs a custom one
+ #[lang = "global_alloc_ty"]
+ pub struct Global;
+ 
++#[unstable(feature = "allocator_api", issue = "32838")]
++unsafe impl core::alloc::AllocatorClone for Global {}
++
++#[unstable(feature = "allocator_api", issue = "32838")]
++unsafe impl core::alloc::StaticAllocator for Global {}
++
+ /// Allocates memory with the global allocator.
+ ///
+ /// This function forwards calls to the [`GlobalAlloc::alloc`] method
+ /// of the allocator registered with the `#[global_allocator]` attribute
+ /// if there is one, or the `std` crate’s default.
++///
++/// Note, however, that invoking this function is *not* equivalent to invoking the underlying
++/// [`GlobalAlloc::alloc`] method of the registered allocator directly. Users of this function
++/// cannot assume anything about what the allocator does, other than the documented requirements.
++/// This means:
++///
++/// - This function may non-deterministically entirely skip the underlying allocator, e.g. if the
++///   compiler can show that this allocation can be replaced by a stack variable. The compiler may
++///   also merge multiple allocation operations into one, as long as it can also adjust all
++///   corresponding deallocation operations accordingly.
++/// - An allocation created by invoking this function has exactly the size and minimum alignment
++///   defined by `layout`, even if the underlying allocator makes stronger promises.
++/// - The allocation can only be freed by invoking [`dealloc`] or [`realloc`]. In particular,
++///   passing a pointer to such an allocation directly to the underlying method on [`GlobalAlloc`] is
++///   not permitted. Until one of those functions is called, it is undefined behavior to access the
++///   memory that backs this allocation with any pointer not derived from the return value of this
++///   function (e.g., with internal pointers the allocator might keep around).
++/// - This function de-initializes the contents of the allocation before handing it to the user. So even
++///   if you control the underlying allocator and know that it explicitly initialized this memory,
++///   you cannot rely on it being initialized.
++///
++/// Users of this function have to consider that in the future, allocators may be allowed to unwind.
+ ///
+ /// This function is expected to be deprecated in favor of the `allocate` method
+ /// of the [`Global`] type when it and the [`Allocator`] trait become stable.
+@@ -93,6 +122,7 @@
+ #[inline]
+ #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+ pub unsafe fn alloc(layout: Layout) -> *mut u8 {
++    // SAFETY: Upheld by caller.
+     unsafe {
+         // Make sure we don't accidentally allow omitting the allocator shim in
+         // stable code until it is actually stabilized.
+@@ -107,6 +137,24 @@
+ /// This function forwards calls to the [`GlobalAlloc::dealloc`] method
+ /// of the allocator registered with the `#[global_allocator]` attribute
+ /// if there is one, or the `std` crate’s default.
++///
++/// Note, however, that invoking this function is *not* equivalent to invoking the underlying
++/// [`GlobalAlloc::dealloc`] method of the registered allocator directly. Users of this function
++/// cannot assume anything about what the allocator does, other than the documented requirements.
++/// This means:
++///
++/// - This function may non-deterministically entirely skip the underlying allocator, e.g. if the
++///   compiler can show that this allocation can be replaced by a stack variable. The compiler may
++///   also merge multiple allocation operations into one, as long as it can also adjust all
++///   corresponding deallocation operations accordingly.
++/// - The pointer passed to this function must have been obtained by invoking [`alloc`],
++///   [`alloc_zeroed`], or [`realloc`]. In particular, passing a pointer returned by the underlying
++///   methods on [`GlobalAlloc`] is not permitted.
++/// - This function de-initializes the contents of the allocation before handing it to the allocator.
++///   So even if you know that the program previously initialized that memory, the allocator cannot
++///   rely on it being initialized.
++///
++/// Users of this function have to consider that in the future, allocators may be allowed to unwind.
+ ///
+ /// This function is expected to be deprecated in favor of the `deallocate` method
+ /// of the [`Global`] type when it and the [`Allocator`] trait become stable.
+@@ -118,6 +166,7 @@
+ #[inline]
+ #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+ pub unsafe fn dealloc(ptr: *mut u8, layout: Layout) {
++    // SAFETY: Upheld by caller.
+     unsafe { dealloc_nonnull(NonNull::new_unchecked(ptr), layout) }
+ }
+ 
+@@ -125,6 +174,7 @@
+ #[inline]
+ #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+ unsafe fn dealloc_nonnull(ptr: NonNull<u8>, layout: Layout) {
++    // SAFETY: Upheld by caller.
+     unsafe { __rust_dealloc(ptr, layout.size(), layout.alignment()) }
+ }
+ 
+@@ -133,6 +183,32 @@
+ /// This function forwards calls to the [`GlobalAlloc::realloc`] method
+ /// of the allocator registered with the `#[global_allocator]` attribute
+ /// if there is one, or the `std` crate’s default.
++///
++/// Note, however, that invoking this function is *not* equivalent to invoking the underlying
++/// [`GlobalAlloc::realloc`] method of the registered allocator directly. Users of this function
++/// cannot assume anything about what the allocator does, other than the documented requirements.
++/// This means:
++///
++/// - This function may non-deterministically entirely skip the underlying allocator, e.g. if the
++///   compiler can show that this allocation can be replaced by a stack variable. The compiler may
++///   also merge multiple allocation operations into one, as long as it can also adjust all
++///   corresponding deallocation operations accordingly.
++/// - The pointer passed to this function must have been obtained by invoking [`alloc`],
++///   [`alloc_zeroed`], or [`realloc`]. In particular, passing a pointer returned by the underlying
++///   methods on [`GlobalAlloc`] is not permitted.
++/// - An allocation created by invoking this function has exactly the size and minimum alignment
++///   defined by `layout`, even if the underlying allocator makes stronger promises.
++/// - The allocation can only be freed by invoking [`dealloc`] or [`realloc`]. In particular,
++///   passing a pointer to such an allocation directly to the underlying method on [`GlobalAlloc`] is
++///   not permitted. Until one of those functions is called, it is undefined behavior to access the
++///   memory that backs this allocation with any pointer not derived from the return value of this
++///   function (e.g., with internal pointers the allocator might keep around).
++/// - If this grows the allocation, the contents of the grown part of the new allocation allocation
++///   are de-initialized by this function before returning.
++/// - If this shrinks the allocation, the contents of the removed part of the old allocation are
++///   de-initialized by this function before invoking the underlying allocator.
++///
++/// Users of this function have to consider that in the future, allocators may be allowed to unwind.
+ ///
+ /// This function is expected to be deprecated in favor of the `grow` and `shrink` methods
+ /// of the [`Global`] type when it and the [`Allocator`] trait become stable.
+@@ -145,6 +221,7 @@
+ #[inline]
+ #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+ pub unsafe fn realloc(ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
++    // SAFETY: Upheld by caller.
+     unsafe { realloc_nonnull(NonNull::new_unchecked(ptr), layout, new_size) }
+ }
+ 
+@@ -152,6 +229,7 @@
+ #[inline]
+ #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+ unsafe fn realloc_nonnull(ptr: NonNull<u8>, layout: Layout, new_size: usize) -> *mut u8 {
++    // SAFETY: Upheld by caller.
+     unsafe { __rust_realloc(ptr, layout.size(), layout.alignment(), new_size) }
+ }
+ 
+@@ -160,6 +238,25 @@
+ /// This function forwards calls to the [`GlobalAlloc::alloc_zeroed`] method
+ /// of the allocator registered with the `#[global_allocator]` attribute
+ /// if there is one, or the `std` crate’s default.
++///
++/// Note, however, that invoking this function is *not* equivalent to invoking the underlying
++/// [`GlobalAlloc::alloc_zeroed`] method of the registered allocator directly. Users of this
++/// function cannot assume anything about what the allocator does, other than the documented
++/// requirements. This means:
++///
++/// - This function may non-deterministically entirely skip the underlying allocator, e.g. if the
++///   compiler can show that this allocation can be replaced by a stack variable. The compiler may
++///   also merge multiple allocation operations into one, as long as it can also adjust all
++///   corresponding deallocation operations accordingly.
++/// - The allocation can only be freed by invoking [`dealloc`] or [`realloc`]. In particular,
++///   passing a pointer to such an allocation directly to the underlying method on [`GlobalAlloc`] is
++///   not permitted. Until one of those functions is called, it is undefined behavior to access the
++///   memory that backs this allocation with any pointer not derived from the return value of this
++///   function (e.g., with internal pointers the allocator might keep around).
++/// - An allocation created by invoking this function has exactly the size and minimum alignment
++///   defined by `layout`, even if the underlying allocator makes stronger promises.
++///
++/// Users of this function have to consider that in the future, allocators may be allowed to unwind.
+ ///
+ /// This function is expected to be deprecated in favor of the `allocate_zeroed` method
+ /// of the [`Global`] type when it and the [`Allocator`] trait become stable.
+@@ -190,6 +287,7 @@
+ #[inline]
+ #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+ pub unsafe fn alloc_zeroed(layout: Layout) -> *mut u8 {
++    // SAFETY: Upheld by caller.
+     unsafe {
+         // Make sure we don't accidentally allow omitting the allocator shim in
+         // stable code until it is actually stabilized.
+@@ -204,12 +302,12 @@
+     #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+     fn alloc_impl_runtime(layout: Layout, zeroed: bool) -> Result<NonNull<[u8]>, AllocError> {
+         match layout.size() {
+-            0 => Ok(NonNull::slice_from_raw_parts(layout.dangling_ptr(), 0)),
++            0 => Ok(layout.dangling_ptr().cast_slice(0)),
+             // SAFETY: `layout` is non-zero in size,
+             size => unsafe {
+                 let raw_ptr = if zeroed { alloc_zeroed(layout) } else { alloc(layout) };
+                 let ptr = NonNull::new(raw_ptr).ok_or(AllocError)?;
+-                Ok(NonNull::slice_from_raw_parts(ptr, size))
++                Ok(ptr.cast_slice(size))
+             },
+         }
+     }
+@@ -261,7 +359,7 @@
+                 if zeroed {
+                     raw_ptr.add(old_size).write_bytes(0, new_size - old_size);
+                 }
+-                Ok(NonNull::slice_from_raw_parts(ptr, new_size))
++                Ok(ptr.cast_slice(new_size))
+             },
+ 
+             // SAFETY: because `new_layout.size()` must be greater than or equal to `old_size`,
+@@ -297,7 +395,7 @@
+             // SAFETY: conditions must be upheld by the caller
+             0 => unsafe {
+                 self.deallocate(ptr, old_layout);
+-                Ok(NonNull::slice_from_raw_parts(new_layout.dangling_ptr(), 0))
++                Ok(new_layout.dangling_ptr().cast_slice(0))
+             },
+ 
+             // SAFETY: `new_size` is non-zero. Other conditions must be upheld by the caller
+@@ -307,7 +405,7 @@
+ 
+                 let raw_ptr = realloc_nonnull(ptr, old_layout, new_size);
+                 let ptr = NonNull::new(raw_ptr).ok_or(AllocError)?;
+-                Ok(NonNull::slice_from_raw_parts(ptr, new_size))
++                Ok(ptr.cast_slice(new_size))
+             },
+ 
+             // SAFETY: because `new_size` must be smaller than or equal to `old_layout.size()`,
+@@ -388,7 +486,7 @@
+     #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
+     const fn alloc_impl_const(layout: Layout, zeroed: bool) -> Result<NonNull<[u8]>, AllocError> {
+         match layout.size() {
+-            0 => Ok(NonNull::slice_from_raw_parts(layout.dangling_ptr(), 0)),
++            0 => Ok(layout.dangling_ptr().cast_slice(0)),
+             // SAFETY: `layout` is non-zero in size,
+             size => unsafe {
+                 let raw_ptr = core::intrinsics::const_allocate(layout.size(), layout.align());
+@@ -397,7 +495,7 @@
+                     // SAFETY: the pointer returned by `const_allocate` is valid to write to.
+                     ptr.write_bytes(0, size);
+                 }
+-                Ok(NonNull::slice_from_raw_parts(ptr, size))
++                Ok(ptr.cast_slice(size))
+             },
+         }
+     }
+@@ -433,6 +531,7 @@
+                 cmp::min(old_layout.size(), new_layout.size()),
+             );
+         }
++        // SAFETY: Caller ensures the ptr & layout are correct.
+         unsafe {
+             self.deallocate_impl(ptr, old_layout);
+         }
+@@ -442,7 +541,7 @@
+ 
+ #[unstable(feature = "allocator_api", issue = "32838")]
+ #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
+-unsafe impl const Allocator for Global {
++const unsafe impl Allocator for Global {
+     #[inline]
+     #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+     fn allocate(&self, layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
+@@ -547,6 +646,7 @@
+ 
+     #[inline]
+     fn rt_error(layout: Layout) -> ! {
++        // SAFETY: Safe to call; we control this function.
+         unsafe {
+             __rust_alloc_error_handler(layout.size(), layout.align());
+         }
+--- 1.97.0/library/std/src/collections/hash/map.rs
++++ audited/library/std/src/collections/hash/map.rs
+@@ -239,7 +239,6 @@
+ /// static RANDOM_MAP: LazyLock<Mutex<HashMap<String, Vec<i32>>>> =
+ ///     LazyLock::new(|| Mutex::new(HashMap::new()));
+ /// ```
+-
+ #[cfg_attr(not(test), rustc_diagnostic_item = "HashMap")]
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_insignificant_dtor]
+@@ -1458,7 +1457,7 @@
+             return false;
+         }
+ 
+-        self.iter().all(|(key, value)| other.get(key).map_or(false, |v| *value == *v))
++        self.iter().all(|(key, value)| other.get(key).is_some_and(|v| *value == *v))
+     }
+ }
+ 
+@@ -1486,7 +1485,7 @@
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_default", issue = "143894")]
+-impl<K, V, S> const Default for HashMap<K, V, S>
++const impl<K, V, S> Default for HashMap<K, V, S>
+ where
+     S: [const] Default,
+ {
+@@ -2538,9 +2537,42 @@
+     #[inline]
+     #[stable(feature = "rust1", since = "1.0.0")]
+     pub fn or_insert_with<F: FnOnce() -> V>(self, default: F) -> &'a mut V {
++        self.or_try_insert_with(|| Result::<_, !>::Ok(default())).unwrap()
++    }
++
++    /// Ensures a value is in the entry by inserting the result of a fallible default function
++    /// if empty, and returns a mutable reference to the value in the entry.
++    ///
++    /// This method works identically to [`or_insert_with`] except that the default function
++    /// should return a `Result` and, in the case of an error, the error is propagated.
++    ///
++    /// [`or_insert_with`]: Self::or_insert_with
++    ///
++    /// # Examples
++    ///
++    /// ```
++    /// #![feature(try_entry)]
++    /// # fn main() -> Result<(), std::num::ParseIntError> {
++    /// use std::collections::HashMap;
++    ///
++    /// let mut map: HashMap<&str, usize> = HashMap::new();
++    /// let value = "42";
++    ///
++    /// map.entry("poneyland").or_try_insert_with(|| value.parse())?;
++    ///
++    /// assert_eq!(map["poneyland"], 42);
++    /// # Ok(())
++    /// # }
++    /// ```
++    #[inline]
++    #[unstable(feature = "try_entry", issue = "157354")]
++    pub fn or_try_insert_with<F: FnOnce() -> Result<V, E>, E>(
++        self,
++        default: F,
++    ) -> Result<&'a mut V, E> {
+         match self {
+-            Occupied(entry) => entry.into_mut(),
+-            Vacant(entry) => entry.insert(default()),
++            Occupied(entry) => Ok(entry.into_mut()),
++            Vacant(entry) => Ok(entry.insert(default()?)),
+         }
+     }
+ 
+@@ -2565,11 +2597,44 @@
+     #[inline]
+     #[stable(feature = "or_insert_with_key", since = "1.50.0")]
+     pub fn or_insert_with_key<F: FnOnce(&K) -> V>(self, default: F) -> &'a mut V {
++        self.or_try_insert_with_key(|k| Result::<_, !>::Ok(default(k))).into_ok()
++    }
++
++    /// Ensures a value is in the entry by inserting, if empty, the result of the default function.
++    /// This method allows for generating key-derived values for insertion by providing the default
++    /// function a reference to the key that was moved during the `entry(key)` method call.
++    ///
++    /// This method works identically to [`or_insert_with_key`] except that the default function
++    /// should return a `Result` and, in the case of an error, the error is propagated.
++    ///
++    /// [`or_insert_with_key`]: Self::or_insert_with_key
++    ///
++    /// # Examples
++    ///
++    /// ```
++    /// #![feature(try_entry)]
++    /// # fn main() -> Result<(), std::num::ParseIntError> {
++    /// use std::collections::HashMap;
++    ///
++    /// let mut map: HashMap<&str, usize> = HashMap::new();
++    ///
++    /// map.entry("42").or_try_insert_with_key(|key| key.parse())?;
++    ///
++    /// assert_eq!(map["42"], 42);
++    /// # Ok(())
++    /// # }
++    /// ```
++    #[inline]
++    #[unstable(feature = "try_entry", issue = "157354")]
++    pub fn or_try_insert_with_key<F: FnOnce(&K) -> Result<V, E>, E>(
++        self,
++        default: F,
++    ) -> Result<&'a mut V, E> {
+         match self {
+-            Occupied(entry) => entry.into_mut(),
++            Occupied(entry) => Ok(entry.into_mut()),
+             Vacant(entry) => {
+-                let value = default(entry.key());
+-                entry.insert(value)
++                let value = default(entry.key())?;
++                Ok(entry.insert(value))
+             }
+         }
+     }
+@@ -2945,7 +3010,7 @@
+     ///
+     /// If the iterator produces any pairs with equal keys,
+     /// all but one of the corresponding values will be dropped.
+-    fn from_iter<T: IntoIterator<Item = (K, V)>>(iter: T) -> HashMap<K, V, S> {
++    fn from_iter<I: IntoIterator<Item = (K, V)>>(iter: I) -> HashMap<K, V, S> {
+         let mut map = HashMap::with_hasher(Default::default());
+         map.extend(iter);
+         map
+@@ -2962,7 +3027,7 @@
+     A: Allocator,
+ {
+     #[inline]
+-    fn extend<T: IntoIterator<Item = (K, V)>>(&mut self, iter: T) {
++    fn extend<I: IntoIterator<Item = (K, V)>>(&mut self, iter: I) {
+         self.base.extend(iter)
+     }
+ 
+@@ -2986,7 +3051,7 @@
+     A: Allocator,
+ {
+     #[inline]
+-    fn extend<T: IntoIterator<Item = (&'a K, &'a V)>>(&mut self, iter: T) {
++    fn extend<I: IntoIterator<Item = (&'a K, &'a V)>>(&mut self, iter: I) {
+         self.base.extend(iter)
+     }
+ 
+--- 1.97.0/library/core/src/slice/cmp.rs
++++ audited/library/core/src/slice/cmp.rs
+@@ -5,13 +5,13 @@
+ use crate::cmp::{self, BytewiseEq, Ordering};
+ use crate::intrinsics::compare_bytes;
+ use crate::marker::Destruct;
+-use crate::mem::SizedTypeProperties;
++use crate::mem::{SizedTypeProperties, transmute_copy};
+ use crate::num::NonZero;
+ use crate::ops::ControlFlow;
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<T, U> const PartialEq<[U]> for [T]
++const impl<T, U> PartialEq<[U]> for [T]
+ where
+     T: [const] PartialEq<U>,
+ {
+@@ -30,12 +30,12 @@
+ 
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<T: [const] Eq> const Eq for [T] {}
++const impl<T: [const] Eq> Eq for [T] {}
+ 
+ /// Implements comparison of slices [lexicographically](Ord#lexicographical-comparison).
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<T: [const] Ord> const Ord for [T] {
++const impl<T: [const] Ord> Ord for [T] {
+     fn cmp(&self, other: &[T]) -> Ordering {
+         SliceOrd::compare(self, other)
+     }
+@@ -55,7 +55,7 @@
+ /// Implements comparison of slices [lexicographically](Ord#lexicographical-comparison).
+ #[stable(feature = "rust1", since = "1.0.0")]
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<T: [const] PartialOrd> const PartialOrd for [T] {
++const impl<T: [const] PartialOrd> PartialOrd for [T] {
+     #[inline]
+     fn partial_cmp(&self, other: &[T]) -> Option<Ordering> {
+         SlicePartialOrd::partial_compare(self, other)
+@@ -113,7 +113,7 @@
+ 
+ // Generic slice equality
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<A, B> const SlicePartialEq<B> for A
++const impl<A, B> SlicePartialEq<B> for A
+ where
+     A: [const] PartialEq<B>,
+ {
+@@ -143,7 +143,7 @@
+ // When each element can be compared byte-wise, we can compare all the bytes
+ // from the whole size in one call to the intrinsics.
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<A, B> const SlicePartialEq<B> for A
++const impl<A, B> SlicePartialEq<B> for A
+ where
+     A: [const] BytewiseEq<B>,
+ {
+@@ -176,10 +176,10 @@
+     fn chaining_ge(left: &[Self], right: &[Self]) -> ControlFlow<bool>;
+ }
+ 
+-type AlwaysBreak<B> = ControlFlow<B, crate::convert::Infallible>;
+-
+-#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<A: [const] PartialOrd> const SlicePartialOrd for A {
++type AlwaysBreak<B> = ControlFlow<B, !>;
++
++#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
++const impl<A: [const] PartialOrd> SlicePartialOrd for A {
+     default fn partial_compare(left: &[A], right: &[A]) -> Option<Ordering> {
+         let elem_chain = const |a, b| match PartialOrd::partial_cmp(a, b) {
+             Some(Ordering::Equal) => ControlFlow::Continue(()),
+@@ -194,7 +194,7 @@
+ }
+ 
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<A: [const] PartialOrd> const SliceChain for A {
++const impl<A: [const] PartialOrd> SliceChain for A {
+     default fn chaining_lt(left: &[Self], right: &[Self]) -> ControlFlow<bool> {
+         chaining_impl(left, right, PartialOrd::__chaining_lt, usize::__chaining_lt)
+     }
+@@ -248,7 +248,7 @@
+ */
+ 
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<A: [const] AlwaysApplicableOrd> const SlicePartialOrd for A {
++const impl<A: [const] AlwaysApplicableOrd> SlicePartialOrd for A {
+     fn partial_compare(left: &[A], right: &[A]) -> Option<Ordering> {
+         Some(SliceOrd::compare(left, right))
+     }
+@@ -282,7 +282,7 @@
+ }
+ 
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<A: [const] Ord> const SliceOrd for A {
++const impl<A: [const] Ord> SliceOrd for A {
+     default fn compare(left: &[Self], right: &[Self]) -> Ordering {
+         let elem_chain = const |a, b| match Ord::cmp(a, b) {
+             Ordering::Equal => ControlFlow::Continue(()),
+@@ -307,20 +307,20 @@
+ const unsafe trait UnsignedBytewiseOrd: [const] Ord {}
+ 
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-unsafe impl const UnsignedBytewiseOrd for bool {}
+-#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-unsafe impl const UnsignedBytewiseOrd for u8 {}
+-#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-unsafe impl const UnsignedBytewiseOrd for NonZero<u8> {}
+-#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-unsafe impl const UnsignedBytewiseOrd for Option<NonZero<u8>> {}
+-#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-unsafe impl const UnsignedBytewiseOrd for ascii::Char {}
++const unsafe impl UnsignedBytewiseOrd for bool {}
++#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
++const unsafe impl UnsignedBytewiseOrd for u8 {}
++#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
++const unsafe impl UnsignedBytewiseOrd for NonZero<u8> {}
++#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
++const unsafe impl UnsignedBytewiseOrd for Option<NonZero<u8>> {}
++#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
++const unsafe impl UnsignedBytewiseOrd for ascii::Char {}
+ 
+ // `compare_bytes` compares a sequence of unsigned bytes lexicographically, so
+ // use it if the requirements for `UnsignedBytewiseOrd` are fulfilled.
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<A: [const] Ord + [const] UnsignedBytewiseOrd> const SliceOrd for A {
++const impl<A: [const] Ord + [const] UnsignedBytewiseOrd> SliceOrd for A {
+     #[inline]
+     fn compare(left: &[Self], right: &[Self]) -> Ordering {
+         // Since the length of a slice is always less than or equal to
+@@ -347,7 +347,7 @@
+ // Don't generate our own chaining loops for `memcmp`-able things either.
+ 
+ #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+-impl<A: [const] PartialOrd + [const] UnsignedBytewiseOrd> const SliceChain for A {
++const impl<A: [const] PartialOrd + [const] UnsignedBytewiseOrd> SliceChain for A {
+     #[inline]
+     fn chaining_lt(left: &[Self], right: &[Self]) -> ControlFlow<bool> {
+         match SliceOrd::compare(left, right) {
+@@ -386,28 +386,27 @@
+ where
+     T: PartialEq,
+ {
++    #[expect(clippy::manual_contains, reason = "implements slice_contains")]
+     default fn slice_contains(&self, x: &[Self]) -> bool {
+         x.iter().any(|y| *y == *self)
+     }
+ }
+ 
+-impl SliceContains for u8 {
+-    #[inline]
+-    fn slice_contains(&self, x: &[Self]) -> bool {
+-        memchr::memchr(*self, x).is_some()
+-    }
+-}
+-
+-impl SliceContains for i8 {
+-    #[inline]
+-    fn slice_contains(&self, x: &[Self]) -> bool {
+-        let byte = *self as u8;
+-        // SAFETY: `i8` and `u8` have the same memory layout, thus casting `x.as_ptr()`
+-        // as `*const u8` is safe. The `x.as_ptr()` comes from a reference and is thus guaranteed
+-        // to be valid for reads for the length of the slice `x.len()`, which cannot be larger
+-        // than `isize::MAX`. The returned slice is never mutated.
+-        let bytes: &[u8] = unsafe { from_raw_parts(x.as_ptr() as *const u8, x.len()) };
+-        memchr::memchr(byte, bytes).is_some()
++impl<T: BytewiseEq> SliceContains for T {
++    #[inline]
++    #[expect(clippy::manual_contains, reason = "implements slice_contains")]
++    default fn slice_contains(&self, x: &[Self]) -> bool {
++        if size_of::<T>() == 1 {
++            // SAFETY: `BytewiseEq` guarantees that values have no padding or provenance and
++            // compare like their underlying bytes. Since `T` is one byte, both the value and
++            // slice can be read as `u8`s.
++            let (byte, bytes) = unsafe {
++                (transmute_copy::<T, u8>(self), from_raw_parts(x.as_ptr().cast::<u8>(), x.len()))
++            };
++            memchr::memchr(byte, bytes).is_some()
++        } else {
++            x.iter().any(|y| *y == *self)
++        }
+     }
+ }
+ 
+--- 1.97.0/library/alloc/src/slice.rs
++++ audited/library/alloc/src/slice.rs
+@@ -446,10 +446,10 @@
+             fn to_vec<A: Allocator>(s: &[Self], alloc: A) -> Vec<Self, A> {
+                 let len = s.len();
+                 let mut v = Vec::with_capacity_in(len, alloc);
+-                // SAFETY:
+-                // allocated above with the capacity of `s`, and initialize to `s.len()` in
+-                // ptr::copy_to_non_overlapping below.
+                 if len > 0 {
++                    // SAFETY:
++                    // allocated above with the capacity of `s`, and initialize to `s.len()` in
++                    // ptr::copy_to_non_overlapping below.
+                     unsafe {
+                         s.as_ptr().copy_to_nonoverlapping(v.as_mut_ptr(), len);
+                         v.set_len(len);
+@@ -476,13 +476,13 @@
+     /// ```
+     #[rustc_allow_incoherent_impl]
+     #[stable(feature = "rust1", since = "1.0.0")]
++    #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
+     #[inline]
+-    pub fn into_vec<A: Allocator>(self: Box<Self, A>) -> Vec<T, A> {
+-        unsafe {
+-            let len = self.len();
+-            let (b, alloc) = Box::into_raw_with_allocator(self);
+-            Vec::from_raw_parts_in(b as *mut T, len, len, alloc)
+-        }
++    pub const fn into_vec<A: Allocator>(self: Box<Self, A>) -> Vec<T, A> {
++        let len = self.len();
++        let (b, alloc) = Box::into_raw_with_allocator(self);
++        // ignore-tidy-undocumented-unsafe
++        unsafe { Vec::from_raw_parts_in(b as *mut T, len, len, alloc) }
+     }
+ 
+     /// Creates a vector by copying a slice `n` times.
+@@ -530,6 +530,7 @@
+             // If `m > 0`, there are remaining bits up to the leftmost '1'.
+             while m > 0 {
+                 // `buf.extend(buf)`:
++                // ignore-tidy-undocumented-unsafe
+                 unsafe {
+                     ptr::copy_nonoverlapping::<T>(
+                         buf.as_ptr(),
+@@ -550,6 +551,7 @@
+         let rem_len = capacity - buf.len(); // `self.len() * rem`
+         if rem_len > 0 {
+             // `buf.extend(buf[0 .. rem_len])`:
++            // ignore-tidy-undocumented-unsafe
+             unsafe {
+                 // This is non-overlapping since `2^expn > rem`.
+                 ptr::copy_nonoverlapping::<T>(
+@@ -638,9 +640,7 @@
+     #[stable(feature = "ascii_methods_on_intrinsics", since = "1.23.0")]
+     #[inline]
+     pub fn to_ascii_uppercase(&self) -> Vec<u8> {
+-        let mut me = self.to_vec();
+-        me.make_ascii_uppercase();
+-        me
++        self.iter().map(|b| b.to_ascii_uppercase()).collect()
+     }
+ 
+     /// Returns a vector containing a copy of this slice where each byte
+@@ -659,9 +659,7 @@
+     #[stable(feature = "ascii_methods_on_intrinsics", since = "1.23.0")]
+     #[inline]
+     pub fn to_ascii_lowercase(&self) -> Vec<u8> {
+-        let mut me = self.to_vec();
+-        me.make_ascii_lowercase();
+-        me
++        self.iter().map(|b| b.to_ascii_lowercase()).collect()
+     }
+ }
+ 
+--- 1.97.0/library/core/src/slice/iter/macros.rs
++++ audited/library/core/src/slice/iter/macros.rs
+@@ -192,25 +192,20 @@
+             }
+ 
+             fn next_chunk<const N:usize>(&mut self) -> Result<[$elem; N], crate::array::IntoIter<$elem, N>> {
+-                if T::IS_ZST {
++                if T::IS_ZST || len!(self) < N {
+                     return crate::array::iter_next_chunk(self);
+                 }
+-                let len = len!(self);
+-                if len >= N {
+-                    // SAFETY: we are just getting an array of [T; N] and moving the pointer over a little
+-                    let r = unsafe { self.post_inc_start(N).cast_array().$into_ref() }
+-                        .$array_ref(); // must convert &[T; N] to [&T; N]
++
++                // SAFETY: the check above ensures len >= N
++                unsafe {
++                    let r = self
++                        .post_inc_start(N)
++                        .cast_array() // NonNull<T> -> NonNull<[T; N]>
++                        // SAFETY: post_inc_start(N) insures we don't return overlapping `&mut`s
++                        .$into_ref() // NonNull<[T; N]> -> &{mut} [T; N]
++                        .$array_ref(); // must convert &{mut} [T; N] to [&{mut} T; N]
++
+                     Ok(r)
+-                } else {
+-                    // cant use $array_ref because theres no builtin for &mut [MU<T>; N] -> [&mut MU<T>; N]
+-                    // cant use copy_nonoverlapping as the $elem is of type &{mut} T instead of T
+-                    let mut a = [const { crate::mem::MaybeUninit::<$elem>::uninit() }; N];
+-                    for into in (&mut a).into_iter().take(len) {
+-                        // SAFETY: take(n) limits to remainder (slice produces worse codegen)
+-                        into.write(unsafe { self.post_inc_start(1).$into_ref() });
+-                    }
+-                    // SAFETY: we just initialized elements 0..len
+-                    unsafe { Err(crate::array::IntoIter::new_unchecked(a, 0..len)) }
+                 }
+             }
+ 
+--- 1.97.0/library/std/Cargo.toml
++++ audited/library/std/Cargo.toml
+@@ -26,19 +26,19 @@
+ std_detect = { path = "../std_detect", public = true }
+ 
+ # Dependencies of the `backtrace` crate
+-rustc-demangle = { version = "0.1.27", features = ['rustc-dep-of-std'] }
++rustc-demangle = { version = "0.1.28", features = ['rustc-dep-of-std'] }
+ 
+ [target.'cfg(not(all(windows, target_env = "msvc", not(target_vendor = "uwp"))))'.dependencies]
+-miniz_oxide = { version = "0.8.0", optional = true, default-features = false }
+-addr2line = { version = "0.25.0", optional = true, default-features = false }
++miniz_oxide = { version = "0.9.0", optional = true, default-features = false }
++addr2line = { version = "0.27.0", optional = true, default-features = false }
+ 
+ [target.'cfg(not(all(windows, target_env = "msvc")))'.dependencies]
+-libc = { version = "0.2.185", default-features = false, features = [
++libc = { version = "0.2.189", default-features = false, features = [
+     'rustc-dep-of-std',
+ ], public = true }
+ 
+ [target.'cfg(all(not(target_os = "aix"), not(all(windows, target_env = "msvc", not(target_vendor = "uwp")))))'.dependencies]
+-object = { version = "0.37.1", default-features = false, optional = true, features = [
++object = { version = "0.39", default-features = false, optional = true, features = [
+     'read_core',
+     'elf',
+     'macho',
+@@ -48,7 +48,7 @@
+ ] }
+ 
+ [target.'cfg(target_os = "aix")'.dependencies]
+-object = { version = "0.37.1", default-features = false, optional = true, features = [
++object = { version = "0.39", default-features = false, optional = true, features = [
+     'read_core',
+     'xcoff',
+     'unaligned',
+@@ -71,10 +71,10 @@
+ ], public = true }
+ 
+ [target.'cfg(target_os = "motor")'.dependencies]
+-moto-rt = { version = "0.16", features = ['rustc-dep-of-std'], public = true }
++moto-rt = { version = "0.17", features = ['rustc-dep-of-std'], public = true }
+ 
+ [target.'cfg(target_os = "hermit")'.dependencies]
+-hermit-abi = { version = "0.5.0", features = [
++hermit-abi = { version = "0.5.3", features = [
+     'rustc-dep-of-std',
+ ], public = true }
+ 
+@@ -89,7 +89,7 @@
+ ], default-features = false }
+ 
+ [target.'cfg(all(target_os = "wasi", target_env = "p3"))'.dependencies]
+-wasip3 = { version = '0.6.0', features = [
++wasip3 = { version = '0.7.0', features = [
+     'rustc-dep-of-std',
+ ], default-features = false }
+ 
+@@ -124,8 +124,6 @@
+ # Make `RefCell` store additional debugging information, which is printed out when
+ # a borrow error occurs
+ debug_refcell = ["core/debug_refcell"]
+-
+-llvm_enzyme = ["core/llvm_enzyme"]
+ 
+ # Enable using raw-dylib for Windows imports.
+ # This will eventually be the default.

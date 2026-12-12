@@ -28,7 +28,7 @@ pub use checked_cmp::{
 };
 pub use checked_hash::{
     CheckedFxHashLeaf, CheckedFxHasher, CheckedIterativeHash, KeyHashFailure,
-    CHECKED_FX_PROFILE_AVAILABLE,
+    CHECKED_FX_PROFILE_AVAILABLE, CHECKED_PROFILE_UNAUDITED,
 };
 
 /// Runtime diagnostics queue (D11 ambiguous-display warnings, etc.).
