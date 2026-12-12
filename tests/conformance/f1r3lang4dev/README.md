@@ -40,6 +40,8 @@ Frontend: `feature/rholang-mettail-modules` at `dd3bc6c`. The three whole-progra
 
 Full diagnostics are in `results-module.tsv`, which the test compares against.
 
+Correction (2026-12-12, P2-2 triage): the `elaborate` column is the module path only. The frontend also has a standalone entry, `elaborate_theory_language`, which this test does not call. Run by hand on stable 1.97.0, it **passes** on `part2-01` and fails on `part2-04`, `part2-05` and `part2-07` (several declarations in one file; parameters). So "no listing elaborates as written" below is true of the module path and false of the frontend as a whole. See `docs/f1r3lang-ca/triage/P2-2-theory-stands-alone.md`, section 2.
+
 Summary: neither whole-program Theory listing is accepted as a module file, because it has no enclosing `Module`. `part2-01` parses as a standalone `Theory`; `part2-04` does not, because the standalone entry point accepts exactly one declaration. No listing elaborates as written. The only failure that is not about the missing `Module` wrapper is the elision `{ ... }` in `part2-06`; its two import forms were accepted before the parser reached it.
 
 ### Control-flow listings (not run)
