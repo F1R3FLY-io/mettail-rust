@@ -1038,6 +1038,11 @@ pub(crate) fn host_dynamic_inverse_support(
             mettail_grammar_core::SemanticOperatorOriginV1::Generated { family, ordinal } => {
                 quote! { RholangHostInverseOriginV2::Generated { family: #family, ordinal: #ordinal } }
             },
+            mettail_grammar_core::SemanticOperatorOriginV1::InertGrammarProduction(_) => {
+                let message =
+                    format!("selected inverse route `{}` has an inert origin", route.label);
+                quote! { compile_error!(#message) }
+            },
         };
         let operator = route.operator.0;
         let category = route.category.0;

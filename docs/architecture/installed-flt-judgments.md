@@ -202,9 +202,18 @@ cargo test -p rholang-runtime --no-default-features --features rholang-runtime -
 
 `theory_positional_native_view` exposes the existing theory-machine decoder
 without reconstructing a tree. A constructor view borrows its exact installed
-signature and ordered child slice. A native view contains a borrowed String or
-an exact Integer or Boolean. Boolean decoding is available in ordinary library
-builds, not only in the kernel's unit-test configuration.
+signature and ordered child slice. A native view contains a borrowed String,
+Bytes, BigInt, BigRat or FixedPoint payload, or an exact Integer, Boolean,
+FloatBits or Unit value. A collection view (List, Bag, Set or Map) and a
+product view borrow their ordered child slices; a Map entry is a product pair.
+A PathMap node has no view, because its first child is a mode marker. Boolean
+decoding is available in ordinary library builds, not only in the kernel's
+unit-test configuration. The S-expression display and the reflected native
+value of the installed FLT adapter refuse the Bytes, FloatBits and Unit
+literals and the collection and product views, with the error texts that they
+gave before these views existed. The
+[inert withheld subterm contract](../../grammar-core/docs/inert-withheld-subterms.md#72-kernel-views)
+lists the views and their work.
 
 The view checks the root coordinate, a sole representative, the expected sort,
 the existing operator framing and the supported head's signature. Constructor
@@ -214,7 +223,9 @@ The complete constructor record is retained, including its optional grammar
 binding; equal numeric identifiers in unrelated tables are not substituted.
 
 The operation consumes cumulative work: one unit for the node, one for every
-constructor child slot, and one for each String byte before UTF-8 validation.
+constructor, collection or product child slot, and one for each payload byte of
+a String, Bytes, BigInt, BigRat or FixedPoint literal (String bytes before
+UTF-8 validation).
 An overdrawn incoming counter is rejected before incrementing it. Returning a
 borrowed slice makes no allocation and does not visit or validate descendants.
 The adapter must subsequently visit and charge every occurrence, including

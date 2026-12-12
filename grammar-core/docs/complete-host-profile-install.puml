@@ -1,0 +1,54 @@
+@startuml complete-host-profile-install
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #334155
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam ParticipantBorderColor #334155
+skinparam NoteBackgroundColor #FEF3C7
+skinparam NoteBorderColor #D97706
+title Installation, authorization and revocation of a complete binding
+
+participant "Trusted installer\n(node code)" as Caller #E0E7FF
+participant "InstalledLanguageTable" as Table #EDE9FE
+participant "Codec provider\n(trusted node code)" as Provider #CFFAFE
+participant "Projection compiler\nand result publisher" as Consumer #DCFCE7
+
+== Install: every check before any state change ==
+Caller -> Table : install_complete_host_profile_v3(provider, rights, provider_epoch)
+Table -> Table : rights are exactly {Bridge, ReflectAst}
+Table -> Provider : compiled_record()
+Provider --> Table : record bytes
+Table -> Table : decode_canonical and validate\n(the digests are computed again)
+Table -> Provider : language_version(), grammar(), parser_abi(),\ncodec_identity(), semantic_signature(),\nmachine_image(), capability_manifest(key)
+Provider --> Table : compiled artifacts
+Table -> Table : compare every identity field of the record
+group#D97706 #FEF9C3 under the write lock
+  Table -> Table : the fingerprint is not a V1 or V2 fingerprint
+  Table -> Provider : compiled_record(), codec_identity(),\ncapability_manifest(key) again
+  Provider --> Table : unchanged
+  Table -> Table : no other live profile of the language
+  Table -> Table : insert the entry: new seal,\nnext binding epoch of the fingerprint
+end
+Table --> Caller : grant = { handle, revocation authority }
+note right of Caller
+  A failed check returns its error
+  and changes no state.
+end note
+
+== Use: authorize, compile, authorize again ==
+Caller -> Consumer : handle
+Consumer -> Table : authorize_complete_host_profile_v3(handle, [Bridge])
+Table -> Provider : does the provider still agree?
+Provider --> Table : yes
+Table --> Consumer : snapshot (record, manifest)
+Consumer -> Consumer : compile the projection,\nbind the host routes
+Consumer -> Table : authorize again before publication
+Table --> Consumer : snapshot, or Revoked / ProviderChanged
+
+== Revoke: a separate capability ==
+Caller -> Table : revoke_host_profile(revocation authority)
+Table -> Table : mark the entry revoked
+Consumer -> Table : authorize_complete_host_profile_v3(old handle, ...)
+Table --> Consumer : Revoked
+@enduml

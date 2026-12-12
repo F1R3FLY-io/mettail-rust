@@ -3,10 +3,10 @@ use super::{
 };
 use crate::{
     ProjectedTheorySemanticImageV1, ProjectionBodyV1, ProjectionDirectionV1,
-    ProjectionHostScalarCodecDescriptorV1, ProjectionHostScalarCodecEntryV1,
-    ProjectionHostScalarDomainV1, ProjectionHostScalarRouteV1, ProjectionRelationBodyImageV1,
-    ProjectionRelationImageV1, TheoryLiteralCarrierV1, TheorySortId, TheorySortKindImageV1,
-    TheorySortKindV1,
+    ProjectionHostProfileDigestsV1, ProjectionHostScalarCodecDescriptorV1,
+    ProjectionHostScalarCodecEntryV1, ProjectionHostScalarDomainV1, ProjectionHostScalarRouteV1,
+    ProjectionRelationBodyImageV1, ProjectionRelationImageV1, TheoryLiteralCarrierV1,
+    TheoryProjectionV1, TheorySortId, TheorySortKindImageV1, TheorySortKindV1, TheorySortV1,
 };
 
 #[derive(Debug, PartialEq, Eq)]
@@ -44,6 +44,205 @@ fn singleton_name<'a, E>(
     Ok(selected)
 }
 
+/// A projection relation that [`select_projection_relation`] selected, with
+/// the coordinates of its guest and host endpoints.
+pub(super) struct SelectedProjectionRelation<'a> {
+    pub(super) witness: VerifiedProjectedImageV1,
+    pub(super) declaration: &'a TheoryProjectionV1,
+    pub(super) relation_index: usize,
+    pub(super) guest_index: usize,
+    pub(super) guest_sort: TheorySortId,
+    pub(super) host_index: usize,
+    pub(super) host_coordinate: usize,
+    pub(super) host_sort: TheorySortId,
+}
+
+/// Charge `comparison_work`, then require that the selected host profile is
+/// the one that the trusted codec was compiled for; otherwise refuse with
+/// `refusal`. The scalar (V1) and the complete (V3) selectors share this
+/// profile comparison (`docs/design/plans/gslt-projection-rules.md`: the
+/// checked factory "shares selection and profile comparison").
+pub(super) fn require_compiled_profile<E>(
+    comparison_work: usize,
+    matches: impl FnOnce() -> bool,
+    refusal: &'static str,
+    mut charge: impl FnMut(usize, usize) -> Result<(), E>,
+) -> Result<(), ScalarProjectionSelectionError<E>> {
+    charge(comparison_work, 0).map_err(ScalarProjectionSelectionError::Resource)?;
+    if !matches() {
+        return Err(ScalarProjectionSelectionError::InvalidSelection(refusal));
+    }
+    Ok(())
+}
+
+/// Select the compiled relation of projection `name` in `direction`, and check
+/// that it binds the declared guest sort, the declared host sort of
+/// `host_sorts` and the host profile `digests`. The host sort is at coordinate
+/// guest sort count plus its index in `host_sorts`. The scalar (V1) and the
+/// complete (V3) selectors share these steps. Every step is charged before it
+/// runs.
+pub(super) fn select_projection_relation<'a, E>(
+    installed: &'a InstalledLanguage,
+    host_sorts: &[TheorySortV1],
+    digests: &ProjectionHostProfileDigestsV1,
+    name: &str,
+    direction: ProjectionDirectionV1,
+    mut charge: impl FnMut(usize, usize) -> Result<(), E>,
+) -> Result<SelectedProjectionRelation<'a>, ScalarProjectionSelectionError<E>> {
+    use ScalarProjectionSelectionError as Error;
+
+    let core = installed
+        .projected_core()
+        .ok_or(Error::InvalidSelection("installed language has no projections"))?;
+    charge(1, 0).map_err(Error::Resource)?;
+    let witness = installed
+        .verified_projected_image()
+        .ok_or(Error::MissingSemanticImage)?;
+    let image = witness.image();
+    let index =
+        singleton_name(core.projections.iter().map(|item| item.name.as_str()), name, &mut charge)?
+            .ok_or(Error::InvalidSelection("unknown projection name"))?;
+    let projection =
+        u32::try_from(index).map_err(|_| Error::InvalidSelection("projection index overflow"))?;
+    let declaration = &core.projections[index];
+    charge(declaration.directions.len(), 0).map_err(Error::Resource)?;
+    if !declaration.directions.contains(&direction) {
+        return Err(Error::InvalidSelection("projection direction is not declared"));
+    }
+    let mut relation_index = None;
+    for (index, relation) in image.relations.iter().enumerate() {
+        charge(1, 0).map_err(Error::Resource)?;
+        if relation.projection == projection
+            && relation.direction == direction
+            && relation_index.replace(index).is_some()
+        {
+            return Err(Error::InvalidEvidence("duplicate projection direction"));
+        }
+    }
+    let relation_index =
+        relation_index.ok_or(Error::InvalidSelection("projection direction is not declared"))?;
+    let relation = &image.relations[relation_index];
+    let guest_index = singleton_name(
+        installed
+            .language_core()
+            .theory
+            .sorts
+            .iter()
+            .map(|sort| sort.name.as_str()),
+        &declaration.guest_category,
+        &mut charge,
+    )?
+    .ok_or(Error::InvalidEvidence("projection guest endpoint"))?;
+    let host_index = singleton_name(
+        host_sorts.iter().map(|sort| sort.name.as_str()),
+        &declaration.host.category,
+        &mut charge,
+    )?
+    .ok_or(Error::InvalidSelection("host endpoint is not registered"))?;
+    let host_coordinate = installed
+        .language_core()
+        .theory
+        .sorts
+        .len()
+        .checked_add(host_index)
+        .ok_or(Error::InvalidEvidence("host sort overflow"))?;
+    let host_sort = TheorySortId(
+        u32::try_from(host_coordinate).map_err(|_| Error::InvalidEvidence("host sort overflow"))?,
+    );
+    let guest_sort = TheorySortId(
+        u32::try_from(guest_index).map_err(|_| Error::InvalidEvidence("guest sort overflow"))?,
+    );
+    let expected = match direction {
+        ProjectionDirectionV1::GuestToHost => (guest_sort, host_sort),
+        ProjectionDirectionV1::HostToGuest => (host_sort, guest_sort),
+    };
+    charge(6, 0).map_err(Error::Resource)?;
+    if (relation.input_sort, relation.output_sort) != expected
+        || image.projected_language_fingerprint != installed.commitment().language_fingerprint
+        || installed
+            .projected_host_profile()
+            .map(|handle| handle.fingerprint())
+            != Some(digests.profile_fingerprint)
+        || image.host_signature_fingerprint != digests.signature_fingerprint
+        || image.host_codec_profile_fingerprint != digests.codec_profile_fingerprint
+        || declaration.host.signature_fingerprint != image.host_signature_fingerprint
+        || declaration.host.codec_profile_fingerprint != image.host_codec_profile_fingerprint
+    {
+        return Err(Error::InvalidEvidence("projection endpoint binding"));
+    }
+    Ok(SelectedProjectionRelation {
+        witness,
+        declaration,
+        relation_index,
+        guest_index,
+        guest_sort,
+        host_index,
+        host_coordinate,
+        host_sort,
+    })
+}
+
+/// The rights that the selected relation needs. A carrier body needs `Match`
+/// and `Construct`, and a guest sort, a guest image sort and a host sort of
+/// `host_sorts` that are literals of `carrier`. `None` means that the host
+/// endpoint is not a literal, which a carrier body refuses. A rules body needs
+/// the rights of its dispatch action. The scalar (V1) and the complete (V3)
+/// selectors share this rule.
+pub(super) fn projection_rights<E>(
+    installed: &InstalledLanguage,
+    selected: &SelectedProjectionRelation<'_>,
+    carrier: Option<&TheoryLiteralCarrierV1>,
+    host_sorts: &[TheorySortV1],
+    mut charge: impl FnMut(usize, usize) -> Result<(), E>,
+) -> Result<Vec<LanguageRight>, ScalarProjectionSelectionError<E>> {
+    use ScalarProjectionSelectionError as Error;
+
+    let image = selected.witness.image();
+    let relation = &image.relations[selected.relation_index];
+    let mut required = Vec::new();
+    match (&selected.declaration.body, &relation.body, relation.dispatch_action) {
+        (ProjectionBodyV1::Carrier, ProjectionRelationBodyImageV1::Carrier, None) => {
+            let carrier = carrier.ok_or(Error::InvalidSelection(
+                "a carrier projection needs a literal host endpoint",
+            ))?;
+            let guest_image_sort = image
+                .execution
+                .sorts
+                .get(selected.guest_index)
+                .ok_or(Error::InvalidEvidence("guest image sort is absent"))?;
+            charge(3, 0).map_err(Error::Resource)?;
+            if guest_image_sort.id != selected.guest_sort
+                || !matches!(&guest_image_sort.kind, TheorySortKindImageV1::Syntax { literal: Some(guest) } if guest == carrier)
+                || !matches!(&installed.language_core().theory.sorts[selected.guest_index].kind, TheorySortKindV1::Syntax { literal: Some(guest) } if guest == carrier)
+                || !matches!(&host_sorts[selected.host_index].kind, TheorySortKindV1::Syntax { literal: Some(host) } if host == carrier)
+            {
+                return Err(Error::InvalidEvidence("carrier projection endpoint kinds"));
+            }
+            charge(2, 2).map_err(Error::Resource)?;
+            required
+                .try_reserve_exact(2)
+                .map_err(|_| Error::AllocationFailed)?;
+            required.extend([LanguageRight::Match, LanguageRight::Construct]);
+        },
+        (ProjectionBodyV1::Rules(_), ProjectionRelationBodyImageV1::Rules(_), Some(action_id)) => {
+            let action = image
+                .execution
+                .actions
+                .get(action_id.0 as usize)
+                .filter(|action| action.id == action_id)
+                .ok_or(Error::InvalidEvidence("projection dispatch action is invalid"))?;
+            let count = action.required_rights.iter().count();
+            charge(count, count).map_err(Error::Resource)?;
+            required
+                .try_reserve_exact(count)
+                .map_err(|_| Error::AllocationFailed)?;
+            required.extend(action.required_rights.iter());
+        },
+        _ => return Err(Error::InvalidEvidence("projection body and dispatch action disagree")),
+    }
+    Ok(required)
+}
+
 impl CheckedScalarProjectionV1 {
     pub fn select<E>(
         installed: &InstalledLanguage,
@@ -56,98 +255,21 @@ impl CheckedScalarProjectionV1 {
     ) -> Result<(Self, Vec<LanguageRight>), ScalarProjectionSelectionError<E>> {
         use ScalarProjectionSelectionError as Error;
 
-        charge(comparison_work, 0).map_err(Error::Resource)?;
-        if host.record() != compiled.record() || host.manifest() != compiled.manifest() {
-            return Err(Error::InvalidSelection(
-                "selected host profile has no matching compiled scalar codec",
-            ));
-        }
-        let core = installed
-            .projected_core()
-            .ok_or(Error::InvalidSelection("installed language has no projections"))?;
-        charge(1, 0).map_err(Error::Resource)?;
-        let witness = installed
-            .verified_projected_image()
-            .ok_or(Error::MissingSemanticImage)?;
-        let image = witness.image();
-        let index = singleton_name(
-            core.projections.iter().map(|item| item.name.as_str()),
-            name,
+        require_compiled_profile(
+            comparison_work,
+            || host.record() == compiled.record() && host.manifest() == compiled.manifest(),
+            "selected host profile has no matching compiled scalar codec",
             &mut charge,
-        )?
-        .ok_or(Error::InvalidSelection("unknown projection name"))?;
-        let projection = u32::try_from(index)
-            .map_err(|_| Error::InvalidSelection("projection index overflow"))?;
-        let declaration = &core.projections[index];
-        charge(declaration.directions.len(), 0).map_err(Error::Resource)?;
-        if !declaration.directions.contains(&direction) {
-            return Err(Error::InvalidSelection("projection direction is not declared"));
-        }
-        let mut relation_index = None;
-        for (index, relation) in image.relations.iter().enumerate() {
-            charge(1, 0).map_err(Error::Resource)?;
-            if relation.projection == projection
-                && relation.direction == direction
-                && relation_index.replace(index).is_some()
-            {
-                return Err(Error::InvalidEvidence("duplicate projection direction"));
-            }
-        }
-        let relation_index = relation_index
-            .ok_or(Error::InvalidSelection("projection direction is not declared"))?;
-        let relation = &image.relations[relation_index];
-        let guest_index = singleton_name(
-            installed
-                .language_core()
-                .theory
-                .sorts
-                .iter()
-                .map(|sort| sort.name.as_str()),
-            &declaration.guest_category,
-            &mut charge,
-        )?
-        .ok_or(Error::InvalidEvidence("projection guest endpoint"))?;
+        )?;
         let record = host.record();
-        let host_index = singleton_name(
-            record.payload.sorts.iter().map(|sort| sort.name.as_str()),
-            &declaration.host.category,
+        let selected = select_projection_relation(
+            installed,
+            &record.payload.sorts,
+            &record.claimed_digests,
+            name,
+            direction,
             &mut charge,
-        )?
-        .ok_or(Error::InvalidSelection("host endpoint is not registered"))?;
-        let host_coordinate = installed
-            .language_core()
-            .theory
-            .sorts
-            .len()
-            .checked_add(host_index)
-            .ok_or(Error::InvalidEvidence("host sort overflow"))?;
-        let host_sort = TheorySortId(
-            u32::try_from(host_coordinate)
-                .map_err(|_| Error::InvalidEvidence("host sort overflow"))?,
-        );
-        let guest_sort = TheorySortId(
-            u32::try_from(guest_index)
-                .map_err(|_| Error::InvalidEvidence("guest sort overflow"))?,
-        );
-        let expected = match direction {
-            ProjectionDirectionV1::GuestToHost => (guest_sort, host_sort),
-            ProjectionDirectionV1::HostToGuest => (host_sort, guest_sort),
-        };
-        charge(6, 0).map_err(Error::Resource)?;
-        if (relation.input_sort, relation.output_sort) != expected
-            || image.projected_language_fingerprint != installed.commitment().language_fingerprint
-            || installed
-                .projected_host_profile()
-                .map(|handle| handle.fingerprint())
-                != Some(record.claimed_digests.profile_fingerprint)
-            || image.host_signature_fingerprint != record.claimed_digests.signature_fingerprint
-            || image.host_codec_profile_fingerprint
-                != record.claimed_digests.codec_profile_fingerprint
-            || declaration.host.signature_fingerprint != image.host_signature_fingerprint
-            || declaration.host.codec_profile_fingerprint != image.host_codec_profile_fingerprint
-        {
-            return Err(Error::InvalidEvidence("projection endpoint binding"));
-        }
+        )?;
         let descriptor_bytes = &record.payload.codec.descriptor;
         charge(descriptor_bytes.len(), descriptor_bytes.len()).map_err(Error::Resource)?;
         let mut descriptor: ProjectionHostScalarCodecDescriptorV1 =
@@ -155,7 +277,7 @@ impl CheckedScalarProjectionV1 {
                 .map_err(|_| Error::InvalidEvidence("registered scalar descriptor is invalid"))?;
         let entry_index = singleton_name(
             descriptor.entries.iter().map(|entry| entry.sort.as_str()),
-            &declaration.host.category,
+            &selected.declaration.host.category,
             &mut charge,
         )?
         .ok_or(Error::InvalidSelection("host scalar codec is unavailable"))?;
@@ -170,65 +292,30 @@ impl CheckedScalarProjectionV1 {
             },
             _ => return Err(Error::InvalidSelection("unsupported host scalar codec")),
         }
-        let host_image_sort = image
+        let host_image_sort = selected
+            .witness
+            .image()
             .execution
             .sorts
-            .get(host_coordinate)
+            .get(selected.host_coordinate)
             .ok_or(Error::InvalidEvidence("host image sort is absent"))?;
-        if host_image_sort.id != host_sort
+        if host_image_sort.id != selected.host_sort
             || !matches!(&host_image_sort.kind, TheorySortKindImageV1::Syntax { literal: Some(carrier) } if *carrier == entry.carrier)
         {
             return Err(Error::InvalidEvidence("host scalar image carrier"));
         }
-        let mut required = Vec::new();
-        match (&declaration.body, &relation.body, relation.dispatch_action) {
-            (ProjectionBodyV1::Carrier, ProjectionRelationBodyImageV1::Carrier, None) => {
-                let guest_image_sort = image
-                    .execution
-                    .sorts
-                    .get(guest_index)
-                    .ok_or(Error::InvalidEvidence("guest image sort is absent"))?;
-                charge(3, 0).map_err(Error::Resource)?;
-                if guest_image_sort.id != guest_sort
-                    || !matches!(&guest_image_sort.kind, TheorySortKindImageV1::Syntax { literal: Some(carrier) } if *carrier == entry.carrier)
-                    || !matches!(&installed.language_core().theory.sorts[guest_index].kind, TheorySortKindV1::Syntax { literal: Some(carrier) } if *carrier == entry.carrier)
-                    || !matches!(&record.payload.sorts[host_index].kind, TheorySortKindV1::Syntax { literal: Some(carrier) } if *carrier == entry.carrier)
-                {
-                    return Err(Error::InvalidEvidence("carrier projection endpoint kinds"));
-                }
-                charge(2, 2).map_err(Error::Resource)?;
-                required
-                    .try_reserve_exact(2)
-                    .map_err(|_| Error::AllocationFailed)?;
-                required.extend([LanguageRight::Match, LanguageRight::Construct]);
-            },
-            (
-                ProjectionBodyV1::Rules(_),
-                ProjectionRelationBodyImageV1::Rules(_),
-                Some(action_id),
-            ) => {
-                let action = image
-                    .execution
-                    .actions
-                    .get(action_id.0 as usize)
-                    .filter(|action| action.id == action_id)
-                    .ok_or(Error::InvalidEvidence("projection dispatch action is invalid"))?;
-                let count = action.required_rights.iter().count();
-                charge(count, count).map_err(Error::Resource)?;
-                required
-                    .try_reserve_exact(count)
-                    .map_err(|_| Error::AllocationFailed)?;
-                required.extend(action.required_rights.iter());
-            },
-            _ => {
-                return Err(Error::InvalidEvidence("projection body and dispatch action disagree"))
-            },
-        }
+        let required = projection_rights(
+            installed,
+            &selected,
+            Some(&entry.carrier),
+            &record.payload.sorts,
+            &mut charge,
+        )?;
         let scalar = descriptor.entries.swap_remove(entry_index);
         Ok((
             Self {
-                image: witness,
-                relation_index,
+                image: selected.witness,
+                relation_index: selected.relation_index,
                 scalar,
                 semantic_key_abi: descriptor.semantic_key_abi,
             },

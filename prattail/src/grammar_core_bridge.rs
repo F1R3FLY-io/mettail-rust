@@ -364,6 +364,9 @@ fn lower_carrier(name: &str) -> core::Carrier {
         "Fixed" | "CanonicalFixedPoint" => Some(core::BuiltinCarrier::FixedPoint),
         "f32" | "f64" | "CanonicalFloat64" => Some(core::BuiltinCarrier::Float),
         "str" | "String" => Some(core::BuiltinCarrier::String),
+        // An exact byte string. Without this arm the collection-prefix loop
+        // below would lower it to a List of `u8`.
+        "Vec<u8>" => Some(core::BuiltinCarrier::Bytes),
         _ => None,
     };
     if let Some(builtin) = builtin {
@@ -994,6 +997,25 @@ mod tests {
         CategorySpec, GuardConfigSpec, JoinPatternSpec, LexerModeSpec, RefinementTypeSpec,
         RuleSpecInput, SyncConstraintSpec, SyncSpec, TheoryRegistrationSpec, TreeInvariantSpec,
     };
+
+    #[test]
+    fn byte_vectors_lower_to_the_bytes_carrier_and_other_vectors_to_lists() {
+        for name in ["Vec<u8>", "std::vec::Vec<u8>", "Vec < u8 >"] {
+            assert_eq!(
+                lower_carrier(name),
+                core::Carrier::Builtin(core::BuiltinCarrier::Bytes),
+                "{name}"
+            );
+        }
+        assert_eq!(
+            lower_carrier("Vec<u16>"),
+            core::Carrier::Collection(core::CollectionCarrier {
+                kind: core::CollectionKind::List,
+                key: "u16".to_string(),
+                value: None,
+            })
+        );
+    }
 
     #[test]
     fn fixed_terminal_prefix_check_includes_longer_ident_led_tokens() {

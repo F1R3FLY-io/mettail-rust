@@ -1792,6 +1792,25 @@ impl<'a> InstalledFltAdapter<'a> {
                                 )?;
                                 append_sexpr(&mut rendered, ")", output_limit, budget)?;
                             },
+                            // The S-expression display has no form for these
+                            // literals; they keep the refusal that they had
+                            // when the view did not decode them.
+                            RuntimeLiteralRef::Bytes(_)
+                            | RuntimeLiteralRef::FloatBits(_)
+                            | RuntimeLiteralRef::Unit => {
+                                return Err(InstalledFltError::UnsupportedOrMalformed(
+                                    "checked display term has no positional/native view",
+                                ));
+                            },
+                        },
+                        // The S-expression display has no form for these views;
+                        // they keep the refusal that they had when the view did
+                        // not decode them.
+                        TheoryPositionalNativeView::Collection { .. }
+                        | TheoryPositionalNativeView::Product { .. } => {
+                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                "checked display term has no positional/native view",
+                            ));
                         },
                     }
                 },
@@ -2053,6 +2072,16 @@ impl<'a> InstalledFltAdapter<'a> {
                                     RuntimeLiteralRef::FixedPoint { unscaled, scale } => {
                                         DynamicNativeRef::FixedPoint { unscaled, scale }
                                     },
+                                    // A reflected native value has no form for
+                                    // these literals; they keep the refusal that
+                                    // they had when the view did not decode them.
+                                    RuntimeLiteralRef::Bytes(_)
+                                    | RuntimeLiteralRef::FloatBits(_)
+                                    | RuntimeLiteralRef::Unit => {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "kernel node shape",
+                                        ));
+                                    },
                                 };
                                 let label = encode_dynamic_native_label(native, budget)?;
                                 let value = context.assemble(&label, Vec::new(), budget)?;
@@ -2062,6 +2091,15 @@ impl<'a> InstalledFltAdapter<'a> {
                                     REFLECTED_VALUE_SLOT_BYTES,
                                     budget,
                                 )?;
+                            },
+                            // A reflected value has no collection or product
+                            // form; these views keep the refusal that they had
+                            // when the view did not decode them.
+                            TheoryPositionalNativeView::Collection { .. }
+                            | TheoryPositionalNativeView::Product { .. } => {
+                                return Err(InstalledFltError::UnsupportedOrMalformed(
+                                    "kernel node shape",
+                                ));
                             },
                         }
                     },

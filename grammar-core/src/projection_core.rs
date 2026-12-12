@@ -151,7 +151,9 @@ pub enum ProjectionHostProfileErrorV1 {
     ClaimedDigestMismatch,
 }
 
-fn host_commitment(domain: &[u8], bytes: &[u8]) -> [u8; 32] {
+/// `blake3(domain ‖ u64 BE length ‖ bytes)`: the commitment construction of
+/// the host profiles. Each profile ABI passes its own domain tags.
+pub(crate) fn host_commitment(domain: &[u8], bytes: &[u8]) -> [u8; 32] {
     let mut hasher = blake3::Hasher::new();
     hasher.update(domain);
     hasher.update(&(bytes.len() as u64).to_be_bytes());

@@ -15,12 +15,20 @@ use crate::semantic_term::{
 use crate::{
     CategoryId, CollectionKind, GrammarCoreV1, PathMapModeV1, RuntimeCapabilityBindings,
     SemanticCollectionEntryV1, SemanticFieldSchemaV1, SemanticFieldV1, SemanticOperatorId,
-    SemanticPathMapEntryV1, SemanticSignatureError, SemanticSignatureV1,
-    SemanticTermAdmissionLimits, SemanticTermImageError, SemanticTermImageV1, SemanticVariableV1,
+    SemanticPathMapEntryV1, SemanticSignatureError, SemanticSignatureV1, SemanticSubtermBudgetV2,
+    SemanticSubtermMemoV2, SemanticTermAdmissionLimits, SemanticTermImageError,
+    SemanticTermImageV1, SemanticVariableV1, SemanticWithheldShapeV2,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const SEMANTIC_MACHINE_IMAGE_ABI_V1: u16 = 1;
+/// The machine image ABI of an image that projects a `Withheld` field. Each
+/// image has exactly one valid ABI, so the bytes of every V1 image stay
+/// unchanged.
+pub const SEMANTIC_MACHINE_IMAGE_ABI_V2: u16 = 2;
+/// The `source_roots` entry of a term node that has no machine node. Under
+/// ABI 2 a node that occurs only inside withheld subterms is not projected.
+pub const SEMANTIC_MACHINE_UNPROJECTED_SOURCE: u32 = u32::MAX;
 
 const SEMANTIC_MACHINE_IMAGE_MAGIC: &[u8; 8] = b"MTMIMG01";
 const MAX_MACHINE_LABEL_BYTES: usize = 512;
@@ -127,6 +135,16 @@ pub enum MachineFieldProjectionV1 {
     OptionalScope {
         none: MachineOperatorTemplateV1,
         arity: MachineOperatorTemplateV1,
+    },
+    /// Project a `Withheld` field as one leaf with no children. Its dynamic
+    /// payload is `u32 LE count ‖ (u32 LE length ‖ subterm bytes)*`, one frame
+    /// for each referenced node in field order (see
+    /// [`withheld_payload_frames`]). An absent `Optional` or
+    /// `OptionalSequence` value projects `none` instead, so `none` is present
+    /// exactly for those two shapes.
+    Withheld {
+        leaf: MachineOperatorTemplateV1,
+        none: Option<MachineOperatorTemplateV1>,
     },
 }
 
@@ -290,6 +308,12 @@ pub enum SemanticMachineImageError {
     Allocation,
     UnknownOperator(SemanticOperatorId),
     ProjectedReference(u32),
+    /// The image projects a `Withheld` field under ABI 1.
+    RequiresAbiV2,
+    /// The image has ABI 2 but projects no `Withheld` field.
+    UnnecessaryAbiV2,
+    /// A withheld leaf payload is not a frame list that its shape produces.
+    InvalidWithheldPayload,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -311,6 +335,8 @@ enum AuxiliaryRole {
     Opaque(u32),
     Unit,
     Bytes,
+    Withheld(CategoryId, SemanticWithheldShapeV2),
+    WithheldNone(CategoryId, SemanticWithheldShapeV2),
 }
 
 #[derive(Default)]
@@ -330,6 +356,25 @@ struct MachineValidation<'a> {
 }
 
 impl SemanticMachineImageV1 {
+    /// The one machine image ABI that admits this image.
+    pub fn required_abi(&self) -> u16 {
+        if self.requires_abi_v2() {
+            SEMANTIC_MACHINE_IMAGE_ABI_V2
+        } else {
+            SEMANTIC_MACHINE_IMAGE_ABI_V1
+        }
+    }
+
+    /// True exactly when the image projects a `Withheld` field.
+    pub fn requires_abi_v2(&self) -> bool {
+        self.operators.iter().any(|operator| {
+            operator
+                .fields
+                .iter()
+                .any(|field| matches!(field, MachineFieldProjectionV1::Withheld { .. }))
+        })
+    }
+
     pub fn validate(
         &self,
         signature: &SemanticSignatureV1,
@@ -340,8 +385,15 @@ impl SemanticMachineImageV1 {
         signature
             .validate(grammar, bindings)
             .map_err(SemanticMachineImageError::Signature)?;
-        if self.abi != SEMANTIC_MACHINE_IMAGE_ABI_V1 {
-            return Err(SemanticMachineImageError::UnsupportedAbi(self.abi));
+        match (self.abi, self.requires_abi_v2()) {
+            (SEMANTIC_MACHINE_IMAGE_ABI_V1, false) | (SEMANTIC_MACHINE_IMAGE_ABI_V2, true) => {},
+            (SEMANTIC_MACHINE_IMAGE_ABI_V1, true) => {
+                return Err(SemanticMachineImageError::RequiresAbiV2);
+            },
+            (SEMANTIC_MACHINE_IMAGE_ABI_V2, false) => {
+                return Err(SemanticMachineImageError::UnnecessaryAbiV2);
+            },
+            (abi, _) => return Err(SemanticMachineImageError::UnsupportedAbi(abi)),
         }
         let expected_fingerprint = signature
             .fingerprint()
@@ -700,6 +752,30 @@ impl MachineValidation<'_> {
             (MachineFieldProjectionV1::Bytes { leaf }, SemanticFieldSchemaV1::Bytes) => {
                 self.validate_auxiliary(leaf, AuxiliaryRole::Bytes)
             },
+            (
+                MachineFieldProjectionV1::Withheld { leaf, none },
+                SemanticFieldSchemaV1::Withheld { category, shape },
+            ) => {
+                use SemanticWithheldShapeV2 as Shape;
+                match (shape, none) {
+                    (Shape::Optional | Shape::OptionalSequence, Some(none)) => {
+                        // A none node and a leaf node must differ in their
+                        // discriminant, so absence never equals a payload.
+                        if none.stable_discriminant == leaf.stable_discriminant {
+                            return Err(SemanticMachineImageError::IncompatibleTemplateReuse(
+                                none.stable_discriminant,
+                            ));
+                        }
+                        self.validate_auxiliary(
+                            none,
+                            AuxiliaryRole::WithheldNone(*category, *shape),
+                        )?;
+                    },
+                    (Shape::Single | Shape::Sequence, None) => {},
+                    _ => return Err(invalid()),
+                }
+                self.validate_auxiliary(leaf, AuxiliaryRole::Withheld(*category, *shape))
+            },
             _ => Err(invalid()),
         }
     }
@@ -732,6 +808,10 @@ struct ProjectionBuilder {
     nodes: Vec<SemanticMachineNodeV1>,
     counts: ProjectionCounts,
     limits: SemanticMachineAdmissionLimits,
+    /// Canonical subterm bytes of the projected term, by root node.
+    withheld_memo: SemanticSubtermMemoV2,
+    /// The work that canonical subterm bytes may still take.
+    withheld_budget: SemanticSubtermBudgetV2,
 }
 
 impl ProjectionBuilder {
@@ -740,6 +820,11 @@ impl ProjectionBuilder {
             nodes: Vec::new(),
             counts: ProjectionCounts::default(),
             limits,
+            withheld_memo: SemanticSubtermMemoV2::new(),
+            withheld_budget: SemanticSubtermBudgetV2 {
+                remaining_nodes: limits.max_projected_nodes,
+                remaining_bytes: limits.max_projected_payload_bytes,
+            },
         }
     }
 
@@ -793,8 +878,14 @@ impl ProjectionBuilder {
         self.nodes
             .try_reserve(1)
             .map_err(|_| SemanticMachineImageError::Allocation)?;
-        let node = u32::try_from(self.nodes.len())
-            .map_err(|_| SemanticMachineImageError::LimitExceeded("projected nodes"))?;
+        // `SEMANTIC_MACHINE_UNPROJECTED_SOURCE` marks a term node that has no
+        // machine node, so no machine node takes that index.
+        let node = match u32::try_from(self.nodes.len()) {
+            Ok(SEMANTIC_MACHINE_UNPROJECTED_SOURCE) | Err(_) => {
+                return Err(SemanticMachineImageError::LimitExceeded("projected nodes"));
+            },
+            Ok(node) => node,
+        };
         self.nodes.push(SemanticMachineNodeV1 {
             operator: SemanticMachineOperatorV1 {
                 stable_discriminant: template.stable_discriminant,
@@ -805,6 +896,36 @@ impl ProjectionBuilder {
             child_order,
         });
         Ok(node)
+    }
+
+    /// The payload of a withheld leaf: `u32 LE count ‖ (u32 LE length ‖
+    /// subterm bytes)*`, one frame for each target in field order. A target
+    /// that repeats takes its bytes from the memo and is not charged again.
+    fn withheld_payload(
+        &mut self,
+        term: &SemanticTermImageV1,
+        targets: &[u32],
+    ) -> Result<Vec<u8>, SemanticMachineImageError> {
+        let (memo, budget) = (&mut self.withheld_memo, &mut self.withheld_budget);
+        let mut frames = machine_empty_vec(targets.len())?;
+        let mut length = 4usize;
+        for target in targets {
+            let frame = term
+                .subterm_canonical_bytes(*target, memo, budget)
+                .map_err(SemanticMachineImageError::Term)?;
+            machine_checked_add(&mut length, 4)?;
+            machine_checked_add(&mut length, frame.len())?;
+            frames.push(frame);
+        }
+        enforce_machine_limit(length, self.limits.max_segment_bytes, "projected segment bytes")?;
+        let mut payload = machine_empty_vec(length)?;
+        write_u32(&mut payload, machine_checked_u32(frames.len())?);
+        for frame in &frames {
+            write_u32(&mut payload, machine_checked_u32(frame.len())?);
+            payload.extend_from_slice(frame);
+        }
+        debug_assert_eq!(payload.len(), length);
+        Ok(payload)
     }
 
     fn reserve_parent_children(
@@ -847,9 +968,23 @@ impl SemanticMachineImageV1 {
         self.validate(signature, grammar, bindings, machine_limits)?;
         term.verify(signature, grammar, bindings, term_limits)
             .map_err(SemanticMachineImageError::Term)?;
+        // Under ABI 2 only the nodes that a root reaches outside `Withheld`
+        // fields get machine nodes. A node that occurs only inside withheld
+        // subterms has no e-node, so no rule can match or rewrite it. A V1
+        // image has no withheld field, so every node is projected as before.
+        let in_context = match self.abi {
+            SEMANTIC_MACHINE_IMAGE_ABI_V2 => term
+                .context_reachable_nodes(signature)
+                .map_err(SemanticMachineImageError::Term)?,
+            _ => Vec::new(),
+        };
         let mut builder = ProjectionBuilder::new(machine_limits);
         let mut source_roots = machine_empty_vec(term.nodes.len())?;
         for (node_index, source_node) in term.nodes.iter().enumerate() {
+            if let Some(false) = in_context.get(node_index).copied() {
+                source_roots.push(SEMANTIC_MACHINE_UNPROJECTED_SOURCE);
+                continue;
+            }
             let projection = self
                 .operators
                 .get(source_node.operator.0 as usize)
@@ -883,6 +1018,7 @@ impl SemanticMachineImageV1 {
                             SemanticMachineImageError::LimitExceeded("fields per operator")
                         })?,
                         schema,
+                        term,
                     },
                     field,
                     field_projection,
@@ -920,6 +1056,7 @@ struct FieldProjectionContext<'a> {
     operator: SemanticOperatorId,
     field_index: u32,
     schema: &'a SemanticFieldSchemaV1,
+    term: &'a SemanticTermImageV1,
 }
 
 fn project_field(
@@ -935,6 +1072,7 @@ fn project_field(
         operator,
         field_index,
         schema,
+        term,
     } = context;
     let invalid = || SemanticMachineImageError::FieldProjection { operator, field: field_index };
     match (projection, schema, field) {
@@ -1227,6 +1365,40 @@ fn project_field(
                 MachineChildOrderV1::Ordered,
             )?);
         },
+        (
+            MachineFieldProjectionV1::Withheld { leaf, none },
+            SemanticFieldSchemaV1::Withheld { .. },
+            _,
+        ) => {
+            let targets: &[u32] = match (none, field) {
+                (Some(absent), SemanticFieldV1::Optional(None))
+                | (Some(absent), SemanticFieldV1::OptionalSequence(None)) => {
+                    parent_children.push(builder.push(
+                        absent,
+                        Vec::new(),
+                        Vec::new(),
+                        MachineChildOrderV1::Ordered,
+                    )?);
+                    return Ok(());
+                },
+                (None, SemanticFieldV1::Child(target))
+                | (Some(_), SemanticFieldV1::Optional(Some(target))) => {
+                    std::slice::from_ref(target)
+                },
+                (None, SemanticFieldV1::Sequence(targets))
+                | (Some(_), SemanticFieldV1::OptionalSequence(Some(targets))) => targets.as_slice(),
+                _ => return Err(invalid()),
+            };
+            // W1: the leaf has no child edge. The subterm bytes are its only
+            // content, so no merge and no rewrite reaches into the field.
+            let payload = builder.withheld_payload(term, targets)?;
+            parent_children.push(builder.push(
+                leaf,
+                machine_single_segment(payload)?,
+                Vec::new(),
+                MachineChildOrderV1::Ordered,
+            )?);
+        },
         _ => return Err(invalid()),
     }
     Ok(())
@@ -1236,10 +1408,12 @@ fn resolve_machine_reference(
     source_roots: &[u32],
     target: u32,
 ) -> Result<u32, SemanticMachineImageError> {
-    source_roots
-        .get(target as usize)
-        .copied()
-        .ok_or(SemanticMachineImageError::ProjectedReference(target))
+    match source_roots.get(target as usize).copied() {
+        Some(SEMANTIC_MACHINE_UNPROJECTED_SOURCE) | None => {
+            Err(SemanticMachineImageError::ProjectedReference(target))
+        },
+        Some(node) => Ok(node),
+    }
 }
 
 fn resolve_machine_references(
@@ -1251,6 +1425,34 @@ fn resolve_machine_references(
         children.push(resolve_machine_reference(source_roots, *target)?);
     }
     Ok(children)
+}
+
+/// Split the payload of a withheld leaf into the canonical subterm bytes of
+/// each referenced node, in field order. Decode each frame with
+/// [`crate::decode_subterm`] and the category of the field. The count must be
+/// one that `shape` produces: exactly one for `Single` and `Optional` (an
+/// absent optional value projects the none template instead), and any count
+/// for `Sequence` and `OptionalSequence`.
+pub fn withheld_payload_frames(
+    payload: &[u8],
+    shape: SemanticWithheldShapeV2,
+) -> Result<Vec<&[u8]>, SemanticMachineImageError> {
+    use SemanticWithheldShapeV2 as Shape;
+    let mut input = ImageReader::new(payload);
+    let count = machine_read_count(&mut input, payload.len() / 4, "withheld frames")?;
+    match (shape, count) {
+        (Shape::Single | Shape::Optional, 1) | (Shape::Sequence | Shape::OptionalSequence, _) => {},
+        _ => return Err(SemanticMachineImageError::InvalidWithheldPayload),
+    }
+    let mut frames = machine_empty_vec(count)?;
+    for _ in 0..count {
+        let length = machine_read_count(&mut input, payload.len(), "withheld frame bytes")?;
+        frames.push(machine_read_exact(&mut input, length)?);
+    }
+    if !input.is_empty() {
+        return Err(SemanticMachineImageError::TrailingBytes);
+    }
+    Ok(frames)
 }
 
 fn encode_variable(variable: &SemanticVariableV1) -> Result<Vec<u8>, SemanticMachineImageError> {
@@ -1383,10 +1585,10 @@ impl SemanticMachineImageV1 {
         {
             return Err(SemanticMachineImageError::InvalidMagic);
         }
-        let abi = machine_read_u16(&mut input)?;
-        if abi != SEMANTIC_MACHINE_IMAGE_ABI_V1 {
-            return Err(SemanticMachineImageError::UnsupportedAbi(abi));
-        }
+        let abi = match machine_read_u16(&mut input)? {
+            abi @ (SEMANTIC_MACHINE_IMAGE_ABI_V1 | SEMANTIC_MACHINE_IMAGE_ABI_V2) => abi,
+            abi => return Err(SemanticMachineImageError::UnsupportedAbi(abi)),
+        };
         let signature_fingerprint = machine_read_array::<32>(&mut input)?;
         let expected_fingerprint = signature
             .fingerprint()
@@ -1412,7 +1614,7 @@ impl SemanticMachineImageV1 {
             enforce_machine_limit(counts.fields, limits.max_total_fields, "total fields")?;
             let mut fields = machine_empty_vec(field_count)?;
             for _ in 0..field_count {
-                fields.push(decode_field_projection(&mut input, &mut counts, limits)?);
+                fields.push(decode_field_projection(&mut input, abi, &mut counts, limits)?);
             }
             operators.push(MachineOperatorProjectionV1 { operator, main, fields });
         }
@@ -1511,6 +1713,14 @@ fn encoded_field_projection_len(
         | MachineFieldProjectionV1::Bytes { leaf } => 1usize
             .checked_add(encoded_template_len(leaf)?)
             .ok_or(SemanticMachineImageError::LengthOverflow),
+        MachineFieldProjectionV1::Withheld { leaf, none } => {
+            let mut total = 2usize;
+            machine_checked_add(&mut total, encoded_template_len(leaf)?)?;
+            if let Some(none) = none {
+                machine_checked_add(&mut total, encoded_template_len(none)?)?;
+            }
+            Ok(total)
+        },
     }
 }
 
@@ -1619,6 +1829,17 @@ fn encode_field_projection(
             encode_template(none, output)?;
             encode_template(arity, output)?;
         },
+        MachineFieldProjectionV1::Withheld { leaf, none } => {
+            output.push(18);
+            encode_template(leaf, output)?;
+            match none {
+                None => output.push(0),
+                Some(none) => {
+                    output.push(1);
+                    encode_template(none, output)?;
+                },
+            }
+        },
     }
     Ok(())
 }
@@ -1664,6 +1885,7 @@ fn decode_template(
 
 fn decode_field_projection(
     input: &mut ImageReader<'_>,
+    abi: u16,
     counts: &mut ValidationCounts,
     limits: SemanticMachineAdmissionLimits,
 ) -> Result<MachineFieldProjectionV1, SemanticMachineImageError> {
@@ -1735,6 +1957,16 @@ fn decode_field_projection(
         17 => MachineFieldProjectionV1::OptionalScope {
             none: decode_template(input, counts, limits)?,
             arity: decode_template(input, counts, limits)?,
+        },
+        // Tag 18 exists only under ABI 2, so the tag set of a V1 image is
+        // unchanged.
+        18 if abi == SEMANTIC_MACHINE_IMAGE_ABI_V2 => MachineFieldProjectionV1::Withheld {
+            leaf: decode_template(input, counts, limits)?,
+            none: match machine_read_u8(input)? {
+                0 => None,
+                1 => Some(decode_template(input, counts, limits)?),
+                tag => return Err(SemanticMachineImageError::InvalidTag(tag)),
+            },
         },
         tag => return Err(SemanticMachineImageError::InvalidTag(tag)),
     })
@@ -2802,3 +3034,7 @@ mod tests {
 #[cfg(test)]
 #[path = "semantic_machine_optional_scope_tests.rs"]
 mod optional_scope_tests;
+
+#[cfg(test)]
+#[path = "semantic_machine_withheld_tests.rs"]
+pub(crate) mod withheld_tests;

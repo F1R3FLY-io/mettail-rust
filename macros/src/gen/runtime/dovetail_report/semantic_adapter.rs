@@ -1299,6 +1299,11 @@ pub(crate) fn derive_compound_host_profile_record_v2(
                             "selected host route `{category_name}::{label}` needs an explicit optional-scope algebra"
                         ));
                     },
+                    core::SemanticFieldSchemaV1::Withheld { .. } => {
+                        return Err(format!(
+                            "selected host route `{category_name}::{label}` has a withheld field; the V2 compound profile has no inert-data algebra"
+                        ));
+                    },
                     core::SemanticFieldSchemaV1::Collection { key, value, .. } => {
                         children.extend(key.iter().copied());
                         children.push(*value);

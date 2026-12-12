@@ -73,6 +73,7 @@ fn optional_scope_projection_tags_lengths_and_refusals_match_the_contract() {
     for end in 0..bytes.len() {
         assert!(decode_field_projection(
             &mut ImageReader::new(&bytes[..end]),
+            SEMANTIC_MACHINE_IMAGE_ABI_V1,
             &mut ValidationCounts::default(),
             SemanticMachineAdmissionLimits::default()
         )

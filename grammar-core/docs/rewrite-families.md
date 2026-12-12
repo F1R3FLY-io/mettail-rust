@@ -1579,6 +1579,8 @@ Nested image vectors and strings use fallible allocation and return the existing
 ### Source coordinates during installed value adoption
 
 `SemanticMachineTermV1.source_roots` retains the machine node for each node in the exact canonical input.
+Under machine image ABI 2, a node that occurs only inside withheld subterms has no machine node.
+Its entry is the sentinel `SEMANTIC_MACHINE_UNPROJECTED_SOURCE` (`u32::MAX`), as the [inert withheld subterm contract](inert-withheld-subterms.md#63-projection) describes.
 The existing projector computes this table while it emits nodes.
 It returns the table with the machine forest.
 
@@ -1597,8 +1599,8 @@ source index -> source_roots[source] -> node_classes[machine root]
 
 The method allocates no storage.
 Different source nodes can resolve to the same e-class when the existing loader shares equal machine nodes.
-A missing source index returns `None`.
-The loader rejects invalid machine roots and source tables that exceed `max_projected_nodes`.
+A missing source index and the sentinel return `None`.
+The loader admits the sentinel, and it rejects every other invalid machine root and source tables that exceed `max_projected_nodes`.
 It reserves the retained table through the existing fallible allocator.
 A failure returns no partial projection.
 

@@ -11,7 +11,7 @@ use dovetail::key::{ContentKey, FramedSemanticOperator};
 use mettail_grammar_core::{
     MachineChildOrderV1, SemanticMachineAdmissionLimits, SemanticMachineImageError,
     SemanticMachineImageV1, SemanticMachineProjectionContext, SemanticMachineTermV1,
-    SemanticTermImageV1,
+    SemanticTermImageV1, SEMANTIC_MACHINE_UNPROJECTED_SOURCE,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -98,6 +98,9 @@ impl SemanticEGraphProjection {
         &self.source_roots
     }
 
+    /// The class of a source term node. `None` for an index outside the source
+    /// map and for a node that has no machine node: a node that occurs only
+    /// inside withheld subterms ([`SEMANTIC_MACHINE_UNPROJECTED_SOURCE`]).
     pub fn source_class(&self, source: u32) -> Option<EClassId> {
         let root = *self.source_roots.get(source as usize)?;
         self.node_classes.get(root as usize).copied()
@@ -133,8 +136,12 @@ pub fn load_semantic_machine_term(
     enforce_limit(term.nodes.len(), limits.max_projected_nodes, "projected nodes")?;
     enforce_limit(term.source_roots.len(), limits.max_projected_nodes, "source roots")?;
     for root in &term.source_roots {
-        if (*root as usize) >= term.nodes.len() {
-            return Err(SemanticEGraphProjectionError::Root(*root));
+        // The sentinel marks a source node without a machine node, so it has
+        // no class. Every other entry names a machine node.
+        match *root {
+            SEMANTIC_MACHINE_UNPROJECTED_SOURCE => {},
+            root if (root as usize) < term.nodes.len() => {},
+            root => return Err(SemanticEGraphProjectionError::Root(root)),
         }
     }
     let mut source_roots = empty_vec(term.source_roots.len())?;
@@ -402,6 +409,34 @@ mod tests {
         assert_ne!(keys[0], keys[2]);
         assert_ne!(keys[1], keys[2]);
     }
+
+    #[test]
+    fn withheld_only_source_nodes_load_without_a_class() {
+        let term = SemanticMachineTermV1 {
+            nodes: vec![node(1, b"leaf", "leaf", Vec::new(), MachineChildOrderV1::Ordered)],
+            source_roots: vec![SEMANTIC_MACHINE_UNPROJECTED_SOURCE, 0],
+            roots: vec![0],
+        };
+        let projection = load_semantic_machine_term(
+            &term,
+            EGraphConfig { max_nodes: 2 },
+            SemanticMachineAdmissionLimits::default(),
+        )
+        .expect("an unprojected source node is admitted");
+        assert_eq!(projection.source_roots(), term.source_roots.as_slice());
+        assert_eq!(projection.source_class(0), None);
+        assert_eq!(projection.source_class(1), Some(projection.node_classes()[0]));
+        let invalid = SemanticMachineTermV1 { source_roots: vec![1], ..term };
+        assert!(matches!(
+            load_semantic_machine_term(
+                &invalid,
+                EGraphConfig { max_nodes: 2 },
+                SemanticMachineAdmissionLimits::default(),
+            ),
+            Err(SemanticEGraphProjectionError::Root(1))
+        ));
+    }
+
     fn source_fixture(count: usize, salt: u8) -> SemanticMachineTermV1 {
         let mut nodes = Vec::new();
         let mut source_roots = Vec::new();

@@ -466,6 +466,12 @@ impl<'a> TheoryPositionalNativeEncoding<'a> {
                 .checked_add(18)
                 .ok_or(SemanticMatchUndetermined::InputLimitExceeded)?,
             TheoryImageOperatorV1::Literal { value: TheoryLiteralV1::Boolean(_), .. } => 7,
+            TheoryImageOperatorV1::Literal { value: TheoryLiteralV1::Bytes(bytes), .. } => bytes
+                .len()
+                .checked_add(14)
+                .ok_or(SemanticMatchUndetermined::InputLimitExceeded)?,
+            TheoryImageOperatorV1::Literal { value: TheoryLiteralV1::FloatBits(_), .. } => 14,
+            TheoryImageOperatorV1::Literal { value: TheoryLiteralV1::Unit, .. } => 6,
             _ => return Ok(None),
         };
         // The discriminant is also length-framed: 8 + 4, plus two 8-byte
@@ -12091,6 +12097,11 @@ pub enum RuntimeLiteralRef<'a> {
         scale: u32,
     },
     Boolean(bool),
+    /// An exact byte string.
+    Bytes(&'a [u8]),
+    /// The bits of a binary64 value, so every NaN payload stays distinct.
+    FloatBits(u64),
+    Unit,
 }
 
 /// One local positional/native observation, without choosing among e-nodes or
@@ -12104,6 +12115,19 @@ pub enum TheoryPositionalNativeView<'a> {
     Literal {
         sort: TheorySortId,
         value: RuntimeLiteralRef<'a>,
+    },
+    /// A List, Bag, Set or Map node. Its children are the entries in node
+    /// order; a Map entry is a pair child with a [`Self::Product`] view.
+    Collection {
+        sort: TheorySortId,
+        element: TheorySortId,
+        kind: CollectionKind,
+        children: &'a [EClassId],
+    },
+    /// A product node with one child per factor, in factor order.
+    Product {
+        sort: TheorySortId,
+        children: &'a [EClassId],
     },
 }
 
@@ -12121,8 +12145,10 @@ pub enum TheoryPositionalNativeView<'a> {
 /// successful admission nor complete semantic refutation. Failures and resource
 /// exhaustion must not be converted into an empty successful result.
 ///
-/// Work is cumulative: one node unit, every constructor child, and every String
-/// payload byte (before UTF-8 validation). No allocation or child-ID traversal
+/// Work is cumulative: one node unit, every constructor, collection and product
+/// child, and every payload byte of a String, Bytes, BigInt, BigRat or
+/// FixedPoint literal (String bytes before UTF-8 validation). A PathMap node
+/// has no view. No allocation or child-ID traversal
 /// occurs here. The public entry rejects overdrawn counters before invoking the
 /// private one-unit helper, whose callers otherwise maintain that invariant.
 pub fn theory_positional_native_view<'a, C>(
@@ -12172,6 +12198,54 @@ where
             is_cancelled,
         )?
         .map(|value| TheoryPositionalNativeView::Literal { sort: expected_sort, value })),
+        // The stored-field decoder reads the collection and product heads; the
+        // view adds only its checks against the expected sort.
+        3 | 4 => match StoredFieldHead::decode(&node.op, node.children.len()) {
+            Some(StoredFieldHead::Collection { sort, element, kind }) => {
+                let TheorySortKindImageV1::Collection {
+                    kind: declared_kind,
+                    key,
+                    element: declared_element,
+                } = runtime_sort_kind(image, expected_sort)?
+                else {
+                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                };
+                if sort != expected_sort || *declared_kind != kind || *declared_element != element {
+                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                }
+                match (kind, key) {
+                    (CollectionKind::Bag | CollectionKind::Set | CollectionKind::List, None) => {},
+                    (CollectionKind::Map, Some(_)) => {
+                        runtime_keyed_collection_sorts(image, sort, kind, element)?;
+                    },
+                    // The first child of a PathMap node is its mode marker, so
+                    // the children are not the entries.
+                    (CollectionKind::PathMap, Some(_)) => return Ok(None),
+                    _ => return Err(SemanticMatchUndetermined::InvalidImageEvidence),
+                }
+                charge_work_units(work, work_limit, node.children.len(), is_cancelled)?;
+                Ok(Some(TheoryPositionalNativeView::Collection {
+                    sort,
+                    element,
+                    kind,
+                    children: &node.children,
+                }))
+            },
+            Some(StoredFieldHead::Product { sort }) => {
+                let TheorySortKindImageV1::Product { factors } =
+                    runtime_sort_kind(image, expected_sort)?
+                else {
+                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                };
+                if sort != expected_sort || factors.len() != node.children.len() {
+                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                }
+                charge_work_units(work, work_limit, node.children.len(), is_cancelled)?;
+                Ok(Some(TheoryPositionalNativeView::Product { sort, children: &node.children }))
+            },
+            // A malformed head of tag 3 or 4 is invalid evidence.
+            _ => Err(SemanticMatchUndetermined::InvalidImageEvidence),
+        },
         _ => Ok(None),
     }
 }
@@ -12311,6 +12385,20 @@ fn runtime_literal_payload_ref<'a, C: FnMut() -> bool>(
         },
         (4, TheoryLiteralCarrierV1::Boolean) if matches!(payload, [0] | [1]) => {
             Ok(Some(RuntimeLiteralRef::Boolean(payload[0] == 1)))
+        },
+        (1, TheoryLiteralCarrierV1::Bytes) => {
+            let (bytes, _) = read_framed_literal_bytes(payload)
+                .filter(|(_, rest)| rest.is_empty())
+                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+            charge_work_units(work, work_limit, bytes.len(), is_cancelled)?;
+            Ok(Some(RuntimeLiteralRef::Bytes(bytes)))
+        },
+        (3, TheoryLiteralCarrierV1::Float) => match <[u8; 8]>::try_from(payload) {
+            Ok(bits) => Ok(Some(RuntimeLiteralRef::FloatBits(u64::from_le_bytes(bits)))),
+            Err(_) => Ok(None),
+        },
+        (5, TheoryLiteralCarrierV1::Unit) if payload.is_empty() => {
+            Ok(Some(RuntimeLiteralRef::Unit))
         },
         _ => Ok(None),
     }
@@ -14403,6 +14491,11 @@ mod tests {
             TheoryLiteralV1::FixedPoint { unscaled: vec![0], scale: 4 },
             TheoryLiteralV1::Boolean(false),
             TheoryLiteralV1::Boolean(true),
+            TheoryLiteralV1::Bytes(Vec::new()),
+            TheoryLiteralV1::Bytes(vec![0, 0xff]),
+            TheoryLiteralV1::FloatBits(0),
+            TheoryLiteralV1::FloatBits(f64::NAN.to_bits()),
+            TheoryLiteralV1::Unit,
         ] {
             operators.push(TheoryImageOperatorV1::Literal { sort: TheorySortId(u32::MAX), value });
         }
@@ -14569,18 +14662,6 @@ mod tests {
             TheoryImageOperatorV1::PathMapMode {
                 sort: TheorySortId(0),
                 mode: PathMapModeV1::Map,
-            },
-            TheoryImageOperatorV1::Literal {
-                sort: TheorySortId(0),
-                value: TheoryLiteralV1::Bytes(vec![0]),
-            },
-            TheoryImageOperatorV1::Literal {
-                sort: TheorySortId(0),
-                value: TheoryLiteralV1::FloatBits(0),
-            },
-            TheoryImageOperatorV1::Literal {
-                sort: TheorySortId(0),
-                value: TheoryLiteralV1::Unit,
             },
         ] {
             assert!(TheoryPositionalNativeEncoding::new(&operator)
@@ -15078,6 +15159,88 @@ mod tests {
     }
 
     #[test]
+    fn positional_native_view_decodes_bytes_float_and_unit_literals() {
+        let mut image = signature_image();
+        for (id, carrier) in [
+            (16, TheoryLiteralCarrierV1::Bytes),
+            (17, TheoryLiteralCarrierV1::Float),
+            (18, TheoryLiteralCarrierV1::Unit),
+        ] {
+            image
+                .sorts
+                .push(sort(id, TheorySortKindImageV1::Syntax { literal: Some(carrier) }));
+        }
+        let mut egraph = EGraph::new();
+        let nan = f64::NAN.to_bits();
+        for (sort, value, expected, units) in [
+            (
+                16,
+                TheoryLiteralV1::Bytes(vec![0, 0xff]),
+                RuntimeLiteralRef::Bytes(&[0, 0xff]),
+                3,
+            ),
+            (16, TheoryLiteralV1::Bytes(Vec::new()), RuntimeLiteralRef::Bytes(&[]), 1),
+            (17, TheoryLiteralV1::FloatBits(nan), RuntimeLiteralRef::FloatBits(nan), 1),
+            (18, TheoryLiteralV1::Unit, RuntimeLiteralRef::Unit, 1),
+        ] {
+            let sort = TheorySortId(sort);
+            let root = add(&mut egraph, TheoryImageOperatorV1::Literal { sort, value }, vec![]);
+            let mut work = 0;
+            assert_eq!(
+                theory_positional_native_view(
+                    &image,
+                    &egraph,
+                    root,
+                    sort,
+                    &mut work,
+                    units,
+                    &mut || false
+                ),
+                Ok(Some(TheoryPositionalNativeView::Literal { sort, value: expected }))
+            );
+            assert_eq!(work, units);
+            assert_eq!(
+                theory_positional_native_view(
+                    &image,
+                    &egraph,
+                    root,
+                    TheorySortId(2),
+                    &mut 0,
+                    100,
+                    &mut || false
+                ),
+                Err(SemanticMatchUndetermined::InvalidImageEvidence)
+            );
+        }
+        // A Bytes frame that claims more bytes than it holds is invalid
+        // evidence, as for String. A Float or Unit payload of another length
+        // is no view, as for Integer.
+        for (sort, exact, expected) in [
+            (
+                16,
+                vec![5, 16, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 7],
+                Err(SemanticMatchUndetermined::InvalidImageEvidence),
+            ),
+            (17, vec![5, 17, 0, 0, 0, 3, 0, 0, 0], Ok(None)),
+            (18, vec![5, 18, 0, 0, 0, 5, 0], Ok(None)),
+        ] {
+            let root = add_raw_theory_operator(&mut egraph, exact, vec![]);
+            assert_eq!(
+                theory_positional_native_view(
+                    &image,
+                    &egraph,
+                    root,
+                    TheorySortId(sort),
+                    &mut 0,
+                    100,
+                    &mut || false
+                ),
+                expected
+            );
+        }
+    }
+
+    #[test]
     fn positional_native_view_preserves_literal_refusal_order() {
         let image = signature_image();
         let mut egraph = EGraph::new();
@@ -15290,14 +15453,14 @@ mod tests {
         let image = signature_image();
         let mut egraph = EGraph::new();
         for (operator, sort) in [
-            (TheoryImageOperatorV1::Product { sort: TheorySortId(4) }, 4),
+            (TheoryImageOperatorV1::Abstraction { sort: TheorySortId(7) }, 7),
             (
                 TheoryImageOperatorV1::Collection {
-                    sort: TheorySortId(3),
-                    element: TheorySortId(2),
-                    kind: CollectionKind::List,
+                    sort: TheorySortId(13),
+                    element: TheorySortId(4),
+                    kind: CollectionKind::PathMap,
                 },
-                3,
+                13,
             ),
         ] {
             let root = add(&mut egraph, operator, vec![]);
@@ -15343,6 +15506,117 @@ mod tests {
                     &egraph,
                     root,
                     TheorySortId(2),
+                    &mut 0,
+                    100,
+                    &mut || false
+                ),
+                Err(SemanticMatchUndetermined::InvalidImageEvidence)
+            );
+        }
+    }
+
+    #[test]
+    fn positional_native_view_decodes_collections_and_products() {
+        let image = signature_image();
+        let mut egraph = EGraph::new();
+        let zero =
+            add(&mut egraph, TheoryImageOperatorV1::Constructor(TheoryConstructorId(0)), vec![]);
+        let seven = add(
+            &mut egraph,
+            TheoryImageOperatorV1::Literal {
+                sort: TheorySortId(1),
+                value: TheoryLiteralV1::Integer(7),
+            },
+            vec![],
+        );
+        let pair = add(
+            &mut egraph,
+            TheoryImageOperatorV1::Product { sort: TheorySortId(4) },
+            vec![zero, seven],
+        );
+        let mut work = 0;
+        assert_eq!(
+            theory_positional_native_view(
+                &image,
+                &egraph,
+                pair,
+                TheorySortId(4),
+                &mut work,
+                3,
+                &mut || false
+            ),
+            Ok(Some(TheoryPositionalNativeView::Product {
+                sort: TheorySortId(4),
+                children: &[zero, seven],
+            }))
+        );
+        assert_eq!(work, 3);
+        for (sort, element, kind, children) in [
+            (3, 2, CollectionKind::List, vec![zero, zero]),
+            (3, 2, CollectionKind::List, Vec::new()),
+            (11, 2, CollectionKind::Bag, vec![zero]),
+            (12, 4, CollectionKind::Map, vec![pair]),
+        ] {
+            let (sort, element) = (TheorySortId(sort), TheorySortId(element));
+            let root = add(
+                &mut egraph,
+                TheoryImageOperatorV1::Collection { sort, element, kind },
+                children.clone(),
+            );
+            let units = 1 + children.len() as u64;
+            let mut work = 0;
+            assert_eq!(
+                theory_positional_native_view(
+                    &image,
+                    &egraph,
+                    root,
+                    sort,
+                    &mut work,
+                    units,
+                    &mut || false
+                ),
+                Ok(Some(TheoryPositionalNativeView::Collection {
+                    sort,
+                    element,
+                    kind,
+                    children: children.as_slice(),
+                }))
+            );
+            assert_eq!(work, units);
+        }
+        // A collection at another collection sort, a collection whose kind is
+        // not the kind of its sort, and a product with a missing factor are
+        // invalid evidence.
+        let list = add(
+            &mut egraph,
+            TheoryImageOperatorV1::Collection {
+                sort: TheorySortId(3),
+                element: TheorySortId(2),
+                kind: CollectionKind::List,
+            },
+            vec![zero],
+        );
+        let bag_at_list_sort = add(
+            &mut egraph,
+            TheoryImageOperatorV1::Collection {
+                sort: TheorySortId(3),
+                element: TheorySortId(2),
+                kind: CollectionKind::Bag,
+            },
+            vec![zero],
+        );
+        let short_pair = add(
+            &mut egraph,
+            TheoryImageOperatorV1::Product { sort: TheorySortId(4) },
+            vec![zero],
+        );
+        for (root, sort) in [(list, 11), (bag_at_list_sort, 3), (short_pair, 4)] {
+            assert_eq!(
+                theory_positional_native_view(
+                    &image,
+                    &egraph,
+                    root,
+                    TheorySortId(sort),
                     &mut 0,
                     100,
                     &mut || false

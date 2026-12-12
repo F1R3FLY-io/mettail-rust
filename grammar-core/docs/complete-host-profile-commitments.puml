@@ -1,0 +1,48 @@
+@startuml complete-host-profile-commitments
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #334155
+skinparam RectangleBorderColor #334155
+left to right direction
+title Commitments of the complete host profile (ABI 3)
+
+legend bottom
+  |= Color |= Meaning |
+  |<#DBEAFE>| identity header h: fingerprints of the grammar, signature and machine |
+  |<#EDE9FE>| routes: the input of <latex>\delta</latex> |
+  |<#DCFCE7>| derived host signature |
+  |<#CFFAFE>| codec identity c |
+  |<#FDE68A>| fingerprint: <latex>\mathrm{commit}(D, x) = \mathrm{BLAKE3}(D \Vert \mathrm{u64}_{\mathrm{BE}}(\vert x\vert) \Vert x)</latex> |
+  |<#FEE2E2>| claims that admission computes again |
+  |<#FFFFFF>| subscripts s, c, p: signature, codec, profile; P: the postcard encoding |
+endlegend
+
+rectangle "Identity header h\nabi, language, version,\ngrammar fingerprint, parser ABI,\nsemantic signature ABI and fingerprint,\nmachine ABI and fingerprint" as identity #DBEAFE
+rectangle "Routes\ncategories, operators,\natom schemas" as routes #EDE9FE
+rectangle "<latex>\delta</latex>: derive_theory_signature_v3" as delta #DCFCE7
+rectangle "Host signature\nsorts S, constructors K,\nauxiliary sorts" as signature #DCFCE7
+rectangle "Codec identity c\nprovider ABI, provider epoch,\nsemantic key ABI, inert codec ABI,\nexecutable commitment" as codec #CFFAFE
+rectangle "Signature fingerprint\n<latex>F_{s} = \mathrm{commit}(D_{s}, P(h, S, K))</latex>" as fsig #FDE68A
+rectangle "Codec fingerprint\n<latex>F_{c} = \mathrm{commit}(D_{c}, P(abi, F_{s}, c))</latex>" as fcodec #FDE68A
+rectangle "Canonical payload bytes\nevery field, with the embedded\nsignature and codec fingerprints" as payload #F1F5F9
+rectangle "Profile fingerprint\n<latex>F_{p} = \mathrm{commit}(D_{p}, \mathrm{payload})</latex>" as fprofile #FDE68A
+rectangle "Record: claimed digests\n<latex>(F_{s}, F_{c}, F_{p})</latex>\nvalidate and decode_canonical\ncompute them again" as record #FEE2E2
+
+routes --> delta
+delta --> signature
+identity --> fsig
+signature --> fsig
+fsig --> fcodec
+codec --> fcodec
+identity --> payload
+routes --> payload
+signature --> payload
+codec --> payload
+fsig --> payload : embedded
+fcodec --> payload : embedded
+payload --> fprofile
+fsig --> record
+fcodec --> record
+fprofile --> record
+@enduml

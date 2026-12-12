@@ -1,0 +1,70 @@
+@startuml inert-withheld-subterms
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #334155
+skinparam ObjectBorderColor #334155
+skinparam PackageBorderColor #64748B
+left to right direction
+title One withheld field in the term image, the machine image and the e-graph
+
+legend bottom
+  |= Color |= Meaning |
+  |<#DBEAFE>| context-reachable node, its machine node and its e-class |
+  |<#E5E7EB>| node that occurs only inside a withheld subterm |
+  |<#DCFCE7>| canonical subterm bytes |
+  |<#FDE68A>| withheld leaf and its e-class |
+  |<#FEE2E2>| sentinel: the node has no machine node |
+endlegend
+
+package "Term image: post-order arena" #F8FAFC {
+  object "n0 : Leaf 1" as n0 #E5E7EB
+  object "n1 : Branch(n0)" as n1 #E5E7EB
+  object "n2 : Leaf 2" as n2 #DBEAFE
+  object "n3 : Call(receiver = n1, arguments = [n2])" as n3 #DBEAFE
+  n3 : root
+  n3 : receiver: Withheld { Term, Single }
+  n3 : arguments: Sequence { Term }
+}
+
+object "bytes(Branch(Leaf 1))" as bytes #DCFCE7
+bytes : u32 LE count = 2
+bytes : node(Leaf 1)
+bytes : node(Branch(0))
+bytes : the root is the last node
+
+package "Machine image, ABI 2" #F8FAFC {
+  object "m0 : Leaf 2" as m0 #DBEAFE
+  object "m1 : withheld leaf" as m1 #FDE68A
+  m1 : role Withheld(Term, Single)
+  m1 : payload = u32 LE 1 ‖ u32 LE length ‖ bytes
+  m1 : children = [ ]
+  object "m2 : Call" as m2 #DBEAFE
+  m2 : children = [m1, projection of the arguments]
+  map "source_roots" as roots #FEE2E2 {
+    n0 => u32::MAX (sentinel)
+    n1 => u32::MAX (sentinel)
+    n2 => m0
+    n3 => m2
+  }
+}
+
+package "E-graph" #F8FAFC {
+  object "e-class of m1" as e1 #FDE68A
+  e1 : key = (leaf template, payload)
+  e1 : no child e-class, so find cannot change it
+  object "e-class of m2" as e2 #DBEAFE
+  e2 : key = (Call, find(m1), find(arguments))
+}
+
+n3 -[#B45309,dashed]-> n1 : receiver\n(withheld edge)
+n3 --> n2 : argument
+n1 --> n0 : child
+n1 --> bytes : subterm_canonical_bytes
+bytes --> m1 : one frame
+n2 --> m0 : project
+n3 --> m2 : project
+m2 --> m1 : child
+m1 --> e1 : load
+m2 --> e2 : load
+@enduml

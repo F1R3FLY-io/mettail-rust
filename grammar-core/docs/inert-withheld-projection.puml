@@ -1,0 +1,65 @@
+@startuml inert-withheld-projection
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #334155
+skinparam ActivityBorderColor #334155
+title Projection and recovery of a withheld field
+
+legend bottom
+  |= Color |= Meaning |
+  |<#DBEAFE>| context edge, projected as before |
+  |<#DCFCE7>| canonical subterm bytes |
+  |<#FDE68A>| withheld leaf |
+  |<#FEF9C3>| absent optional value: the none template |
+  |<#FEE2E2>| refusal |
+endlegend
+
+|#EFF6FF|Projection: SemanticMachineImageV1::project|
+start
+:field f of a context-reachable node;
+if (schema of f is Withheld { category, shape }?) then (no)
+  :existing projection:
+  child edges to the machine nodes
+  of the referenced nodes; <<#DBEAFE>>
+else (yes)
+  if (value is Optional(None)\nor OptionalSequence(None)?) then (yes)
+    :push the none template:
+    no payload, no children; <<#FEF9C3>>
+  else (no)
+    :targets = the referenced nodes
+    in field order;
+    :for each target: subterm_canonical_bytes
+    a memo hit charges nothing,
+    otherwise charge nodes and bytes to the budget; <<#DCFCE7>>
+    :push the leaf template with the payload
+    u32 count ‖ (u32 length ‖ bytes)*
+    and no children; <<#FDE68A>>
+  endif
+endif
+:append the machine node to the children of the parent;
+
+|#F0FDF4|Recovery: a consumer of the machine image|
+:read the machine node of a withheld field;
+if (node is the none template?) then (yes)
+  :absent value; <<#FEF9C3>>
+else (no)
+  :withheld_payload_frames(payload, shape);
+  if (count fits the shape,\nand no byte is missing or left over?) then (yes)
+    :for each frame:
+    decode_subterm(frame, category);
+    if (the eight checks pass?) then (yes)
+      :the subterms in field order; <<#DCFCE7>>
+    else (no)
+      :refused: Truncated, EmptySubterm,
+      TrailingBytes, SubtermCategory,
+      UnreachableNode or NonCanonicalArena; <<#FEE2E2>>
+    endif
+  else (no)
+    :refused: InvalidWithheldPayload,
+    LimitExceeded, Codec(Truncated)
+    or TrailingBytes; <<#FEE2E2>>
+  endif
+endif
+stop
+@enduml

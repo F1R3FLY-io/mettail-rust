@@ -1,14 +1,19 @@
 use crate::{
-    CategoryId, CollectionKind, ConstructorId, GrammarCoreV1, ProductionId,
-    RuntimeCapabilityBindings, RuntimeCapabilityKey, RuntimeCapabilityKind,
-    RuntimeCapabilityRequirement, RuntimeEffect, ValidationError,
+    is_canonical_big_rational, is_canonical_signed_big_endian, CategoryId, CollectionKind,
+    ConstructorId, GrammarCoreV1, ProductionId, RuntimeCapabilityBindings, RuntimeCapabilityKey,
+    RuntimeCapabilityKind, RuntimeCapabilityRequirement, RuntimeEffect, ValidationError,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 mod canonical;
 
 pub const SEMANTIC_SIGNATURE_ABI_V1: u16 = 1;
+/// The signature ABI of a signature that uses an inert origin, a `Withheld`
+/// field, or a `Rational` or `FixedPoint` atom. Each signature has exactly
+/// one valid ABI, so the bytes of every V1 signature stay unchanged.
+pub const SEMANTIC_SIGNATURE_ABI_V2: u16 = 2;
 pub const SEMANTIC_TERM_IMAGE_ABI_V1: u16 = 1;
 
 const SEMANTIC_TERM_IMAGE_MAGIC: &[u8; 8] = b"MTSIMG01";
@@ -25,16 +30,31 @@ pub struct SemanticOperatorId(pub u32);
 /// [`GrammarCoreV1`]. Generated constructors are reserved for mechanically
 /// derived semantic families, such as higher-order application constructors;
 /// they occupy IDs after the grammar constructor range.
+///
+/// An inert grammar production is checked against the grammar like a grammar
+/// production. Its category is closed data: every operator of the category is
+/// inert, and a non-inert operator reaches the category only through a
+/// [`SemanticFieldSchemaV1::Withheld`] field. The variant is appended, so the
+/// postcard bytes of every V1 origin keep their variant indices.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SemanticOperatorOriginV1 {
     GrammarProduction(ProductionId),
     Generated { family: String, ordinal: u32 },
+    InertGrammarProduction(ProductionId),
 }
 
 /// Built-in atom encodings have a single canonical byte representation.
 /// Integers use little-endian bytes when `bits` is fixed. Arbitrary-width
 /// integers use sign-and-minimal-magnitude form, and arbitrary-width unsigned
 /// integers use a non-empty minimal big-endian magnitude.
+///
+/// A `Rational` is `u64 LE length ‖ numerator ‖ u64 LE length ‖ denominator`:
+/// both are minimal signed big-endian (two's-complement) integers, the
+/// denominator is positive and the fraction is in lowest terms. A `FixedPoint`
+/// is `u64 LE length ‖ unscaled ‖ u32 LE scale`, the unscaled value a minimal
+/// signed big-endian integer. These are the bytes of the theory `BigRat` and
+/// `FixedPoint` literals without their tag. Both variants are appended, so
+/// the postcard bytes of every V1 atom schema keep their variant indices.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SemanticBuiltinAtomV1 {
     Boolean,
@@ -44,6 +64,8 @@ pub enum SemanticBuiltinAtomV1 {
     Utf8,
     Bytes,
     Unit,
+    Rational,
+    FixedPoint,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -110,6 +132,24 @@ pub enum SemanticFieldSchemaV1 {
         minimum_arity: u32,
         maximum_arity: Option<u32>,
     },
+    /// An inert edge. The field value is the V1 value form that `shape` names
+    /// (`Child`, `Optional`, `Sequence` or `OptionalSequence`), and each
+    /// referenced node has `category`. A machine image projects the field as
+    /// one leaf whose payload holds the canonical bytes of each referenced
+    /// subterm, so no rewrite and no e-class merge reaches below the field.
+    Withheld {
+        category: CategoryId,
+        shape: SemanticWithheldShapeV2,
+    },
+}
+
+/// The V1 field value form of a [`SemanticFieldSchemaV1::Withheld`] field.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum SemanticWithheldShapeV2 {
+    Single,
+    Optional,
+    Sequence,
+    OptionalSequence,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -188,6 +228,18 @@ pub enum SemanticSignatureError {
     CodecKind(RuntimeCapabilityKey),
     CodecEffect(RuntimeCapabilityKey),
     Encode(String),
+    /// The signature uses a V2 form under ABI 1.
+    RequiresAbiV2,
+    /// The signature has ABI 2 but uses no V2 form.
+    UnnecessaryAbiV2,
+    /// The operators of one category disagree on inertness.
+    MixedInertCategory(CategoryId),
+    /// A non-inert operator names an inert category outside a `Withheld`
+    /// field.
+    InertCategoryNotWithheld {
+        operator: SemanticOperatorId,
+        field: u32,
+    },
 }
 
 impl SemanticSignatureV1 {
@@ -212,13 +264,48 @@ impl SemanticSignatureV1 {
             .collect()
     }
 
+    /// The one signature ABI that admits this signature.
+    pub fn required_abi(&self) -> u16 {
+        if self.requires_abi_v2() {
+            SEMANTIC_SIGNATURE_ABI_V2
+        } else {
+            SEMANTIC_SIGNATURE_ABI_V1
+        }
+    }
+
+    /// True exactly when the signature uses an inert origin, a `Withheld`
+    /// field, or a `Rational` or `FixedPoint` atom.
+    pub fn requires_abi_v2(&self) -> bool {
+        self.atom_schemas.iter().any(|schema| {
+            matches!(
+                schema,
+                SemanticAtomSchemaV1::Builtin(
+                    SemanticBuiltinAtomV1::Rational | SemanticBuiltinAtomV1::FixedPoint
+                )
+            )
+        }) || self.operators.iter().any(|operator| {
+            matches!(operator.origin, SemanticOperatorOriginV1::InertGrammarProduction(_))
+                || operator
+                    .fields
+                    .iter()
+                    .any(|field| matches!(field, SemanticFieldSchemaV1::Withheld { .. }))
+        })
+    }
+
     pub fn validate(
         &self,
         grammar: &GrammarCoreV1,
         bindings: &RuntimeCapabilityBindings,
     ) -> Result<(), SemanticSignatureError> {
-        if self.abi != SEMANTIC_SIGNATURE_ABI_V1 {
-            return Err(SemanticSignatureError::UnsupportedAbi(self.abi));
+        match (self.abi, self.requires_abi_v2()) {
+            (SEMANTIC_SIGNATURE_ABI_V1, false) | (SEMANTIC_SIGNATURE_ABI_V2, true) => {},
+            (SEMANTIC_SIGNATURE_ABI_V1, true) => {
+                return Err(SemanticSignatureError::RequiresAbiV2);
+            },
+            (SEMANTIC_SIGNATURE_ABI_V2, false) => {
+                return Err(SemanticSignatureError::UnnecessaryAbiV2);
+            },
+            (abi, _) => return Err(SemanticSignatureError::UnsupportedAbi(abi)),
         }
         grammar
             .validate()
@@ -340,7 +427,8 @@ impl SemanticSignatureV1 {
                 validate_field_schema(self, grammar, operator, field)?;
             }
             match &operator.origin {
-                SemanticOperatorOriginV1::GrammarProduction(production_id) => {
+                SemanticOperatorOriginV1::GrammarProduction(production_id)
+                | SemanticOperatorOriginV1::InertGrammarProduction(production_id) => {
                     let production = grammar
                         .productions
                         .get(production_id.0 as usize)
@@ -383,7 +471,64 @@ impl SemanticSignatureV1 {
                 });
             }
         }
-        Ok(())
+        validate_inert_edges(self)
+    }
+}
+
+/// A category is inert when its operators have the inert origin. All
+/// operators of one category agree on it. A non-inert operator reaches an
+/// inert category only through a `Withheld` field, so no context hole of the
+/// one-step relation lies below an inert edge. The fields of an inert operator
+/// are not restricted: the data operator is itself withheld at its parent.
+fn validate_inert_edges(signature: &SemanticSignatureV1) -> Result<(), SemanticSignatureError> {
+    let mut inert_categories = BTreeMap::new();
+    for operator in &signature.operators {
+        let inert = matches!(operator.origin, SemanticOperatorOriginV1::InertGrammarProduction(_));
+        match inert_categories.insert(operator.category, inert) {
+            Some(previous) if previous != inert => {
+                return Err(SemanticSignatureError::MixedInertCategory(operator.category));
+            },
+            _ => {},
+        }
+    }
+    for operator in &signature.operators {
+        if let Some(true) = inert_categories.get(&operator.category) {
+            continue;
+        }
+        for (index, field) in operator.fields.iter().enumerate() {
+            for category in schema_edge_categories(field).into_iter().flatten() {
+                if let Some(true) = inert_categories.get(&category) {
+                    return Err(SemanticSignatureError::InertCategoryNotWithheld {
+                        operator: operator.id,
+                        field: u32::try_from(index).unwrap_or(u32::MAX),
+                    });
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The categories that a field schema reaches through a context edge. A
+/// `Withheld` field has no context edge.
+fn schema_edge_categories(field: &SemanticFieldSchemaV1) -> [Option<CategoryId>; 2] {
+    match field {
+        SemanticFieldSchemaV1::Child { category }
+        | SemanticFieldSchemaV1::Optional { category }
+        | SemanticFieldSchemaV1::Variable { category }
+        | SemanticFieldSchemaV1::Sequence { element: category }
+        | SemanticFieldSchemaV1::OptionalSequence { element: category } => [Some(*category), None],
+        SemanticFieldSchemaV1::Collection { key, value, .. } => [*key, Some(*value)],
+        SemanticFieldSchemaV1::PathMap { key, value } => [Some(*key), Some(*value)],
+        SemanticFieldSchemaV1::Scope { domain, body, .. }
+        | SemanticFieldSchemaV1::OptionalScope { domain, body, .. } => [Some(*domain), Some(*body)],
+        SemanticFieldSchemaV1::Withheld { .. }
+        | SemanticFieldSchemaV1::Atom { .. }
+        | SemanticFieldSchemaV1::Opaque { .. }
+        | SemanticFieldSchemaV1::TokenText
+        | SemanticFieldSchemaV1::OptionalTokenText
+        | SemanticFieldSchemaV1::Unit
+        | SemanticFieldSchemaV1::Bytes => [None, None],
     }
 }
 
@@ -399,7 +544,9 @@ fn valid_builtin_schema(schema: &SemanticBuiltinAtomV1) -> bool {
         | SemanticBuiltinAtomV1::UnsignedInteger { bits: None }
         | SemanticBuiltinAtomV1::Utf8
         | SemanticBuiltinAtomV1::Bytes
-        | SemanticBuiltinAtomV1::Unit => true,
+        | SemanticBuiltinAtomV1::Unit
+        | SemanticBuiltinAtomV1::Rational
+        | SemanticBuiltinAtomV1::FixedPoint => true,
     }
 }
 
@@ -484,6 +631,9 @@ fn validate_field_schema(
             {
                 return Err(SemanticSignatureError::InvalidCodecKey(*schema));
             }
+        },
+        SemanticFieldSchemaV1::Withheld { category, .. } => {
+            validate_category(*category, signature.category_count)?;
         },
         SemanticFieldSchemaV1::TokenText
         | SemanticFieldSchemaV1::OptionalTokenText
@@ -694,6 +844,26 @@ pub enum SemanticTermImageError {
     TrailingBytes,
     LengthOverflow,
     Allocation,
+    /// A `Withheld` field holds a value form that its shape does not name.
+    WithheldShapeMismatch {
+        node: u32,
+        field: u32,
+    },
+    /// A `Withheld` field references a node of another category.
+    WithheldCategoryMismatch {
+        node: u32,
+        field: u32,
+        expected: CategoryId,
+        actual: CategoryId,
+    },
+    /// Subterm bytes with no node.
+    EmptySubterm,
+    /// The root of decoded subterm bytes has another category than the
+    /// category that the caller expects.
+    SubtermCategory {
+        expected: CategoryId,
+        actual: CategoryId,
+    },
 }
 
 #[derive(Default)]
@@ -778,60 +948,7 @@ impl SemanticTermImageV1 {
         };
         enforce_limit(admission.counts.references, limits.max_references, "references")?;
 
-        for (node_index, node) in self.nodes.iter().enumerate() {
-            let node_index = u32::try_from(node_index)
-                .map_err(|_| SemanticTermImageError::LimitExceeded("nodes"))?;
-            let operator = signature
-                .operators
-                .get(node.operator.0 as usize)
-                .filter(|operator| operator.id == node.operator)
-                .ok_or(SemanticTermImageError::UnknownOperator {
-                    node: node_index,
-                    operator: node.operator,
-                })?;
-            match (operator.payload, &node.payload) {
-                (None, None) => {},
-                (Some(expected), Some(atom)) if expected == atom.schema => {
-                    admission.validate_atom(signature, atom, node_index, None)?;
-                },
-                (Some(expected), Some(atom)) => {
-                    return Err(SemanticTermImageError::AtomSchema {
-                        node: node_index,
-                        field: None,
-                        expected,
-                        actual: atom.schema,
-                    });
-                },
-                _ => return Err(SemanticTermImageError::PayloadMismatch { node: node_index }),
-            }
-            if node.fields.len() != operator.fields.len() {
-                return Err(SemanticTermImageError::FieldCount {
-                    node: node_index,
-                    expected: operator.fields.len(),
-                    actual: node.fields.len(),
-                });
-            }
-            enforce_limit(node.fields.len(), limits.max_fields_per_node, "fields per node")?;
-            admission.counts.fields = admission
-                .counts
-                .fields
-                .checked_add(node.fields.len())
-                .ok_or(SemanticTermImageError::LengthOverflow)?;
-            enforce_limit(admission.counts.fields, limits.max_total_fields, "total fields")?;
-            for (field_index, (schema, field)) in
-                operator.fields.iter().zip(&node.fields).enumerate()
-            {
-                let field_index = u32::try_from(field_index)
-                    .map_err(|_| SemanticTermImageError::LimitExceeded("fields per node"))?;
-                admission.validate_field(
-                    signature,
-                    &self.nodes,
-                    FieldLocation { node: node_index, field: field_index },
-                    schema,
-                    field,
-                )?;
-            }
-        }
+        admit_nodes(&self.nodes, signature, &mut admission)?;
 
         for root in &self.roots {
             if *root as usize >= self.nodes.len() {
@@ -854,6 +971,70 @@ impl SemanticTermImageV1 {
         let bytes = canonical.encode(signature, grammar, bindings, limits)?;
         Ok(*blake3::hash(&bytes).as_bytes())
     }
+}
+
+/// Admit each node of a post-order arena: the operator, the payload, the
+/// field count and every field. Whole-image verification and subterm decoding
+/// share it.
+fn admit_nodes(
+    nodes: &[SemanticNodeV1],
+    signature: &SemanticSignatureV1,
+    admission: &mut AdmissionState,
+) -> Result<(), SemanticTermImageError> {
+    let limits = admission.limits;
+    for (node_index, node) in nodes.iter().enumerate() {
+        let node_index = u32::try_from(node_index)
+            .map_err(|_| SemanticTermImageError::LimitExceeded("nodes"))?;
+        let operator = signature
+            .operators
+            .get(node.operator.0 as usize)
+            .filter(|operator| operator.id == node.operator)
+            .ok_or(SemanticTermImageError::UnknownOperator {
+                node: node_index,
+                operator: node.operator,
+            })?;
+        match (operator.payload, &node.payload) {
+            (None, None) => {},
+            (Some(expected), Some(atom)) if expected == atom.schema => {
+                admission.validate_atom(signature, atom, node_index, None)?;
+            },
+            (Some(expected), Some(atom)) => {
+                return Err(SemanticTermImageError::AtomSchema {
+                    node: node_index,
+                    field: None,
+                    expected,
+                    actual: atom.schema,
+                });
+            },
+            _ => return Err(SemanticTermImageError::PayloadMismatch { node: node_index }),
+        }
+        if node.fields.len() != operator.fields.len() {
+            return Err(SemanticTermImageError::FieldCount {
+                node: node_index,
+                expected: operator.fields.len(),
+                actual: node.fields.len(),
+            });
+        }
+        enforce_limit(node.fields.len(), limits.max_fields_per_node, "fields per node")?;
+        admission.counts.fields = admission
+            .counts
+            .fields
+            .checked_add(node.fields.len())
+            .ok_or(SemanticTermImageError::LengthOverflow)?;
+        enforce_limit(admission.counts.fields, limits.max_total_fields, "total fields")?;
+        for (field_index, (schema, field)) in operator.fields.iter().zip(&node.fields).enumerate() {
+            let field_index = u32::try_from(field_index)
+                .map_err(|_| SemanticTermImageError::LimitExceeded("fields per node"))?;
+            admission.validate_field(
+                signature,
+                nodes,
+                FieldLocation { node: node_index, field: field_index },
+                schema,
+                field,
+            )?;
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn enforce_limit(
@@ -936,7 +1117,24 @@ fn validate_builtin_atom(schema: &SemanticBuiltinAtomV1, bytes: &[u8]) -> bool {
         SemanticBuiltinAtomV1::Utf8 => std::str::from_utf8(bytes).is_ok(),
         SemanticBuiltinAtomV1::Bytes => true,
         SemanticBuiltinAtomV1::Unit => bytes.is_empty(),
+        SemanticBuiltinAtomV1::Rational => match split_framed_atom_segment(bytes) {
+            Some((numerator, rest)) => matches!(
+                split_framed_atom_segment(rest),
+                Some((denominator, [])) if is_canonical_big_rational(numerator, denominator)
+            ),
+            None => false,
+        },
+        SemanticBuiltinAtomV1::FixedPoint => matches!(
+            split_framed_atom_segment(bytes),
+            Some((unscaled, [_, _, _, _])) if is_canonical_signed_big_endian(unscaled)
+        ),
     }
+}
+
+/// Split one `u64 LE length ‖ bytes` segment from the front of `bytes`.
+fn split_framed_atom_segment(bytes: &[u8]) -> Option<(&[u8], &[u8])> {
+    let (length, rest) = bytes.split_first_chunk::<8>()?;
+    rest.split_at_checked(usize::try_from(u64::from_le_bytes(*length)).ok()?)
 }
 
 impl AdmissionState {
@@ -1151,9 +1349,63 @@ impl AdmissionState {
                 self.charge_bytes(bytes.len())?;
             },
             (SemanticFieldSchemaV1::Unit, SemanticFieldV1::Unit) => {},
+            (SemanticFieldSchemaV1::Withheld { category, shape }, _) => {
+                self.validate_withheld(signature, nodes, location, *category, *shape, field)?;
+            },
             _ => {
                 return Err(SemanticTermImageError::FieldKind { node, field: field_index });
             },
+        }
+        Ok(())
+    }
+
+    /// Check a `Withheld` field: its value is the form that `shape` names,
+    /// and each referenced node has `category`. Reachability and scope checks
+    /// treat the referenced nodes like children, so a withheld subterm is
+    /// checked in the enclosing scope.
+    fn validate_withheld(
+        &mut self,
+        signature: &SemanticSignatureV1,
+        nodes: &[SemanticNodeV1],
+        location: FieldLocation,
+        category: CategoryId,
+        shape: SemanticWithheldShapeV2,
+        field: &SemanticFieldV1,
+    ) -> Result<(), SemanticTermImageError> {
+        use SemanticWithheldShapeV2 as Shape;
+        let FieldLocation { node, field: field_index } = location;
+        let targets: &[u32] = match (shape, field) {
+            (Shape::Single, SemanticFieldV1::Child(target))
+            | (Shape::Optional, SemanticFieldV1::Optional(Some(target))) => {
+                std::slice::from_ref(target)
+            },
+            (Shape::Optional, SemanticFieldV1::Optional(None))
+            | (Shape::OptionalSequence, SemanticFieldV1::OptionalSequence(None)) => &[],
+            (Shape::Sequence, SemanticFieldV1::Sequence(targets))
+            | (Shape::OptionalSequence, SemanticFieldV1::OptionalSequence(Some(targets))) => {
+                enforce_limit(targets.len(), self.limits.max_sequence_length, "sequence length")?;
+                targets.as_slice()
+            },
+            _ => {
+                return Err(SemanticTermImageError::WithheldShapeMismatch {
+                    node,
+                    field: field_index,
+                });
+            },
+        };
+        for target in targets {
+            self.validate_reference(signature, nodes, location, *target, category)
+                .map_err(|error| match error {
+                    SemanticTermImageError::Category { node, field, expected, actual } => {
+                        SemanticTermImageError::WithheldCategoryMismatch {
+                            node,
+                            field,
+                            expected,
+                            actual,
+                        }
+                    },
+                    other => other,
+                })?;
         }
         Ok(())
     }
@@ -1432,18 +1684,7 @@ impl SemanticTermImageV1 {
         write_u32(&mut output, checked_u32(self.nodes.len())?);
         write_u32(&mut output, checked_u32(self.roots.len())?);
         for node in &self.nodes {
-            write_u32(&mut output, node.operator.0);
-            match &node.payload {
-                None => output.push(0),
-                Some(atom) => {
-                    output.push(1);
-                    encode_atom(atom, &mut output)?;
-                },
-            }
-            write_u32(&mut output, checked_u32(node.fields.len())?);
-            for field in &node.fields {
-                encode_field(field, &mut output)?;
-            }
+            encode_node(node, &mut output)?;
         }
         for root in &self.roots {
             write_u32(&mut output, *root);
@@ -1488,30 +1729,7 @@ impl SemanticTermImageV1 {
         for node_index in 0..node_count {
             let node_index = u32::try_from(node_index)
                 .map_err(|_| SemanticTermImageError::LimitExceeded("nodes"))?;
-            let operator = SemanticOperatorId(input.read_u32()?);
-            let payload = match input.read_u8()? {
-                0 => None,
-                1 => Some(decode_atom(&mut input, node_index, None, &mut counts, limits)?),
-                tag => return Err(SemanticTermImageError::InvalidTag(tag)),
-            };
-            let field_count = input.read_count(limits.max_fields_per_node, "fields per node")?;
-            counts.fields = counts
-                .fields
-                .checked_add(field_count)
-                .ok_or(SemanticTermImageError::LengthOverflow)?;
-            enforce_limit(counts.fields, limits.max_total_fields, "total fields")?;
-            let mut fields = empty_vec(field_count)?;
-            for field_index in 0..field_count {
-                fields.push(decode_field(
-                    &mut input,
-                    node_index,
-                    u32::try_from(field_index)
-                        .map_err(|_| SemanticTermImageError::LimitExceeded("fields per node"))?,
-                    &mut counts,
-                    limits,
-                )?);
-            }
-            nodes.push(SemanticNodeV1 { operator, payload, fields });
+            nodes.push(decode_node(&mut input, node_index, &mut counts, limits)?);
         }
         let mut roots = empty_vec(root_count)?;
         for _ in 0..root_count {
@@ -1524,6 +1742,368 @@ impl SemanticTermImageV1 {
         image.verify(signature, grammar, bindings, limits)?;
         Ok(image)
     }
+}
+
+/// Remaining work of [`SemanticTermImageV1::subterm_canonical_bytes`]. A
+/// caller makes one budget for one projection and charges every subterm to
+/// it. A memo hit charges nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SemanticSubtermBudgetV2 {
+    pub remaining_nodes: usize,
+    pub remaining_bytes: usize,
+}
+
+impl SemanticSubtermBudgetV2 {
+    fn charge_nodes(&mut self, nodes: usize) -> Result<(), SemanticTermImageError> {
+        self.remaining_nodes = self
+            .remaining_nodes
+            .checked_sub(nodes)
+            .ok_or(SemanticTermImageError::LimitExceeded("subterm nodes"))?;
+        Ok(())
+    }
+
+    fn charge_bytes(&mut self, bytes: usize) -> Result<(), SemanticTermImageError> {
+        self.remaining_bytes = self
+            .remaining_bytes
+            .checked_sub(bytes)
+            .ok_or(SemanticTermImageError::LimitExceeded("subterm bytes"))?;
+        Ok(())
+    }
+}
+
+/// Canonical subterm bytes by root node. The keys are node indices, so a memo
+/// is valid for one term image only. The caller keeps that contract.
+#[derive(Clone, Debug, Default)]
+pub struct SemanticSubtermMemoV2 {
+    entries: BTreeMap<u32, Arc<[u8]>>,
+}
+
+impl SemanticSubtermMemoV2 {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+}
+
+/// A decoded subterm: a canonical post-order arena. The root is the last
+/// node.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SemanticSubtermV2 {
+    pub nodes: Vec<SemanticNodeV1>,
+    pub root: u32,
+}
+
+impl SemanticTermImageV1 {
+    /// The canonical bytes of the subterm at `root`: `u32 LE count ‖ node*`,
+    /// with the node encoding of the term image. The subterm is numbered
+    /// densely again and canonicalized by itself, so the bytes depend only on
+    /// the subterm and not on the enclosing term. The root is the only node of
+    /// maximal height, so it is the last node. The walk is iterative. Call it
+    /// on a verified image: the bytes are canonical only for well-formed
+    /// subterms.
+    pub fn subterm_canonical_bytes(
+        &self,
+        root: u32,
+        memo: &mut SemanticSubtermMemoV2,
+        budget: &mut SemanticSubtermBudgetV2,
+    ) -> Result<Arc<[u8]>, SemanticTermImageError> {
+        if let Some(bytes) = memo.entries.get(&root) {
+            return Ok(Arc::clone(bytes));
+        }
+        let members = subterm_members(self, root)?;
+        budget.charge_nodes(members.len())?;
+        let mut nodes = empty_vec(members.len())?;
+        for member in &members {
+            nodes.push(remap_subterm_node(&self.nodes[*member as usize], &members)?);
+        }
+        let last = members
+            .len()
+            .checked_sub(1)
+            .ok_or(SemanticTermImageError::Root(root))?;
+        let isolated = Self {
+            abi: self.abi,
+            signature_fingerprint: self.signature_fingerprint,
+            nodes,
+            roots: vec![checked_u32(last)?],
+        };
+        let canonical = canonical::canonicalize_well_formed(
+            &isolated,
+            unbounded_length(SemanticTermAdmissionLimits::default()),
+        )?;
+        let mut length = 4usize;
+        for node in &canonical.nodes {
+            checked_add(&mut length, encoded_node_len(node)?)?;
+        }
+        budget.charge_bytes(length)?;
+        let mut output = empty_vec(length)?;
+        write_u32(&mut output, checked_u32(canonical.nodes.len())?);
+        for node in &canonical.nodes {
+            encode_node(node, &mut output)?;
+        }
+        debug_assert_eq!(output.len(), length);
+        let bytes: Arc<[u8]> = Arc::from(output);
+        memo.entries.insert(root, Arc::clone(&bytes));
+        Ok(bytes)
+    }
+
+    /// Mark each node that a root reaches through fields other than
+    /// `Withheld` fields. A node outside this set occurs only inside withheld
+    /// subterms, so a machine projection gives it no e-node.
+    pub(crate) fn context_reachable_nodes(
+        &self,
+        signature: &SemanticSignatureV1,
+    ) -> Result<Vec<bool>, SemanticTermImageError> {
+        let mut reachable = empty_vec(self.nodes.len())?;
+        reachable.resize(self.nodes.len(), false);
+        let mut pending = empty_vec(self.roots.len())?;
+        pending.extend_from_slice(&self.roots);
+        let mut references = Vec::new();
+        while let Some(node_index) = pending.pop() {
+            let slot = reachable
+                .get_mut(node_index as usize)
+                .ok_or(SemanticTermImageError::Root(node_index))?;
+            if *slot {
+                continue;
+            }
+            *slot = true;
+            let node = &self.nodes[node_index as usize];
+            let operator = signature
+                .operators
+                .get(node.operator.0 as usize)
+                .filter(|operator| operator.id == node.operator)
+                .ok_or(SemanticTermImageError::UnknownOperator {
+                    node: node_index,
+                    operator: node.operator,
+                })?;
+            for (schema, field) in operator.fields.iter().zip(&node.fields) {
+                if let SemanticFieldSchemaV1::Withheld { .. } = schema {
+                    continue;
+                }
+                references.clear();
+                field_references(field, &mut references);
+                pending.extend_from_slice(&references);
+            }
+        }
+        Ok(reachable)
+    }
+}
+
+/// Decode subterm bytes of [`SemanticTermImageV1::subterm_canonical_bytes`]
+/// whose root has `category`. The decoding is type-directed: the caller names
+/// the category that the enclosing `Withheld` field declares. The arena must
+/// be admitted, reachable from its last node, and canonical. Scope uses are
+/// not checked: a withheld subterm can use a binder of the enclosing term, so
+/// the caller checks scope uses after it puts the subterm into a term.
+pub fn decode_subterm(
+    bytes: &[u8],
+    category: CategoryId,
+    signature: &SemanticSignatureV1,
+    grammar: &GrammarCoreV1,
+    bindings: &RuntimeCapabilityBindings,
+    limits: SemanticTermAdmissionLimits,
+) -> Result<SemanticSubtermV2, SemanticTermImageError> {
+    signature
+        .validate(grammar, bindings)
+        .map_err(SemanticTermImageError::Signature)?;
+    enforce_limit(bytes.len(), limits.max_encoded_bytes, "encoded bytes")?;
+    let mut input = ImageReader::new(bytes);
+    let count = input.read_count(limits.max_nodes, "nodes")?;
+    if count > bytes.len() / MINIMUM_ENCODED_NODE_BYTES {
+        return Err(SemanticTermImageError::Truncated);
+    }
+    if count == 0 {
+        return Err(SemanticTermImageError::EmptySubterm);
+    }
+    let mut counts = AdmissionCounts {
+        references: 1,
+        ..AdmissionCounts::default()
+    };
+    enforce_limit(counts.references, limits.max_references, "references")?;
+    let mut nodes = empty_vec(count)?;
+    for node_index in 0..count {
+        nodes.push(decode_node(&mut input, checked_u32(node_index)?, &mut counts, limits)?);
+    }
+    if !input.is_empty() {
+        return Err(SemanticTermImageError::TrailingBytes);
+    }
+    let mut admission = AdmissionState {
+        counts: AdmissionCounts {
+            references: 1,
+            ..AdmissionCounts::default()
+        },
+        limits,
+    };
+    admit_nodes(&nodes, signature, &mut admission)?;
+    let actual = nodes
+        .last()
+        .and_then(|node| signature.operators.get(node.operator.0 as usize))
+        .map(|operator| operator.category)
+        .ok_or(SemanticTermImageError::EmptySubterm)?;
+    if actual != category {
+        return Err(SemanticTermImageError::SubtermCategory { expected: category, actual });
+    }
+    let root = checked_u32(count - 1)?;
+    let image = SemanticTermImageV1 {
+        abi: SEMANTIC_TERM_IMAGE_ABI_V1,
+        signature_fingerprint: signature
+            .fingerprint()
+            .map_err(SemanticTermImageError::Signature)?,
+        nodes,
+        roots: vec![root],
+    };
+    validate_reachability(&image)?;
+    if canonical::canonicalize_well_formed(&image, unbounded_length(limits))? != image {
+        return Err(SemanticTermImageError::NonCanonicalArena);
+    }
+    Ok(SemanticSubtermV2 { nodes: image.nodes, root })
+}
+
+/// Subterm work is bounded by the subterm budget or by the length of the
+/// input bytes, so the encoded length limit of a whole image does not apply.
+fn unbounded_length(limits: SemanticTermAdmissionLimits) -> SemanticTermAdmissionLimits {
+    SemanticTermAdmissionLimits { max_encoded_bytes: usize::MAX, ..limits }
+}
+
+/// The nodes that `root` reaches, in ascending index order. References point
+/// to earlier nodes, so ascending order is a post-order of the subterm.
+fn subterm_members(
+    image: &SemanticTermImageV1,
+    root: u32,
+) -> Result<Vec<u32>, SemanticTermImageError> {
+    if root as usize >= image.nodes.len() {
+        return Err(SemanticTermImageError::Root(root));
+    }
+    let mut members = BTreeSet::new();
+    let mut pending = vec![root];
+    let mut references = Vec::new();
+    while let Some(node) = pending.pop() {
+        if !members.insert(node) {
+            continue;
+        }
+        for (field_index, field) in image.nodes[node as usize].fields.iter().enumerate() {
+            references.clear();
+            field_references(field, &mut references);
+            for target in &references {
+                if *target >= node {
+                    return Err(SemanticTermImageError::Reference {
+                        node,
+                        field: checked_u32(field_index)?,
+                        target: *target,
+                    });
+                }
+            }
+            pending.extend_from_slice(&references);
+        }
+    }
+    Ok(members.into_iter().collect())
+}
+
+fn remap_reference(members: &[u32], target: u32) -> Result<u32, SemanticTermImageError> {
+    members
+        .binary_search(&target)
+        .map_err(|_| SemanticTermImageError::UnreachableNode(target))
+        .and_then(checked_u32)
+}
+
+fn remap_references(members: &[u32], targets: &[u32]) -> Result<Vec<u32>, SemanticTermImageError> {
+    let mut remapped = empty_vec(targets.len())?;
+    for target in targets {
+        remapped.push(remap_reference(members, *target)?);
+    }
+    Ok(remapped)
+}
+
+fn remap_field(
+    members: &[u32],
+    field: &SemanticFieldV1,
+) -> Result<SemanticFieldV1, SemanticTermImageError> {
+    let remap = |target: &u32| remap_reference(members, *target);
+    Ok(match field {
+        SemanticFieldV1::Child(target) => SemanticFieldV1::Child(remap(target)?),
+        SemanticFieldV1::Sequence(targets) => {
+            SemanticFieldV1::Sequence(remap_references(members, targets)?)
+        },
+        SemanticFieldV1::Collection { kind, entries } => {
+            let mut remapped = empty_vec(entries.len())?;
+            for entry in entries {
+                remapped.push(match entry {
+                    SemanticCollectionEntryV1::Value(target) => {
+                        SemanticCollectionEntryV1::Value(remap(target)?)
+                    },
+                    SemanticCollectionEntryV1::KeyValue { key, value } => {
+                        SemanticCollectionEntryV1::KeyValue {
+                            key: remap(key)?,
+                            value: remap(value)?,
+                        }
+                    },
+                });
+            }
+            SemanticFieldV1::Collection { kind: *kind, entries: remapped }
+        },
+        SemanticFieldV1::PathMap { mode, entries } => {
+            let mut remapped = empty_vec(entries.len())?;
+            for entry in entries {
+                remapped.push(match entry {
+                    SemanticPathMapEntryV1::Key(target) => {
+                        SemanticPathMapEntryV1::Key(remap(target)?)
+                    },
+                    SemanticPathMapEntryV1::KeyValue { key, value } => {
+                        SemanticPathMapEntryV1::KeyValue { key: remap(key)?, value: remap(value)? }
+                    },
+                });
+            }
+            SemanticFieldV1::PathMap { mode: *mode, entries: remapped }
+        },
+        SemanticFieldV1::Optional(target) => {
+            SemanticFieldV1::Optional(target.as_ref().map(remap).transpose()?)
+        },
+        SemanticFieldV1::OptionalSequence(targets) => SemanticFieldV1::OptionalSequence(
+            targets
+                .as_ref()
+                .map(|targets| remap_references(members, targets))
+                .transpose()?,
+        ),
+        SemanticFieldV1::Scope { domain, arity, body } => SemanticFieldV1::Scope {
+            domain: *domain,
+            arity: *arity,
+            body: remap(body)?,
+        },
+        SemanticFieldV1::OptionalScope(scope) => SemanticFieldV1::OptionalScope(
+            scope
+                .as_ref()
+                .map(|(domain, arity, body)| remap(body).map(|body| (*domain, *arity, body)))
+                .transpose()?,
+        ),
+        SemanticFieldV1::OptionalTokenText(_)
+        | SemanticFieldV1::Variable(_)
+        | SemanticFieldV1::Atom(_)
+        | SemanticFieldV1::TokenText(_)
+        | SemanticFieldV1::Opaque(_)
+        | SemanticFieldV1::Unit
+        | SemanticFieldV1::Bytes(_) => field.clone(),
+    })
+}
+
+fn remap_subterm_node(
+    node: &SemanticNodeV1,
+    members: &[u32],
+) -> Result<SemanticNodeV1, SemanticTermImageError> {
+    let mut fields = empty_vec(node.fields.len())?;
+    for field in &node.fields {
+        fields.push(remap_field(members, field)?);
+    }
+    Ok(SemanticNodeV1 {
+        operator: node.operator,
+        payload: node.payload.clone(),
+        fields,
+    })
 }
 
 pub(crate) fn checked_u32(value: usize) -> Result<u32, SemanticTermImageError> {
@@ -1543,13 +2123,7 @@ pub(crate) fn checked_add(
 fn encoded_image_len(image: &SemanticTermImageV1) -> Result<usize, SemanticTermImageError> {
     let mut total = SEMANTIC_TERM_IMAGE_MAGIC.len() + 2 + 32 + 4 + 4;
     for node in &image.nodes {
-        checked_add(&mut total, 4 + 1 + 4)?;
-        if let Some(payload) = &node.payload {
-            checked_add(&mut total, encoded_atom_len(payload)?)?;
-        }
-        for field in &node.fields {
-            checked_add(&mut total, encoded_field_len(field)?)?;
-        }
+        checked_add(&mut total, encoded_node_len(node)?)?;
     }
     checked_add(
         &mut total,
@@ -1559,6 +2133,20 @@ fn encoded_image_len(image: &SemanticTermImageV1) -> Result<usize, SemanticTermI
             .checked_mul(4)
             .ok_or(SemanticTermImageError::LengthOverflow)?,
     )?;
+    Ok(total)
+}
+
+/// The smallest encoding of one node: operator, payload tag and field count.
+const MINIMUM_ENCODED_NODE_BYTES: usize = 4 + 1 + 4;
+
+fn encoded_node_len(node: &SemanticNodeV1) -> Result<usize, SemanticTermImageError> {
+    let mut total = MINIMUM_ENCODED_NODE_BYTES;
+    if let Some(payload) = &node.payload {
+        checked_add(&mut total, encoded_atom_len(payload)?)?;
+    }
+    for field in &node.fields {
+        checked_add(&mut total, encoded_field_len(field)?)?;
+    }
     Ok(total)
 }
 
@@ -1646,6 +2234,22 @@ pub(crate) fn write_u16(output: &mut Vec<u8>, value: u16) {
 
 pub(crate) fn write_u32(output: &mut Vec<u8>, value: u32) {
     output.extend_from_slice(&value.to_le_bytes());
+}
+
+fn encode_node(node: &SemanticNodeV1, output: &mut Vec<u8>) -> Result<(), SemanticTermImageError> {
+    write_u32(output, node.operator.0);
+    match &node.payload {
+        None => output.push(0),
+        Some(atom) => {
+            output.push(1);
+            encode_atom(atom, output)?;
+        },
+    }
+    write_u32(output, checked_u32(node.fields.len())?);
+    for field in &node.fields {
+        encode_field(field, output)?;
+    }
+    Ok(())
 }
 
 fn encode_atom(atom: &SemanticAtomV1, output: &mut Vec<u8>) -> Result<(), SemanticTermImageError> {
@@ -1911,6 +2515,38 @@ impl<'a> ImageReader<'a> {
         enforce_limit(value, limit, name)?;
         Ok(value)
     }
+}
+
+fn decode_node(
+    input: &mut ImageReader<'_>,
+    node_index: u32,
+    counts: &mut AdmissionCounts,
+    limits: SemanticTermAdmissionLimits,
+) -> Result<SemanticNodeV1, SemanticTermImageError> {
+    let operator = SemanticOperatorId(input.read_u32()?);
+    let payload = match input.read_u8()? {
+        0 => None,
+        1 => Some(decode_atom(input, node_index, None, counts, limits)?),
+        tag => return Err(SemanticTermImageError::InvalidTag(tag)),
+    };
+    let field_count = input.read_count(limits.max_fields_per_node, "fields per node")?;
+    counts.fields = counts
+        .fields
+        .checked_add(field_count)
+        .ok_or(SemanticTermImageError::LengthOverflow)?;
+    enforce_limit(counts.fields, limits.max_total_fields, "total fields")?;
+    let mut fields = empty_vec(field_count)?;
+    for field_index in 0..field_count {
+        fields.push(decode_field(
+            input,
+            node_index,
+            u32::try_from(field_index)
+                .map_err(|_| SemanticTermImageError::LimitExceeded("fields per node"))?,
+            counts,
+            limits,
+        )?);
+    }
+    Ok(SemanticNodeV1 { operator, payload, fields })
 }
 
 fn decode_atom(
@@ -3209,3 +3845,7 @@ mod tests {
 #[cfg(test)]
 #[path = "semantic_term/optional_scope_tests.rs"]
 mod optional_scope_tests;
+
+#[cfg(test)]
+#[path = "semantic_term/withheld_tests.rs"]
+pub(crate) mod withheld_tests;

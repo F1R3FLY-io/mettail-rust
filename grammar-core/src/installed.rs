@@ -22,6 +22,9 @@ static NEXT_REGISTRY_ID: AtomicU64 = AtomicU64::new(1);
 mod host_profile;
 pub use host_profile::*;
 
+mod complete_projection;
+pub use complete_projection::*;
+
 mod scalar_projection;
 pub use scalar_projection::*;
 
@@ -973,6 +976,110 @@ fn bind_compound_host_routes_v2(
     Ok((sort_routes, constructor_routes, sequence_routes))
 }
 
+/// Bind every appended host sort and constructor of a complete (V3) profile
+/// to its route. The host signature fills the projected suffix in order: the
+/// category sorts, then the auxiliary sorts; the constructors of the
+/// operators of non-literal categories, then the `None` and `Some`
+/// constructors of the optional auxiliary sorts. Each one must sit at its
+/// coordinate with its declared signature.
+fn bind_complete_host_routes_v3(
+    base: &TheorySemanticImageV1,
+    projected: &ProjectedTheorySemanticImageV1,
+    host: &crate::ProjectionHostCompleteProfileRecordV3,
+) -> Result<InstalledHostRoutesV3, InstallLanguageError> {
+    let invalid = |reason: &str| InstallLanguageError::InvalidProjection(reason.into());
+    let payload = &host.payload;
+    let signature = &payload.signature;
+    let execution = &projected.execution;
+    if execution.sorts.len() != base.sorts.len().saturating_add(signature.sorts.len())
+        || execution.constructors.len()
+            != base
+                .constructors
+                .len()
+                .saturating_add(signature.constructors.len())
+        || signature.sorts.len()
+            != payload
+                .categories
+                .len()
+                .saturating_add(payload.auxiliaries.len())
+    {
+        return Err(invalid("complete host signature does not exactly fill the projected suffix"));
+    }
+    let mut sort_ids = BTreeMap::new();
+    let mut sorts = Vec::with_capacity(signature.sorts.len());
+    for (index, declaration) in signature.sorts.iter().enumerate() {
+        let offset = base.sorts.len().saturating_add(index);
+        let sort = TheorySortId(
+            u32::try_from(offset).map_err(|_| invalid("host sort coordinate overflow"))?,
+        );
+        if execution.sorts.get(offset).map(|item| item.id) != Some(sort)
+            || sort_ids.insert(declaration.name.as_str(), sort).is_some()
+        {
+            return Err(invalid("complete host sort coordinate mismatch"));
+        }
+        sorts.push(sort);
+    }
+    let sort_of = |name: &String| {
+        sort_ids
+            .get(name.as_str())
+            .copied()
+            .ok_or_else(|| invalid("complete host constructor names an unknown sort"))
+    };
+    let mut constructors = Vec::with_capacity(signature.constructors.len());
+    for (index, declaration) in signature.constructors.iter().enumerate() {
+        let offset = base.constructors.len().saturating_add(index);
+        let constructor = TheoryConstructorId(
+            u32::try_from(offset).map_err(|_| invalid("host constructor coordinate overflow"))?,
+        );
+        let codomain = sort_of(&declaration.codomain)?;
+        let mut domain = Vec::with_capacity(declaration.domain.len());
+        for name in &declaration.domain {
+            domain.push(sort_of(name)?);
+        }
+        match execution.constructors.get(offset) {
+            Some(compiled)
+                if compiled.id == constructor
+                    && compiled.codomain == codomain
+                    && compiled.domain == domain
+                    && compiled.grammar.is_none() => {},
+            _ => return Err(invalid("complete host constructor signature mismatch")),
+        }
+        constructors.push(constructor);
+    }
+    let (category_sorts, auxiliary_sorts) = sorts.split_at(payload.categories.len());
+    let mut roster = constructors.into_iter();
+    let mut operator_constructors = Vec::with_capacity(payload.operators.len());
+    for route in &payload.operators {
+        operator_constructors.push(match route.theory_constructor {
+            Some(_) => Some(
+                roster
+                    .next()
+                    .ok_or_else(|| invalid("complete host constructor roster is short"))?,
+            ),
+            None => None,
+        });
+    }
+    let mut optional_constructors = Vec::with_capacity(payload.auxiliaries.len());
+    for auxiliary in &payload.auxiliaries {
+        optional_constructors.push(match auxiliary.is_optional() {
+            true => match (roster.next(), roster.next()) {
+                (Some(none), Some(some)) => Some([none, some]),
+                _ => return Err(invalid("complete host constructor roster is short")),
+            },
+            false => None,
+        });
+    }
+    if roster.next().is_some() {
+        return Err(invalid("complete host constructor roster is long"));
+    }
+    Ok(InstalledHostRoutesV3 {
+        category_sorts: category_sorts.to_vec(),
+        auxiliary_sorts: auxiliary_sorts.to_vec(),
+        operator_constructors,
+        optional_constructors,
+    })
+}
+
 pub struct InstalledLanguage {
     language: Arc<LanguageCoreV1>,
     parser: InstalledParser,
@@ -1000,6 +1107,9 @@ struct InstalledProjectionBundle {
     execution_fingerprint: [u8; 32],
     host_profile: InstalledHostProfileHandle,
     funding: Option<InstalledFundingProjectionBindingV2>,
+    /// The checked coordinates of a complete (V3) host profile. `None` for a
+    /// scalar or compound host profile.
+    host_routes: Option<Arc<InstalledHostRoutesV3>>,
 }
 
 /// Sealed install-time funding interpretation identity, not a balance or
@@ -1044,6 +1154,24 @@ pub struct InstalledHostSequenceRouteV2 {
     pub sort: TheorySortId,
     pub nil: TheoryConstructorId,
     pub cons: TheoryConstructorId,
+}
+
+/// The installed theory coordinates of a complete (V3) host profile, by
+/// route. They are checked once against the appended host signature of the
+/// projected image, so a host codec reads its sort and constructor IDs here
+/// and never matches names at runtime.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InstalledHostRoutesV3 {
+    /// The host sort of each category, by category index.
+    pub category_sorts: Vec<TheorySortId>,
+    /// The host sort of each auxiliary sort, in the order of the record.
+    pub auxiliary_sorts: Vec<TheorySortId>,
+    /// The host constructor of each operator, by operator index. `None` for
+    /// the operator of a literal category.
+    pub operator_constructors: Vec<Option<TheoryConstructorId>>,
+    /// The `None` and `Some` constructors of each optional auxiliary sort, by
+    /// auxiliary index. `None` for the other auxiliary sorts.
+    pub optional_constructors: Vec<Option<[TheoryConstructorId; 2]>>,
 }
 
 /// Sealed Arc-owned projected image validated at installation. The kernel may
@@ -1167,6 +1295,12 @@ impl InstalledLanguage {
 
     pub fn projected_host_profile(&self) -> Option<&InstalledHostProfileHandle> {
         self.projected.as_ref().map(|bundle| &bundle.host_profile)
+    }
+
+    /// The checked theory coordinates of the complete (V3) host profile of
+    /// the projections, when they bind one.
+    pub fn projected_host_routes(&self) -> Option<&InstalledHostRoutesV3> {
+        self.projected.as_ref()?.host_routes.as_deref()
     }
 
     pub fn funding_projection_v2(&self) -> Option<&InstalledFundingProjectionBindingV2> {
@@ -1520,6 +1654,7 @@ struct InstalledState {
     entries: BTreeMap<[u8; 32], InstalledEntry>,
     host_profiles: BTreeMap<[u8; 32], host_profile::HostProfileEntry>,
     compound_host_profiles: BTreeMap<[u8; 32], host_profile::CompoundHostProfileEntry>,
+    complete_host_profiles: BTreeMap<[u8; 32], host_profile::CompleteHostProfileEntryV3>,
 }
 
 impl InstalledState {
@@ -1536,11 +1671,16 @@ impl InstalledState {
                 .compound_host_profiles
                 .get(&handle.fingerprint())
                 .is_some_and(|entry| entry.authorizes(registry_id, handle, right))
+            || self
+                .complete_host_profiles
+                .get(&handle.fingerprint())
+                .is_some_and(|entry| entry.authorizes(registry_id, handle, right))
     }
 
     fn contains_host_profile(&self, fingerprint: [u8; 32]) -> bool {
         self.host_profiles.contains_key(&fingerprint)
             || self.compound_host_profiles.contains_key(&fingerprint)
+            || self.complete_host_profiles.contains_key(&fingerprint)
     }
 }
 
@@ -1991,10 +2131,33 @@ impl InstalledLanguageTable {
         } else {
             None
         };
+        // A complete (V3) binding is chosen by its handle. A funding selector
+        // stays on the compound (V2) profile.
+        let complete_profile = if compound_profile.is_none()
+            && self
+                .holds_complete_host_profile(&projected.host_profile)
+                .map_err(InstallLanguageError::HostProfile)?
+        {
+            Some(
+                self.authorize_complete_host_profile_v3(
+                    &projected.host_profile,
+                    &[LanguageRight::Bridge],
+                )
+                .map_err(InstallLanguageError::HostProfile)?,
+            )
+        } else {
+            None
+        };
         let signature = if let Some(profile) = &compound_profile {
             profile.raw_signature().map_err(|error| {
                 InstallLanguageError::InvalidProjection(format!(
                     "compound host signature: {error:?}"
+                ))
+            })?
+        } else if let Some(profile) = &complete_profile {
+            profile.raw_signature().map_err(|error| {
+                InstallLanguageError::InvalidProjection(format!(
+                    "complete host signature: {error:?}"
                 ))
             })?
         } else {
@@ -2031,6 +2194,14 @@ impl InstalledLanguageTable {
                 "trusted compiler returned an image for a different guest or host".into(),
             ));
         }
+        // The complete host signature is the appended suffix of the image.
+        // Bind each route to its theory coordinates once, here.
+        let host_routes = match &complete_profile {
+            Some(profile) => {
+                Some(Arc::new(bind_complete_host_routes_v3(&base_image, &image, profile.record())?))
+            },
+            None => None,
+        };
         let funding = if let Some(selector) = projected.funding_selector {
             let selected = selector
                 .validate_declaration(&projected.core)
@@ -2160,6 +2331,12 @@ impl InstalledLanguageTable {
                 &[LanguageRight::Bridge],
             )
             .map_err(InstallLanguageError::HostProfile)?;
+        } else if complete_profile.is_some() {
+            self.authorize_complete_host_profile_v3(
+                &projected.host_profile,
+                &[LanguageRight::Bridge],
+            )
+            .map_err(InstallLanguageError::HostProfile)?;
         } else {
             self.authorize_host_profile(&projected.host_profile, &[LanguageRight::Bridge])
                 .map_err(InstallLanguageError::HostProfile)?;
@@ -2179,6 +2356,7 @@ impl InstalledLanguageTable {
                 execution_fingerprint,
                 host_profile: projected.host_profile,
                 funding,
+                host_routes,
             },
         ))
     }
