@@ -1,5 +1,3 @@
-cargo-features = ["codegen-backend"]
-
 [workspace]
 members = ["ast", "grammar-core", "mettail-elab", "macros", "runtime", "languages", "repl", "prattail", "ascent_syntax_export", "query", "testkit", "simulation", "dovetail", "dovetail-runtime", "rigail", "semantic-key",
     "rholang-codegen", "rholang-runtime", "rholang-adapter", "parser-macros", "rholang-syntax", "rholang-frontend",
@@ -92,43 +90,23 @@ tokio = { version = "1", features = ["full"] }
 # [patch] is needed here (docs/f1r3lang-ca/decisions/P0-6.md, D2).
 
 [profile.dev]
-codegen-backend = "cranelift" # Fast compile, slower runtime (~2.7x vs LLVM)
 debug = "line-tables-only"    # Saves debuginfo generation time
 
-# `gxhash` (via pathmap → f1r3node-rust `models`, M-RHO integration) requires the
-# `aes`+`sse2` target-feature cfg, which the cranelift backend does NOT set (it
-# only enables cfgs for features cranelift supports), so it must build under LLVM.
-# Scoped to gxhash so the rest of the workspace keeps the fast cranelift dev loop.
-[profile.dev.package.gxhash]
-codegen-backend = "llvm"
-
-[profile.test.package.gxhash]
-codegen-backend = "llvm"
-
 # The language crate aggregates multi-megabyte generated parser, AST, display,
-# and Dovetail lowering modules. In practice Cranelift is not the right dev/test
-# backend for this shape of code: the 2026-06-02 nightly Cranelift backend has
-# already ICE'd on this workspace, and focused Calculator test builds exceeded
-# capped local validation envelopes while compiling this generated crate. Keep
-# the rest of the workspace on the fast Cranelift dev loop, but compile the
-# generated aggregation crate through LLVM for the profiles used by cargo test.
-# Its macro expansion is a single multi-megabyte generated unit: a language
-# definition change invalidates nearly all saved queries, while retaining those
-# queries raises the verified Rholang Rho+Dovetail check above the 4 GiB build
-# envelope. A capped comparison measured the combined check below that envelope
-# with incremental state disabled and at the cgroup boundary with it enabled.
-# Keep this exception package-local; ordinary workspace crates retain
-# incremental compilation.
+# and Dovetail lowering modules. Its macro expansion is a single multi-megabyte
+# generated unit: a language definition change invalidates nearly all saved
+# queries, while retaining those queries raises the verified Rholang
+# Rho+Dovetail check above the 4 GiB build envelope. A capped comparison
+# measured the combined check below that envelope with incremental state
+# disabled and at the cgroup boundary with it enabled. Keep this exception
+# package-local; ordinary workspace crates retain incremental compilation.
 [profile.dev.package.languages]
-codegen-backend = "llvm"
 incremental = false
 
 [profile.test.package.languages]
-codegen-backend = "llvm"
 incremental = false
 
 [profile.release]
-codegen-backend = "llvm"      # Full LLVM optimization for runtime performance
 opt-level = 3
 
 # `macros` is a proc-macro that uses `rholang-codegen` on the host while the
@@ -141,7 +119,7 @@ opt-level = 3
 opt-level = 3
 
 [profile.bench]
-inherits = "release"          # Benchmarks use LLVM for accurate measurements
+inherits = "release"
 debug = "line-tables-only"    # Source-line attribution in perf profiles
 
 [profile.bench.build-override]

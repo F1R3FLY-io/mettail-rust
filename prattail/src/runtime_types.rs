@@ -2266,6 +2266,9 @@ pub struct SkipResult {
 /// # Safety
 ///
 /// Uses only safe `std::simd` APIs. No unsafe code.
+///
+/// Available only with the `portable-simd` feature (nightly toolchain).
+#[cfg(feature = "portable-simd")]
 #[inline]
 pub fn skip_whitespace_simd(
     bytes: &[u8],

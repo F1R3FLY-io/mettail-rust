@@ -2747,6 +2747,7 @@ version = "0.1.0"
 dependencies = [
  "ascent_syntax_export",
  "ast",
+ "blake3",
  "indexmap",
  "mettail-elab",
  "mettail-grammar-core",

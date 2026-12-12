@@ -35,6 +35,8 @@ ascent_syntax_export.workspace = true
 pathmap = { git = "https://github.com/dylon/PathMap.git", rev = "fd901102484fb9498abe7534639fbbcbd9b41159" }
 rustc-hash = "1.1"
 postcard = { version = "1", features = ["alloc"] }
+# The shared macro source (../macros/src) hashes with blake3; declare it here too.
+blake3 = "1"
 
 [dev-dependencies]
 trybuild = "1.0"

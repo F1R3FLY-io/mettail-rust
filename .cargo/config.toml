@@ -1,37 +1,15 @@
-# Build configuration for faster dev builds.
+# Build configuration.
 #
-# Uses two optimizations:
-#   1. Fast linker (mold on Linux, lld on macOS) — speeds up binary/test linking
-#   2. Cranelift codegen backend — replaces LLVM codegen (~59s savings) with a
-#      faster alternative. Trade-off: debug/test binaries run ~2.7x slower than LLVM.
+# The workspace builds on stable Rust (see rust-toolchain.toml). The Cranelift
+# dev backend was removed with the move off nightly: per-profile
+# `codegen-backend` is an unstable Cargo feature.
 #
-# Codegen backend selection (per-profile, via Cargo.toml):
-#   - dev/test profiles: Cranelift (fast compile, slower runtime), EXCEPT the
-#     `gxhash`/`languages` packages, which are scoped to LLVM (see workspace
-#     Cargo.toml `[profile.*.package.*]`) because `gxhash` (via `pathmap`) needs
-#     target-feature cfg checks that fail under Cranelift in this setup.
-#   - release/bench profiles: LLVM (slow compile, optimized runtime)
-#   This is configured in workspace Cargo.toml using the unstable `codegen-backend`
-#   profile key, enabled by the [unstable] section below.
-#
-# Prerequisites:
-#   Linux: mold linker (https://github.com/rui314/mold)
-#     Install: sudo pacman -S mold        (Arch)
-#              sudo apt install mold       (Debian/Ubuntu)
-#              sudo dnf install mold       (Fedora)
-#   macOS: lld linker via LLVM (https://lld.llvm.org/)
-#     Install: brew install llvm
-#     Ensure llvm bin is in PATH:
-#       Apple Silicon: export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
-#       Intel Mac:     export PATH="/usr/local/opt/llvm/bin:$PATH"
-#   All platforms: nightly toolchain with cranelift (auto-installed via rust-toolchain.toml)
-#
-# If mold/lld is not installed, comment out the linker and link-arg lines
-# for your platform.
-
-# Enable unstable per-profile codegen-backend selection in Cargo.toml
-[unstable]
-codegen-backend = true
+# A fast linker speeds up binary/test linking:
+#   Linux: mold (https://github.com/rui314/mold)
+#   macOS: lld via LLVM (brew install llvm; put its bin on PATH)
+# If mold/lld is not installed, comment out the linker and link-arg lines for
+# your platform, or override them from the environment, for example
+#   CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C target-feature=+aes,+sse2"
 
 # Stack policy: the workspace does not inject `RUST_MIN_STACK`. Generated traversals and
 # reducer lifecycles must pass on Rust's ordinary platform stacks; the stack-depth gates own
