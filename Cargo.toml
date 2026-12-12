@@ -78,11 +78,11 @@ query = { path = "query" }
 # patches this git source back to its own paths, so it compiles one copy of each
 # (docs/f1r3lang-ca/decisions/P0-6.md, D6). The URL spelling below is part of
 # that contract: do not add a `.git` suffix.
-models = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "1b55b49ccbb9e9bf946999e1b7e7a2d7cce825e3" }
-rholang = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "1b55b49ccbb9e9bf946999e1b7e7a2d7cce825e3" }
-rho-pure-eval = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "1b55b49ccbb9e9bf946999e1b7e7a2d7cce825e3" }
-rspace_plus_plus = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "1b55b49ccbb9e9bf946999e1b7e7a2d7cce825e3" }
-crypto = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "1b55b49ccbb9e9bf946999e1b7e7a2d7cce825e3" }
+models = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8c96f718da569a2e386a98b3c0cfc7478145ec74" }
+rholang = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8c96f718da569a2e386a98b3c0cfc7478145ec74" }
+rho-pure-eval = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8c96f718da569a2e386a98b3c0cfc7478145ec74" }
+rspace_plus_plus = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8c96f718da569a2e386a98b3c0cfc7478145ec74" }
+crypto = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8c96f718da569a2e386a98b3c0cfc7478145ec74" }
 tokio = { version = "1", features = ["full"] }
 
 # `rholang-parser` is not a dependency of this workspace. It arrives through the
