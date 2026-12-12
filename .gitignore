@@ -12,10 +12,10 @@
 /Maude/
 
 # Cargo
-Cargo.lock
-# For libraries, uncomment Cargo.lock to ignore it
-# For binaries/applications, commit Cargo.lock
-# Since this is a workspace with both, we ignore it by default
+# The root Cargo.lock IS committed: the workspace pins the node and PathMap by git
+# revision, and without the lockfile every crates.io version would still float
+# (docs/f1r3lang-ca/decisions/P0-6.md, D4). Nested lockfiles stay ignored.
+/*/**/Cargo.lock
 
 # Generated parser files (recreated during build)
 examples/src/*_gen.rs
