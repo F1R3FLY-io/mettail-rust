@@ -42,11 +42,11 @@ Three things in (b) and (c) bear on consensus and are collected in the last sect
 | Step | Where | What happens |
 |---|---|---|
 | 1 | `node:node/src/rust/runtime/f1r3lang.rs:315-317` | The node installs `RholangProgramFrontend` with `EmptyFltResolver`. With an empty resolver, the static path (`flt_resolve_and_reflect`, `rholang-runtime/src/rholang_ast.rs:7624`) cannot resolve any selector, so on the node every FLT goes by the run-time path below. |
-| 2 | `rholang-runtime/src/rholang_ast.rs` (`PFlt`, `PFltFence`, `PFltBrace` arms; e.g. `:3947`) | The frontend lowers the FLT node. `node.validate()` checks the template (`grammar-core/src/flt_validation.rs:230` `validate_flt_structural`); `node.stage(..)` yields the ordered text pieces and hole telescope. The guest text is not parsed here. |
+| 2 | `rholang-runtime/src/rholang_ast.rs` (`PFlt`, `PFltFence`, `PFltBrace` arms at `:3076` and `:5226`) | The frontend lowers the FLT node. `node.validate()` checks the template (`grammar-core/src/flt_validation.rs:230` `validate_flt_structural`); `node.stage(..)` yields the ordered text pieces and hole telescope. The guest text is not parsed here. |
 | 3 | `rholang-runtime/src/language_install.rs:3433` `encode_flt_construct_call`; `rholang_ast.rs:4601` `installed_flt_trampoline` | The lowered program sends a request datum (handle, pieces, holes, category, fills, reply channel) to the system process and receives the constructed term on the reply channel. |
 | 4 | `language_install.rs:3264` `language_flt_construct_definition`, URN `rho:mettail:flt:construct` (`:80`) | The system process decodes the request (`decode_flt_construct_call`, `:3649`) and calls `RholangLanguageRuntime::construct_template`. |
 | 5 | `language_install.rs:2059` `construct_template`, `:2079` `construct_template_with_budget` | Resolves the handle with the `Construct` right, resolves categories, checks the fill set against the telescope, then parses (step 6) and reflects (section b). Several parses that differ in syntax or value are refused as ambiguous. |
-| 6 | `language_install.rs:795` `LanguageInstallService::parse_template` | Forwards to the installed-language table. |
+| 6 | `language_install.rs:796` `LanguageInstallService::parse_template` | Forwards to the installed-language table. |
 | 7 | `grammar-core/src/installed.rs:2921` `InstalledLanguageTable::parse_template` | Authorises `Parse` plus the operation right, before and again after the parse. |
 | 8 | `grammar-core/src/installed.rs:1435` `InstalledLanguage::parse_template`, `:1379` `parse_template_uncached` | A cache keyed on semantic commitments, then the real work: builds a `RuntimeParser`, calls `lexical_template_session(pieces, holes)`, hands the session to `backend.parse(..)`, and filters with `consistent_template_parses`. |
 | 9 | `grammar-core/src/runtime.rs:496` `lexical_template_session`, `:577` `lex_template` | **This is where holes are handled.** Each text piece is lexed as its own fragment, lexer mode carried across; each hole piece becomes one category-labelled edge of width one in the token lattice. Hole ids must be dense and every declared hole must occur. |
@@ -74,7 +74,7 @@ Three things in (b) and (c) bear on consensus and are collected in the last sect
 ### Plain guest text, without holes
 
 `rho:mettail:...` parse service → `RholangLanguageRuntime::parse_source`
-(`language_install.rs:2020`). It returns only accepted, rejected or ambiguous. Its comment:
+(`language_install.rs:2022`). It returns only accepted, rejected or ambiguous. Its comment:
 it "never grants access to the recognized syntax tree". There is no route from plain guest
 text to a term other than a template with zero holes.
 
@@ -130,7 +130,7 @@ For a constructor `f` applied to `t1 … tn` (`rho_net_lower.rs:3137`
   not read.
 - Collections are not positional. A bag is a process soup: one send per element on the
   `GString` channel given by `ac_soup_channel` (`:3711`), with no enclosing `EList`
-  (`assemble_ac_bag_par`, `:3176`). A set is an `ESet`, a map an `EMap`.
+  (`assemble_ac_bag_par`, `:3187`). A set is an `ESet`, a map an `EMap`.
 - In a construction, a hole filled from an enclosing binding is a host `BoundVar` inside the
   `EList`, substituted when the enclosing receive commits; every ancestor's marker is
   recomputed from the filled subtree (`rholang_ast.rs:7665-7693`, `rho_net_flt.rs:458`).
@@ -184,7 +184,7 @@ On the node the pattern is prepared at run time, before the receive is published
 (`rholang-runtime/src/guard_par_substrate.rs:1164`). Its `get` (`:1194-1215`):
 
 1. If the bind pattern is the envelope, resolve the token to the prepared pattern
-   (`resolve_prepared_pattern`, `language_install.rs:2530`), which re-authorises the
+   (`resolve_prepared_pattern`, `language_install.rs:2528`), which re-authorises the
    originating handle for `Match`. An unknown or revoked token is no match.
 2. Check that the capture count agrees and that the datum is admitted at the pattern's root
    category (`admits_subject`, `:1699`).
@@ -214,7 +214,7 @@ equality is woven into the receive's `condition` as an `EEq` conjunct
 equations are not consulted.
 
 The path: the guard is a `Par` on the continuation. `SubstrateGuardMatcher::check_commit`
-(`guard_par_substrate.rs`, after `:1215`) substitutes the bound values, encodes the guard,
+(`guard_par_substrate.rs:1229`) substitutes the bound values, encodes the guard,
 and decides it. An `EEq` whose operand is a list, set, map or tuple is encoded as an opaque
 `StructuralEquality` atom (`comparison`, `:461-523`; the coverage table at `:40`), and an
 opaque atom is delegated to the node's own evaluator, `guard_disposition`
@@ -243,7 +243,7 @@ in a ledger.
 **A different construct.** When the whole guard is itself a foreign term,
 `where selector:Cat` followed by a body, the frontend emits a descriptor
 (`rholang_ast.rs:3945-3964`; `guard_predicate.rs`, tag `mettail-qualified-flt-where/1`).
-At commit, `prepare_installed_guard` (`guard_par_substrate.rs`, from `:1253`) constructs the
+At commit, `prepare_installed_guard` (`guard_par_substrate.rs:1254`) constructs the
 term and asks the installed language's semantic service whether it holds
 (`semantic_service/predicate.rs`: the constructor must have a declared predicate role).
 That is decided by the language's semantics, not by `Par` equality. It is not `==`, and it
@@ -280,15 +280,15 @@ the files of (a) to (d) compile with the `languages` dependency removed was not 
   `run.rs`, `step.rs`, `speculation*` and bench support.
 - The path is nevertheless compiled against the cost-carrying model types.
   `PreparedCapturePlan::project` copies `cost_authority` and `cost_stack` on
-  `ListParWithRandom` (`language_install.rs:1648-1653`); the generated receive sets
-  `cost_signature: None` on `ReceiveBind` (`rholang_ast.rs`, in
+  `ListParWithRandom` (`language_install.rs:1651-1652`); the generated receive sets
+  `cost_signature: None` on `ReceiveBind` (`rholang_ast.rs:7788`, in
   `wrap_pattern_preparation`). There is one `RhoTypes.proto`, with the cost messages, on
   every revision compared.
 - `mettail-rust` pins the node crates `models`, `rholang`, `rho-pure-eval`,
   `rspace_plus_plus` and `crypto` at `302e75a` (`Cargo.toml:82-86`); the node snapshot
   patches them to its own workspace (`node:Cargo.toml:91-100`). Whether `302e75a` and
   `35e559e` agree in those crates beyond `RhoTypes.proto` was not checked.
-- The node's own comment (`node:node/src/rust/runtime/f1r3lang.rs:16-18`) says F1R3Lang
+- The node's own comment (`node:node/src/rust/runtime/f1r3lang.rs:16-17`) says F1R3Lang
   meters only COMMs and stored bytes and sets no host-work limits. Construction and
   pattern preparation each cost a send and a receive on a system channel. Who is charged
   for those, and whether the work done inside the system process is charged at all, was
