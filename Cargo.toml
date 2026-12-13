@@ -73,15 +73,15 @@ query = { path = "query" }
 # libraries must not reach MeTTaIL. The resolved Cargo graph gate checks this
 # boundary and package acyclicity; the component model is proved in
 # formal/rocq/rho_bridge/theories/BridgeInertness.v). This development snapshot
-# pins the node crates by git revision to the f1r3node-rust commit 302e75a74.
+# pins the node crates by git revision to the f1r3node-rust commit 8d4252d6f (f1r3lang-ca/integration; T-3b only).
 # The approved engine baseline is recorded separately by the node's frontend
 # admission contract. Toolchain note: f1r3node-rust
 # pins nightly-2026-02-09; mettail-rust floats `nightly` + cranelift dev backend.
-models = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "302e75a7416bf2e857f51ecc1d5fdff9a8528678" }
-rholang = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "302e75a7416bf2e857f51ecc1d5fdff9a8528678" }
-rho-pure-eval = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "302e75a7416bf2e857f51ecc1d5fdff9a8528678" }
-rspace_plus_plus = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "302e75a7416bf2e857f51ecc1d5fdff9a8528678" }
-crypto = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "302e75a7416bf2e857f51ecc1d5fdff9a8528678" }
+models = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8d4252d6f2465cc166e02e79139ac315f31a1aa9" }
+rholang = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8d4252d6f2465cc166e02e79139ac315f31a1aa9" }
+rho-pure-eval = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8d4252d6f2465cc166e02e79139ac315f31a1aa9" }
+rspace_plus_plus = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8d4252d6f2465cc166e02e79139ac315f31a1aa9" }
+crypto = { git = "https://github.com/F1R3FLY-io/f1r3node-rust", rev = "8d4252d6f2465cc166e02e79139ac315f31a1aa9" }
 tokio = { version = "1", features = ["full"] }
 
 [profile.dev]

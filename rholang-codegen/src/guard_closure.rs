@@ -231,6 +231,21 @@ fn connective_is_binder_closed(connective: &Connective) -> bool {
         | Some(ConnectiveInstance::ConnString(_))
         | Some(ConnectiveInstance::ConnUri(_))
         | Some(ConnectiveInstance::ConnByteArray(_)) => true,
+        // T-3b (f1r3lang-ca): connective cases present in the node's schema at
+        // f1r3lang-ca/integration that this module was not written against. Each is refused
+        // (never closed) until its treatment is confirmed; see
+        // docs/f1r3lang-ca/decisions/T-3b.md, G1.
+        Some(ConnectiveInstance::ConnInt32(_))
+        | Some(ConnectiveInstance::ConnUint64(_))
+        | Some(ConnectiveInstance::ConnUint32(_))
+        | Some(ConnectiveInstance::ConnUint16(_))
+        | Some(ConnectiveInstance::ConnUint8(_))
+        | Some(ConnectiveInstance::ConnFloat64(_))
+        | Some(ConnectiveInstance::ConnFloat32(_))
+        | Some(ConnectiveInstance::ConnBigInt(_))
+        | Some(ConnectiveInstance::ConnBigRat(_))
+        | Some(ConnectiveInstance::ConnFixedPointBody(_))
+        | Some(ConnectiveInstance::ConnType(_)) => false,
         // Malformed, or a constructor this module has never been taught about: fail CLOSED.
         None => false,
     }
@@ -345,6 +360,14 @@ fn expr_is_binder_closed(expr: &Expr) -> bool {
         //    NOT a wildcard arm: each is named, so adding a new `ExprInstance` variant is a
         //    compile error here rather than a silent `true`. ─────────────────────────────────
         ExprInstance::EPathmapBody(_) | ExprInstance::EZipperBody(_) => false,
+
+        // T-3b (f1r3lang-ca): lambda, application and Pi-type expressions exist in the node's
+        // schema at f1r3lang-ca/integration and were unknown to this module. A lambda and a Pi
+        // bind variables and an application can carry any operand, so none is analysed here:
+        // each is refused. See docs/f1r3lang-ca/decisions/T-3b.md, G2.
+        ExprInstance::ELambdaBody(_) | ExprInstance::EAppBody(_) | ExprInstance::EPiBody(_) => {
+            false
+        },
     }
 }
 
@@ -483,6 +506,14 @@ fn expr_operands_ground(expr: &Expr) -> bool {
 
         // Named, not wildcarded: a new `ExprInstance` is a compile error here.
         ExprInstance::EPathmapBody(_) | ExprInstance::EZipperBody(_) => false,
+
+        // T-3b (f1r3lang-ca): lambda, application and Pi-type expressions exist in the node's
+        // schema at f1r3lang-ca/integration and were unknown to this module. A lambda and a Pi
+        // bind variables and an application can carry any operand, so none is analysed here:
+        // each is refused. See docs/f1r3lang-ca/decisions/T-3b.md, G3.
+        ExprInstance::ELambdaBody(_) | ExprInstance::EAppBody(_) | ExprInstance::EPiBody(_) => {
+            false
+        },
     }
 }
 
