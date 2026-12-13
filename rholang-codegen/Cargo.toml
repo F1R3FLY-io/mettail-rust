@@ -72,6 +72,10 @@ bench-scion = []
 # Property-based tests of the Stage 1 term-spread encoding (arbitrary ground terms
 # must spread to exactly one head-tag send per node on the derived location channel).
 proptest = "1"
+# tests/theory_text_to_stored_value.rs only (f1r3lang-ca T-3b): Theory text to an
+# installed language to a reflected Par. Neither pulls in `languages` or `macros`.
+mettail-elab = { path = "../mettail-elab" }
+mettail-prattail = { package = "prattail", path = "../prattail" }
 # A-S5.5 no-regression pins: the Lambda `^drive` receiver family and the legacy Ambient
 # AC σ-receivers are pinned BYTE-identical across the AC-arm extension by prost-encoding
 # the generated `Par`s and comparing length + hash goldens. `prost` is a normal dependency
