@@ -204,9 +204,10 @@ hole in `FreeVar` order; in the continuation a `FreeVar` at level `l` is
 `BoundVar(free_count - 1 - l)` (`rho_net_flt.rs:323-331`). A captured value is a reflected
 term, so it can fill a hole in a later construction without conversion.
 
-On the compile-time path (not the node's) a repeated hole is enforced differently: the
-equality is woven into the receive's `condition` as an `EEq` conjunct
-(`flt_receive_par`, `rho_net_flt.rs:323`). Both are syntactic equality of `Par`s.
+On the compile-time path (not the node's) the library offers a different enforcement: the
+equality woven into the receive's `condition` as an `EEq` conjunct (`flt_receive_par`,
+`rho_net_flt.rs:332`). The frontend's lowering does not call it; see f.1. Both are syntactic
+equality of `Par`s.
 
 ## d. `==` between two terms in a `where` clause
 
@@ -228,10 +229,9 @@ What "syntactic" amounts to for a reflected term:
 - two terms are equal when they have the same constructors, in the same language (the
   fingerprint is in every tag), with equal children in order;
 - the `^gnd`/`^nog` markers are part of the value, so they take part in the comparison;
-- a bag is a soup of sends, so its comparison is whatever `Par` equality gives for two
-  soups. Whether the node holds a `Par`'s sends in a canonical order at the point of
-  comparison was not traced, so whether two bags that differ only in element order compare
-  equal is **not established here**;
+- a bag is a soup of sends, and `Par` equality compares sends in order. Two bags that differ
+  only in element order are equal only if both have been sorted; f.3 traces where that
+  happens;
 - no normalisation by the theory's equations was found on the construction path either:
   `source_publication.rs` contains no reference to equations or normal forms. Two terms
   equal only modulo an equation are therefore different values and compare unequal.
@@ -293,6 +293,167 @@ the files of (a) to (d) compile with the `languages` dependency removed was not 
   pattern preparation each cost a send and a receive on a system channel. Who is charged
   for those, and whether the work done inside the system process is charged at all, was
   not traced.
+
+## f. The compile-time path, the minimal function set, and bag equality
+
+Added 2026-12-12. Reading only, at the same two snapshots.
+
+### f.1 The compile-time path
+
+This is the path the node does not take, because it installs `EmptyFltResolver`. It is used
+when a resolver holding compiled guest languages is installed.
+
+**Input.** Two things, and nothing from an installed-language table:
+
+- a `FltNode` (`runtime/src/flt_node.rs:65`): the selector variable and its spelling, the
+  category, the opener, verbatim body and closer text, the hole telescope `holes`
+  (`FltHole`: id, name, optional category, first occurrence), the ordered `pieces` (text or
+  hole, each with a source range), the template bounds and a position;
+- a `BoundEnv`, of which the path reads `resolver` (a `FltResolve`,
+  `rholang-codegen/src/rho_net_flt.rs:796`: selector spelling to a `&dyn FltReflect`) and,
+  for a construction, the lexical bindings of the hole names.
+
+The "resolved language" is therefore a **compiled guest**, a value implementing `FltReflect`
+(`rho_net_flt.rs:761`), which is a subtrait of `mettail_runtime::Language`. It is selected
+by the selector's spelling. A selector that is a lexically bound installed-language handle
+is refused at the top of the function (`rholang_ast.rs:7628-7633`).
+
+**`flt_resolve_and_reflect`** (`rholang_ast.rs:7624`) does three things: resolves the guest;
+reads its definition fingerprint from `guest.metadata().definition_fingerprint()` (the
+`mettail-langdef-v1:` form); and calls `guest.parse_and_reflect_flt_template(node)`. It
+returns `(GroundTerm, String)`: the template as a ground term in which each hole is a
+`^free(name)` leaf, and the fingerprint.
+
+**For a construction**, `lower_flt_construction` (`rholang_ast.rs:7658`) then calls
+`flt_construction_captures` (`:7665`) for the fills, a map from hole name to a host
+`BoundVar` `Par`, and `reflect_flt_construction(&ground, &fills, &fingerprint)`
+(`rho_net_flt.rs:458`). **It returns one `Par`**: the tagged-`EList` term of (b), with each
+`^free(name)` leaf replaced by its fill and every ancestor's marker recomputed.
+
+**For a receive pattern**, `lower_flt_pattern` (`rholang_ast.rs:7696`) calls `flt_holes_of`
+(`:7586`) and `reflect_flt_pattern(&ground, &holes, &fingerprint)` (`rho_net_flt.rs:178`),
+which returns a `FltPatternReflection` (`:138`):
+
+| Field | Content |
+|---|---|
+| `pattern: Par` | the tagged `EList` with a match `FreeVar` at each hole occurrence and a `Wildcard` in the marker slot of each node above a hole |
+| `free_count: i32` | the number of `FreeVar`s, one per hole occurrence |
+| `hole_bindings: Vec<(String, i32)>` | per occurrence, the hole name and its `FreeVar` level, in first-appearance order |
+| `linearity_guards: Vec<(i32, i32)>` | for a repeated hole, pairs of levels that must be equal |
+
+`lower_flt_pattern` returns `(pattern, free_count, hole_names)` and **discards
+`linearity_guards`** (the destructuring at `:7702-7704` ends in `..`). Its one caller
+(`rholang_ast.rs:4913`) builds the `ReceiveBind` itself from those three.
+
+**`flt_receive_par`** (`rho_net_flt.rs:332`) takes a `FltPatternReflection`, a source
+channel, an optional guard and a continuation, and returns the complete receive as a `Par`,
+with the linearity guards and the caller's guard conjoined into the receive's `condition`
+(`flt_receive_condition`, `:397`: one `EEq` of two `BoundVar`s per pair). **No call to it
+was found outside its own file's tests** (`:1303`); the crate re-exports it
+(`rholang-codegen/src/lib.rs:258`). So on this path, as lowered by `rholang_ast.rs`, no code
+was found that enforces equality of a repeated hole. That is reported as not found, not as
+established absent: the slot handling after `:4913` was not read to the end.
+
+**Generated by `macros`, and plain library code:**
+
+| Function | Where | Kind |
+|---|---|---|
+| `impl FltReflect for <Guest>Language`: `reflect_flt_term`, `parse_and_reflect_flt`, `parse_and_reflect_flt_template` | `macros/src/gen/runtime/rho_invocation.rs`, `generate_flt_reflect` (method at `:1620`), under feature `rho-codegen` | **generated** |
+| the typed `Term` to `GroundTerm` reflection those methods call (`reflect_subject_binding` and the per-category reflect functions) | same file | **generated** |
+| `Language::parse_term_template` for the guest, which calls the guest's `parse_template_preserving_vars` | `macros/src/gen/runtime/language.rs:2423` | **generated**; the trait's default (`runtime/src/language.rs:2288`) refuses |
+| the guest's parser itself | the `language!` expansion | **generated**; whether it uses `grammar-core`'s `RuntimeParser` or its own recogniser was not traced |
+| `metadata().definition_fingerprint()` | `macros/src/gen/runtime/metadata.rs:148` | **generated** |
+| `flt_resolve_and_reflect`, `lower_flt_construction`, `lower_flt_pattern`, `flt_construction_captures`, `flt_holes_of` | `rholang-runtime/src/rholang_ast.rs` | library |
+| `FltReflect`, `FltResolve`, `EmptyFltResolver`, `FltRegistry` | `rholang-codegen/src/rho_net_flt.rs:761-830` | library (the traits; their guest impls are generated) |
+| `reflect_flt_pattern`, `reflect_flt_construction`, `flt_receive_par`, `flt_normalize_hole_names` (`:853`) | `rholang-codegen/src/rho_net_flt.rs` | library |
+| `reflect_tag`, `ground_marker_tag_par`, `assemble_positional_ground_node`, `reflect_ground_term_par`, `GroundTerm` | `rholang-codegen/src/rho_net_lower.rs` | library |
+| `FltNode`, `FltHole`, `FltTemplatePiece` | `runtime/src/flt_node.rs` | library |
+| `validate_flt_structural`, `FltHoleId`, `FltSourceRange`, `FltTemplateBounds` | `grammar-core/src/flt_validation.rs` | library |
+
+So on this path `grammar-core` supplies only the template's types and validation. Parsing
+the guest text and turning the typed term into a `GroundTerm` are both generated per
+language; everything from `GroundTerm` to `Par` is library code in `rholang-codegen`.
+
+### f.2 The smallest set from (installed language, pieces, holes) to a reflected `Par`
+
+Positional constructors only: no binders, no collections, no native literals. All of it is
+library code; nothing here is generated by `macros`.
+
+| # | Function | Where | Role |
+|---|---|---|---|
+| 1 | `InstalledLanguage::parse_template` | `grammar-core/src/installed.rs:1435` | Entry: `(category, pieces, holes)` to `Vec<WeightedParse>`. Calls `parse_template_uncached` (`:1379`). Through the table, `InstalledLanguageTable::parse_template` (`:2921`) adds the authority check. |
+| 2 | `RuntimeParser::lexical_template_session` | `grammar-core/src/runtime.rs:496` | Builds the token lattice; calls `lex_template` (`:577`). |
+| 3 | `PreparedBackend::parse` | `prattail/src/wpda_owned/backend.rs:299` | The recogniser. |
+| 4 | `consistent_template_parses` | `grammar-core/src/runtime.rs:857` | Drops readings with inconsistent hole categories. |
+| 5 | `dynamic_syntax_to_ground_term` | `rholang-codegen/src/dynamic_reflection.rs:259` | `(&parse.syntax, &GrammarCoreV1, hole id to name)` to `GroundTerm`. The constructor label is the production's `label`; a hole becomes a `^free(name)` leaf. |
+| 6 | `grammar_fingerprint_label` | `rholang-runtime/src/language_install.rs:2863` | The fingerprint string, from the handle's 32 bytes (`InstalledLanguageHandle::fingerprint`, `installed.rs:172`). |
+| 7 | `reflect_flt_construction` | `rholang-codegen/src/rho_net_flt.rs:458` | `(GroundTerm, fills, fingerprint)` to `Par`. With no holes, `reflect_ground_term_par` (`rho_net_lower.rs:3042`) gives the same bytes by the doc at `rho_net_flt.rs:455-457`. For a pattern, `reflect_flt_pattern` (`:178`) in its place. |
+| 8 | `reflect_tag` | `rholang-codegen/src/rho_net_lower.rs:1790` | The constructor's private name. |
+| 9 | `ground_marker_tag_par`, `is_marked_object_label` | `rho_net_lower.rs:2990`, `:2965` | The `^gnd`/`^nog` marker. |
+| 10 | `assemble_positional_node` | `rho_net_lower.rs:3137` | `EList[tag, marker, children…]`. |
+| 11 | `GPrivateBuilder::new_par_from_string`, `new_elist_par` | `node:models/src/rust/rholang/implicits.rs:40`, `node:models/src/rust/utils.rs:938` | The two node constructors used. |
+
+What the caller must still do, taken from `construct_template_with_budget`
+(`language_install.rs:2079`): resolve the category name and the hole categories to ids
+(helpers `resolve_template_category` and `resolve_template_holes`, called there; their
+definitions were not located); check that the fill set equals the telescope; and refuse
+when more than one distinct parse comes back.
+
+What positional-only use leaves out: the budgeted variants; `publish_source`; the collection
+and binder arms of 5 and 10; and the cache in 1. The admission check on a fill's category
+(`DynamicSyntaxAdmission`) is on the real path and is not in this list; with holes it would
+be needed to keep the category discipline, and it was not read.
+
+Not verified: that items 5, 7 and 10, for a term with only positional constructors, need
+nothing else at link time. `rholang-codegen` is one crate and was not built here.
+
+### f.3 Is `Par` equality true for two bags that differ only in element order?
+
+**Only if both have been sorted, and on the ordinary path they have.**
+
+1. *Equality is order-sensitive.* `Par`'s `PartialEq` is not derived: `node:models/build.rs`
+   strips prost's derive (ll. 127-136) and the comparison is generated by
+   `node:models/codegen/schema.rs` (`emit_eq_driver`, the "PartialEq PDA"). A repeated
+   field is compared by `EqOp::Seq`: equal lengths, then element by element at the same
+   index. `sends` is a repeated field, so two soups with the same sends in different order
+   are unequal as they stand. The comparison ignores `locally_free`. The generated source
+   is written at build time and was not seen; this is from the generator.
+2. *A bag is not sorted when it is built.* `assemble_ac_bag_par`
+   (`rholang-codegen/src/rho_net_lower.rs:3187`) appends one send per element in child
+   order. There is no call to the sorter in `rho_net_lower.rs`, `rho_net_flt.rs`,
+   `language_install.rs` or `guard_par_substrate.rs`.
+3. *The node sorts a `Par`'s sends in `ParSortMatcher::sort_match`.*
+   `node:models/src/rust/rholang/sorter/sort_combine.rs:462` sorts the sends by score; the
+   driver (`sort_drive.rs`) is a post-order fold over the whole term, so nested `Par`s are
+   sorted too. Its module comment says it "decides the canonical form".
+4. *Where that is called on the way into the tuple space.* Substitution:
+   `SubstituteTrait<Par>::substitute` is `substitute_no_sort` followed by one `sort_match`
+   (`node:rholang/src/rust/interpreter/substitute.rs:391-395`). The reducer substitutes
+   every datum of a send through it before producing (`substitute_and_measure`,
+   `substitute.rs:103-112`, called in the send evaluation at
+   `node:rholang/src/rust/interpreter/reduce.rs`, about l. 2449). So a term that reaches the
+   tuple space by a send has its sends in canonical order, at every depth.
+5. *Where it is not called.* The guard is decided on the stored values as they are:
+   `check_commit` passes the matched data to `substrate_guard_disposition`
+   (`guard_par_substrate.rs:1518`), which splices them in with the crate's own
+   `substitute_bound_pars` (`:1962`), not the node's sorting substitution, and then compares.
+   Nothing sorts at comparison time.
+
+So: two bags that differ only in the order their elements were written, each sent on a
+channel and then compared in a `where` clause, compare **equal**, because each was sorted
+when it was sent. The result rests on every route into the tuple space sorting. Two routes
+were not traced: the reply a system process produces (the construction service's reply is
+built unsorted, by item 2, and whether the `produce` it goes through sorts was not read),
+and anything the frontend lowers without the node's normaliser (`rholang_ast.rs` calls the
+sorter at `:1190`, `:4097` and `:4104`; whether that covers every emitted term was not
+checked). A constructed term is normally bound by the trampoline's receive and then used in
+a send, which sorts it; a comparison made on the trampoline's binding directly would see the
+unsorted value.
+
+One caution from the sorter's own comment: "the sorter is a normalizer and is not
+injective". Whether two different sends can receive the same score and so keep their
+relative input order was not examined. If they can, two bags could sort to different
+sequences.
 
 ## Points that bear on consensus
 

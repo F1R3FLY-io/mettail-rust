@@ -18,3 +18,20 @@ Tranche: T-2a, reading only. Branch `f1r3lang-ca/T-2a`, cut from
    section and at the point it matters.
 5. **Consensus points are reported, not judged.** Five observations are collected at the end
    of the note for a decision elsewhere.
+
+## Section f, 2026-12-12
+
+6. **Added to the same note** as section f, before "Points that bear on consensus", as the
+   manager asked. Two earlier passages were corrected to agree with it: the last paragraph
+   of (c), which implied the lowering uses `flt_receive_par`, and the bullet in (d) on bags,
+   which now points to f.3.
+7. **"Generated" means emitted by the `macros` crate's `language!` expansion.** A trait
+   declared in a library crate whose implementations are generated is listed as library,
+   with a note.
+8. **f.2 lists the functions on the existing path, not a proposed new function.** Nothing was
+   built, so the list is the call chain read from source, with what a caller must still do.
+9. **f.3 answers from the generator, not the generated code.** `Par`'s equality is written
+   at build time by `models/codegen/schema.rs`; the node was not built here.
+10. **Three things are reported as not found or not traced, not as defects:** enforcement of
+    a repeated hole on the compile-time path; sorting of a system process's reply; whether
+    two different sends can share a sort score.
