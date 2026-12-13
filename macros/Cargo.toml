@@ -48,7 +48,7 @@ mettail-runtime = { package = "runtime", path = "../runtime" }
 mettail-prattail = { package = "prattail", path = "../prattail" }
 mettail-grammar-core = { path = "../grammar-core" }
 ascent_syntax_export = { workspace = true }
-pathmap = { git = "https://github.com/dylon/PathMap.git", branch = "feature/mettatron-fixes" }
+pathmap = { git = "https://github.com/dylon/PathMap.git", rev = "fd901102484fb9498abe7534639fbbcbd9b41159" }
 rustc-hash = "1.1"
 postcard = { version = "1", features = ["alloc"] }
 blake3 = "1"

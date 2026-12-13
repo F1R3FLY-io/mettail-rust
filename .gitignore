@@ -12,7 +12,7 @@
 /Maude/
 
 # Cargo
-Cargo.lock
+/*/**/Cargo.lock
 # For libraries, uncomment Cargo.lock to ignore it
 # For binaries/applications, commit Cargo.lock
 # Since this is a workspace with both, we ignore it by default

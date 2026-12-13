@@ -30,8 +30,7 @@
 # for your platform.
 
 # Enable unstable per-profile codegen-backend selection in Cargo.toml
-[unstable]
-codegen-backend = true
+# [unstable] codegen-backend removed: this branch builds on stable (rust-toolchain.toml).
 
 # Stack policy: the workspace does not inject `RUST_MIN_STACK`. Generated traversals and
 # reducer lifecycles must pass on Rust's ordinary platform stacks; the stack-depth gates own

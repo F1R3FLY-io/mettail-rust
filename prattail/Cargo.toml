@@ -13,6 +13,10 @@ publish = false
 name = "mettail_prattail"
 
 [features]
+## Opt-in SIMD whitespace skipping (`runtime_types::skip_whitespace_simd`). Needs
+## a nightly toolchain: it enables `#![feature(portable_simd)]`. Off by default
+## so the crate builds on stable.
+portable-simd = []
 ## SIGUSR1 hang-dump (T4, 2026-05-05): debugging aid that lets the user send
 ## a signal to a running parser to capture a snapshot of walker state. See
 ## `prattail/src/hang_dump.rs` for details. Zero-cost when not enabled at
@@ -108,7 +112,7 @@ postcard = { version = "1", features = ["alloc"] }
 proptest = { version = "1" }
 num-complex = { version = "0.4" }
 nalgebra = { version = "0.33" }
-pathmap = { git = "https://github.com/dylon/PathMap.git", branch = "feature/mettatron-fixes" }
+pathmap = { git = "https://github.com/dylon/PathMap.git", rev = "fd901102484fb9498abe7534639fbbcbd9b41159" }
 regex-syntax = { version = "0.8", default-features = false, features = ["unicode"] }
 im = { version = "15" }
 # Main-branch numeric-literal deps for BigInt/BigRat literal parsing.

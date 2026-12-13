@@ -317,7 +317,7 @@ pub fn lex_core<'a, T>(
     while pos < bytes.len() {
         // Skip whitespace (ASCII fast path + Unicode fallback)
         {
-            let result = skip_whitespace_simd(bytes, pos, line, col);
+            let result = skip_whitespace(bytes, pos, line, col);
             pos = result.pos;
             line = result.line;
             col = result.col;
@@ -430,7 +430,7 @@ pub fn lex_weighted_core<'a, T>(
 
     while pos < bytes.len() {
         {
-            let result = skip_whitespace_simd(bytes, pos, line, col);
+            let result = skip_whitespace(bytes, pos, line, col);
             pos = result.pos;
             line = result.line;
             col = result.col;
@@ -564,7 +564,7 @@ pub fn lex_lattice_core<'a, T: Clone>(
 
     while pos < bytes.len() {
         {
-            let result = skip_whitespace_simd(bytes, pos, line, col);
+            let result = skip_whitespace(bytes, pos, line, col);
             pos = result.pos;
             line = result.line;
             col = result.col;
@@ -722,7 +722,7 @@ pub fn lex_stream_core<'a, T: Clone>(
 
     while pos < bytes.len() {
         {
-            let result = skip_whitespace_simd(bytes, pos, line, col);
+            let result = skip_whitespace(bytes, pos, line, col);
             pos = result.pos;
             line = result.line;
             col = result.col;
@@ -1730,7 +1730,7 @@ pub fn compute_mode_map_from(
         // a push/pop token, so each skipped byte keeps the enclosing mode.
         if !is_raw(mode) {
             let ws_start = pos;
-            let result = skip_whitespace_simd(bytes, pos, 0, 0);
+            let result = skip_whitespace(bytes, pos, 0, 0);
             pos = result.pos;
             while pos < n && bytes[pos] >= 0x80 {
                 match decode_char_at(input, pos) {
@@ -1841,7 +1841,7 @@ pub fn lex_weighted_core_modal<'a, T: Clone>(
         let mode = mode_at[pos];
         if !is_raw(mode) {
             {
-                let result = skip_whitespace_simd(bytes, pos, line, col);
+                let result = skip_whitespace(bytes, pos, line, col);
                 pos = result.pos;
                 line = result.line;
                 col = result.col;
@@ -1971,7 +1971,7 @@ pub fn lex_lattice_core_modal<'a, T: Clone>(
         let mode = mode_at[pos];
         if !is_raw(mode) {
             {
-                let result = skip_whitespace_simd(bytes, pos, line, col);
+                let result = skip_whitespace(bytes, pos, line, col);
                 pos = result.pos;
                 line = result.line;
                 col = result.col;
@@ -2113,7 +2113,7 @@ pub fn lex_stream_core_modal<'a, T: Clone>(
         let mode = mode_at[pos];
         if !is_raw(mode) {
             {
-                let result = skip_whitespace_simd(bytes, pos, line, col);
+                let result = skip_whitespace(bytes, pos, line, col);
                 pos = result.pos;
                 line = result.line;
                 col = result.col;
@@ -2255,6 +2255,7 @@ pub struct SkipResult {
 /// # Safety
 ///
 /// Uses only safe `std::simd` APIs. No unsafe code.
+#[cfg(feature = "portable-simd")]
 #[inline]
 pub fn skip_whitespace_simd(
     bytes: &[u8],
@@ -2324,6 +2325,23 @@ pub fn skip_whitespace_simd(
     }
 
     SkipResult { pos, line, col }
+}
+
+/// Skip whitespace, choosing the implementation at compile time.
+///
+/// With the `portable-simd` feature (nightly) this is [`skip_whitespace_simd`];
+/// otherwise it is [`skip_whitespace_scalar`].
+#[inline]
+pub fn skip_whitespace(bytes: &[u8], pos: usize, line: usize, col: usize) -> SkipResult {
+    #[cfg(feature = "portable-simd")]
+    {
+        skip_whitespace_simd(bytes, pos, line, col)
+    }
+    #[cfg(not(feature = "portable-simd"))]
+    {
+        let (pos, line, col) = skip_whitespace_scalar(bytes, pos, line, col);
+        SkipResult { pos, line, col }
+    }
 }
 
 /// Scalar whitespace skip (non-SIMD fallback, always available).
@@ -3304,7 +3322,7 @@ mod tests {
             let mut original = 0;
             loop {
                 let before = original;
-                original = skip_whitespace_simd(input.as_bytes(), original, 0, 0).pos;
+                original = skip_whitespace(input.as_bytes(), original, 0, 0).pos;
                 while original < input.len() && input.as_bytes()[original] >= 0x80 {
                     match decode_char_at(&input, original) {
                         Some((character, width)) if character.is_whitespace() => original += width,

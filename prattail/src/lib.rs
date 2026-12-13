@@ -1,5 +1,5 @@
 // AL03: SIMD-accelerated whitespace skipping requires portable_simd (nightly).
-#![feature(portable_simd)]
+#![cfg_attr(feature = "portable-simd", feature(portable_simd))]
 // Robustness gate (campaign Phase 5): production code uses `.expect("…")` over
 // `.unwrap()` so every panic names its invariant. `not(test)` keeps test code
 // (which legitimately unwraps in asserts) silent. `deny`, not `warn`: the whole
