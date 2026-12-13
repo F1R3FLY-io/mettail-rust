@@ -35,3 +35,27 @@ Tranche: T-2a, reading only. Branch `f1r3lang-ca/T-2a`, cut from
 10. **Three things are reported as not found or not traced, not as defects:** enforcement of
     a repeated hole on the compile-time path; sorting of a system process's reply; whether
     two different sends can share a sort score.
+
+## Section g, 2026-12-12
+
+11. **Sizes were measured, not read.** The brief asks for sizes and says reading only. Sizes
+    are not in the source, so two scratch tests were written, run once and deleted
+    (`mettail-elab/tests/zz_probe_g.rs`, `dovetail-runtime/tests/zz_probe_g2.rs`). Nothing
+    from them is committed. Every figure they produced is marked "measured" in the note.
+    They ran on stable Rust 1.97.0 in the unoptimised test profile, so the times are upper
+    bounds only.
+12. **The same tests checked four claims** that reading alone left open: that the `exports`
+    key does not reach the fingerprint; that an unexported type stays in the lowered
+    grammar; that a comment change leaves the fingerprint alone; and that the two example
+    theories have an empty theory core.
+13. **"Elaborated presentation" is read as the canonical language value.** The
+    `Presentation` type has no encoding of its own; the value `presentation_to_value`
+    produces is what the installer consumes, so that is the candidate sized and described.
+14. **The brief's `theory_image_codec` is the semantic image's codec.** The parser image is
+    encoded elsewhere. Both are sized.
+15. **Section f.2 corrected.** The two helper names it gave do not exist; the functions are
+    `resolve_root_category` and `resolve_category`.
+16. **Seven more consensus observations** are added to the list, numbered 6 to 12. They are
+    reported, not judged. None is escalated as a memo, because the brief asks for flags and
+    this tranche changes no behaviour.
+
