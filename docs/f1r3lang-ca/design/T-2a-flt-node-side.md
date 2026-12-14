@@ -729,6 +729,153 @@ immutable, fingerprint-keyed record:
 
 Added to the list at the end of the note as points 6 to 12.
 
+## h. The tag after the ruling of 2026-12-14
+
+Ruling, as relayed: the tag in a stored term must not depend on the build; it carries the
+content commitment of the canonical language value; if a version must enter, it is the
+shard-wide protocol version only; exports survive installation; equations and rewrites stay
+stored and uninterpreted until an e-graph layer is added. This section specifies the string,
+reports what the code says about the commitment, and records one point that needs a
+decision. Reading only; nothing was run.
+
+### h.1 The string
+
+Today (`reflect_tag`, `rholang-codegen/src/rho_net_lower.rs:1790`;
+`grammar_fingerprint_label`, `rholang-runtime/src/language_install.rs:2863`):
+
+```
+tag  = "mettail.term." F "." label
+F    = "mettail-grammar-core-v1:" hex64(language fingerprint of the lowered core)
+```
+
+Specified replacement for `F`, with everything else in the tag unchanged:
+
+```
+F    = "f1r3lang-theory:" hex64(L)
+L    = BLAKE3-256( canonical_bytes(V) )
+```
+
+- `V` is the canonical language value exactly as the record stores it: the whole map,
+  including its `mettail` schema key, `name`, `exports`, and `rights` if present.
+- `canonical_bytes` is `RhoValue::canonical_bytes` (`mettail-elab/src/canonical.rs:276`).
+- `L` is what `RhoValue::fingerprint` already returns (`canonical.rs:282`). No domain string
+  is mixed in, and none is added here, so that the tag carries the same 32 bytes as the
+  record key.
+- `hex64` is 64 lowercase hexadecimal digits, most significant byte first, as now.
+- `F` contains no `.`; `parse_reflected_tag` splits at the first one
+  (`rho_net_lower.rs:1824`; the writer asserts it at `:1791-1795`).
+
+A full tag is therefore, for constructor `PPar`:
+
+```
+mettail.term.f1r3lang-theory:<64 hex>.PPar
+```
+
+and the two markers become `mettail.term.f1r3lang-theory:<64 hex>.^gnd` and `….^nog`. The
+private name's id is the `prost` encoding of that string, unchanged
+(`node:models/src/rust/rholang/implicits.rs:40-46`).
+
+On a version. The recommendation is that none enters. The value's own schema tag
+(`language/2`, `/3`, `/4`) is inside the hashed bytes, so a change of value schema already
+changes `L`. Any version in the tag orphans every stored term when it is bumped, which is
+the effect the ruling removes. If one must enter, the form is
+
+```
+F    = "f1r3lang-theory-p" decimal(P) ":" hex64(L)
+```
+
+with `P` the shard's protocol version in decimal without leading zeros. The node has two
+candidates for `P`, the block header version (`node:casper/src/rust/validate.rs:286`) and
+the `protocol_version` of the cost-accounting genesis policy
+(`node:casper/src/rust/util/rholang/costacc/genesis_resource_policy.rs:35`); which one is
+"the shard-wide protocol version" was not determined.
+
+### h.2 Is the commitment a function of the canonical bytes alone?
+
+For `L`: **yes.** `RhoValue::fingerprint` is one line, `blake3::hash(&self.canonical_bytes())`
+(`canonical.rs:282-284`). `canonical_bytes` calls `encode_value` (`:287-350`), which reads
+only the value: a type byte per node, lengths and integers as fixed-width big-endian
+(`put_len`, `:525`), map entries in `BTreeMap` key order, floats as their 64 bits. No
+configuration, limit, ABI constant or lowering result enters. The encoding is prefix-free by
+construction (type byte, then length or fixed width), so distinct values give distinct bytes.
+
+Four qualifications, all from reading:
+
+1. **It is a hash of the bytes, not of the theory.** Reordered declarations, a different
+   `name`, or different requested `rights` give a different `L` for what a reader would call
+   the same theory. So do a theory with no `Exports` block and the same theory listing
+   every type.
+2. **Producing the bytes from source is build-dependent.** `presentation_to_value` is
+   elaborator code. `L` is stable only if the value is elaborated once, stored, and never
+   recomputed from source. That is what "the record stores the canonical value" gives. It
+   also means that at publication either the deployer submits the value, or all validators
+   must agree on one elaboration at that block.
+3. **Number encodings are not normalised by the hash.** `BigInt` and `BigRat` are hashed as
+   the bytes given. Their comments say minimal and reduced (`canonical.rs:24-28`);
+   `admit_canonical_value` (`:355`) was read as a resource check and was not seen to enforce
+   that. Where a `Par` becomes a `RhoValue` was not read.
+4. **A value with `extends`, `includes` or `mixins` is not closed.** Its bytes name other
+   languages; its meaning depends on what those names resolve to (g.1). A value elaborated
+   from surface text has none of these keys. The record format should either forbid them or
+   bind them by commitment.
+
+For the hash that keys a registry record today: **no.** `content_commitment`
+(`mettail-elab/src/registry.rs:234`) hashes a domain string, a length, and a payload that
+contains the schema, the `source_commitment` (a hash of the source text, `:208-214`), the whole
+`module/1` value, and the exports and dependency projections (`signed_payload`, `:218`). It
+is per module, not per language, and it moves with the source text.
+
+### h.3 Decision needed: which hash keys the record
+
+The ruling says the tag carries "the content commitment of the canonical language value, the
+same hash that keys the record". In the code these are two different hashes (h.2). This
+touches the stored form of every term and the record interface other tranches build on, so
+it is set out as options and not settled here.
+
+| | Record key | Tag carries | Consequence |
+|---|---|---|---|
+| A | `L`, one record per language | `L` | One theory has one tag wherever it is published. The existing module record remains as packaging and as the unit of import; its `content_commitment` covers each export's value bytes, so it still commits to every `L`. |
+| B | module `content_commitment` | that commitment plus the export name | Tag changes with the source text and with sibling exports. One theory published in two modules has two tags. |
+| C | module commitment redefined without `source_commitment` | as B | Removes the dependence on source text; still per module. A change to the existing signed payload. |
+
+Recommendation: **A.** It is the only one under which the tag is a function of the language
+value's bytes alone, which is what the ruling asks to be confirmed.
+
+Two further points follow from A and need the same owner:
+
+- **The install table is keyed by the language fingerprint** (`installed.rs:2640-2700`), and
+  every service names a language by the label built from it (about twenty call sites of
+  `grammar_fingerprint_label`; a parser of the label at
+  `rholang-runtime/src/speculation/occurrences.rs:66`; a length at
+  `rholang-runtime/src/installed_flt.rs:771`). Two values with one lowered core would share
+  a table entry and need two tags. Either the table is keyed by `L`, or `L` joins
+  `InstallCommitment` (`installed.rs:334`) and the second install is refused. `L` is not
+  available at those sites today: `ExecutableLanguageInstall` (`installed.rs:245`) carries
+  the core and images, not the value.
+- **The other fingerprint form**, `mettail-langdef-v1:` for compiled-in guests, is a hash of
+  macro-time data and is build-dependent by nature. It does not arise on the node while the
+  static resolver is empty (point 5 below). Under the ruling it must stay that way.
+
+### h.4 Exports
+
+The ruling is that exports survive installation and the theory check answers "exported" from
+the record's canonical value. Reading the value is enough for the check: the `exports` key is
+a list of `[from, to]` pairs (`canonical.rs:593-605`), and by the rule at
+`mettail-elab/src/pres.rs:143-159` an absent or empty list means every declared type.
+
+What the lowering would need so that the installed language carries them as well is written
+as a change request: `docs/f1r3lang-ca/design/CR-exports-in-installed-language.md`.
+
+### h.5 Equations and rewrites
+
+Noted, no design. For a `language/2` value the equations and rewrites are kept as data in
+`grammar.semantic_program` and the theory core is the empty structural one (g.1, measured).
+Under the ruling this is the intended state until an e-graph layer exists: they are stored,
+hashed into `L` as part of the value, and not interpreted. Section d's answer stands: `==`
+is syntactic. Two things to keep in view when the layer is designed: the stored form is the
+canonical value's, not `TheoryCoreV1`'s; and anything that later interprets them changes
+what `==` and matching mean for terms already stored.
+
 ## Points that bear on consensus
 
 These are observations from reading, reported for a decision elsewhere.
@@ -781,6 +928,9 @@ These are observations from reading, reported for a decision elsewhere.
     specification gap and not a divergence.
 12. **The example theories carry no theory core.** Their equations and rewrites are data in
     the grammar (g.1). Any check that reads `TheoryCoreV1` sees an empty theory for them.
+13. **Points 6 and 11 are answered by the ruling of 2026-12-14** (section h): the tag is to
+    carry the hash of the canonical value, and exports are to survive. Point 6 stays true
+    of the code until that change lands. The choice of record key in h.3 is open.
 
 ## What was not read
 

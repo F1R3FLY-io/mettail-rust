@@ -59,3 +59,23 @@ Tranche: T-2a, reading only. Branch `f1r3lang-ca/T-2a`, cut from
     reported, not judged. None is escalated as a memo, because the brief asks for flags and
     this tranche changes no behaviour.
 
+## Section h and the change request, 2026-12-14
+
+17. **The tag prefix is `f1r3lang-theory:`.** The ruling fixes what the hash is; the prefix
+    was free. It is dot-free, as the tag parser requires, and carries no version.
+18. **No version in the tag is the recommendation**, with the versioned form given in case
+    one is required. Which node number is "the shard-wide protocol version" was not
+    determined; two candidates are cited.
+19. **`L` is the existing `RhoValue::fingerprint`**, with no domain string added, so that
+    the tag and a record keyed by `L` carry the same 32 bytes.
+20. **Escalated as options, not settled:** the ruling equates the language value's
+    commitment with the hash that keys the record; in the code these differ. Section h.3
+    gives three options and recommends a record keyed per language by `L`.
+21. **The change request is a separate Markdown file** beside the note, addressed to Dylon,
+    without first person. It asks for the set on `LanguageCoreV1`, hashed into the language
+    fingerprint and not the grammar fingerprint, so that parser images stay valid.
+22. **Where exports are enforced is left out of the change request** and listed as sites,
+    because it belongs with the theory check.
+23. **Nothing was run for this round.** The measured facts quoted in the change request are
+    those of section g.
+
