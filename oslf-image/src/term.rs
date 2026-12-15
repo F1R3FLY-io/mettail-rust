@@ -208,3 +208,132 @@ pub(crate) fn malformed(path: &str, message: &str) -> GenerationError {
         message: message.to_string(),
     }
 }
+
+impl Term {
+    /// Read a term from the notation [`Term`]'s `Display` writes: a bare word
+    /// is a variable, `(C a b)` an application, `[]` the hole, `"s"` a string,
+    /// `true`/`false` and decimal integers literals. For tests and examples;
+    /// surface syntax is not this crate's.
+    pub fn parse(text: &str) -> Result<Term, String> {
+        let tokens = tokenize(text)?;
+        let mut at = 0;
+        let term = parse_tokens(&tokens, &mut at)?;
+        if at != tokens.len() {
+            return Err(format!("unexpected `{}` after the term", tokens[at]));
+        }
+        Ok(term)
+    }
+
+    /// How many holes this term has.
+    pub fn hole_count(&self) -> usize {
+        match self {
+            Term::Hole => 1,
+            Term::Apply(_, arguments) => arguments.iter().map(Term::hole_count).sum(),
+            _ => 0,
+        }
+    }
+
+    /// The position of the first hole, if any.
+    pub fn hole_position(&self) -> Option<Vec<u32>> {
+        match self {
+            Term::Hole => Some(Vec::new()),
+            Term::Apply(_, arguments) => arguments.iter().enumerate().find_map(|(index, a)| {
+                a.hole_position().map(|mut rest| {
+                    rest.insert(0, index as u32);
+                    rest
+                })
+            }),
+            _ => None,
+        }
+    }
+
+    /// This term with each variable replaced by what `assign` gives for it;
+    /// a variable `assign` does not know is left as it is.
+    pub fn substitute(&self, assign: &dyn Fn(&str) -> Option<Term>) -> Term {
+        match self {
+            Term::Variable(name) => assign(name).unwrap_or_else(|| self.clone()),
+            Term::Apply(label, arguments) => {
+                Term::Apply(label.clone(), arguments.iter().map(|a| a.substitute(assign)).collect())
+            },
+            other => other.clone(),
+        }
+    }
+}
+
+fn tokenize(text: &str) -> Result<Vec<String>, String> {
+    let mut tokens = Vec::new();
+    let mut chars = text.chars().peekable();
+    while let Some(&c) = chars.peek() {
+        if c.is_whitespace() {
+            chars.next();
+        } else if c == '(' || c == ')' {
+            tokens.push(c.to_string());
+            chars.next();
+        } else if c == '"' {
+            let mut token = String::from('"');
+            chars.next();
+            loop {
+                match chars.next() {
+                    Some('"') => break,
+                    Some(other) => token.push(other),
+                    None => return Err("unterminated string".into()),
+                }
+            }
+            tokens.push(token);
+        } else {
+            let mut token = String::new();
+            while let Some(&c) = chars.peek() {
+                if c.is_whitespace() || c == '(' || c == ')' {
+                    break;
+                }
+                token.push(c);
+                chars.next();
+            }
+            tokens.push(token);
+        }
+    }
+    Ok(tokens)
+}
+
+fn parse_tokens(tokens: &[String], at: &mut usize) -> Result<Term, String> {
+    let Some(token) = tokens.get(*at) else {
+        return Err("unexpected end of the term".into());
+    };
+    *at += 1;
+    if token == "(" {
+        let Some(label) = tokens.get(*at) else {
+            return Err("expected a constructor".into());
+        };
+        if label == "(" || label == ")" {
+            return Err("expected a constructor after `(`".into());
+        }
+        *at += 1;
+        let mut arguments = Vec::new();
+        loop {
+            match tokens.get(*at).map(String::as_str) {
+                Some(")") => {
+                    *at += 1;
+                    return Ok(Term::Apply(label.clone(), arguments));
+                },
+                Some(_) => arguments.push(parse_tokens(tokens, at)?),
+                None => return Err("missing `)`".into()),
+            }
+        }
+    }
+    if token == ")" {
+        return Err("unexpected `)`".into());
+    }
+    if token == "[]" {
+        return Ok(Term::Hole);
+    }
+    if let Some(text) = token.strip_prefix('"') {
+        return Ok(Term::Literal(Literal::String(text.to_string())));
+    }
+    if token == "true" || token == "false" {
+        return Ok(Term::Literal(Literal::Boolean(token == "true")));
+    }
+    if let Ok(number) = token.parse::<i128>() {
+        return Ok(Term::Literal(Literal::Integer(number)));
+    }
+    Ok(Term::Variable(token.clone()))
+}

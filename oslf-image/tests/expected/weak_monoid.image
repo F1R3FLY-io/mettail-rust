@@ -1,8 +1,11 @@
-logic image f1r3lang-logic-image/1
+logic image f1r3lang-logic-image/2
 theory WeakMonoid
 collection Set
 observes all
 sorts Pr
+signature
+  E : - -> Pr
+  Mul : Pr Pr -> Pr
 observed
   E : - -> Pr
   Mul : Pr Pr -> Pr

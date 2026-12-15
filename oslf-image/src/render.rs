@@ -41,6 +41,20 @@ pub(crate) fn render(image: &LogicImage) -> String {
         Observes::Listed(labels) => writeln!(w, "observes {}", words(labels)).unwrap(),
     }
     writeln!(w, "sorts {}", words(&image.sorts)).unwrap();
+    writeln!(w, "signature").unwrap();
+    for constructor in &image.signature {
+        let arguments: Vec<String> = constructor
+            .arguments
+            .iter()
+            .map(|s| {
+                s.as_ref()
+                    .map(|s| s.to_string())
+                    .unwrap_or_else(|| "^".into())
+            })
+            .collect();
+        writeln!(w, "  {} : {} -> {}", constructor.label, words(&arguments), constructor.result)
+            .unwrap();
+    }
     writeln!(w, "observed").unwrap();
     for constructor in &image.observed {
         let arguments: Vec<String> = constructor

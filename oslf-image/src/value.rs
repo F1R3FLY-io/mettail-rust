@@ -4,11 +4,11 @@ use crate::{LogicImage, Observes, Sort, TypedVariable, LOGIC_IMAGE_SCHEMA};
 use mettail_elab::canonical::RhoValue;
 use std::collections::BTreeMap;
 
-fn s(text: &str) -> RhoValue {
+pub(crate) fn s(text: &str) -> RhoValue {
     RhoValue::String(text.to_string())
 }
 
-fn map<const N: usize>(entries: [(&str, RhoValue); N]) -> RhoValue {
+pub(crate) fn map<const N: usize>(entries: [(&str, RhoValue); N]) -> RhoValue {
     RhoValue::Map(
         entries
             .into_iter()
@@ -17,7 +17,7 @@ fn map<const N: usize>(entries: [(&str, RhoValue); N]) -> RhoValue {
     )
 }
 
-fn list(items: impl IntoIterator<Item = RhoValue>) -> RhoValue {
+pub(crate) fn list(items: impl IntoIterator<Item = RhoValue>) -> RhoValue {
     RhoValue::List(items.into_iter().collect())
 }
 
@@ -25,18 +25,18 @@ fn strings(items: &[String]) -> RhoValue {
     list(items.iter().map(|item| s(item)))
 }
 
-fn sort(sort: &Sort) -> RhoValue {
+pub(crate) fn sort(sort: &Sort) -> RhoValue {
     match sort {
         Sort::Named(name) => s(name),
         Sort::Collection { kind, of } => list([s(kind), s(of)]),
     }
 }
 
-fn variables(items: &[TypedVariable]) -> RhoValue {
+pub(crate) fn variables(items: &[TypedVariable]) -> RhoValue {
     list(items.iter().map(|v| list([s(&v.name), sort(&v.sort)])))
 }
 
-fn integer(value: usize) -> RhoValue {
+pub(crate) fn integer(value: usize) -> RhoValue {
     RhoValue::Integer(value as i128)
 }
 
@@ -64,6 +64,23 @@ pub(crate) fn image_to_value(image: &LogicImage) -> RhoValue {
             ]),
         ),
         ("sorts", strings(&image.sorts)),
+        (
+            "signature",
+            list(image.signature.iter().map(|c| {
+                map([
+                    ("label", s(&c.label)),
+                    ("result", s(&c.result)),
+                    (
+                        "arguments",
+                        list(
+                            c.arguments
+                                .iter()
+                                .map(|a| a.as_ref().map(sort).unwrap_or(RhoValue::Nil)),
+                        ),
+                    ),
+                ])
+            })),
+        ),
         (
             "observed",
             list(image.observed.iter().map(|c| {

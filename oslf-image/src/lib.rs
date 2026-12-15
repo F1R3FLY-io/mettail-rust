@@ -17,19 +17,29 @@
 //! byte encoding, and on nothing that carries a parser for Rholang, a macro
 //! crate or the node.
 
+mod compile;
+mod condition;
 mod generate;
 mod render;
+mod resolve;
+mod sorting;
 mod term;
 mod value;
 
+pub use compile::{
+    classify, compile, Compiled, Descriptor, Lowered, Pattern, Tier, DESCRIPTOR_SCHEMA,
+};
+pub use condition::{Condition, Label};
 pub use generate::generate;
+pub use resolve::{resolve_context, Instance, ResolveError};
+pub use sorting::{sort_condition, ResolvedLabel, SortError, Sorted, SortedCondition};
 pub use term::{Literal, Term};
 
 use mettail_elab::canonical::RhoValue;
 use std::fmt;
 
 /// Schema tag of the image's canonical value.
-pub const LOGIC_IMAGE_SCHEMA: &str = "f1r3lang-logic-image/1";
+pub const LOGIC_IMAGE_SCHEMA: &str = "f1r3lang-logic-image/2";
 
 /// The collection of a logic declaration (R-IN-2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,6 +107,15 @@ impl fmt::Display for Sort {
 pub struct TypedVariable {
     pub name: String,
     pub sort: Sort,
+}
+
+/// The signature of one constructor of the theory. An argument that binds, or
+/// whose sort is not first-order, is `None`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ConstructorSignature {
+    pub label: String,
+    pub result: String,
+    pub arguments: Vec<Option<Sort>>,
 }
 
 /// One constructor open to structural observation (R-GEN-5).
@@ -226,6 +245,10 @@ pub struct LogicImage {
     pub theory_commitment: [u8; 32],
     pub declaration: LogicDeclaration,
     pub sorts: Vec<String>,
+    /// Every constructor of the theory, in declaration order. Sorting a term
+    /// pattern or a context parameter needs all of them, not only the
+    /// observed ones.
+    pub signature: Vec<ConstructorSignature>,
     pub observed: Vec<ObservedConstructor>,
     pub rules: Vec<Rule>,
     pub schemata: Vec<Schema>,

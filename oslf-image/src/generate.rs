@@ -2,9 +2,9 @@
 
 use crate::term::{malformed, Term};
 use crate::{
-    Collection, GenerationError, Hypothesis, IntrinsicPremise, Limits, LogicDeclaration,
-    LogicImage, ObservedConstructor, Observes, Reactive, Report, Rule, Schema, Sort, Status,
-    TypedVariable,
+    Collection, ConstructorSignature, GenerationError, Hypothesis, IntrinsicPremise, Limits,
+    LogicDeclaration, LogicImage, ObservedConstructor, Observes, Reactive, Report, Rule, Schema,
+    Sort, Status, TypedVariable,
 };
 use mettail_elab::canonical::RhoValue;
 use std::collections::BTreeMap;
@@ -132,6 +132,14 @@ pub fn generate(
         declaration: declaration.clone(),
         tau: sorts.clone(),
         sorts,
+        signature: constructors
+            .iter()
+            .map(|c| ConstructorSignature {
+                label: c.label.clone(),
+                result: c.result.clone(),
+                arguments: c.arguments.clone(),
+            })
+            .collect(),
         observed,
         rules,
         schemata,

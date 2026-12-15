@@ -419,11 +419,16 @@ fn hand_built_value() -> RhoValue {
 fn intrinsic_premises_literals_and_limits_are_carried() {
     let image = generate(&hand_built_value(), &LogicDeclaration::default()).unwrap();
     let expected = "\
-logic image f1r3lang-logic-image/1
+logic image f1r3lang-logic-image/2
 theory RegexFull
 collection Set
 observes none
 sorts Pattern Computation Text Flag Nat
+signature
+  PAny : - -> Pattern
+  FullScan : Pattern Text Nat -> Computation
+  FullAtEnd : Flag Pattern Text Nat -> Computation
+  FullNullable : Computation -> Computation
 observed
 rules
   0 FullReadEnd : Computation | (FullScan p t i) ~> (FullAtEnd b p t i) | p:Pattern t:Text i:Nat
@@ -494,17 +499,17 @@ fn recorded_digests() {
         (
             "RegexNullable",
             REGEX_NULLABLE,
-            "e101317901bd39051abfae013aaaa80450186495e7f361f5586e36da959cd95b",
+            "ea1323270d8c0489ef54f06c0cd97ad320601d4496bb0472fa5fb696b85d86f1",
         ),
         (
             "Handshake",
             TWO_POSITION,
-            "2f343a83ec4b52a9063c056b7c15fbdb74ed5c56fe4a76c83f074143bbb9781f",
+            "3e730322b610d54591455be32ec5c32f8fee3b658bdfda7ac6fafe0584cdadd3",
         ),
         (
             "WeakMonoid",
             WEAK_MONOID,
-            "fb9c76679b116ac09bbbc76889f8eec49d48372f493d0ad26f2623a947213816",
+            "ef296ecd1e4fc248b6d006bda46cbfb92a4883f6bdc1d18bb7008b3546eca8c9",
         ),
     ];
     let mut mismatches = Vec::new();

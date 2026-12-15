@@ -1,8 +1,14 @@
-logic image f1r3lang-logic-image/1
+logic image f1r3lang-logic-image/2
 theory Handshake
 collection Set
 observes none
 sorts Proc Name
+signature
+  Stop : - -> Proc
+  Chan : - -> Name
+  Out : Name Proc -> Proc
+  In : Name Proc -> Proc
+  Par : Proc Proc -> Proc
 observed
 rules
   0 Comm : Proc | (Par (Out N P) (In N Q)) ~> (Par P Q) | N:Name P:Proc Q:Proc

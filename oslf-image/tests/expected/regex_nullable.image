@@ -1,8 +1,32 @@
-logic image f1r3lang-logic-image/1
+logic image f1r3lang-logic-image/2
 theory RegexNullable
 collection Set
 observes none
 sorts Pattern Computation NFrames Scalar Bool
+signature
+  PFail : - -> Pattern
+  PEpsilon : - -> Pattern
+  PAny : - -> Pattern
+  PLiteral : Scalar -> Pattern
+  BFalse : - -> Bool
+  BTrue : - -> Bool
+  CallNullable : Pattern -> Computation
+  DoneBool : Bool -> Computation
+  ForkYes : - -> Computation
+  TwinYes : - -> Computation
+  NNil : - -> NFrames
+  NAltLeft : Pattern NFrames -> NFrames
+  NAltRight : Bool NFrames -> NFrames
+  NConcatLeft : Pattern NFrames -> NFrames
+  NConcatRight : Bool NFrames -> NFrames
+  NEval : Pattern NFrames -> Computation
+  NReturn : Bool NFrames -> Computation
+  NDone : Bool -> Computation
+  NullableCore : Computation -> Computation
+  PAlt : Pattern Pattern -> Pattern
+  PConcat : Pattern Pattern -> Pattern
+  PStar : Pattern -> Pattern
+  POptional : Pattern -> Pattern
 observed
 rules
   0 ForkYesDirect : Computation | (ForkYes) ~> (DoneBool (BTrue)) | -
