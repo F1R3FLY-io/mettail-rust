@@ -297,23 +297,30 @@ fn tau_tries_every_rule_at_every_reactive_position() {
 fn undecided_when_the_budget_runs_out_with_the_cost_so_far() {
     let hs = handshake();
     let steps_to_stop = C::tau(pat("(Par (Stop) (Stop))"));
-    // The whole check costs 13. With 9: the match is charged, 7; the reduct's
-    // 3 would make 10, so it is not charged and the check stops.
+    // The whole check costs 13. With 9: the match is given 9 steps, takes
+    // its 7 and is charged; the reduct's 3 would make 10, so it is not
+    // charged and the check stops.
     assert_eq!(
         run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 9),
         (Verdict::Undecided, 7)
     );
-    // With 12: match 7, reduct 3, and the body's 3 would make 13.
+    // With 5: the match is given 5 steps, stops after them and is charged 5.
+    assert_eq!(
+        run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 5),
+        (Verdict::Undecided, 5)
+    );
+    // With 12: match 7, reduct 3; the body's match needs 3 and is given the
+    // 2 that are left, takes them and stops.
     assert_eq!(
         run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 12),
-        (Verdict::Undecided, 10)
+        (Verdict::Undecided, 12)
     );
     // With exactly 13 it is decided.
     assert_eq!(
         run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 13),
         (Verdict::Holds, 13)
     );
-    // With nothing: the first charge fails.
+    // With nothing: no step may be taken.
     assert_eq!(
         run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 0),
         (Verdict::Undecided, 0)
@@ -326,18 +333,84 @@ fn undecided_when_the_budget_runs_out_with_the_cost_so_far() {
         run(&hs, &nq(), &NQ, &stopped_and_steps, "Proc", HANDSHAKE, 3),
         (Verdict::DoesNotHold, 3)
     );
-    // or 2, the left disjunct fails in 1, and the tau's first match, 7, does
-    // not fit in 5: undecided at 3.
+    // or 2, the left disjunct fails in 1; the tau's first match needs 7 and
+    // is given the 2 that are left: undecided at 5.
     let stopped_or_steps = pat("(Stop)").or(C::tau(C::True));
     assert_eq!(
         run(&hs, &nq(), &NQ, &stopped_or_steps, "Proc", HANDSHAKE, 5),
-        (Verdict::Undecided, 3)
+        (Verdict::Undecided, 5)
     );
     // With room for the match and the reduct, 3 + 7 + 3, it holds.
     assert_eq!(
         run(&hs, &nq(), &NQ, &stopped_or_steps, "Proc", HANDSHAKE, 13),
         (Verdict::Holds, 13)
     );
+}
+
+/// An engine that records the largest number of steps it was ever allowed
+/// and asserts it never takes more than it is allowed.
+struct Watched(std::cell::Cell<u64>);
+
+impl mettail_oslf_image::Engine for Watched {
+    fn match_term(
+        &self,
+        pattern: &Term,
+        subject: &Term,
+        bindings: &mut Vec<(String, Term)>,
+        step_limit: u64,
+    ) -> (mettail_oslf_image::Matching, u64) {
+        self.0.set(self.0.get().max(step_limit));
+        let (outcome, steps) = SyntacticEngine.match_term(pattern, subject, bindings, step_limit);
+        assert!(steps <= step_limit);
+        (outcome, steps)
+    }
+    fn substitute(&self, template: &Term, bindings: &[(String, Term)]) -> Option<Term> {
+        SyntacticEngine.substitute(template, bindings)
+    }
+}
+
+#[test]
+fn a_match_is_never_allowed_more_steps_than_the_budget_pays_for() {
+    use mettail_oslf_image::Engine as _;
+    let hs = handshake();
+    let condition = C::tau(pat("(Par (Stop) (Stop))"));
+    let sorted = sort_condition(&hs, &nq(), &condition, &Sort::Named("Proc".into())).unwrap();
+    let captures: Vec<(String, Term)> = NQ.iter().map(|(n, v)| (n.to_string(), t(v))).collect();
+    for budget in 0..=14 {
+        let engine = Watched(std::cell::Cell::new(0));
+        let checker = Checker { schedule: &TestPrices, engine: &engine };
+        let (verdict, cost) = checker.check(&hs, &sorted, &t(HANDSHAKE), &captures, budget);
+        // With a price of one per step, the allowance is what is left.
+        assert!(engine.0.get() <= budget, "budget {budget}");
+        assert!(cost <= budget);
+        assert_eq!(verdict == Verdict::Holds, budget >= 13, "budget {budget}");
+    }
+    // The limit is found from the node's price, whatever it is: at three
+    // units a step, ten units pay for three steps.
+    struct Triple;
+    impl CostSchedule for Triple {
+        fn boolean_and(&self) -> u64 {
+            2
+        }
+        fn boolean_or(&self) -> u64 {
+            2
+        }
+        fn match_steps(&self, steps: u64) -> u64 {
+            3 * steps
+        }
+        fn substitution(&self, reduct: &Term) -> u64 {
+            nodes(reduct)
+        }
+    }
+    let engine = Watched(std::cell::Cell::new(0));
+    let checker = Checker { schedule: &Triple, engine: &engine };
+    // The first match needs 7 steps and is allowed 3; it is charged 9.
+    assert_eq!(
+        checker.check(&hs, &sorted, &t(HANDSHAKE), &captures, 10),
+        (Verdict::Undecided, 9)
+    );
+    assert_eq!(engine.0.get(), 3);
+    let _ = SyntacticEngine.substitute(&t("(Stop)"), &[]);
 }
 
 fn s(text: &str) -> RhoValue {
@@ -485,8 +558,9 @@ fn tier_e_patterns_agree_with_the_checker() {
         "(Out (Chan) (Par (Stop) (Stop)))",
     ] {
         let by_pattern = SyntacticEngine
-            .match_term(pattern, &t(term), &mut captures.clone())
-            .0;
+            .match_term(pattern, &t(term), &mut captures.clone(), u64::MAX)
+            .0
+            == mettail_oslf_image::Matching::Matched;
         let by_checker = checker.check(&hs, &sorted, &t(term), &captures, AMPLE).0;
         assert_eq!(by_checker == Verdict::Holds, by_pattern, "{term}");
         assert_ne!(by_checker, Verdict::Undecided, "{term}");

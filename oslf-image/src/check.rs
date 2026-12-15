@@ -14,9 +14,11 @@
 //! * each derivation found is charged the substitution that builds its
 //!   reduct.
 //!
-//! The budget is in the same unit. A charge that would pass it is not made;
-//! the work it was for is abandoned, the clause it belongs to is
-//! `Undecided`, and the cost reported is what was charged before it.
+//! The budget is in the same unit. A match is given the steps the remaining
+//! budget pays for and stops there; the steps it took are charged. Any other
+//! charge that would pass the budget is not made. Either way the clause is
+//! `Undecided` and the cost reported is what was charged, never more than
+//! the budget.
 
 use crate::sorting::{ResolvedLabel, Sorted, SortedCondition};
 use crate::{LogicImage, Term};
@@ -39,18 +41,30 @@ pub trait CostSchedule {
 /// The matcher and the substitution. On the node these are the node's own
 /// (R-INT-6); [`SyntacticEngine`] is the reference used standalone.
 pub trait Engine {
-    /// Match `subject` against `pattern`, extending `bindings`. Returns
-    /// whether it matched and how many match steps were taken.
+    /// Match `subject` against `pattern`, extending `bindings`, taking at
+    /// most `step_limit` match steps. Returns the outcome and the steps
+    /// taken, which never exceed the limit.
     fn match_term(
         &self,
         pattern: &Term,
         subject: &Term,
         bindings: &mut Vec<(String, Term)>,
-    ) -> (bool, u64);
+        step_limit: u64,
+    ) -> (Matching, u64);
 
     /// `template` with its variables replaced from `bindings`; `None` if a
     /// variable has no binding.
     fn substitute(&self, template: &Term, bindings: &[(String, Term)]) -> Option<Term>;
+}
+
+/// How a match ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Matching {
+    Matched,
+    Failed,
+    /// The next step would have passed the step limit. Nothing is known
+    /// about whether the term matches.
+    LimitReached,
 }
 
 /// Syntactic matching and substitution on first-order terms. A match step is
@@ -60,14 +74,19 @@ pub trait Engine {
 pub struct SyntacticEngine;
 
 impl SyntacticEngine {
+    /// `None` when the step limit was reached.
     fn walk(
         pattern: &Term,
         subject: &Term,
         bindings: &mut Vec<(String, Term)>,
         steps: &mut u64,
-    ) -> bool {
+        limit: u64,
+    ) -> Option<bool> {
+        if *steps >= limit {
+            return None;
+        }
         *steps += 1;
-        match (pattern, subject) {
+        Some(match (pattern, subject) {
             (Term::Variable(name), _) if name == "_" => true,
             (Term::Variable(name), _) => match bindings.iter().find(|(known, _)| known == name) {
                 Some((_, bound)) => bound == subject,
@@ -77,16 +96,19 @@ impl SyntacticEngine {
                 },
             },
             (Term::Apply(label, arguments), Term::Apply(other, others)) => {
-                label == other
-                    && arguments.len() == others.len()
-                    && arguments
-                        .iter()
-                        .zip(others)
-                        .all(|(a, b)| Self::walk(a, b, bindings, steps))
+                if label != other || arguments.len() != others.len() {
+                    return Some(false);
+                }
+                for (a, b) in arguments.iter().zip(others) {
+                    if !Self::walk(a, b, bindings, steps, limit)? {
+                        return Some(false);
+                    }
+                }
+                true
             },
             (Term::Literal(a), Term::Literal(b)) => a == b,
             _ => false,
-        }
+        })
     }
 }
 
@@ -96,10 +118,15 @@ impl Engine for SyntacticEngine {
         pattern: &Term,
         subject: &Term,
         bindings: &mut Vec<(String, Term)>,
-    ) -> (bool, u64) {
+        step_limit: u64,
+    ) -> (Matching, u64) {
         let mut steps = 0;
-        let matched = Self::walk(pattern, subject, bindings, &mut steps);
-        (matched, steps)
+        let outcome = match Self::walk(pattern, subject, bindings, &mut steps, step_limit) {
+            Some(true) => Matching::Matched,
+            Some(false) => Matching::Failed,
+            None => Matching::LimitReached,
+        };
+        (outcome, steps)
     }
 
     fn substitute(&self, template: &Term, bindings: &[(String, Term)]) -> Option<Term> {
@@ -240,7 +267,37 @@ impl Run<'_> {
         }
     }
 
-    /// Match and charge the steps. `None` if the charge could not be made.
+    /// The most match steps the remaining budget pays for: the largest `n`
+    /// with `match_steps(n)` within what is left. The price is the node's
+    /// function, taken to be monotone; it is searched, not inverted.
+    fn step_limit(&self) -> u64 {
+        let remaining = self.budget - self.cost;
+        let affordable = |steps: u64| self.schedule.match_steps(steps) <= remaining;
+        if !affordable(1) {
+            return 0;
+        }
+        let mut low = 1u64;
+        let mut high = 2u64;
+        while high < (1 << 62) && affordable(high) {
+            low = high;
+            high *= 2;
+        }
+        if affordable(high) {
+            return high;
+        }
+        while high - low > 1 {
+            let middle = low + (high - low) / 2;
+            if affordable(middle) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        low
+    }
+
+    /// Match within what the budget pays for, and charge the steps taken.
+    /// `None` if the match was cut short: the budget is then spent.
     fn matched(
         &mut self,
         pattern: &Term,
@@ -250,9 +307,20 @@ impl Run<'_> {
         if self.exhausted {
             return None;
         }
-        let (matched, steps) = self.engine.match_term(pattern, subject, bindings);
-        let price = self.schedule.match_steps(steps);
-        self.charge(price).then_some(matched)
+        let limit = self.step_limit();
+        let (outcome, steps) = self.engine.match_term(pattern, subject, bindings, limit);
+        // The steps taken are within the limit, so this charge is within the
+        // budget. An engine that overran its limit is charged what fits.
+        let price = self.schedule.match_steps(steps.min(limit));
+        self.charge(price);
+        match outcome {
+            Matching::Matched => Some(true),
+            Matching::Failed => Some(false),
+            Matching::LimitReached => {
+                self.exhausted = true;
+                None
+            },
+        }
     }
 
     fn check(&mut self, condition: &Sorted, term: &Term) -> Verdict {
@@ -301,6 +369,10 @@ impl Run<'_> {
             },
             Sorted::Construct { label, arguments } => {
                 // One pattern level: is the term this constructor applied?
+                if self.step_limit() == 0 {
+                    self.exhausted = true;
+                    return Verdict::Undecided;
+                }
                 let price = self.schedule.match_steps(1);
                 if !self.charge(price) {
                     return Verdict::Undecided;
