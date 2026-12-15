@@ -284,6 +284,188 @@ impl RhoValue {
     }
 }
 
+/// Why a byte string is not the canonical encoding of a [`RhoValue`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CanonicalBytesError {
+    /// The input ended inside a value.
+    Truncated,
+    /// A byte that starts no value.
+    UnknownTag(u8),
+    /// A length that exceeds the bytes that remain.
+    LengthOutOfRange,
+    /// A string or map key that is not UTF-8.
+    InvalidUtf8,
+    /// Map keys that are not strictly ascending.
+    UnorderedMapKeys,
+    /// Bytes after the end of the value.
+    TrailingBytes,
+}
+
+impl std::fmt::Display for CanonicalBytesError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Truncated => write!(f, "canonical value bytes end inside a value"),
+            Self::UnknownTag(tag) => write!(f, "canonical value bytes hold unknown tag {tag:#04x}"),
+            Self::LengthOutOfRange => write!(f, "canonical value bytes hold a length past the end"),
+            Self::InvalidUtf8 => write!(f, "canonical value bytes hold a string that is not UTF-8"),
+            Self::UnorderedMapKeys => {
+                write!(f, "canonical value bytes hold map keys that are not strictly ascending")
+            },
+            Self::TrailingBytes => write!(f, "canonical value bytes continue past the value"),
+        }
+    }
+}
+
+impl std::error::Error for CanonicalBytesError {}
+
+impl RhoValue {
+    /// Decode the output of [`RhoValue::canonical_bytes`].
+    ///
+    /// The decoder accepts exactly the canonical encoding: map keys must be
+    /// strictly ascending, every length must fit the remaining input, and no
+    /// byte may follow the value. So `from_canonical_bytes(b)` succeeds only
+    /// if `canonical_bytes()` of the result is `b` again, and the fingerprint
+    /// of the result is the BLAKE3 hash of `b`. It does not recurse, and it
+    /// allocates no more than the input's own length allows.
+    pub fn from_canonical_bytes(bytes: &[u8]) -> Result<RhoValue, CanonicalBytesError> {
+        enum Frame {
+            List { remaining: usize, items: Vec<RhoValue> },
+            Map { remaining: usize, entries: BTreeMap<String, RhoValue>, key: Option<String> },
+        }
+
+        struct Reader<'a> {
+            bytes: &'a [u8],
+            at: usize,
+        }
+
+        impl<'a> Reader<'a> {
+            fn take(&mut self, count: usize) -> Result<&'a [u8], CanonicalBytesError> {
+                let end = self.at.checked_add(count).ok_or(CanonicalBytesError::LengthOutOfRange)?;
+                let slice = self.bytes.get(self.at..end).ok_or(CanonicalBytesError::Truncated)?;
+                self.at = end;
+                Ok(slice)
+            }
+
+            fn array<const N: usize>(&mut self) -> Result<[u8; N], CanonicalBytesError> {
+                let mut out = [0_u8; N];
+                out.copy_from_slice(self.take(N)?);
+                Ok(out)
+            }
+
+            fn len(&mut self) -> Result<usize, CanonicalBytesError> {
+                let value = u64::from_be_bytes(self.array()?);
+                let value =
+                    usize::try_from(value).map_err(|_| CanonicalBytesError::LengthOutOfRange)?;
+                if value > self.bytes.len() - self.at {
+                    return Err(CanonicalBytesError::LengthOutOfRange);
+                }
+                Ok(value)
+            }
+
+            fn blob(&mut self) -> Result<Vec<u8>, CanonicalBytesError> {
+                let count = self.len()?;
+                Ok(self.take(count)?.to_vec())
+            }
+
+            fn string(&mut self) -> Result<String, CanonicalBytesError> {
+                String::from_utf8(self.blob()?).map_err(|_| CanonicalBytesError::InvalidUtf8)
+            }
+        }
+
+        fn next_key(
+            reader: &mut Reader<'_>,
+            entries: &BTreeMap<String, RhoValue>,
+        ) -> Result<String, CanonicalBytesError> {
+            let key = reader.string()?;
+            match entries.last_key_value() {
+                Some((last, _)) if *last >= key => Err(CanonicalBytesError::UnorderedMapKeys),
+                _ => Ok(key),
+            }
+        }
+
+        let mut reader = Reader { bytes, at: 0 };
+        let mut frames: Vec<Frame> = Vec::new();
+        let value = loop {
+            let tag = reader.array::<1>()?[0];
+            let mut done = match tag {
+                b'm' => {
+                    let remaining = reader.len()?;
+                    let entries = BTreeMap::new();
+                    if remaining == 0 {
+                        Some(RhoValue::Map(entries))
+                    } else {
+                        let key = Some(next_key(&mut reader, &entries)?);
+                        frames.push(Frame::Map { remaining, entries, key });
+                        None
+                    }
+                },
+                b'l' => {
+                    let remaining = reader.len()?;
+                    if remaining == 0 {
+                        Some(RhoValue::List(Vec::new()))
+                    } else {
+                        frames.push(Frame::List { remaining, items: Vec::new() });
+                        None
+                    }
+                },
+                b's' => Some(RhoValue::String(reader.string()?)),
+                b'b' => Some(RhoValue::Bytes(reader.blob()?)),
+                b'i' => Some(RhoValue::Integer(i128::from_be_bytes(reader.array()?))),
+                b'I' => Some(RhoValue::BigInt(reader.blob()?)),
+                b'R' => {
+                    let numerator = reader.blob()?;
+                    let denominator = reader.blob()?;
+                    Some(RhoValue::BigRat { numerator, denominator })
+                },
+                b'F' => {
+                    let unscaled = reader.blob()?;
+                    let scale = u32::from_be_bytes(reader.array()?);
+                    Some(RhoValue::FixedPoint { unscaled, scale })
+                },
+                b'd' => Some(RhoValue::FloatBits(u64::from_be_bytes(reader.array()?))),
+                b't' => Some(RhoValue::Boolean(true)),
+                b'f' => Some(RhoValue::Boolean(false)),
+                b'n' => Some(RhoValue::Nil),
+                other => return Err(CanonicalBytesError::UnknownTag(other)),
+            };
+
+            while let Some(value) = done.take() {
+                match frames.pop() {
+                    None => {
+                        done = Some(value);
+                        break;
+                    },
+                    Some(Frame::List { remaining, mut items }) => {
+                        items.push(value);
+                        if remaining == 1 {
+                            done = Some(RhoValue::List(items));
+                        } else {
+                            frames.push(Frame::List { remaining: remaining - 1, items });
+                        }
+                    },
+                    Some(Frame::Map { remaining, mut entries, key }) => {
+                        let key = key.expect("a map frame waiting for a value holds its key");
+                        entries.insert(key, value);
+                        if remaining == 1 {
+                            done = Some(RhoValue::Map(entries));
+                        } else {
+                            let key = Some(next_key(&mut reader, &entries)?);
+                            frames.push(Frame::Map { remaining: remaining - 1, entries, key });
+                        }
+                    },
+                }
+            }
+            if let Some(value) = done {
+                break value;
+            }
+        };
+        if reader.at != bytes.len() {
+            return Err(CanonicalBytesError::TrailingBytes);
+        }
+        Ok(value)
+    }
+}
+
 fn encode_value(value: &RhoValue, output: &mut Vec<u8>) {
     enum Task<'a> {
         Value(&'a RhoValue),
