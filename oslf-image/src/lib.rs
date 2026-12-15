@@ -17,6 +17,7 @@
 //! byte encoding, and on nothing that carries a parser for Rholang, a macro
 //! crate or the node.
 
+mod check;
 mod compile;
 mod condition;
 mod generate;
@@ -26,6 +27,7 @@ mod sorting;
 mod term;
 mod value;
 
+pub use check::{Checker, CostSchedule, Engine, SyntacticEngine, Verdict};
 pub use compile::{
     classify, compile, Compiled, Descriptor, Lowered, Pattern, Tier, DESCRIPTOR_SCHEMA,
 };
