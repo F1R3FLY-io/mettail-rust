@@ -1,0 +1,30 @@
+logic image f1r3lang-logic-image/1
+theory Handshake
+collection Set
+observes none
+sorts Proc Name
+observed
+rules
+  0 Comm : Proc | (Par (Out N P) (In N Q)) ~> (Par P Q) | N:Name P:Proc Q:Proc
+schemata
+  Comm @0 | (Par [] (In N Q)) | hole Proc | parameters Q:Proc | shared N:Name | pattern (Out N P)
+  Comm @0.0 | (Par (Out [] P) (In N Q)) | hole Name | parameters P:Proc Q:Proc | shared N:Name | pattern N
+  Comm @0.1 | (Par (Out N []) (In N Q)) | hole Proc | parameters N:Name Q:Proc | shared - | pattern P
+  Comm @1 | (Par (Out N P) []) | hole Proc | parameters P:Proc | shared N:Name | pattern (In N Q)
+  Comm @1.0 | (Par (Out N P) (In [] Q)) | hole Name | parameters P:Proc Q:Proc | shared N:Name | pattern N
+  Comm @1.1 | (Par (Out N P) (In N [])) | hole Proc | parameters N:Name P:Proc | shared - | pattern Q
+tau Proc Name
+reactive
+  Proc : Par 0 1
+limits -
+report
+  equations-interpreted no
+  equations 1
+  adequacy-claimed no
+  hypothesis declared-cut not-checked: the theory language has no declaration of a cut
+  hypothesis equations-finitary not-checked: 1 equations are stored with the theory and are not interpreted; no class was determined for them
+  hypothesis observation-first-order established: a binding constructor is refused in observes
+  congruence-rules ParL ParR
+  unrecognised-conditional-rules
+  rules-with-intrinsics -
+  twin-rules -

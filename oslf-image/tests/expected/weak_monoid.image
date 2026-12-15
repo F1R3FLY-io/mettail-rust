@@ -1,0 +1,33 @@
+logic image f1r3lang-logic-image/1
+theory WeakMonoid
+collection Set
+observes all
+sorts Pr
+observed
+  E : - -> Pr
+  Mul : Pr Pr -> Pr
+rules
+  0 Assoc : Pr | (Mul P (Mul Q R)) ~> (Mul (Mul P Q) R) | P:Pr Q:Pr R:Pr
+  1 Unit : Pr | (Mul P (E)) ~> P | P:Pr
+schemata
+  Assoc @0 | (Mul [] (Mul Q R)) | hole Pr | parameters Q:Pr R:Pr | shared - | pattern P
+  Assoc @1 | (Mul P []) | hole Pr | parameters P:Pr | shared - | pattern (Mul Q R)
+  Assoc @1.0 | (Mul P (Mul [] R)) | hole Pr | parameters P:Pr R:Pr | shared - | pattern Q
+  Assoc @1.1 | (Mul P (Mul Q [])) | hole Pr | parameters P:Pr Q:Pr | shared - | pattern R
+  Unit @0 | (Mul [] (E)) | hole Pr | parameters - | shared - | pattern P
+  Unit @1 | (Mul P []) | hole Pr | parameters P:Pr | shared - | pattern (E)
+tau Pr
+reactive
+  Pr : Mul 0
+limits -
+report
+  equations-interpreted no
+  equations 1
+  adequacy-claimed no
+  hypothesis declared-cut not-checked: the theory language has no declaration of a cut
+  hypothesis equations-finitary not-checked: 1 equations are stored with the theory and are not interpreted; no class was determined for them
+  hypothesis observation-first-order established: a binding constructor is refused in observes
+  congruence-rules Ctx
+  unrecognised-conditional-rules
+  rules-with-intrinsics -
+  twin-rules -

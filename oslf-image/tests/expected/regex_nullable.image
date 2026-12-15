@@ -1,0 +1,90 @@
+logic image f1r3lang-logic-image/1
+theory RegexNullable
+collection Set
+observes none
+sorts Pattern Computation NFrames Scalar Bool
+observed
+rules
+  0 ForkYesDirect : Computation | (ForkYes) ~> (DoneBool (BTrue)) | -
+  1 ForkYesThroughNullable : Computation | (ForkYes) ~> (CallNullable (POptional (PLiteral "a"))) | -
+  2 TwinYesFirst : Computation | (TwinYes) ~> (DoneBool (BTrue)) | -
+  3 TwinYesSecond : Computation | (TwinYes) ~> (DoneBool (BTrue)) | -
+  4 NullableCoreDone : Computation | (NullableCore (NDone B)) ~> (DoneBool B) | B:Bool
+  5 NullableFail : Computation | (NEval (PFail) K) ~> (NReturn (BFalse) K) | K:NFrames
+  6 NullableEpsilon : Computation | (NEval (PEpsilon) K) ~> (NReturn (BTrue) K) | K:NFrames
+  7 NullableLiteral : Computation | (NEval (PLiteral C) K) ~> (NReturn (BFalse) K) | C:Scalar K:NFrames
+  8 NullableAny : Computation | (NEval (PAny) K) ~> (NReturn (BFalse) K) | K:NFrames
+  9 NullableStar : Computation | (NEval (PStar P) K) ~> (NReturn (BTrue) K) | P:Pattern K:NFrames
+  10 NullableAlt : Computation | (NEval (PAlt P Q) K) ~> (NEval P (NAltLeft Q K)) | P:Pattern Q:Pattern K:NFrames
+  11 NullableConcat : Computation | (NEval (PConcat P Q) K) ~> (NEval P (NConcatLeft Q K)) | P:Pattern Q:Pattern K:NFrames
+  12 NullableReturn : Computation | (NReturn B (NNil)) ~> (NDone B) | B:Bool
+  13 NullableAltLeft : Computation | (NReturn B (NAltLeft Q K)) ~> (NEval Q (NAltRight B K)) | B:Bool Q:Pattern K:NFrames
+  14 NullableAltFalse : Computation | (NReturn B (NAltRight (BFalse) K)) ~> (NReturn B K) | B:Bool K:NFrames
+  15 NullableAltTrue : Computation | (NReturn B (NAltRight (BTrue) K)) ~> (NReturn (BTrue) K) | B:Bool K:NFrames
+  16 NullableConcatLeft : Computation | (NReturn B (NConcatLeft Q K)) ~> (NEval Q (NConcatRight B K)) | B:Bool Q:Pattern K:NFrames
+  17 NullableConcatFalse : Computation | (NReturn B (NConcatRight (BFalse) K)) ~> (NReturn (BFalse) K) | B:Bool K:NFrames
+  18 NullableConcatTrue : Computation | (NReturn B (NConcatRight (BTrue) K)) ~> (NReturn B K) | B:Bool K:NFrames
+schemata
+  NullableCoreDone @0 | (NullableCore []) | hole Computation | parameters - | shared - | pattern (NDone B)
+  NullableCoreDone @0.0 | (NullableCore (NDone [])) | hole Bool | parameters - | shared - | pattern B
+  NullableFail @0 | (NEval [] K) | hole Pattern | parameters K:NFrames | shared - | pattern (PFail)
+  NullableFail @1 | (NEval (PFail) []) | hole NFrames | parameters - | shared - | pattern K
+  NullableEpsilon @0 | (NEval [] K) | hole Pattern | parameters K:NFrames | shared - | pattern (PEpsilon)
+  NullableEpsilon @1 | (NEval (PEpsilon) []) | hole NFrames | parameters - | shared - | pattern K
+  NullableLiteral @0 | (NEval [] K) | hole Pattern | parameters K:NFrames | shared - | pattern (PLiteral C)
+  NullableLiteral @0.0 | (NEval (PLiteral []) K) | hole Scalar | parameters K:NFrames | shared - | pattern C
+  NullableLiteral @1 | (NEval (PLiteral C) []) | hole NFrames | parameters C:Scalar | shared - | pattern K
+  NullableAny @0 | (NEval [] K) | hole Pattern | parameters K:NFrames | shared - | pattern (PAny)
+  NullableAny @1 | (NEval (PAny) []) | hole NFrames | parameters - | shared - | pattern K
+  NullableStar @0 | (NEval [] K) | hole Pattern | parameters K:NFrames | shared - | pattern (PStar P)
+  NullableStar @0.0 | (NEval (PStar []) K) | hole Pattern | parameters K:NFrames | shared - | pattern P
+  NullableStar @1 | (NEval (PStar P) []) | hole NFrames | parameters P:Pattern | shared - | pattern K
+  NullableAlt @0 | (NEval [] K) | hole Pattern | parameters K:NFrames | shared - | pattern (PAlt P Q)
+  NullableAlt @0.0 | (NEval (PAlt [] Q) K) | hole Pattern | parameters Q:Pattern K:NFrames | shared - | pattern P
+  NullableAlt @0.1 | (NEval (PAlt P []) K) | hole Pattern | parameters P:Pattern K:NFrames | shared - | pattern Q
+  NullableAlt @1 | (NEval (PAlt P Q) []) | hole NFrames | parameters P:Pattern Q:Pattern | shared - | pattern K
+  NullableConcat @0 | (NEval [] K) | hole Pattern | parameters K:NFrames | shared - | pattern (PConcat P Q)
+  NullableConcat @0.0 | (NEval (PConcat [] Q) K) | hole Pattern | parameters Q:Pattern K:NFrames | shared - | pattern P
+  NullableConcat @0.1 | (NEval (PConcat P []) K) | hole Pattern | parameters P:Pattern K:NFrames | shared - | pattern Q
+  NullableConcat @1 | (NEval (PConcat P Q) []) | hole NFrames | parameters P:Pattern Q:Pattern | shared - | pattern K
+  NullableReturn @0 | (NReturn [] (NNil)) | hole Bool | parameters - | shared - | pattern B
+  NullableReturn @1 | (NReturn B []) | hole NFrames | parameters B:Bool | shared - | pattern (NNil)
+  NullableAltLeft @0 | (NReturn [] (NAltLeft Q K)) | hole Bool | parameters Q:Pattern K:NFrames | shared - | pattern B
+  NullableAltLeft @1 | (NReturn B []) | hole NFrames | parameters B:Bool | shared - | pattern (NAltLeft Q K)
+  NullableAltLeft @1.0 | (NReturn B (NAltLeft [] K)) | hole Pattern | parameters B:Bool K:NFrames | shared - | pattern Q
+  NullableAltLeft @1.1 | (NReturn B (NAltLeft Q [])) | hole NFrames | parameters B:Bool Q:Pattern | shared - | pattern K
+  NullableAltFalse @0 | (NReturn [] (NAltRight (BFalse) K)) | hole Bool | parameters K:NFrames | shared - | pattern B
+  NullableAltFalse @1 | (NReturn B []) | hole NFrames | parameters B:Bool | shared - | pattern (NAltRight (BFalse) K)
+  NullableAltFalse @1.0 | (NReturn B (NAltRight [] K)) | hole Bool | parameters B:Bool K:NFrames | shared - | pattern (BFalse)
+  NullableAltFalse @1.1 | (NReturn B (NAltRight (BFalse) [])) | hole NFrames | parameters B:Bool | shared - | pattern K
+  NullableAltTrue @0 | (NReturn [] (NAltRight (BTrue) K)) | hole Bool | parameters K:NFrames | shared - | pattern B
+  NullableAltTrue @1 | (NReturn B []) | hole NFrames | parameters B:Bool | shared - | pattern (NAltRight (BTrue) K)
+  NullableAltTrue @1.0 | (NReturn B (NAltRight [] K)) | hole Bool | parameters B:Bool K:NFrames | shared - | pattern (BTrue)
+  NullableAltTrue @1.1 | (NReturn B (NAltRight (BTrue) [])) | hole NFrames | parameters B:Bool | shared - | pattern K
+  NullableConcatLeft @0 | (NReturn [] (NConcatLeft Q K)) | hole Bool | parameters Q:Pattern K:NFrames | shared - | pattern B
+  NullableConcatLeft @1 | (NReturn B []) | hole NFrames | parameters B:Bool | shared - | pattern (NConcatLeft Q K)
+  NullableConcatLeft @1.0 | (NReturn B (NConcatLeft [] K)) | hole Pattern | parameters B:Bool K:NFrames | shared - | pattern Q
+  NullableConcatLeft @1.1 | (NReturn B (NConcatLeft Q [])) | hole NFrames | parameters B:Bool Q:Pattern | shared - | pattern K
+  NullableConcatFalse @0 | (NReturn [] (NConcatRight (BFalse) K)) | hole Bool | parameters K:NFrames | shared - | pattern B
+  NullableConcatFalse @1 | (NReturn B []) | hole NFrames | parameters B:Bool | shared - | pattern (NConcatRight (BFalse) K)
+  NullableConcatFalse @1.0 | (NReturn B (NConcatRight [] K)) | hole Bool | parameters B:Bool K:NFrames | shared - | pattern (BFalse)
+  NullableConcatFalse @1.1 | (NReturn B (NConcatRight (BFalse) [])) | hole NFrames | parameters B:Bool | shared - | pattern K
+  NullableConcatTrue @0 | (NReturn [] (NConcatRight (BTrue) K)) | hole Bool | parameters K:NFrames | shared - | pattern B
+  NullableConcatTrue @1 | (NReturn B []) | hole NFrames | parameters B:Bool | shared - | pattern (NConcatRight (BTrue) K)
+  NullableConcatTrue @1.0 | (NReturn B (NConcatRight [] K)) | hole Bool | parameters B:Bool K:NFrames | shared - | pattern (BTrue)
+  NullableConcatTrue @1.1 | (NReturn B (NConcatRight (BTrue) [])) | hole NFrames | parameters B:Bool | shared - | pattern K
+tau Pattern Computation NFrames Scalar Bool
+reactive
+  Computation : NullableCore 0
+limits -
+report
+  equations-interpreted no
+  equations 10
+  adequacy-claimed no
+  hypothesis declared-cut not-checked: the theory language has no declaration of a cut
+  hypothesis equations-finitary not-checked: 10 equations are stored with the theory and are not interpreted; no class was determined for them
+  hypothesis observation-first-order established: a binding constructor is refused in observes
+  congruence-rules NullableCoreStep
+  unrecognised-conditional-rules
+  rules-with-intrinsics -
+  twin-rules TwinYesFirst=TwinYesSecond

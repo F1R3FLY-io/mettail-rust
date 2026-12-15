@@ -1,0 +1,18 @@
+-- A theory whose one proper rule has a two-position left side: a send and a
+-- receive on the same name, side by side. N occurs at both positions.
+Theory Handshake() {
+  Types { Proc; Name; }
+  Terms {
+    Stop . |- "0" : Proc;
+    Chan . |- "c" : Name;
+    Out . n:Name, p:Proc |- n "!" "." p : Proc;
+    In . n:Name, p:Proc |- n "?" "." p : Proc;
+    Par . p:Proc, q:Proc |- "(" p "|" q ")" : Proc;
+  }
+  Equations { (Par P Q) == (Par Q P); }
+  Rewrites {
+    Comm : (Par (Out N P) (In N Q)) ~> (Par P Q);
+    ParL : if P ~> Q then (Par P R) ~> (Par Q R);
+    ParR : if P ~> Q then (Par R P) ~> (Par R Q);
+  }
+}

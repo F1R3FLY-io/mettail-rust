@@ -1,0 +1,77 @@
+-- The nullable machine of the shipped regular-expression theory.
+-- Every declaration below is copied from
+-- rholang-runtime/tests/fixtures/regex_gslt.rho (Theory Regex). The token
+-- declarations, the rules with intrinsic premises, the projections and the
+-- Options block of that file are left out: the text frontend of mettail-elab
+-- does not read them.
+Theory RegexNullable() {
+  Types {
+    noadmit Pattern;
+    noadmit Computation;
+    noadmit NFrames;
+    noadmit Scalar = String;
+    noadmit Bool = bool;
+  }
+  Terms {
+    PFail . |- "(?!)" : Pattern;
+    PEpsilon . |- "()" : Pattern;
+    PAny . |- "." : Pattern;
+    PLiteral . scalar:Scalar |- scalar : Pattern;
+    BFalse . |- "no" : Bool;
+    BTrue . |- "yes" : Bool;
+    CallNullable . p:Pattern |- "nullable(" p ")" : Computation;
+    DoneBool . b:Bool |- "doneBool(" b ")" : Computation;
+    ForkYes . |- "forkYes" : Computation;
+    TwinYes . |- "twinYes" : Computation;
+
+    NNil . |- "nNil" : NFrames;
+    NAltLeft . p:Pattern, k:NFrames |- "nAltLeft(" p "," k ")" : NFrames;
+    NAltRight . b:Bool, k:NFrames |- "nAltRight(" b "," k ")" : NFrames;
+    NConcatLeft . p:Pattern, k:NFrames |- "nConcatLeft(" p "," k ")" : NFrames;
+    NConcatRight . b:Bool, k:NFrames |- "nConcatRight(" b "," k ")" : NFrames;
+    NEval . p:Pattern, k:NFrames |- "nEval(" p "," k ")" : Computation;
+    NReturn . b:Bool, k:NFrames |- "nReturn(" b "," k ")" : Computation;
+    NDone . b:Bool |- "nDone(" b ")" : Computation;
+
+    NullableCore . sub:Computation |- "nullableCore(" sub ")" : Computation;
+    PAlt . p:Pattern, q:Pattern |- p "|" q : Pattern left prefix(10);
+    PConcat . p:Pattern, q:Pattern |- p q : Pattern left prefix(20);
+    PStar . p:Pattern |- p "*" : Pattern nonassoc prefix(30);
+    POptional . p:Pattern |- p "?" : Pattern nonassoc prefix(30);
+  }
+  Equations {
+    (PAlt (PFail) P) == P;
+    (PAlt P (PFail)) == P;
+    (PAlt P P) == P;
+    (PConcat (PFail) P) == (PFail);
+    (PConcat P (PFail)) == (PFail);
+    (PConcat (PEpsilon) P) == P;
+    (PConcat P (PEpsilon)) == P;
+    (PStar (PFail)) == (PEpsilon);
+    (PStar (PEpsilon)) == (PEpsilon);
+    (PStar (PStar P)) == (PStar P);
+  }
+  Rewrites {
+    ForkYesDirect : (ForkYes) ~> (DoneBool (BTrue));
+    ForkYesThroughNullable : (ForkYes) ~> (CallNullable (POptional (PLiteral "a")));
+    TwinYesFirst : (TwinYes) ~> (DoneBool (BTrue));
+    TwinYesSecond : (TwinYes) ~> (DoneBool (BTrue));
+    NullableCoreStep : if S ~> T then (NullableCore S) ~> (NullableCore T);
+    NullableCoreDone : (NullableCore (NDone B)) ~> (DoneBool B);
+
+    NullableFail : (NEval (PFail) K) ~> (NReturn (BFalse) K);
+    NullableEpsilon : (NEval (PEpsilon) K) ~> (NReturn (BTrue) K);
+    NullableLiteral : (NEval (PLiteral C) K) ~> (NReturn (BFalse) K);
+    NullableAny : (NEval (PAny) K) ~> (NReturn (BFalse) K);
+    NullableStar : (NEval (PStar P) K) ~> (NReturn (BTrue) K);
+    NullableAlt : (NEval (PAlt P Q) K) ~> (NEval P (NAltLeft Q K));
+    NullableConcat : (NEval (PConcat P Q) K) ~> (NEval P (NConcatLeft Q K));
+    NullableReturn : (NReturn B (NNil)) ~> (NDone B);
+    NullableAltLeft : (NReturn B (NAltLeft Q K)) ~> (NEval Q (NAltRight B K));
+    NullableAltFalse : (NReturn B (NAltRight (BFalse) K)) ~> (NReturn B K);
+    NullableAltTrue : (NReturn B (NAltRight (BTrue) K)) ~> (NReturn (BTrue) K);
+    NullableConcatLeft : (NReturn B (NConcatLeft Q K)) ~> (NEval Q (NConcatRight B K));
+    NullableConcatFalse : (NReturn B (NConcatRight (BFalse) K)) ~> (NReturn (BFalse) K);
+    NullableConcatTrue : (NReturn B (NConcatRight (BTrue) K)) ~> (NReturn B K);
+  }
+}
