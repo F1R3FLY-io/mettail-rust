@@ -1150,3 +1150,23 @@ mod tests {
         }
     }
 }
+
+/// Every binder of every term rule, as `(rule label, binder slot, body slot)`:
+/// for `Lam . ^x.p:[A -> B] |- ..` the triple is `("Lam", "x", "p")`.
+/// The grammar core records where a binder field is, but not the field it
+/// binds in; a conversion that closes bound variables needs both.
+pub fn binder_scopes(presentation: &Presentation) -> Vec<(String, String, String)> {
+    let mut scopes = Vec::new();
+    for term in &presentation.terms {
+        for binding in &term.rule.context {
+            match binding {
+                ast::Binding::Binder { binder, body, .. }
+                | ast::Binding::TypedBinder { binder, body, .. } => {
+                    scopes.push((term.rule.label.clone(), binder.clone(), body.clone()));
+                },
+                ast::Binding::Plain { .. } | ast::Binding::Typed { .. } => {},
+            }
+        }
+    }
+    scopes
+}

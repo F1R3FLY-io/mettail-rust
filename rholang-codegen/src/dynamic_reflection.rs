@@ -13,8 +13,9 @@ use mettail_grammar_core::{
     is_canonical_big_rational, is_canonical_signed_big_endian, CollectionKind, DynamicValue,
     GrammarCoreV1, RuntimeSource, RuntimeSourceHead, RuntimeSourceProjection,
     RuntimeSourceViewAdmissionError, RuntimeSourceViewEvent, RuntimeSourceViewSite,
-    RuntimeSourceViewValue,
+    RuntimeSourceViewValue, SourceSpan,
 };
+use mettail_runtime::FreeVar;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
@@ -26,6 +27,10 @@ pub(crate) const BIGRAT_LABEL: &str = "^dynamic-bigrat:";
 pub(crate) const FIXED_POINT_LABEL: &str = "^dynamic-fixed-point:";
 pub(crate) const UNIT_LABEL: &str = "^dynamic-unit";
 pub(crate) const SEQUENCE_LABEL: &str = "^dynamic-sequence";
+/// The stored leaf that stands where a binder's name was written.
+pub const BINDER_LABEL: &str = "^dynamic-binder";
+/// The stored leaf for a bound variable; the de Bruijn index follows in decimal.
+pub const BOUND_VARIABLE_LABEL: &str = "^dynamic-bound:";
 pub(crate) const LIST_LABEL: &str = "^dynamic-list";
 pub(crate) const BAG_LABEL: &str = "^dynamic-bag";
 pub(crate) const SET_LABEL: &str = "^dynamic-set";
@@ -53,6 +58,23 @@ pub enum DynamicReflectionError {
     Cancelled,
     AllocationFailed,
     InvalidFingerprint,
+    /// A variable that no enclosing binder binds. `span` is the span of the
+    /// smallest term that holds the variable; a variable carries no span.
+    FreeVariable {
+        name: String,
+        span: SourceSpan,
+    },
+    /// A template hole inside the body of a binder.
+    HoleUnderBinder(u32),
+    /// A binder field that binds several names at once.
+    MultipleBinder(u32),
+    /// A production with a binder whose fields this conversion cannot place.
+    UnsupportedBinderShape(String),
+    /// A binder scope names a constructor or a slot the grammar does not have.
+    UnknownBinderScope {
+        constructor: String,
+        slot: String,
+    },
 }
 
 impl std::fmt::Display for DynamicReflectionError {
@@ -63,6 +85,21 @@ impl std::fmt::Display for DynamicReflectionError {
             },
             Self::NativeVariablePublication => {
                 formatter.write_str("native variable has no portable identity projection")
+            },
+            Self::FreeVariable { name, span } => write!(
+                formatter,
+                "free variable `{name}` in the term at {}..{}",
+                span.start, span.end,
+            ),
+            Self::HoleUnderBinder(id) => write!(formatter, "hole {id} is under a binder"),
+            Self::MultipleBinder(constructor) => {
+                write!(formatter, "constructor {constructor} binds several names in one field")
+            },
+            Self::UnsupportedBinderShape(label) => {
+                write!(formatter, "the binder fields of `{label}` cannot be placed")
+            },
+            Self::UnknownBinderScope { constructor, slot } => {
+                write!(formatter, "binder scope names unknown slot `{slot}` of `{constructor}`")
             },
             Self::InvalidNativeLiteral => formatter.write_str("noncanonical exact native literal"),
             Self::UnknownConstructor(id) => {
@@ -261,7 +298,7 @@ pub fn dynamic_syntax_to_ground_term(
     core: &GrammarCoreV1,
     hole_names: &BTreeMap<u32, String>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    dynamic_syntax_to_ground_term_in::<fn() -> bool>(value, core, hole_names, None)
+    dynamic_syntax_to_ground_term_in::<fn() -> bool>(value, core, hole_names, None, None)
 }
 
 pub fn dynamic_syntax_to_ground_term_with_budget<C: FnMut() -> bool>(
@@ -270,7 +307,147 @@ pub fn dynamic_syntax_to_ground_term_with_budget<C: FnMut() -> bool>(
     hole_names: &BTreeMap<u32, String>,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    dynamic_syntax_to_ground_term_in(value, core, hole_names, Some(budget))
+    dynamic_syntax_to_ground_term_in(value, core, hole_names, None, Some(budget))
+}
+
+/// One binder of one constructor: the slot that holds the bound name and the
+/// slot whose term it binds in, as the Theory declares them (`^x.p`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BinderScope {
+    pub constructor: String,
+    pub binder: String,
+    pub body: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct BinderFields {
+    /// For each field: is it a binder.
+    binder: Vec<bool>,
+    /// For each field: the binder fields that bind in it, in field order.
+    scope: Vec<Vec<usize>>,
+}
+
+/// Where the binders of a grammar are, by constructor. Built once for a
+/// language; a conversion that is given none refuses every variable.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BinderTable {
+    constructors: BTreeMap<u32, Result<BinderFields, String>>,
+}
+
+impl BinderTable {
+    pub fn new(
+        core: &GrammarCoreV1,
+        scopes: &[BinderScope],
+    ) -> Result<Self, DynamicReflectionError> {
+        use mettail_grammar_core::{FieldSource, SyntaxItem};
+
+        let mut constructors = BTreeMap::new();
+        let mut used = vec![false; scopes.len()];
+        for production in &core.productions {
+            let has_binder = production
+                .syntax
+                .iter()
+                .any(|item| matches!(item, SyntaxItem::Binder { .. }));
+            let declared: Vec<usize> = scopes
+                .iter()
+                .enumerate()
+                .filter(|(_, scope)| scope.constructor == production.label)
+                .map(|(index, _)| index)
+                .collect();
+            if !has_binder && declared.is_empty() {
+                continue;
+            }
+            let mut slots: Vec<(&str, bool)> = Vec::new();
+            let mut plain = true;
+            for item in &production.syntax {
+                match item {
+                    SyntaxItem::Token(_) => {},
+                    SyntaxItem::Category { slot, .. }
+                    | SyntaxItem::CaptureIdent { slot }
+                    | SyntaxItem::CaptureToken { slot, .. }
+                    | SyntaxItem::Collection { slot, .. } => slots.push((slot, false)),
+                    SyntaxItem::Binder { slot, multiple, .. } => {
+                        plain &= !*multiple;
+                        slots.push((slot, true));
+                    },
+                    _ => plain = false,
+                }
+            }
+            let positional = core
+                .reductions
+                .get(production.reduction as usize)
+                .is_some_and(|plan| {
+                    plan.fields.len() == slots.len()
+                        && plan.fields.iter().enumerate().all(|(index, field)| {
+                            matches!(field, FieldSource::Input(input) if *input as usize == index)
+                        })
+                });
+            let mut fields = BinderFields {
+                binder: slots.iter().map(|(_, binder)| *binder).collect(),
+                scope: vec![Vec::new(); slots.len()],
+            };
+            let mut placed = plain && positional;
+            for index in declared {
+                let scope = &scopes[index];
+                used[index] = true;
+                let find = |name: &str| slots.iter().position(|(slot, _)| *slot == name);
+                let unknown = |slot: &str| DynamicReflectionError::UnknownBinderScope {
+                    constructor: scope.constructor.clone(),
+                    slot: slot.to_string(),
+                };
+                let binder = find(&scope.binder).ok_or_else(|| unknown(&scope.binder))?;
+                let body = find(&scope.body).ok_or_else(|| unknown(&scope.body))?;
+                if !slots[binder].1 || slots[body].1 {
+                    return Err(unknown(&scope.binder));
+                }
+                placed &= binder < body;
+                fields.scope[body].push(binder);
+            }
+            for scope in &mut fields.scope {
+                scope.sort_unstable();
+                scope.dedup();
+            }
+            let every_binder_has_a_body = (0..slots.len())
+                .filter(|index| slots[*index].1)
+                .all(|binder| fields.scope.iter().any(|scope| scope.contains(&binder)));
+            let entry = if placed && every_binder_has_a_body {
+                Ok(fields)
+            } else {
+                Err(production.label.clone())
+            };
+            match constructors.get(&production.constructor.0) {
+                Some(first) if *first != entry => {
+                    constructors.insert(production.constructor.0, Err(production.label.clone()));
+                },
+                Some(_) => {},
+                None => {
+                    constructors.insert(production.constructor.0, entry);
+                },
+            }
+        }
+        if let Some(index) = used.iter().position(|used| !*used) {
+            return Err(DynamicReflectionError::UnknownBinderScope {
+                constructor: scopes[index].constructor.clone(),
+                slot: scopes[index].binder.clone(),
+            });
+        }
+        Ok(Self { constructors })
+    }
+}
+
+/// [`dynamic_syntax_to_ground_term_with_budget`], and bound variables become
+/// de Bruijn indices: a binder field is stored as [`BINDER_LABEL`] and a use of
+/// a bound name as [`BOUND_VARIABLE_LABEL`] followed by the number of binders in
+/// scope between the use and its binder. A term with no variable converts to
+/// the same `GroundTerm`, at the same charge, as without the table.
+pub fn dynamic_syntax_to_ground_term_with_binders<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    core: &GrammarCoreV1,
+    hole_names: &BTreeMap<u32, String>,
+    binders: &BinderTable,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<GroundTerm, DynamicReflectionError> {
+    dynamic_syntax_to_ground_term_in(value, core, hole_names, Some(binders), Some(budget))
 }
 
 enum Assembly {
@@ -293,6 +470,7 @@ fn dynamic_syntax_to_ground_term_in<C: FnMut() -> bool>(
     value: &DynamicValue,
     core: &GrammarCoreV1,
     hole_names: &BTreeMap<u32, String>,
+    binders: Option<&BinderTable>,
     mut budget: Option<&mut ReflectedCodecBudget<'_, C>>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
     charge_slots(&mut budget, core.productions.len(), 5)?;
@@ -357,6 +535,7 @@ fn dynamic_syntax_to_ground_term_in<C: FnMut() -> bool>(
                         *projection,
                         &constructor_labels,
                         hole_names,
+                        binders,
                         budget,
                     )?;
                     budget.charge(1, 4)?;
@@ -547,8 +726,18 @@ fn reflect_raw_source<C: FnMut() -> bool>(
     projection: RuntimeSourceProjection,
     constructor_labels: &[Option<String>],
     hole_names: &BTreeMap<u32, String>,
+    binders: Option<&BinderTable>,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
+    struct Scoped<'t> {
+        fields: &'t BinderFields,
+        bound: Vec<(usize, FreeVar<String>)>,
+    }
+
+    let mut scoped: Vec<(usize, Scoped<'_>)> = Vec::new();
+    let mut in_scope: Vec<FreeVar<String>> = Vec::new();
+    let mut entered: Vec<(usize, usize)> = Vec::new();
+    let mut spans: Vec<(usize, SourceSpan)> = Vec::new();
     let mut view = source
         .try_view(projection, &mut |site| admit_source(site, budget))
         .map_err(source_error)?;
@@ -565,15 +754,108 @@ fn reflect_raw_source<C: FnMut() -> bool>(
                     .try_reserve(1)
                     .map_err(|_| DynamicReflectionError::AllocationFailed)?;
                 let base = values.len();
+                let depth = frames.len();
+                let mut binder_field = false;
+                if let Some((owner, parent)) = scoped.last() {
+                    if *owner + 1 == depth {
+                        let field = base - frames[*owner].1;
+                        binder_field = parent.fields.binder.get(field).copied().unwrap_or(false);
+                        let before = in_scope.len();
+                        for binder in parent.fields.scope.get(field).into_iter().flatten() {
+                            if let Some((_, id)) =
+                                parent.bound.iter().find(|(bound, _)| bound == binder)
+                            {
+                                budget.charge(1, 8)?;
+                                in_scope.push(id.clone());
+                            }
+                        }
+                        if in_scope.len() > before {
+                            entered.push((depth, in_scope.len() - before));
+                        }
+                    }
+                }
                 let assembly = match value {
+                    RuntimeSourceViewValue::FreeVariable { variable, .. } if binder_field => {
+                        let (_, parent) = scoped.last_mut().expect("a binder field has an owner");
+                        let field = base - frames[depth - 1].1;
+                        budget.charge(BINDER_LABEL.len() + 1, BINDER_LABEL.len() + 12)?;
+                        parent.bound.push((field, variable.clone()));
+                        values
+                            .try_reserve(1)
+                            .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+                        values.push(GroundTerm::nullary(BINDER_LABEL));
+                        None
+                    },
+                    RuntimeSourceViewValue::Sequence(_) if binder_field => {
+                        let constructor = match &frames[depth - 1].0 {
+                            Some(Assembly::Term { constructor, .. }) => *constructor,
+                            _ => u32::MAX,
+                        };
+                        return Err(DynamicReflectionError::MultipleBinder(constructor));
+                    },
+                    _ if binder_field => {
+                        return Err(DynamicReflectionError::SourceValuePublication);
+                    },
+                    RuntimeSourceViewValue::FreeVariable { variable, .. } if binders.is_some() => {
+                        let found = in_scope
+                            .iter()
+                            .rev()
+                            .position(|bound| bound.unique_id == variable.unique_id);
+                        budget.charge(found.map_or(in_scope.len(), |index| index + 1), 0)?;
+                        let Some(index) = found else {
+                            let name = variable
+                                .pretty_name
+                                .clone()
+                                .unwrap_or_else(|| format!("{}", variable.unique_id));
+                            budget.charge(name.len(), name.len())?;
+                            let span = spans
+                                .last()
+                                .map(|(_, span)| *span)
+                                .unwrap_or(SourceSpan { start: 0, end: 0 });
+                            return Err(DynamicReflectionError::FreeVariable { name, span });
+                        };
+                        let label = format!("{BOUND_VARIABLE_LABEL}{index}");
+                        budget.charge(label.len() + 1, label.len() + 4)?;
+                        values
+                            .try_reserve(1)
+                            .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+                        values.push(GroundTerm::nullary(label));
+                        None
+                    },
+                    RuntimeSourceViewValue::Scalar(DynamicValue::TemplateHole { id, .. })
+                        if !in_scope.is_empty() =>
+                    {
+                        return Err(DynamicReflectionError::HoleUnderBinder(*id));
+                    },
                     RuntimeSourceViewValue::Term {
                         head: RuntimeSourceHead::Constructor(constructor),
                         fields,
+                        span,
                         ..
-                    } => Some(Assembly::Term {
-                        constructor: constructor.0,
-                        children: fields,
-                    }),
+                    } => {
+                        if let Some(table) = binders {
+                            match table.constructors.get(&constructor.0) {
+                                Some(Ok(binder_fields)) => {
+                                    budget.charge(1, 24)?;
+                                    scoped.push((depth, Scoped {
+                                        fields: binder_fields,
+                                        bound: Vec::new(),
+                                    }));
+                                },
+                                Some(Err(label)) => {
+                                    return Err(DynamicReflectionError::UnsupportedBinderShape(
+                                        label.clone(),
+                                    ));
+                                },
+                                None => {},
+                            }
+                            spans.push((depth, span));
+                        }
+                        Some(Assembly::Term {
+                            constructor: constructor.0,
+                            children: fields,
+                        })
+                    },
                     RuntimeSourceViewValue::Sequence(children) => {
                         Some(Assembly::Sequence { children })
                     },
@@ -621,6 +903,17 @@ fn reflect_raw_source<C: FnMut() -> bool>(
                 let (assembly, base) = frames
                     .pop()
                     .ok_or(DynamicReflectionError::SourceValuePublication)?;
+                let depth = frames.len();
+                if scoped.last().is_some_and(|(owner, _)| *owner == depth) {
+                    scoped.pop();
+                }
+                if spans.last().is_some_and(|(owner, _)| *owner == depth) {
+                    spans.pop();
+                }
+                if entered.last().is_some_and(|(owner, _)| *owner == depth) {
+                    let (_, count) = entered.pop().expect("checked");
+                    in_scope.truncate(in_scope.len() - count);
+                }
                 let expected = assembly.as_ref().map_or(1, Assembly::children);
                 if values.len().checked_sub(base) != Some(expected) {
                     return Err(DynamicReflectionError::SourceValuePublication);
