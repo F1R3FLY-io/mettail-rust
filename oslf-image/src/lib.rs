@@ -26,6 +26,7 @@ mod resolve;
 mod sorting;
 mod term;
 mod value;
+mod written;
 
 pub use check::{Checker, CostSchedule, Engine, Matching, SyntacticEngine, Verdict};
 pub use compile::{
@@ -36,6 +37,7 @@ pub use generate::generate;
 pub use resolve::{resolve_context, Instance, ResolveError};
 pub use sorting::{sort_condition, ResolvedLabel, SortError, Sorted, SortedCondition};
 pub use term::{Literal, Term};
+pub use written::{Written, WRITTEN_SCHEMA};
 
 use mettail_elab::canonical::RhoValue;
 use std::fmt;

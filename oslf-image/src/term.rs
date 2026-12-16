@@ -171,6 +171,27 @@ impl Term {
         out
     }
 
+    /// A variable that occurs more than once, if there is one. The wildcard
+    /// `_` is not a variable. Variables inside a [`Term::Other`] form are not
+    /// seen.
+    pub fn repeated_variable(&self) -> Option<&str> {
+        fn walk<'a>(term: &'a Term, seen: &mut Vec<&'a str>) -> Option<&'a str> {
+            match term {
+                Term::Variable(name) if name == "_" => None,
+                Term::Variable(name) => {
+                    if seen.contains(&name.as_str()) {
+                        return Some(name);
+                    }
+                    seen.push(name);
+                    None
+                },
+                Term::Apply(_, arguments) => arguments.iter().find_map(|a| walk(a, seen)),
+                Term::Literal(_) | Term::Hole | Term::Other { .. } => None,
+            }
+        }
+        walk(self, &mut Vec::new())
+    }
+
     /// The head word of the first form in this term that the generator does
     /// not look inside.
     pub(crate) fn first_other(&self) -> Option<&str> {
