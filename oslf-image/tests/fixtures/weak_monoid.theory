@@ -1,0 +1,16 @@
+-- The worked example of publications/oslf/oslf-checker-spec.tex, section
+-- "Worked example", without its Options block, which the text frontend does
+-- not read. The logic declaration is supplied by the test.
+Theory WeakMonoid() {
+  Types { Pr; }
+  Terms {
+    E   . |- "e" : Pr;
+    Mul . p:Pr, q:Pr |- "(" p q ")" : Pr;
+  }
+  Equations { (Mul P Q) == (Mul Q P); }
+  Rewrites {
+    Assoc : (Mul P (Mul Q R)) ~> (Mul (Mul P Q) R);
+    Unit  : (Mul P (E)) ~> P;
+    Ctx   : if P ~> Q then (Mul P R) ~> (Mul Q R);
+  }
+}

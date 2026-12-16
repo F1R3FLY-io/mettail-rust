@@ -2392,6 +2392,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mettail-oslf-image"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "mettail-elab",
+]
+
+[[package]]
 name = "mettail-rholang-frontend"
 version = "0.1.0"
 

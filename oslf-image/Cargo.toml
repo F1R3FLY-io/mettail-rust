@@ -1,0 +1,17 @@
+[package]
+name = "mettail-oslf-image"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Generator of the OSLF logic image of an elaborated theory"
+publish = false
+
+[lib]
+name = "mettail_oslf_image"
+
+[dependencies]
+mettail-elab = { path = "../mettail-elab" }
+blake3 = "1"
