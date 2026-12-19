@@ -816,9 +816,22 @@ mod tests {
                 | ExprInstance::EMatchesBody(_) => true,
                 // Structures with no closedness decision: refused.
                 ExprInstance::EPathmapBody(_) | ExprInstance::EZipperBody(_) => true,
+                // Lambda, application and Pi type: refused (T-3b, G2 and G3).
+                ExprInstance::ELambdaBody(_)
+                | ExprInstance::EAppBody(_)
+                | ExprInstance::EPiBody(_) => true,
             }
         }
         assert!(decision_is_recorded(&ExprInstance::GBool(true)));
+        for refused in [
+            ExprInstance::ELambdaBody(Default::default()),
+            ExprInstance::EAppBody(Default::default()),
+            ExprInstance::EPiBody(Default::default()),
+        ] {
+            let par = expr_par(refused);
+            assert!(!is_binder_closed(&par), "{par:?}");
+            assert!(!all_operands_ground(&par), "{par:?}");
+        }
 
         // The same discipline for `VarInstance` and `ConnectiveInstance`.
         fn var_decision_is_recorded(instance: &VarInstance) -> bool {
@@ -841,9 +854,38 @@ mod tests {
                 | ConnectiveInstance::ConnString(_)
                 | ConnectiveInstance::ConnUri(_)
                 | ConnectiveInstance::ConnByteArray(_) => true,
+                // Type connectives of the node's schema: refused (T-3b, G1).
+                ConnectiveInstance::ConnInt32(_)
+                | ConnectiveInstance::ConnUint64(_)
+                | ConnectiveInstance::ConnUint32(_)
+                | ConnectiveInstance::ConnUint16(_)
+                | ConnectiveInstance::ConnUint8(_)
+                | ConnectiveInstance::ConnFloat64(_)
+                | ConnectiveInstance::ConnFloat32(_)
+                | ConnectiveInstance::ConnBigInt(_)
+                | ConnectiveInstance::ConnBigRat(_)
+                | ConnectiveInstance::ConnFixedPointBody(_)
+                | ConnectiveInstance::ConnType(_) => true,
             }
         }
         assert!(connective_decision_is_recorded(&ConnectiveInstance::ConnBool(true)));
+        for refused in [
+            ConnectiveInstance::ConnInt32(true),
+            ConnectiveInstance::ConnUint64(true),
+            ConnectiveInstance::ConnUint32(true),
+            ConnectiveInstance::ConnUint16(true),
+            ConnectiveInstance::ConnUint8(true),
+            ConnectiveInstance::ConnFloat64(true),
+            ConnectiveInstance::ConnFloat32(true),
+            ConnectiveInstance::ConnBigInt(true),
+            ConnectiveInstance::ConnBigRat(true),
+            ConnectiveInstance::ConnFixedPointBody(Default::default()),
+            ConnectiveInstance::ConnType(true),
+        ] {
+            let mut par = Par::default();
+            par.connectives = vec![Connective { connective_instance: Some(refused) }];
+            assert!(!is_binder_closed(&par), "{par:?}");
+        }
     }
 
     /// A `Bundle` is transparent to closedness: it is a permission wrapper, not a binder.
