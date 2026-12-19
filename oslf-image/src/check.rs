@@ -2,7 +2,8 @@
 //!
 //! `check` is a pure function of the image, the sorted condition, the term,
 //! the captured values, the budget, the cost schedule and the engine. It
-//! never fails: whatever it cannot decide is the verdict `Undecided`.
+//! never fails: whatever it cannot decide is the verdict `Undecided`, which
+//! carries its [`Cause`].
 //!
 //! Cost. The checker has no price of its own. Every charge is an entry of
 //! the node's schedule, named by [`CostSchedule`] and priced by the node:
@@ -65,6 +66,9 @@ pub enum Matching {
     /// The next step would have passed the step limit. Nothing is known
     /// about whether the term matches.
     LimitReached,
+    /// The engine does not match patterns of this shape. Nothing is known
+    /// about whether the term matches, and more budget would not help.
+    Unserved,
 }
 
 /// Syntactic matching and substitution on first-order terms. A match step is
@@ -146,12 +150,50 @@ impl Engine for SyntacticEngine {
     }
 }
 
-/// The three verdicts of R-SEM-8.
+/// Why a check is undecided. The checker records the cause where it stops;
+/// it is never worked out afterwards.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cause {
+    /// The budget stopped the run. A larger budget may decide it.
+    Budget,
+    /// The image holds a rule it could not turn into a pattern (a withheld
+    /// rule or an unrecognised conditional rule), so a step of the term
+    /// cannot be ruled out.
+    WithheldRule,
+    /// A rule fired whose target needs the output of an intrinsic premise.
+    IntrinsicPremise,
+    /// The engine does not serve a pattern or a template that was needed.
+    Unserved,
+    /// The term or a capture is not closed, or a capture is missing.
+    Input,
+}
+
+impl Cause {
+    /// The cause of two undecided parts taken together: the budget if either
+    /// is the budget, since nothing was evaluated after it; otherwise the
+    /// first met.
+    fn with(self, later: Cause) -> Cause {
+        if later == Cause::Budget {
+            Cause::Budget
+        } else {
+            self
+        }
+    }
+}
+
+fn joined(first: Option<Cause>, later: Cause) -> Option<Cause> {
+    Some(match first {
+        Some(first) => first.with(later),
+        None => later,
+    })
+}
+
+/// The three verdicts of R-SEM-8. `Undecided` carries its cause.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Verdict {
     Holds,
     DoesNotHold,
-    Undecided,
+    Undecided(Cause),
 }
 
 impl Verdict {
@@ -159,10 +201,17 @@ impl Verdict {
         match self {
             Verdict::Holds => Verdict::DoesNotHold,
             Verdict::DoesNotHold => Verdict::Holds,
-            Verdict::Undecided => Verdict::Undecided,
+            Verdict::Undecided(cause) => Verdict::Undecided(cause),
         }
     }
+
+    /// Whether the verdict is undecided, whatever the cause.
+    pub fn is_undecided(self) -> bool {
+        matches!(self, Verdict::Undecided(_))
+    }
 }
+
+const STOPPED: Verdict = Verdict::Undecided(Cause::Budget);
 
 /// A checker: the node's prices and an engine.
 pub struct Checker<'a> {
@@ -232,7 +281,7 @@ impl Checker<'_> {
                 .iter()
                 .all(|capture| supplied(&capture.name))
         {
-            return (Verdict::Undecided, 0);
+            return (Verdict::Undecided(Cause::Input), 0);
         }
         let mut run = Run {
             image,
@@ -297,15 +346,16 @@ impl Run<'_> {
     }
 
     /// Match within what the budget pays for, and charge the steps taken.
-    /// `None` if the match was cut short: the budget is then spent.
+    /// `Err(Budget)` if the match was cut short: the budget is then spent.
+    /// `Err(Unserved)` if the engine does not match this pattern.
     fn matched(
         &mut self,
         pattern: &Term,
         subject: &Term,
         bindings: &mut Vec<(String, Term)>,
-    ) -> Option<bool> {
+    ) -> Result<bool, Cause> {
         if self.exhausted {
-            return None;
+            return Err(Cause::Budget);
         }
         let limit = self.step_limit();
         let (outcome, steps) = self.engine.match_term(pattern, subject, bindings, limit);
@@ -314,18 +364,20 @@ impl Run<'_> {
         let price = self.schedule.match_steps(steps.min(limit));
         self.charge(price);
         match outcome {
-            Matching::Matched => Some(true),
-            Matching::Failed => Some(false),
+            Matching::Matched => Ok(true),
+            Matching::Failed => Ok(false),
             Matching::LimitReached => {
                 self.exhausted = true;
-                None
+                Err(Cause::Budget)
             },
+            Matching::Unserved if self.exhausted => Err(Cause::Budget),
+            Matching::Unserved => Err(Cause::Unserved),
         }
     }
 
     fn check(&mut self, condition: &Sorted, term: &Term) -> Verdict {
         if self.exhausted {
-            return Verdict::Undecided;
+            return STOPPED;
         }
         match condition {
             Sorted::True => Verdict::Holds,
@@ -333,14 +385,14 @@ impl Run<'_> {
             Sorted::And(left, right) => {
                 let price = self.schedule.boolean_and();
                 if !self.charge(price) {
-                    return Verdict::Undecided;
+                    return STOPPED;
                 }
                 self.both(left, right, term, false)
             },
             Sorted::Or(left, right) => {
                 let price = self.schedule.boolean_or();
                 if !self.charge(price) {
-                    return Verdict::Undecided;
+                    return STOPPED;
                 }
                 self.both(left, right, term, true).not()
             },
@@ -348,34 +400,35 @@ impl Run<'_> {
                 // `a implies b` is `not a or b`, and is priced as the or.
                 let price = self.schedule.boolean_or();
                 if !self.charge(price) {
-                    return Verdict::Undecided;
+                    return STOPPED;
                 }
                 match self.check(left, term) {
                     Verdict::DoesNotHold => Verdict::Holds,
                     Verdict::Holds => self.check(right, term),
-                    Verdict::Undecided => match self.check(right, term) {
+                    Verdict::Undecided(cause) => match self.check(right, term) {
                         Verdict::Holds => Verdict::Holds,
-                        _ => Verdict::Undecided,
+                        Verdict::DoesNotHold => Verdict::Undecided(cause),
+                        Verdict::Undecided(later) => Verdict::Undecided(cause.with(later)),
                     },
                 }
             },
             Sorted::Pattern { term: pattern, .. } => {
                 let mut bindings = self.captures.to_vec();
                 match self.matched(pattern, term, &mut bindings) {
-                    Some(true) => Verdict::Holds,
-                    Some(false) => Verdict::DoesNotHold,
-                    None => Verdict::Undecided,
+                    Ok(true) => Verdict::Holds,
+                    Ok(false) => Verdict::DoesNotHold,
+                    Err(cause) => Verdict::Undecided(cause),
                 }
             },
             Sorted::Construct { label, arguments } => {
                 // One pattern level: is the term this constructor applied?
                 if self.step_limit() == 0 {
                     self.exhausted = true;
-                    return Verdict::Undecided;
+                    return STOPPED;
                 }
                 let price = self.schedule.match_steps(1);
                 if !self.charge(price) {
-                    return Verdict::Undecided;
+                    return STOPPED;
                 }
                 let Term::Apply(root, subterms) = term else {
                     return Verdict::DoesNotHold;
@@ -383,18 +436,17 @@ impl Run<'_> {
                 if root != label || subterms.len() != arguments.len() {
                     return Verdict::DoesNotHold;
                 }
-                let mut undecided = false;
+                let mut undecided = None;
                 for (argument, subterm) in arguments.iter().zip(subterms) {
                     match self.check(argument, subterm) {
                         Verdict::DoesNotHold => return Verdict::DoesNotHold,
-                        Verdict::Undecided => undecided = true,
+                        Verdict::Undecided(cause) => undecided = joined(undecided, cause),
                         Verdict::Holds => {},
                     }
                 }
-                if undecided {
-                    Verdict::Undecided
-                } else {
-                    Verdict::Holds
+                match undecided {
+                    Some(cause) => Verdict::Undecided(cause),
+                    None => Verdict::Holds,
                 }
             },
             Sorted::Diamond { label, body } => match label {
@@ -412,9 +464,10 @@ impl Run<'_> {
         match side(self.check(left, term)) {
             Verdict::DoesNotHold => Verdict::DoesNotHold,
             Verdict::Holds => side(self.check(right, term)),
-            Verdict::Undecided => match side(self.check(right, term)) {
+            Verdict::Undecided(cause) => match side(self.check(right, term)) {
                 Verdict::DoesNotHold => Verdict::DoesNotHold,
-                _ => Verdict::Undecided,
+                Verdict::Holds => Verdict::Undecided(cause),
+                Verdict::Undecided(later) => Verdict::Undecided(cause.with(later)),
             },
         }
     }
@@ -432,14 +485,14 @@ impl Run<'_> {
         if !rule.intrinsics.is_empty() {
             // The target needs the intrinsic's outputs, which substitution
             // does not give.
-            return Verdict::Undecided;
+            return Verdict::Undecided(Cause::IntrinsicPremise);
         }
         let Some(reduct) = self.engine.substitute(&rule.right, bindings) else {
-            return Verdict::Undecided;
+            return Verdict::Undecided(Cause::Unserved);
         };
         let price = self.schedule.substitution(&reduct);
         if !self.charge(price) {
-            return Verdict::Undecided;
+            return STOPPED;
         }
         self.check(body, &target_of(reduct))
     }
@@ -447,7 +500,7 @@ impl Run<'_> {
     /// `<|K|> body` (R-SEM-1): over the schemata `K` is an instance of, in
     /// table order.
     fn context(&mut self, instances: &[crate::Instance], body: &Sorted, term: &Term) -> Verdict {
-        let mut undecided = false;
+        let mut undecided = None;
         for instance in instances {
             let schema = &self.image.schemata[instance.schema];
             // What the written context gives the schema's variables, with
@@ -461,27 +514,30 @@ impl Run<'_> {
                 }
             }
             if !given {
-                undecided = true;
+                undecided = joined(undecided, Cause::Unserved);
                 continue;
             }
             match self.matched(&schema.pattern, term, &mut bindings) {
-                None => return Verdict::Undecided,
-                Some(false) => continue,
-                Some(true) => {},
+                Err(Cause::Budget) => return STOPPED,
+                Err(cause) => {
+                    undecided = joined(undecided, cause);
+                    continue;
+                },
+                Ok(false) => continue,
+                Ok(true) => {},
             }
             match self.derivation(schema.rule, &bindings, body, &|reduct| reduct) {
                 Verdict::Holds => return Verdict::Holds,
-                Verdict::Undecided => undecided = true,
+                Verdict::Undecided(cause) => undecided = joined(undecided, cause),
                 Verdict::DoesNotHold => {},
             }
             if self.exhausted {
-                return Verdict::Undecided;
+                return STOPPED;
             }
         }
-        if undecided {
-            Verdict::Undecided
-        } else {
-            Verdict::DoesNotHold
+        match undecided {
+            Some(cause) => Verdict::Undecided(cause),
+            None => Verdict::DoesNotHold,
         }
     }
 
@@ -490,8 +546,9 @@ impl Run<'_> {
     fn tau(&mut self, body: &Sorted, term: &Term) -> Verdict {
         // A rule this image could not turn into a pattern may still fire, so
         // without a witness the answer cannot be "does not hold".
-        let mut undecided = self.image.rules.iter().any(|rule| rule.withheld.is_some())
+        let unseen = self.image.rules.iter().any(|rule| rule.withheld.is_some())
             || !self.image.report.unrecognised_conditional_rules.is_empty();
+        let mut undecided = unseen.then_some(Cause::WithheldRule);
         let mut positions = Vec::new();
         self.reactive_positions(term, &mut Vec::new(), &mut positions);
         for position in &positions {
@@ -503,27 +560,30 @@ impl Run<'_> {
                 let left = self.image.rules[rule].left.clone();
                 let mut bindings = Vec::new();
                 match self.matched(&left, redex, &mut bindings) {
-                    None => return Verdict::Undecided,
-                    Some(false) => continue,
-                    Some(true) => {},
+                    Err(Cause::Budget) => return STOPPED,
+                    Err(cause) => {
+                        undecided = joined(undecided, cause);
+                        continue;
+                    },
+                    Ok(false) => continue,
+                    Ok(true) => {},
                 }
                 let verdict = self.derivation(rule, &bindings, body, &|reduct| {
                     replace_at(term, position, &reduct)
                 });
                 match verdict {
                     Verdict::Holds => return Verdict::Holds,
-                    Verdict::Undecided => undecided = true,
+                    Verdict::Undecided(cause) => undecided = joined(undecided, cause),
                     Verdict::DoesNotHold => {},
                 }
                 if self.exhausted {
-                    return Verdict::Undecided;
+                    return STOPPED;
                 }
             }
         }
-        if undecided {
-            Verdict::Undecided
-        } else {
-            Verdict::DoesNotHold
+        match undecided {
+            Some(cause) => Verdict::Undecided(cause),
+            None => Verdict::DoesNotHold,
         }
     }
 

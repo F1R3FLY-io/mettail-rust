@@ -8,8 +8,8 @@
 
 use mettail_elab::canonical::RhoValue;
 use mettail_oslf_image::{
-    generate, sort_condition, Checker, Collection, Condition as C, CostSchedule, LogicDeclaration,
-    LogicImage, Observes, Sort, SyntacticEngine, Term, TypedVariable, Verdict,
+    generate, sort_condition, Cause, Checker, Collection, Condition as C, CostSchedule,
+    LogicDeclaration, LogicImage, Observes, Sort, SyntacticEngine, Term, TypedVariable, Verdict,
 };
 use std::collections::BTreeMap;
 
@@ -302,18 +302,18 @@ fn undecided_when_the_budget_runs_out_with_the_cost_so_far() {
     // charged and the check stops.
     assert_eq!(
         run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 9),
-        (Verdict::Undecided, 7)
+        (Verdict::Undecided(Cause::Budget), 7)
     );
     // With 5: the match is given 5 steps, stops after them and is charged 5.
     assert_eq!(
         run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 5),
-        (Verdict::Undecided, 5)
+        (Verdict::Undecided(Cause::Budget), 5)
     );
     // With 12: match 7, reduct 3; the body's match needs 3 and is given the
     // 2 that are left, takes them and stops.
     assert_eq!(
         run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 12),
-        (Verdict::Undecided, 12)
+        (Verdict::Undecided(Cause::Budget), 12)
     );
     // With exactly 13 it is decided.
     assert_eq!(
@@ -323,7 +323,7 @@ fn undecided_when_the_budget_runs_out_with_the_cost_so_far() {
     // With nothing: no step may be taken.
     assert_eq!(
         run(&hs, &nq(), &NQ, &steps_to_stop, "Proc", HANDSHAKE, 0),
-        (Verdict::Undecided, 0)
+        (Verdict::Undecided(Cause::Budget), 0)
     );
 
     // A verdict reached before the budget runs out stands: and 2, the left
@@ -338,7 +338,7 @@ fn undecided_when_the_budget_runs_out_with_the_cost_so_far() {
     let stopped_or_steps = pat("(Stop)").or(C::tau(C::True));
     assert_eq!(
         run(&hs, &nq(), &NQ, &stopped_or_steps, "Proc", HANDSHAKE, 5),
-        (Verdict::Undecided, 5)
+        (Verdict::Undecided(Cause::Budget), 5)
     );
     // With room for the match and the reduct, 3 + 7 + 3, it holds.
     assert_eq!(
@@ -407,7 +407,7 @@ fn a_match_is_never_allowed_more_steps_than_the_budget_pays_for() {
     // The first match needs 7 steps and is allowed 3; it is charged 9.
     assert_eq!(
         checker.check(&hs, &sorted, &t(HANDSHAKE), &captures, 10),
-        (Verdict::Undecided, 9)
+        (Verdict::Undecided(Cause::Budget), 9)
     );
     assert_eq!(engine.0.get(), 3);
     let _ = SyntacticEngine.substitute(&t("(Stop)"), &[]);
@@ -515,7 +515,7 @@ fn undecided_without_any_shortage_of_budget() {
             "(PAny)",
             AMPLE
         ),
-        (Verdict::Undecided, 1)
+        (Verdict::Undecided(Cause::IntrinsicPremise), 1)
     );
 
     // A capture the condition mentions and the caller did not supply, and a
@@ -524,11 +524,11 @@ fn undecided_without_any_shortage_of_budget() {
     let condition = dia("(Par [] (In n q))", C::True);
     assert_eq!(
         run(&hs, &nq(), &[("n", "(Chan)")], &condition, "Proc", "(Out (Chan) (Stop))", AMPLE),
-        (Verdict::Undecided, 0)
+        (Verdict::Undecided(Cause::Input), 0)
     );
     assert_eq!(
         run(&hs, &nq(), &NQ, &condition, "Proc", "(Out (Chan) x)", AMPLE),
-        (Verdict::Undecided, 0)
+        (Verdict::Undecided(Cause::Input), 0)
     );
 }
 
@@ -563,6 +563,70 @@ fn tier_e_patterns_agree_with_the_checker() {
             == mettail_oslf_image::Matching::Matched;
         let by_checker = checker.check(&hs, &sorted, &t(term), &captures, AMPLE).0;
         assert_eq!(by_checker == Verdict::Holds, by_pattern, "{term}");
-        assert_ne!(by_checker, Verdict::Undecided, "{term}");
+        assert!(!by_checker.is_undecided(), "{term}");
     }
+}
+
+#[test]
+fn undecided_names_its_cause() {
+    let source = include_str!("fixtures/withheld.theory");
+    let language = mettail_elab::elaborate_theory_language(source).expect("the theory elaborates");
+    let image = generate(&language.canonical_value, &LogicDeclaration::default()).expect("image");
+    assert_eq!(
+        image
+            .rules
+            .iter()
+            .map(|rule| rule.withheld.is_some())
+            .collect::<Vec<_>>(),
+        [false, true]
+    );
+    let none: [TypedVariable; 0] = [];
+    let no_captures: [(&str, &str); 0] = [];
+
+    // A witness decides the condition whatever was withheld: match 1, the
+    // reduct `(Stop)` 1, the body 1.
+    let stops = C::tau(pat("(Stop)"));
+    assert_eq!(
+        run(&image, &none, &no_captures, &stops, "Proc", "(Go)", AMPLE),
+        (Verdict::Holds, 3)
+    );
+    // With no witness, the withheld rule might still fire: undecided, far
+    // below the budget, and the cause is the rule, not the budget.
+    let wraps = C::tau(pat("(Wrap (Stop))"));
+    assert_eq!(
+        run(&image, &none, &no_captures, &wraps, "Proc", "(Go)", AMPLE),
+        (Verdict::Undecided(Cause::WithheldRule), 3)
+    );
+    // The same condition stopped by the budget names the budget: the match
+    // and the reduct are paid, and nothing is left for the body.
+    assert_eq!(
+        run(&image, &none, &no_captures, &wraps, "Proc", "(Go)", 2),
+        (Verdict::Undecided(Cause::Budget), 2)
+    );
+    // Under a connective the budget wins over an earlier cause, and an
+    // earlier cause stays when the later part is decided.
+    let both = wraps.clone().and(wraps.clone());
+    let (verdict, cost) = run(&image, &none, &no_captures, &both, "Proc", "(Go)", AMPLE);
+    assert_eq!(verdict, Verdict::Undecided(Cause::WithheldRule));
+    assert_eq!(
+        run(&image, &none, &no_captures, &both, "Proc", "(Go)", cost - 1).0,
+        Verdict::Undecided(Cause::Budget)
+    );
+    assert_eq!(
+        run(
+            &image,
+            &none,
+            &no_captures,
+            &wraps.clone().and(pat("(Go)")),
+            "Proc",
+            "(Go)",
+            AMPLE
+        )
+        .0,
+        Verdict::Undecided(Cause::WithheldRule)
+    );
+    assert_eq!(
+        run(&image, &none, &no_captures, &wraps.and(pat("(Stop)")), "Proc", "(Go)", AMPLE).0,
+        Verdict::DoesNotHold
+    );
 }

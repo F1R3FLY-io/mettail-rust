@@ -28,7 +28,7 @@ mod term;
 mod value;
 mod written;
 
-pub use check::{Checker, CostSchedule, Engine, Matching, SyntacticEngine, Verdict};
+pub use check::{Cause, Checker, CostSchedule, Engine, Matching, SyntacticEngine, Verdict};
 pub use compile::{
     classify, compile, Compiled, Descriptor, Lowered, Pattern, Tier, DESCRIPTOR_SCHEMA,
 };
