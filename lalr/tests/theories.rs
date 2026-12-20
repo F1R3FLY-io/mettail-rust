@@ -408,3 +408,110 @@ fn a_grammar_whose_automaton_passes_the_cap_is_refused_promptly() {
     assert_eq!(refusal.to_string(), "the grammar's automaton has more than 4096 states");
     assert!(start.elapsed().as_secs() < 5);
 }
+
+#[test]
+fn each_syntax_item_with_no_table_form_is_refused_naming_it_and_the_production() {
+    use mettail_grammar_core::{CollectionKind, SyntaxItem};
+    let base = core(MONOID);
+    let elem = sort(&base, "Elem");
+    let one = || vec![SyntaxItem::Category { category: elem, slot: "x".to_string() }];
+    let items: Vec<(SyntaxItem, &str)> = vec![
+        (
+            SyntaxItem::Binder {
+                slot: "xs".to_string(),
+                category: elem,
+                multiple: true,
+            },
+            "a binder of several names",
+        ),
+        (
+            SyntaxItem::Collection {
+                slot: "xs".to_string(),
+                key: None,
+                element: elem,
+                separator: ",".to_string(),
+                kind: CollectionKind::List,
+                key_value_separator: None,
+            },
+            "a collection",
+        ),
+        (
+            SyntaxItem::Repeat {
+                body: one(),
+                separator: ",".to_string(),
+                kind: CollectionKind::List,
+            },
+            "a repeat",
+        ),
+        (SyntaxItem::Sequence(one()), "a sequence"),
+        (
+            SyntaxItem::Zip {
+                left_slot: "xs".to_string(),
+                right_slot: "ys".to_string(),
+                left_kind: CollectionKind::List,
+                right_kind: CollectionKind::List,
+                body: one(),
+            },
+            "a zip",
+        ),
+        (SyntaxItem::Optional(one()), "an optional part"),
+        (
+            SyntaxItem::Separated {
+                source: Box::new(SyntaxItem::Category { category: elem, slot: "x".to_string() }),
+                separator: ",".to_string(),
+            },
+            "a separated list",
+        ),
+        (
+            SyntaxItem::Mapped {
+                source: Box::new(SyntaxItem::Category { category: elem, slot: "x".to_string() }),
+                bindings: vec!["x".to_string()],
+                body: one(),
+            },
+            "a mapped part",
+        ),
+        (
+            SyntaxItem::ForeignLanguage {
+                slot: "code".to_string(),
+                open: "{|".to_string(),
+                close: "|}".to_string(),
+            },
+            "a foreign-language part",
+        ),
+        (SyntaxItem::Guard { slot: "g".to_string() }, "a guard"),
+    ];
+    assert_eq!(items.len(), 10);
+    for (item, named) in items {
+        let mut core = base.clone();
+        let mult = core
+            .productions
+            .iter_mut()
+            .find(|production| production.label == "Mult")
+            .expect("Mult");
+        mult.syntax.insert(1, item);
+        let refusal = build(&core).expect_err("no table form");
+        assert_eq!(
+            refusal,
+            Refusal::Unsupported {
+                production: "Mult".to_string(),
+                item: named
+            }
+        );
+        assert_eq!(
+            refusal.to_string(),
+            format!("production Mult has {named}, which has no table form yet")
+        );
+    }
+    let mut core = base.clone();
+    core.tokens
+        .retain(|token| !matches!(token.pattern, TokenPattern::Builtin(BuiltinToken::Identifier)));
+    core.productions[0].syntax.push(SyntaxItem::Binder {
+        slot: "x".to_string(),
+        category: elem,
+        multiple: false,
+    });
+    assert_eq!(
+        build(&core).expect_err("no identifier to bind").to_string(),
+        "production One binds a name and the grammar has no identifier token"
+    );
+}
