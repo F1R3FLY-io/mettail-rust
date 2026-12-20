@@ -1,0 +1,16 @@
+[package]
+name = "mettail-lalr"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "LALR(1) tables for an installed theory: the table type, its construction and its conflicts"
+publish = false
+
+[lib]
+name = "mettail_lalr"
+
+[dependencies]
+mettail-grammar-core = { path = "../grammar-core" }

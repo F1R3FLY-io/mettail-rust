@@ -2392,6 +2392,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "mettail-lalr"
+version = "0.1.0"
+dependencies = [
+ "mettail-grammar-core",
+]
+
+[[package]]
 name = "mettail-oslf-image"
 version = "0.1.0"
 dependencies = [
