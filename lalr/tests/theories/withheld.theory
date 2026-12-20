@@ -1,0 +1,13 @@
+Theory Withheld() {
+  Types { Proc; }
+  Exports { Proc; }
+  Terms {
+    Stop . |- "stop" : Proc;
+    Go   . |- "go" : Proc;
+    Wrap . p:Proc |- "wrap" "(" p ")" : Proc;
+  }
+  Rewrites {
+    GoStops : (Go) ~> (Stop);
+    Anything : p ~> (Wrap p);
+  }
+}

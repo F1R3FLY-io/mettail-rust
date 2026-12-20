@@ -1,0 +1,11 @@
+Theory SystemF() {
+  Types { Term; Type; }
+  Exports { Term; }
+  Terms {
+    K    . |- "k" : Term;
+    Y    . |- "y" : Term;
+    Lam  . ^x.body:[Term -> Term] |- "(" "lam" x "." body ")" : Term;
+    App  . fun:Term, arg:Term |- fun arg : Term;
+    Unit . |- "unit" : Type;
+  }
+}
