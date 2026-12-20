@@ -47,5 +47,5 @@ of fields, hole number and sort) and the same `GroundTerm`. Errors: a wrong
 symbol, a template that ends too soon, symbols after the term, a character
 that begins no token, an undeclared hole, a hole where none may stand.
 
-Run: 4 passed. `lalr`'s own tests were not rerun; no file of that crate
-changed.
+Run: 4 passed. `lalr`'s own 4 tests also pass on this branch; no file of that
+crate changed.
