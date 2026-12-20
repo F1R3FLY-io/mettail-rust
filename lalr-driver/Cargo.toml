@@ -1,0 +1,17 @@
+[package]
+name = "mettail-lalr-driver"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The shift-reduce driver for the LALR(1) tables of an installed theory"
+publish = false
+
+[lib]
+name = "mettail_lalr_driver"
+
+[dependencies]
+mettail-grammar-core = { path = "../grammar-core" }
+mettail-lalr = { path = "../lalr" }

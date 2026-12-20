@@ -2399,6 +2399,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mettail-lalr-driver"
+version = "0.1.0"
+dependencies = [
+ "mettail-grammar-core",
+ "mettail-lalr",
+]
+
+[[package]]
 name = "mettail-oslf-image"
 version = "0.1.0"
 dependencies = [
@@ -3790,6 +3798,8 @@ dependencies = [
  "dovetail",
  "mettail-elab",
  "mettail-grammar-core",
+ "mettail-lalr",
+ "mettail-lalr-driver",
  "models",
  "pathmap 0.2.2",
  "prattail",
