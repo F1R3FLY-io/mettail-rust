@@ -1,5 +1,6 @@
 //! Sorting a condition against an image (R-SYN-2, R-SYN-5 to R-SYN-7).
 
+use crate::collection;
 use crate::resolve::{resolve_context, Instance, ResolveError};
 use crate::{Collection, Condition, Label, LogicImage, Sort, Term, TypedVariable};
 use std::fmt;
@@ -305,6 +306,16 @@ impl Sorter<'_> {
                 }
             },
             Term::Apply(label, arguments) => {
+                if let Some(leaf) = collection::leaf(label, arguments, Some(expected)) {
+                    return leaf.map_err(|message| SortError { rule, message });
+                }
+                if let Some(children) = collection::children(label, arguments, Some(expected)) {
+                    let children = children.map_err(|message| SortError { rule, message })?;
+                    for (child, sort) in children {
+                        self.term(child, &sort, locals.as_deref_mut(), rule)?;
+                    }
+                    return Ok(());
+                }
                 let Some(constructor) = self.image.signature.iter().find(|c| &c.label == label)
                 else {
                     return refuse(

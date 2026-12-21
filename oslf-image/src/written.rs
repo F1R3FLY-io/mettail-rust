@@ -124,7 +124,14 @@ fn sort_of(value: &RhoValue) -> Result<Sort, String> {
             [RhoValue::String(kind), RhoValue::String(of)] => {
                 Ok(Sort::Collection { kind: kind.clone(), of: of.clone() })
             },
-            _ => Err("a collection sort must be a kind and a type".into()),
+            [RhoValue::String(kind), RhoValue::String(key), RhoValue::String(value)] => {
+                Ok(Sort::Map {
+                    kind: kind.clone(),
+                    key: key.clone(),
+                    value: value.clone(),
+                })
+            },
+            _ => Err("a collection sort must be a kind and one or two types".into()),
         },
         _ => Err("a sort must be a word or a list".into()),
     }

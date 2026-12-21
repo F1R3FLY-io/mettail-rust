@@ -1,0 +1,110 @@
+# L-5-checker-collections decisions
+
+Branch `f1r3lang-ca/L-5-checker-collections`, from trunk `8b49f09b` with
+`f1r3lang-ca/L-4-collections` at `ea570b9f` merged. Session B, 21 December
+2026. All of it is in `mettail-oslf-image`. Session D reviews.
+
+## What was built
+
+1. **A collection spelled out in a term sorts.** A collection is no
+   constructor: in a term it is a node with a reserved label over its
+   elements. `Sorter::term` (`sorting.rs`) and `sort_term`
+   (`generate.rs`) now ask `collection::children` before they look for a
+   constructor. The label must be the label of the position's sort, and
+   each child is sorted at the element sort:
+
+   | Sort of the position | Label | Children |
+   | --- | --- | --- |
+   | `vec(E)` | `^dynamic-list` | each at `E` |
+   | `set(E)` | `^dynamic-set` | each at `E` |
+   | `bag(E)` | `^dynamic-bag` | each at `E` |
+   | `map(K, V)` | `^dynamic-map` | each an entry `(^kv k v)`, `k` at `K`, `v` at `V` |
+
+   The labels are those of `rholang-codegen`'s conversion
+   (`dynamic_reflection.rs`) and its `^kv`. They are written again here,
+   since this crate does not depend on that one.
+2. **The tuple needs nothing of its own.** By the ruling a tuple is a
+   production with a first element and a list, so its constructor is an
+   ordinary constructor with arguments `E` and `vec(E)`, and
+   `(Tup X (^dynamic-list Y))` sorts by item 1. No name is reserved for
+   it here; the name is Session D's.
+3. **`Sort::Map { kind, key, value }`** for `map` and `pathmap`, written
+   `map(K, V)`. `decode_sort` reads it from a list of a kind and two
+   types, `written.rs` reads it the same way, and `value.rs` writes it
+   so.
+4. **Label schemata through a collection.** `sort_at` follows a position
+   into a spelled-out collection, so an element of a collection on a
+   rule's left side is a position with a schema, of the element sort. An
+   entry `(^kv k v)` is not a term of any sort: no schema has its hole at
+   an entry, and its key and its value are positions.
+5. **An opaque leaf may be written in a pattern** (asked on 21 Dec,
+   12:34). `(^scalar/<Kind> "..")` and `(^process "..")` over exactly one
+   string. As a subject it needed no change. In a pattern or a rule side
+   it was refused as "not a constructor"; `collection::leaf` now accepts
+   it.
+
+## Decisions
+
+1. **A leaf is accepted at any sort of the theory and refused at a
+   collection sort.** The image does not record which sorts are scalars,
+   and a literal is already accepted at any sort for that reason. So
+   `(^scalar/Int "07")` at a position of a theory's own sort sorts; it
+   can never match there, since no subject has it there. The kind in the
+   label is not checked against anything: any text after `^scalar/` is a
+   kind.
+2. **The entries of a path map are not read in a term.** A path map has
+   two shapes today: the driver reads `{| a, b |}` as plain elements, and
+   the grammar core's own values hold pairs. Until one is ruled, a
+   pattern that spells out `(^dynamic-pathmap ...)` is refused by name. A
+   variable at a path map position sorts and binds the whole value.
+3. **A wrong label is refused in a pattern, not in a subject.** The
+   checker still does not sort the subject, so a subject with a set at a
+   list position is not refused; it fails to match a pattern that spells
+   a list. Refusing it is the writer's.
+4. **Matching is unchanged.** The reference matcher compares node by
+   node in order. Two sets or bags match only when their elements stand
+   in the same order, which is the writer's to make canonical.
+5. **`sort_term` in `generate.rs` is reached only by a language value
+   that writes the reserved labels.** The elaborator writes a collection
+   in a rule as a `coll` form, which this crate carries without reading
+   and which withholds the rule. That is unchanged. The test reaches the
+   new code by putting the label into the value by hand.
+6. **No language value writes a map sort yet.** The canonical value has
+   `bag`, `set` and `vec`. The spelling read here is a list of `map` or
+   `pathmap` and two type names. The elaborator must write that when it
+   accepts `Map(K, V)`.
+
+## Item 3 of the order: nothing to build, and a question
+
+`<|(UseL [])|>` already sorts, at the sort of its hole, `vec(El)`. In the
+earlier trial it was refused because it was used at sort `T`, which is
+right. Pinned as a test.
+
+It can also be checked today: the constructor condition
+`UseL(<|(UseL [])|> true)` sorts and gives a verdict (run once, not
+pinned). That is a behavioural test at a collection sort. The order says
+such tests stay refused (TD-37), and the text of TD-37 is in no branch
+this session can read. Nothing in this crate refuses one today, and none
+was added or removed here. If TD-37 means the checker must refuse a
+modality at a collection sort, the place is `Sorter::diamond`, the
+`Label::Context` arm, beside the refusal the `Label::Tau` arm already
+has.
+
+## For Session R
+
+- `Sort` has a third variant. A `match` over it with no default arm no
+  longer compiles.
+- A subject may hold a leaf as ruled; nothing changes for it. Twelve
+  kinds or more: the kind is any text after `^scalar/`.
+- Tests pin, on the reference matcher: a leaf is closed, a variable
+  binds it, and two leaves differ when the string differs or the kind
+  differs.
+
+## What was run
+
+`mettail-oslf-image`, every test, all passing: `check` 9, `collections`
+7 (new), `conditions` 9, `logic_image` 13, `written` 5. The three image
+snapshots of `logic_image` are unchanged.
+
+Not run: any other crate; anything on the node; the STE Check and the
+reference checker.
