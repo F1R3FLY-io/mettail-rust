@@ -1,0 +1,156 @@
+# L-4-collections decisions
+
+Session B, 21 December 2026. Branch `f1r3lang-ca/L-4-collections`, cut from
+`f1r3lang-ca/L-driver` at `fe517f3c`. Session D reviews. The table builder
+is Session D's crate; this tranche was given to Session B by the manager.
+
+This file cites no Glossary anchors. The STE Check and the reference
+checker were not run.
+
+## What was built
+
+**In `mettail-lalr` (`lalr/src/build.rs`).** A collection in a production
+has a table form. It is read from `SyntaxItem::Collection` with a
+separator, and from `SyntaxItem::Separated` around a collection, which is
+what the theory text gives for `xs.*sep(",")`.
+
+1. **A sequence is two left-recursive rules**, `H -> e` and
+   `H -> H separator e`, on a helper sort `H`. One helper serves every
+   collection of the grammar with that element sort and that separator,
+   whatever its kind: list, tuple, set and path map share it.
+2. **A map** has one more helper, `P -> key separator value`, and its
+   sequence is of `P`.
+3. **An empty collection is a rule of the production**, not of the helper:
+   a production with one collection has two rules, one with the helper
+   sort in the collection's place and one without it. No helper is
+   nullable. A production with n collections has 2^n rules; more than
+   four collections in one production are refused by name.
+4. **A separator at the end** is `W -> H` and `W -> H separator` on a
+   second helper sort, used in place of `H`. It is asked for by
+   production: `build_with(core, &Options { trailing_separator })`.
+   `build(core)` asks for none, so a theory's own collections are read as
+   before this change would have had them: no separator at the end.
+5. **A helper sort has a number no sort of the grammar has**: the first
+   is one more than the largest `CategoryId`. It has no hole rule and no
+   start state. A hole stands for an element, never for a sequence.
+6. **`RuleKind::Helper(n)`**: n is the role of the rule, `HELPER_FIRST` 0,
+   `HELPER_NEXT` 1, `HELPER_PAIR` 2, `HELPER_WHOLE` 3, `HELPER_TRAILING`
+   4. The bytes of a table need no new tag.
+7. **Refused by name**: a collection with no separator; a separator, or a
+   map's key separator, that is not a token of the grammar; a collection
+   with a key and no key separator.
+8. **A zipper** needs nothing: a sort with no production has its hole rule.
+9. **The three caps are not touched.**
+
+**In `mettail-lalr-driver`.** The helper rules have values.
+
+- `HELPER_FIRST` and `HELPER_NEXT` build a sequence; `HELPER_PAIR` a
+  sequence of two; `HELPER_WHOLE` and `HELPER_TRAILING` pass the sequence
+  on.
+- At the production, the collection's field is
+  `DynamicValue::Collection { kind, entries }` with the kind of the syntax
+  item; an entry of a map is a sequence of key and value, which is the
+  form the grammar core already has for one. A collection left out of the
+  rule is the empty collection.
+- An element is whatever its sort gives: a slot for a written scalar, a
+  hole, or a term. The conversion to a ground term already writes a
+  collection value (`^dynamic-list`, `^dynamic-set`, `^dynamic-map` with
+  `^kv` entries, `^dynamic-pathmap`); the node writes the bare rho
+  collection from that. Nothing on the node is built here.
+
+## Against rholang's own grammar
+
+`rholang-tree-sitter/grammar.js` at the node's pin `360a286`, lines 767 to
+783 and 810 to 816.
+
+| Written | Rholang | The model of `lalr_collections_size.rs` | The real rules |
+|---|---|---|---|
+| `[1,]` | a list of one: `commaSep1` ends with an optional `,` | refused | read as `[1]` with the trailing separator asked for; refused without |
+| `(1, 2,)`, `Set(1,)`, `{1: 2,}`, `{| 1, |}` | read, the same way | refused | as above |
+| `[,]`, `[1,,]` | refused | refused | refused |
+| `(1,)`, `(1 , )` | a tuple of one | read | read |
+| `((1))`, `(1)` | the process `1` in parentheses (`_parenthesized`), not a tuple | refused | refused: an element has no parentheses of its own |
+| `{1}` | a block holding the process `1`, not a map | refused | refused: an element has no block |
+| `()` | the unit value | refused | refused: unit is not one of the ground types |
+| `{| [1, 2], [3] |}` | a path map of any processes | a path map of lists only | a path map of any elements |
+| `[a ...rest]` | a remainder, in a pattern | not modelled | not read |
+
+**Where rholang differs from what a term reads**, with the trailing
+separator asked for: rholang reads `(1)`, `((1))` and `{1}` as the
+process `1` grouped, and `()` as unit; a term refuses all four, because
+an element is a ground value or a hole and has no grouping. Rholang reads
+a remainder in a collection pattern; a term does not.
+
+**Where the model was wrong.** It refused a separator at the end, and it
+made a path map's elements lists. Both are corrected in the real rules.
+
+**Not decided by a table**: that `Set(1, 1)` is a set of one, or the order
+of a map's entries. The driver keeps the entries as written and the node's
+normalization decides.
+
+## The sizes
+
+States, kernel items and set unions. "Model" is
+`lalr_collections_size.rs`, where the helpers were sorts of the theory and
+so had a hole rule and a start state each. The real rules are run twice:
+as a theory's own collections are read, and with a separator allowed at
+the end as rholang reads its own.
+
+| Configuration | Model | Real, no separator at the end | Real, separator at the end |
+|---|---|---|---|
+| base | 10, 10, 28 | 10, 10, 28 | 10, 10, 28 |
+| List | 20, 23, 152 | 17, 19, 94 | 18, 22, 104 |
+| Tuple | 22, 27, 208 | 19, 23, 118 | 20, 26, 128 |
+| Set | 21, 25, 186 | 18, 21, 98 | 19, 24, 108 |
+| Map | 26, 29, 219 | 20, 22, 128 | 21, 25, 147 |
+| PathMap | 33, 39, 312 | 17, 19, 94 | 18, 22, 104 |
+| Zipper | 16, 16, 44 | 16, 16, 44 | 16, 16, 44 |
+| all six | 70, 88, 1,090 | 48, 61, 694 | 50, 64, 755 |
+| 13 scalars | 75, 75, 392 | 75, 75, 392 | 75, 75, 392 |
+| all six and 13 scalars | 135, 153, 3,001 | 113, 126, 2,228 | 115, 129, 2,523 |
+
+The caps are 4,096 states, 32,768 kernel items and 1,048,576 set unions.
+The six configurations of one kind beside the thirteen scalars are in the
+tests too; the largest is Map with a separator at the end: 86, 90, 966.
+Every configuration builds with no conflict.
+
+## For Session D
+
+1. **The trailing separator has no place in the grammar core.** The
+   builder is told by production id. For the fixed element productions
+   either the node passes the set, or the core marks the collection item.
+2. **A tuple has no `CollectionKind`.** Here it is a constructor with two
+   fields, the first element and a list of the rest (`"(" x "," xs ")"`),
+   which gives `(1,)` from the empty list. The node must know that
+   constructor to write a rho tuple; or the core gets a tuple kind.
+3. **The theory text cannot write a map or a path map in a production**:
+   the elaborator refuses `m.*sep(",")` on a `Map(K, V)` argument ("not of
+   a collection sort"). The tests write both as lists and change the
+   grammar core by hand.
+4. **A hole with no written sort at an element has fourteen readings** in
+   a theory whose element sort holds thirteen scalars: the element sort
+   and each scalar sort. All mean the same. The driver stops at the choice
+   as for any hole.
+5. **One expectation of `lalr/tests/theories.rs` changed**: the item that
+   was refused as "a collection" is now a collection with an empty
+   separator, refused as "a collection with no separator". The doc of
+   `RuleKind` in `lalr/src/table.rs` says what a production's rule is now.
+6. **A `Production` rule can be shorter than its production's syntax.**
+   The driver aligns them by the helper sort. Any other reader of a table
+   that zips a rule with its production must do the same.
+
+## What was run
+
+All on this branch, all passing:
+
+- `mettail-lalr`: `bison` 3, `collections` 3 (new), `monoid` 4, `theories`
+  12.
+- `mettail-lalr-driver`: `ground_forms` 2, `identifier_classes` 1.
+- `rholang-codegen`: `lalr_collections` 4 (new), `lalr_collections_size`
+  3, `lalr_driver_ground` 10, `lalr_driver_monoid` 4,
+  `lalr_driver_theories` 15 with `charge-trace` off and 16 with it on,
+  `bound_variables` 9, `theory_text_to_stored_value` 5.
+
+Not run: anything else in the workspace; anything on the node. The Bison
+oracle of `lalr/tests/bison.rs` was run as it is and does not yet compare
+a grammar with a collection.

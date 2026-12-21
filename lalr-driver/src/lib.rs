@@ -22,7 +22,10 @@ use mettail_grammar_core::{
 };
 use regex_syntax::hir::{Class, HirKind};
 
-use mettail_lalr::{Action, Lookahead, RuleKind, StateId, Symbol, Table};
+use mettail_lalr::{
+    Action, Lookahead, RuleKind, StateId, Symbol, Table, HELPER_FIRST, HELPER_NEXT, HELPER_PAIR,
+    HELPER_TRAILING, HELPER_WHOLE,
+};
 
 pub mod ground;
 
@@ -795,15 +798,45 @@ impl<'a> Parse<'a> {
                                 .iter()
                                 .find(|production| production.id == id)
                                 .ok_or(DriverError::NoProduction { production: id.0 })?;
-                            if production.syntax.len() != rule.right.len() {
-                                return Err(DriverError::Table(
-                                    "a rule and its production differ in length",
-                                ));
-                            }
+                            let helper = |symbol: Option<&Symbol>| {
+                                matches!(symbol, Some(Symbol::Sort(sort))
+                                    if !grammar.categories.iter().any(|category| category.id == *sort))
+                            };
                             let mut fields = Vec::new();
-                            for ((symbol, entry), item) in
-                                rule.right.iter().zip(popped).zip(&production.syntax)
-                            {
+                            let mut symbols = rule.right.iter().zip(popped).peekable();
+                            for item in &production.syntax {
+                                let kind = match item {
+                                    SyntaxItem::Collection { kind, .. } => Some(*kind),
+                                    SyntaxItem::Separated { source, .. } => match source.as_ref() {
+                                        SyntaxItem::Collection { kind, .. } => Some(*kind),
+                                        _ => None,
+                                    },
+                                    _ => None,
+                                };
+                                if let Some(kind) = kind {
+                                    let entries =
+                                        if helper(symbols.peek().map(|(symbol, _)| *symbol)) {
+                                            let mut value =
+                                                symbols.next().and_then(|(_, entry)| entry.value);
+                                            match value {
+                                                Some(DynamicValue::Sequence(ref mut entries)) => {
+                                                    std::mem::take(entries)
+                                                },
+                                                _ => {
+                                                    return Err(DriverError::Table(
+                                                        "a collection has no sequence on the stack",
+                                                    ))
+                                                },
+                                            }
+                                        } else {
+                                            Vec::new()
+                                        };
+                                    fields.push(DynamicValue::Collection { kind, entries });
+                                    continue;
+                                }
+                                let (symbol, entry) = symbols.next().ok_or(DriverError::Table(
+                                    "a rule is shorter than its production",
+                                ))?;
                                 match (symbol, item) {
                                     (Symbol::Sort(_), _) => {
                                         fields.push(entry.value.ok_or(DriverError::Table(
@@ -829,11 +862,16 @@ impl<'a> Parse<'a> {
                                     _ => {
                                         return Err(DriverError::UnsupportedItem {
                                             production: id.0,
-                                            item: "a syntax item that is not a token, a sort or a \
-                                                   binder of one name",
+                                            item: "a syntax item that is not a token, a sort, a \
+                                                   binder of one name or a collection",
                                         })
                                     },
                                 }
+                            }
+                            if symbols.next().is_some() {
+                                return Err(DriverError::Table(
+                                    "a rule is longer than its production",
+                                ));
                             }
                             DynamicValue::Term(Box::new(DynamicTerm {
                                 category: rule.result,
@@ -842,7 +880,36 @@ impl<'a> Parse<'a> {
                                 span,
                             }))
                         },
-                        RuleKind::Helper(helper) => return Err(DriverError::Helper { helper }),
+                        RuleKind::Helper(helper) => {
+                            let mut values = popped.into_iter().map(|entry| entry.value);
+                            let missing =
+                                DriverError::Table("a helper rule has no value on the stack");
+                            match helper {
+                                HELPER_FIRST => DynamicValue::Sequence(vec![values
+                                    .next()
+                                    .flatten()
+                                    .ok_or(missing)?]),
+                                HELPER_NEXT => {
+                                    let mut first = values.next().flatten();
+                                    let Some(DynamicValue::Sequence(ref mut entries)) = first
+                                    else {
+                                        return Err(missing);
+                                    };
+                                    let mut entries = std::mem::take(entries);
+                                    entries.push(values.nth(1).flatten().ok_or(missing)?);
+                                    DynamicValue::Sequence(entries)
+                                },
+                                HELPER_PAIR => {
+                                    let key = values.next().flatten().ok_or(missing.clone())?;
+                                    let value = values.nth(1).flatten().ok_or(missing)?;
+                                    DynamicValue::Sequence(vec![key, value])
+                                },
+                                HELPER_WHOLE | HELPER_TRAILING => {
+                                    values.next().flatten().ok_or(missing)?
+                                },
+                                _ => return Err(DriverError::Helper { helper }),
+                            }
+                        },
                     };
                     let under = self
                         .stack

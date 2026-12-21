@@ -11,7 +11,8 @@ mod table;
 pub mod monoid;
 
 pub use build::{
-    build, Built, Claim, Conflict, Counts, Refusal, MAX_KERNEL_ITEMS, MAX_SET_UNIONS, MAX_STATES,
+    build, build_with, Built, Claim, Conflict, Counts, Options, Refusal, HELPER_FIRST, HELPER_NEXT,
+    HELPER_PAIR, HELPER_TRAILING, HELPER_WHOLE, MAX_KERNEL_ITEMS, MAX_SET_UNIONS, MAX_STATES,
 };
 pub use table::{
     Action, Lookahead, Rule, RuleId, RuleKind, StateId, Symbol, Table, TableError, TABLE_MAGIC,

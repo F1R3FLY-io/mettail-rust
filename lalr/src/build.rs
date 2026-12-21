@@ -2,8 +2,8 @@ use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 
 use mettail_grammar_core::{
-    Associativity, BuiltinToken, Carrier, CategoryId, GrammarCoreV1, SyntaxItem, TokenId,
-    TokenPattern,
+    Associativity, BuiltinToken, Carrier, CategoryId, GrammarCoreV1, ProductionId, SyntaxItem,
+    TokenId, TokenPattern,
 };
 
 use crate::table::{Action, Lookahead, Rule, RuleId, RuleKind, StateId, Symbol, Table};
@@ -120,6 +120,26 @@ impl std::fmt::Display for Refusal {
     }
 }
 
+/// `H -> e`: a sequence of one element. `e` is the element's sort, or the
+/// sort of a key-value pair.
+pub const HELPER_FIRST: u32 = 0;
+/// `H -> H separator e`: one more element.
+pub const HELPER_NEXT: u32 = 1;
+/// `P -> key separator value`: one entry of a map.
+pub const HELPER_PAIR: u32 = 2;
+/// `W -> H`: a sequence that may end with its separator, and does not.
+pub const HELPER_WHOLE: u32 = 3;
+/// `W -> H separator`: a sequence that ends with its separator.
+pub const HELPER_TRAILING: u32 = 4;
+
+/// What the construction is told beside the grammar core.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Options {
+    /// The productions whose collections may end with their separator, as
+    /// rholang's do: `[1, 2,]`. An empty collection has no separator.
+    pub trailing_separator: BTreeSet<ProductionId>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Sym {
     T(Lookahead),
@@ -190,13 +210,117 @@ fn associativity(associativity: Associativity) -> &'static str {
     }
 }
 
-fn lower(core: &GrammarCoreV1) -> Result<Grammar, Refusal> {
+/// The helper sorts of the collections of a grammar. A helper sort has a
+/// number no sort of the grammar has.
+struct Helpers {
+    next: u32,
+    sequences: BTreeMap<(CategoryId, TokenId), CategoryId>,
+    pairs: BTreeMap<(CategoryId, TokenId, CategoryId), CategoryId>,
+    wholes: BTreeMap<CategoryId, CategoryId>,
+    rules: Vec<Source>,
+    names: Vec<(CategoryId, String)>,
+}
+
+impl Helpers {
+    fn fresh(&mut self, name: String) -> CategoryId {
+        let sort = CategoryId(self.next);
+        self.next += 1;
+        self.names.push((sort, name));
+        sort
+    }
+
+    fn rule(&mut self, head: CategoryId, right: Vec<Sym>, kind: u32, label: String) {
+        self.rules.push(Source {
+            head: Head::Sort(head),
+            right,
+            kind: Some(RuleKind::Helper(kind)),
+            label,
+            declared: None,
+        });
+    }
+
+    fn pair(
+        &mut self,
+        names: &Names,
+        key: CategoryId,
+        separator: TokenId,
+        value: CategoryId,
+    ) -> CategoryId {
+        if let Some(sort) = self.pairs.get(&(key, separator, value)) {
+            return *sort;
+        }
+        let name = format!(
+            "{} {} {}",
+            names.sort(key),
+            names.lookahead(Lookahead::Token(separator)),
+            names.sort(value)
+        );
+        let sort = self.fresh(format!("an entry {name}"));
+        self.pairs.insert((key, separator, value), sort);
+        self.rule(
+            sort,
+            vec![Sym::N(key), Sym::T(Lookahead::Token(separator)), Sym::N(value)],
+            HELPER_PAIR,
+            format!("an entry {name}"),
+        );
+        sort
+    }
+
+    fn sequence(
+        &mut self,
+        names: &Names,
+        element: CategoryId,
+        element_name: &str,
+        separator: TokenId,
+    ) -> CategoryId {
+        if let Some(sort) = self.sequences.get(&(element, separator)) {
+            return *sort;
+        }
+        let name = format!(
+            "a sequence of {element_name} separated by {}",
+            names.lookahead(Lookahead::Token(separator))
+        );
+        let sort = self.fresh(name.clone());
+        self.sequences.insert((element, separator), sort);
+        self.rule(sort, vec![Sym::N(element)], HELPER_FIRST, name.clone());
+        self.rule(
+            sort,
+            vec![Sym::N(sort), Sym::T(Lookahead::Token(separator)), Sym::N(element)],
+            HELPER_NEXT,
+            name,
+        );
+        sort
+    }
+
+    fn whole(&mut self, sequence: CategoryId, separator: TokenId) -> CategoryId {
+        if let Some(sort) = self.wholes.get(&sequence) {
+            return *sort;
+        }
+        let name = self
+            .names
+            .iter()
+            .find(|(sort, _)| *sort == sequence)
+            .map_or_else(String::new, |(_, name)| name.clone());
+        let sort = self.fresh(format!("{name}, which may end with it"));
+        self.wholes.insert(sequence, sort);
+        self.rule(sort, vec![Sym::N(sequence)], HELPER_WHOLE, name.clone());
+        self.rule(
+            sort,
+            vec![Sym::N(sequence), Sym::T(Lookahead::Token(separator))],
+            HELPER_TRAILING,
+            name,
+        );
+        sort
+    }
+}
+
+fn lower(core: &GrammarCoreV1, options: &Options) -> Result<Grammar, Refusal> {
     let identifier = core
         .tokens
         .iter()
         .find(|token| matches!(token.pattern, TokenPattern::Builtin(BuiltinToken::Identifier)))
         .map(|token| token.id);
-    let names = Names {
+    let mut names = Names {
         tokens: core
             .tokens
             .iter()
@@ -218,8 +342,24 @@ fn lower(core: &GrammarCoreV1) -> Result<Grammar, Refusal> {
     sorts.sort();
     let mut bound = BTreeSet::new();
     let mut rules = Vec::new();
+    let mut helpers = Helpers {
+        next: sorts.last().map_or(0, |sort| sort.0 + 1),
+        sequences: BTreeMap::new(),
+        pairs: BTreeMap::new(),
+        wholes: BTreeMap::new(),
+        rules: Vec::new(),
+        names: Vec::new(),
+    };
+    let token = |text: &str| {
+        core.tokens
+            .iter()
+            .find(
+                |token| matches!(&token.pattern, TokenPattern::Literal(literal) if literal == text),
+            )
+            .map(|token| token.id)
+    };
     for production in &core.productions {
-        let mut right = Vec::new();
+        let mut rights: Vec<Vec<Sym>> = vec![Vec::new()];
         for item in &production.syntax {
             let unsupported = |item: &'static str| Refusal::Unsupported {
                 production: production.label.clone(),
@@ -229,7 +369,58 @@ fn lower(core: &GrammarCoreV1) -> Result<Grammar, Refusal> {
                 identifier
                     .ok_or_else(|| Refusal::NoIdentifier { production: production.label.clone() })
             };
-            right.push(match item {
+            let collection = match item {
+                SyntaxItem::Collection {
+                    key,
+                    element,
+                    separator,
+                    key_value_separator,
+                    ..
+                } if !separator.is_empty() => {
+                    Some((*key, *element, separator.as_str(), key_value_separator.as_deref()))
+                },
+                SyntaxItem::Separated { source, separator } => match source.as_ref() {
+                    SyntaxItem::Collection {
+                        key,
+                        element,
+                        separator: inner,
+                        key_value_separator,
+                        ..
+                    } if inner.is_empty() || inner == separator => {
+                        Some((*key, *element, separator.as_str(), key_value_separator.as_deref()))
+                    },
+                    _ => None,
+                },
+                _ => None,
+            };
+            if let Some((key, element, separator, pair_separator)) = collection {
+                let separator = token(separator)
+                    .ok_or_else(|| unsupported("a collection whose separator is not a token"))?;
+                let (element, element_name) = match (key, pair_separator) {
+                    (None, None) => (element, names.sort(element)),
+                    (Some(key), Some(pair_separator)) => {
+                        let pair_separator = token(pair_separator).ok_or_else(|| {
+                            unsupported("a map whose key separator is not a token")
+                        })?;
+                        (helpers.pair(&names, key, pair_separator, element), "entries".to_string())
+                    },
+                    _ => return Err(unsupported("a collection with a key and no key separator")),
+                };
+                let mut sort = helpers.sequence(&names, element, &element_name, separator);
+                if options.trailing_separator.contains(&production.id) {
+                    sort = helpers.whole(sort, separator);
+                }
+                if rights.len() > 8 {
+                    return Err(unsupported("more than four collections"));
+                }
+                let mut with = rights.clone();
+                for right in &mut with {
+                    right.push(Sym::N(sort));
+                }
+                rights.extend(with);
+                continue;
+            }
+            let symbol = match item {
                 SyntaxItem::Token(token) => Sym::T(Lookahead::Token(*token)),
                 SyntaxItem::CaptureToken { token, .. } => Sym::T(Lookahead::Token(*token)),
                 SyntaxItem::Category { category, .. } => Sym::N(*category),
@@ -241,7 +432,9 @@ fn lower(core: &GrammarCoreV1) -> Result<Grammar, Refusal> {
                 SyntaxItem::Binder { multiple: true, .. } => {
                     return Err(unsupported("a binder of several names"))
                 },
-                SyntaxItem::Collection { .. } => return Err(unsupported("a collection")),
+                SyntaxItem::Collection { .. } => {
+                    return Err(unsupported("a collection with no separator"))
+                },
                 SyntaxItem::Repeat { .. } => return Err(unsupported("a repeat")),
                 SyntaxItem::Sequence(_) => return Err(unsupported("a sequence")),
                 SyntaxItem::Zip { .. } => return Err(unsupported("a zip")),
@@ -252,19 +445,26 @@ fn lower(core: &GrammarCoreV1) -> Result<Grammar, Refusal> {
                     return Err(unsupported("a foreign-language part"))
                 },
                 SyntaxItem::Guard { .. } => return Err(unsupported("a guard")),
+            };
+            for right in &mut rights {
+                right.push(symbol);
+            }
+        }
+        for right in rights {
+            rules.push(Source {
+                head: Head::Sort(production.result),
+                right,
+                kind: Some(RuleKind::Production(production.id)),
+                label: production.label.clone(),
+                declared: production
+                    .precedence
+                    .binding_power
+                    .map(|power| (power, production.precedence.associativity)),
             });
         }
-        rules.push(Source {
-            head: Head::Sort(production.result),
-            right,
-            kind: Some(RuleKind::Production(production.id)),
-            label: production.label.clone(),
-            declared: production
-                .precedence
-                .binding_power
-                .map(|power| (power, production.precedence.associativity)),
-        });
     }
+    rules.append(&mut helpers.rules);
+    names.sorts.extend(helpers.names.drain(..));
     if let Some(identifier) = identifier {
         for sort in sorts.iter().filter(|sort| bound.contains(sort)) {
             rules.push(Source {
@@ -503,8 +703,13 @@ fn resolve(reduce: &Claim, shift: &[Claim]) -> Resolution {
     }
 }
 
+/// The table of a grammar core. No collection may end with its separator.
 pub fn build(core: &GrammarCoreV1) -> Result<Built, Refusal> {
-    let grammar = lower(core)?;
+    build_with(core, &Options::default())
+}
+
+pub fn build_with(core: &GrammarCoreV1, options: &Options) -> Result<Built, Refusal> {
+    let grammar = lower(core, options)?;
     let mut counts = Counts {
         productions: core.productions.len(),
         right_symbols: core
