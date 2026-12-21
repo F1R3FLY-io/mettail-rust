@@ -16,4 +16,4 @@ name = "mettail_lalr_driver"
 mettail-grammar-core = { path = "../grammar-core" }
 mettail-lalr = { path = "../lalr" }
 moniker = { workspace = true }
-regex-syntax = { version = "0.8", default-features = false, features = ["unicode"] }
+regex-syntax = { version = "=0.8.12", default-features = false, features = ["unicode"] }

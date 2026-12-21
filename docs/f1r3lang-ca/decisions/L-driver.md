@@ -342,15 +342,15 @@ refused by both parsers; U+03B1 is read by both.
 
 ## Inherited: `true` and `false` are one value in today's parser
 
-Smallest input: the theory
+Smallest input, run (test `today_true_and_false_are_one_value`):
 
-    Theory B() { Types { Bool = bool; } Exports { Bool; } Terms { T . |- "t" : Bool; } }
+    Theory B() { Types { noadmit Bool = bool; } Terms { T . |- "t" : Bool; } }
 
-(or the regex excerpt), the template `true` at sort `Bool`, then `false`.
-Seen by running on the regex excerpt: `parse_template` gives `syntax` =
-`DynamicValue::Unit` and `value` = `DynamicValue::Unit` for both, and
-`doneBool(true)` and `doneBool(false)` both convert to
-`DoneBool(^dynamic-unit)`. The one-line theory above was not run.
+At sort `Bool`, the templates `true` and `false` each give one parse whose
+`syntax` and `value` are both `DynamicValue::Unit`, and the two convert to
+one ground term. The driver gives `Boolean(true)` and `Boolean(false)`.
+The same is seen inside a term: with `D . b:Bool |- "d(" b ")" : C`,
+`d(true)` and `d(false)` are both `D` of the unit value.
 
 Where the value is dropped, by reading: `mettail-elab/src/schema.rs`, near
 line 5307, gives every terminal, `true` and `false` of a `bool` sort among
@@ -360,3 +360,71 @@ core does mark the two tokens `WpdaTokenObservation::BooleanText`, and
 used here. So the token's payload is the unit value, and the literal of the
 sort passes it on. `prattail/src/grammar_core_bridge.rs` line 231 does the
 same for the macro frontend.
+
+**A second fault, found by running the first reproduction I wrote**
+(test `today_refuses_true_at_an_admitted_bool_sort`): when the `bool` sort
+is admitted and exported,
+
+    Theory B() { Types { Bool = bool; } Exports { Bool; } Terms { T . |- "t" : Bool; } }
+
+today's parser refuses `true` and `false` at `Bool` with
+`Reduction("original WPDA realization: semantic-key construction did not
+produce one balanced root")`; `t` parses. The same error comes for
+`d true` when a production of an exported sort has a `Bool` field. Where
+in mettail it arises was not looked for.
+
+## Rulings of 2026-12-20, 19:38
+
+- **Takes effect at switch-over**: a lone variable, with a binder table, is
+  refused with `FreeVariable` (after a Lookup and a FreeName charge) and no
+  longer with `NativeVariablePublication`. Accepted.
+- **No charge is added to the `Term` path** while the question of the
+  totals is with Meredith.
+- **Consensus constants of this crate**, beside the caps of the table
+  (`MAX_STATES` 4,096 and `MAX_KERNEL_ITEMS` 32,768 in `mettail-lalr`):
+  `regex-syntax` is pinned at exactly `=0.8.12` in `lalr-driver/Cargo.toml`.
+  It gives the identifier classes: 685 ranges for the first character and
+  800 for the rest. `lalr-driver/tests/identifier_classes.rs` fails if
+  either table changes in size or content (a fingerprint of the ranges).
+  A change of either needs a protocol version. Not pinned by me:
+  `grammar-core/Cargo.toml` asks for `regex-syntax = "0.8"`; today's lexer
+  takes whatever the lock file gives. That file is not mine.
+
+## The resumable parse (built 2026-12-20, for Session S)
+
+In `mettail_lalr_driver`:
+
+- `Parse::new(table, grammar, sort, lexemes, end)`; lexemes from `lex`, the
+  end from `end_of`.
+- `Parse::step_to_choice() -> Stopped`: `Done(DynamicValue)`,
+  `Refused(DriverError)`, or `Choice { hole, at, sorts }`. `hole` is the
+  number of a hole with no written sort, or `None` for a built-in literal
+  that two sorts of one carrier may read. `sorts` are in the order of
+  `CategoryId`.
+- `Parse::choose(sort)`: takes one of the sorts given; then
+  `step_to_choice` goes on. Refused: `NoChoice` (nothing waits),
+  `NotOffered` (a sort not given; the choice still waits). A second
+  `step_to_choice` without `choose` is `ChoiceWaits`; after the end it is
+  `Ended`.
+- `Parse: Clone`. A clone copies the stack with the values on it, the place,
+  the sort of each hole read, and the names seen. Nothing is shared between
+  a parse and its clone but the table, the grammar and the lexemes.
+- `Parse::shifts()` and `Parse::reductions()`: what this parse has done
+  since `new`, clones included from the count at the clone.
+- There is no charge and no cap in it.
+- One hole, one sort, inside a branch: a hole chosen as `Pattern` is
+  `Pattern` at its next use, and where that place does not admit `Pattern`
+  the branch is refused (`Syntax`).
+- `parse` and `parse_template` are as before: they refuse at a choice with
+  `HoleSort` or `LiteralSort`.
+
+Tests: `a_parse_stops_at_a_choice_and_each_branch_goes_on` (six templates;
+every finished branch gives a ground term today's parser also gives;
+`${0} ${1}` gives four branches; `nEval(${0}, ${0})` gives two, both
+refused) and `a_choice_is_taken_once_and_only_from_the_sorts_given`.
+
+## Run at the head, 2026-12-20
+
+`lalr_driver_theories` 15 passed with `charge-trace` off and 16 with it on;
+`lalr_driver_monoid` 4; `bound_variables` 9; `theory_text_to_stored_value`
+5; `mettail-lalr` 2, 4 and 10; `mettail-lalr-driver` 1.

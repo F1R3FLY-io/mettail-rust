@@ -16,8 +16,7 @@ use std::sync::OnceLock;
 use mettail_grammar_core::{
     builtin_token_pattern, decode_double_quoted_string_literal, is_default_ascii_whitespace,
     BuiltinCarrier, BuiltinToken, Carrier, CategoryId, DynamicTerm, DynamicValue, GrammarCoreV1,
-    Production, RuntimeTemplateHole, RuntimeTemplatePiece, SourceSpan, SyntaxItem, TokenId,
-    TokenPattern,
+    RuntimeTemplateHole, RuntimeTemplatePiece, SourceSpan, SyntaxItem, TokenId, TokenPattern,
 };
 use regex_syntax::hir::{Class, HirKind};
 
@@ -89,6 +88,14 @@ pub enum DriverError {
     NoProduction { production: u32 },
     /// The table uses a helper rule. Their shape is not fixed yet.
     Helper { helper: u32 },
+    /// `step_to_choice` after the parse ended.
+    Ended,
+    /// `step_to_choice` while a choice waits for `choose`.
+    ChoiceWaits { sorts: Vec<CategoryId> },
+    /// `choose` when the parse did not stop at a choice.
+    NoChoice,
+    /// `choose` with a sort the choice did not give.
+    NotOffered { sort: CategoryId, sorts: Vec<CategoryId> },
     /// The table and the driver disagree. The table is not well formed.
     Table(&'static str),
 }
@@ -126,6 +133,13 @@ fn identifier_classes() -> Option<&'static (Ranges, Ranges)> {
             Some((ranges(first)?, ranges(&rest.sub)?))
         })
         .as_ref()
+}
+
+/// The two classes of an identifier, as sorted ranges: the characters that
+/// may begin one and those that may follow. They are read from the grammar
+/// core's pattern by `regex-syntax`, whose version is a consensus constant.
+pub fn identifier_ranges() -> Option<(&'static [(char, char)], &'static [(char, char)])> {
+    identifier_classes().map(|(start, rest)| (start.as_slice(), rest.as_slice()))
 }
 
 fn within(ranges: &[(char, char)], character: char) -> bool {
@@ -330,6 +344,7 @@ pub fn end_of(pieces: &[RuntimeTemplatePiece]) -> u32 {
         .sum()
 }
 
+#[derive(Clone)]
 struct Entry {
     state: StateId,
     span: SourceSpan,
@@ -352,7 +367,370 @@ fn literal_value(carrier: BuiltinCarrier, text: &str) -> Option<DynamicValue> {
     }
 }
 
-/// Runs the table over the lexemes and builds the term of sort `sort`.
+/// Where a parse stopped.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Stopped {
+    /// The term of the template.
+    Done(DynamicValue),
+    Refused(DriverError),
+    /// A hole with no written sort (`hole` is its number), or a built-in
+    /// literal (`hole` is `None`), may be read at each of `sorts` here. The
+    /// sorts are in the order of `CategoryId`. Go on with [`Parse::choose`].
+    Choice {
+        hole: Option<u32>,
+        at: SourceSpan,
+        sorts: Vec<CategoryId>,
+    },
+}
+
+/// A parse that stops where a symbol has more than one reading, and goes on
+/// when one is chosen. A clone is a second parse from the same place.
+#[derive(Clone)]
+pub struct Parse<'a> {
+    table: &'a Table,
+    grammar: &'a GrammarCoreV1,
+    lexemes: &'a [Lexeme],
+    end: u32,
+    stack: Vec<Entry>,
+    at: usize,
+    hole_sorts: BTreeMap<u32, CategoryId>,
+    variables: BTreeMap<String, moniker::FreeVar<String>>,
+    picked: Option<(usize, CategoryId)>,
+    waiting: Option<Vec<CategoryId>>,
+    ended: bool,
+    shifts: u64,
+    reductions: u64,
+}
+
+impl<'a> Parse<'a> {
+    pub fn new(
+        table: &'a Table,
+        grammar: &'a GrammarCoreV1,
+        sort: CategoryId,
+        lexemes: &'a [Lexeme],
+        end: u32,
+    ) -> Result<Self, DriverError> {
+        let start = table.start(sort).ok_or(DriverError::NoStart { sort })?;
+        Ok(Self {
+            table,
+            grammar,
+            lexemes,
+            end,
+            stack: vec![Entry {
+                state: start,
+                span: SourceSpan { start: 0, end: 0 },
+                value: None,
+                text: String::new(),
+            }],
+            at: 0,
+            hole_sorts: BTreeMap::new(),
+            variables: BTreeMap::new(),
+            picked: None,
+            waiting: None,
+            ended: false,
+            shifts: 0,
+            reductions: 0,
+        })
+    }
+
+    /// The symbols this parse has shifted.
+    pub fn shifts(&self) -> u64 {
+        self.shifts
+    }
+
+    /// The rules this parse has reduced by.
+    pub fn reductions(&self) -> u64 {
+        self.reductions
+    }
+
+    /// Runs to the end of the template, to a refusal, or to a choice.
+    pub fn step_to_choice(&mut self) -> Stopped {
+        if self.ended {
+            return Stopped::Refused(DriverError::Ended);
+        }
+        if let Some(sorts) = &self.waiting {
+            return Stopped::Refused(DriverError::ChoiceWaits { sorts: sorts.clone() });
+        }
+        let stopped = self.run().unwrap_or_else(Stopped::Refused);
+        match &stopped {
+            Stopped::Choice { sorts, .. } => self.waiting = Some(sorts.clone()),
+            _ => self.ended = true,
+        }
+        stopped
+    }
+
+    /// Reads the symbol the parse stopped at as `sort`. The sort must be one
+    /// of those the choice gave.
+    pub fn choose(&mut self, sort: CategoryId) -> Result<(), DriverError> {
+        let sorts = self.waiting.take().ok_or(DriverError::NoChoice)?;
+        if !sorts.contains(&sort) {
+            self.waiting = Some(sorts.clone());
+            return Err(DriverError::NotOffered { sort, sorts });
+        }
+        self.picked = Some((self.at, sort));
+        Ok(())
+    }
+
+    fn variable(&mut self, name: &str) -> moniker::FreeVar<String> {
+        self.variables
+            .entry(name.to_string())
+            .or_insert_with(|| moniker::FreeVar::fresh_named(name.to_string()))
+            .clone()
+    }
+
+    fn run(&mut self) -> Result<Stopped, DriverError> {
+        let (table, grammar, lexemes, end) = (self.table, self.grammar, self.lexemes, self.end);
+        let end_span = SourceSpan { start: end, end };
+        loop {
+            let at = self.at;
+            let state = self
+                .stack
+                .last()
+                .ok_or(DriverError::Table("the stack is empty"))?
+                .state;
+            let reach = lexemes.get(at).map_or(end, |lexeme| lexeme.reach);
+            let (lookahead, span) = match lexemes.get(at) {
+                None => (Lookahead::End, end_span),
+                Some(lexeme) => match lexeme.kind {
+                    LexemeKind::Token(token) => (Lookahead::Token(token), lexeme.span),
+                    LexemeKind::Literal(carrier) => {
+                        let sort = match self.picked {
+                            Some((position, sort)) if position == at => sort,
+                            _ => {
+                                let sorts: Vec<CategoryId> = grammar
+                                    .categories
+                                    .iter()
+                                    .filter(|category| {
+                                        category.carrier == Carrier::Builtin(carrier)
+                                            && table
+                                                .action(state, Lookahead::Literal(category.id))
+                                                .is_some()
+                                    })
+                                    .map(|category| category.id)
+                                    .collect();
+                                match sorts.as_slice() {
+                                    [] => {
+                                        return Err(DriverError::Syntax {
+                                            at: lexeme.span,
+                                            expected: table.expected(state).collect(),
+                                        })
+                                    },
+                                    [only] => {
+                                        self.picked = Some((at, *only));
+                                        *only
+                                    },
+                                    _ => {
+                                        return Ok(Stopped::Choice {
+                                            hole: None,
+                                            at: lexeme.span,
+                                            sorts,
+                                        })
+                                    },
+                                }
+                            },
+                        };
+                        (Lookahead::Literal(sort), lexeme.span)
+                    },
+                    LexemeKind::Hole { sort: Some(sort), .. } => {
+                        (Lookahead::Hole(sort), lexeme.span)
+                    },
+                    LexemeKind::Hole { id, sort: None } => {
+                        let known = self.hole_sorts.get(&id).copied();
+                        let mut sorts: Vec<CategoryId> = table.holes(state).collect();
+                        sorts.sort();
+                        let picked = match self.picked {
+                            Some((position, sort)) if position == at => Some(sort),
+                            _ => None,
+                        };
+                        let chosen = match (known, picked, sorts.as_slice()) {
+                            (Some(known), _, _) if sorts.contains(&known) => Some(known),
+                            (None, Some(picked), _) if sorts.contains(&picked) => Some(picked),
+                            (None, None, [only]) => Some(*only),
+                            _ => None,
+                        };
+                        match chosen {
+                            Some(sort) => (Lookahead::Hole(sort), lexeme.span),
+                            None if sorts.is_empty() || known.is_some() || picked.is_some() => {
+                                return Err(DriverError::Syntax {
+                                    at: lexeme.span,
+                                    expected: table.expected(state).collect(),
+                                })
+                            },
+                            None => {
+                                return Ok(Stopped::Choice {
+                                    hole: Some(id),
+                                    at: lexeme.span,
+                                    sorts,
+                                })
+                            },
+                        }
+                    },
+                },
+            };
+            match table.action(state, lookahead) {
+                None => {
+                    return Err(DriverError::Syntax {
+                        at: span,
+                        expected: table.expected(state).collect(),
+                    })
+                },
+                Some(Action::Accept) => {
+                    let top = self
+                        .stack
+                        .pop()
+                        .ok_or(DriverError::Table("nothing to accept"))?;
+                    return top
+                        .value
+                        .map(Stopped::Done)
+                        .ok_or(DriverError::Table("the accepted symbol has no term"));
+                },
+                Some(Action::Shift(to)) => {
+                    let lexeme = lexemes.get(at);
+                    let value = match (lexeme.map(|lexeme| lexeme.kind), lookahead) {
+                        (Some(LexemeKind::Literal(carrier)), Lookahead::Literal(_)) => Some(
+                            literal_value(
+                                carrier,
+                                lexeme.map_or("", |lexeme| lexeme.text.as_str()),
+                            )
+                            .ok_or(DriverError::BadLiteral { at: span })?,
+                        ),
+                        (Some(LexemeKind::Hole { id, .. }), Lookahead::Hole(sort)) => {
+                            match self.hole_sorts.insert(id, sort) {
+                                Some(first) if first != sort => {
+                                    return Err(DriverError::HoleSorts { id, first, second: sort })
+                                },
+                                _ => {},
+                            }
+                            Some(DynamicValue::TemplateHole { id, category: sort })
+                        },
+                        _ => None,
+                    };
+                    self.shifts += 1;
+                    self.stack.push(Entry {
+                        state: to,
+                        span: SourceSpan { start: span.start, end: reach },
+                        value,
+                        text: lexeme.map_or_else(String::new, |lexeme| lexeme.text.clone()),
+                    });
+                    self.at += 1;
+                },
+                Some(Action::Reduce(id)) => {
+                    let rule = table
+                        .rule(id)
+                        .ok_or(DriverError::Table("a reduction names no rule"))?;
+                    self.reductions += 1;
+                    if self.stack.len() <= rule.right.len() {
+                        return Err(DriverError::Table("a rule is longer than the stack"));
+                    }
+                    let popped = self.stack.split_off(self.stack.len() - rule.right.len());
+                    let span = match (popped.first(), popped.last()) {
+                        (Some(first), Some(last)) => SourceSpan {
+                            start: first.span.start,
+                            end: last.span.end,
+                        },
+                        _ => SourceSpan { start: span.start, end: span.start },
+                    };
+                    let value = match rule.kind {
+                        RuleKind::Hole => {
+                            popped
+                                .into_iter()
+                                .next()
+                                .and_then(|entry| entry.value)
+                                .ok_or(DriverError::Table("a hole rule did not pop a hole"))?
+                        },
+                        RuleKind::Literal => popped
+                            .into_iter()
+                            .next()
+                            .and_then(|entry| entry.value)
+                            .ok_or(DriverError::Table("a literal rule did not pop a literal"))?,
+                        RuleKind::Variable => {
+                            let name = popped
+                                .first()
+                                .map(|entry| entry.text.as_str())
+                                .filter(|name| !name.is_empty())
+                                .ok_or(DriverError::Table("a variable rule did not pop a name"))?;
+                            DynamicValue::NativeVariable {
+                                category: rule.result,
+                                variable: self.variable(name),
+                            }
+                        },
+                        RuleKind::Production(id) => {
+                            let production = grammar
+                                .productions
+                                .iter()
+                                .find(|production| production.id == id)
+                                .ok_or(DriverError::NoProduction { production: id.0 })?;
+                            if production.syntax.len() != rule.right.len() {
+                                return Err(DriverError::Table(
+                                    "a rule and its production differ in length",
+                                ));
+                            }
+                            let mut fields = Vec::new();
+                            for ((symbol, entry), item) in
+                                rule.right.iter().zip(popped).zip(&production.syntax)
+                            {
+                                match (symbol, item) {
+                                    (Symbol::Sort(_), _) => {
+                                        fields.push(entry.value.ok_or(DriverError::Table(
+                                            "a sort of a rule has no term on the stack",
+                                        ))?);
+                                    },
+                                    (
+                                        Symbol::Token(_),
+                                        SyntaxItem::Binder { category, multiple: false, .. },
+                                    ) => {
+                                        fields.push(DynamicValue::NativeVariable {
+                                            category: *category,
+                                            variable: self.variable(&entry.text),
+                                        });
+                                    },
+                                    (Symbol::Token(_), SyntaxItem::Token(_)) => {},
+                                    (_, SyntaxItem::CaptureIdent { .. }) => {
+                                        return Err(DriverError::UnsupportedItem {
+                                            production: id.0,
+                                            item: "an identifier capture",
+                                        })
+                                    },
+                                    _ => {
+                                        return Err(DriverError::UnsupportedItem {
+                                            production: id.0,
+                                            item: "a syntax item that is not a token, a sort or a \
+                                                   binder of one name",
+                                        })
+                                    },
+                                }
+                            }
+                            DynamicValue::Term(Box::new(DynamicTerm {
+                                category: rule.result,
+                                constructor: production.constructor,
+                                fields,
+                                span,
+                            }))
+                        },
+                        RuleKind::Helper(helper) => return Err(DriverError::Helper { helper }),
+                    };
+                    let under = self
+                        .stack
+                        .last()
+                        .ok_or(DriverError::Table("the stack is empty"))?
+                        .state;
+                    let to = table
+                        .goto(under, rule.result)
+                        .ok_or(DriverError::Table("a reduction has no goto"))?;
+                    self.stack.push(Entry {
+                        state: to,
+                        span,
+                        value: Some(value),
+                        text: String::new(),
+                    });
+                },
+            }
+        }
+    }
+}
+
+/// Runs the table over the lexemes and builds the term of sort `sort`. A
+/// symbol with more than one reading is refused, with the sorts.
 pub fn parse(
     table: &Table,
     grammar: &GrammarCoreV1,
@@ -360,239 +738,13 @@ pub fn parse(
     lexemes: &[Lexeme],
     end: u32,
 ) -> Result<DynamicValue, DriverError> {
-    let productions: BTreeMap<u32, &Production> = grammar
-        .productions
-        .iter()
-        .map(|production| (production.id.0, production))
-        .collect();
-    let mut variables: BTreeMap<String, moniker::FreeVar<String>> = BTreeMap::new();
-    let mut variable = |name: &str| {
-        variables
-            .entry(name.to_string())
-            .or_insert_with(|| moniker::FreeVar::fresh_named(name.to_string()))
-            .clone()
-    };
-    let mut literal_sort: Option<(usize, CategoryId)> = None;
-    let start = table.start(sort).ok_or(DriverError::NoStart { sort })?;
-    let mut stack = vec![Entry {
-        state: start,
-        span: SourceSpan { start: 0, end: 0 },
-        value: None,
-        text: String::new(),
-    }];
-    let mut hole_sorts: BTreeMap<u32, CategoryId> = BTreeMap::new();
-    let end_span = SourceSpan { start: end, end };
-    let mut at = 0usize;
-    loop {
-        let state = stack
-            .last()
-            .ok_or(DriverError::Table("the stack is empty"))?
-            .state;
-        let reach = lexemes.get(at).map_or(end, |lexeme| lexeme.reach);
-        let (lookahead, span) = match lexemes.get(at) {
-            None => (Lookahead::End, end_span),
-            Some(lexeme) => match lexeme.kind {
-                LexemeKind::Token(token) => (Lookahead::Token(token), lexeme.span),
-                LexemeKind::Literal(carrier) => {
-                    let sort = match literal_sort {
-                        Some((position, sort)) if position == at => sort,
-                        _ => {
-                            let sorts: Vec<CategoryId> = grammar
-                                .categories
-                                .iter()
-                                .filter(|category| {
-                                    category.carrier == Carrier::Builtin(carrier)
-                                        && table
-                                            .action(state, Lookahead::Literal(category.id))
-                                            .is_some()
-                                })
-                                .map(|category| category.id)
-                                .collect();
-                            match sorts.as_slice() {
-                                [] => {
-                                    return Err(DriverError::Syntax {
-                                        at: lexeme.span,
-                                        expected: table.expected(state).collect(),
-                                    })
-                                },
-                                [only] => {
-                                    literal_sort = Some((at, *only));
-                                    *only
-                                },
-                                _ => {
-                                    return Err(DriverError::LiteralSort { at: lexeme.span, sorts })
-                                },
-                            }
-                        },
-                    };
-                    (Lookahead::Literal(sort), lexeme.span)
-                },
-                LexemeKind::Hole { sort: Some(sort), .. } => (Lookahead::Hole(sort), lexeme.span),
-                LexemeKind::Hole { id, sort: None } => {
-                    let known = hole_sorts.get(&id).copied();
-                    let sorts: Vec<CategoryId> = table.holes(state).collect();
-                    let chosen = match (known, sorts.as_slice()) {
-                        (Some(known), _) if sorts.contains(&known) => Some(known),
-                        (None, [only]) => Some(*only),
-                        _ => None,
-                    };
-                    match chosen {
-                        Some(sort) => (Lookahead::Hole(sort), lexeme.span),
-                        None if sorts.is_empty() || known.is_some() => {
-                            return Err(DriverError::Syntax {
-                                at: lexeme.span,
-                                expected: table.expected(state).collect(),
-                            })
-                        },
-                        None => return Err(DriverError::HoleSort { id, at: lexeme.span, sorts }),
-                    }
-                },
-            },
-        };
-        match table.action(state, lookahead) {
-            None => {
-                return Err(DriverError::Syntax {
-                    at: span,
-                    expected: table.expected(state).collect(),
-                })
-            },
-            Some(Action::Accept) => {
-                let top = stack.pop().ok_or(DriverError::Table("nothing to accept"))?;
-                return top
-                    .value
-                    .ok_or(DriverError::Table("the accepted symbol has no term"));
-            },
-            Some(Action::Shift(to)) => {
-                let lexeme = lexemes.get(at);
-                let value = match (lexeme.map(|lexeme| lexeme.kind), lookahead) {
-                    (Some(LexemeKind::Literal(carrier)), Lookahead::Literal(_)) => Some(
-                        literal_value(carrier, lexeme.map_or("", |lexeme| lexeme.text.as_str()))
-                            .ok_or(DriverError::BadLiteral { at: span })?,
-                    ),
-                    (Some(LexemeKind::Hole { id, .. }), Lookahead::Hole(sort)) => {
-                        match hole_sorts.insert(id, sort) {
-                            Some(first) if first != sort => {
-                                return Err(DriverError::HoleSorts { id, first, second: sort })
-                            },
-                            _ => {},
-                        }
-                        Some(DynamicValue::TemplateHole { id, category: sort })
-                    },
-                    _ => None,
-                };
-                stack.push(Entry {
-                    state: to,
-                    span: SourceSpan { start: span.start, end: reach },
-                    value,
-                    text: lexeme.map_or_else(String::new, |lexeme| lexeme.text.clone()),
-                });
-                at += 1;
-            },
-            Some(Action::Reduce(id)) => {
-                let rule = table
-                    .rule(id)
-                    .ok_or(DriverError::Table("a reduction names no rule"))?;
-                if stack.len() <= rule.right.len() {
-                    return Err(DriverError::Table("a rule is longer than the stack"));
-                }
-                let popped = stack.split_off(stack.len() - rule.right.len());
-                let span = match (popped.first(), popped.last()) {
-                    (Some(first), Some(last)) => SourceSpan {
-                        start: first.span.start,
-                        end: last.span.end,
-                    },
-                    _ => SourceSpan { start: span.start, end: span.start },
-                };
-                let value = match rule.kind {
-                    RuleKind::Hole => popped
-                        .into_iter()
-                        .next()
-                        .and_then(|entry| entry.value)
-                        .ok_or(DriverError::Table("a hole rule did not pop a hole"))?,
-                    RuleKind::Literal => popped
-                        .into_iter()
-                        .next()
-                        .and_then(|entry| entry.value)
-                        .ok_or(DriverError::Table("a literal rule did not pop a literal"))?,
-                    RuleKind::Variable => {
-                        let name = popped
-                            .first()
-                            .map(|entry| entry.text.as_str())
-                            .filter(|name| !name.is_empty())
-                            .ok_or(DriverError::Table("a variable rule did not pop a name"))?;
-                        DynamicValue::NativeVariable {
-                            category: rule.result,
-                            variable: variable(name),
-                        }
-                    },
-                    RuleKind::Production(id) => {
-                        let production = *productions
-                            .get(&id.0)
-                            .ok_or(DriverError::NoProduction { production: id.0 })?;
-                        if production.syntax.len() != rule.right.len() {
-                            return Err(DriverError::Table(
-                                "a rule and its production differ in length",
-                            ));
-                        }
-                        let mut fields = Vec::new();
-                        for ((symbol, entry), item) in
-                            rule.right.iter().zip(popped).zip(&production.syntax)
-                        {
-                            match (symbol, item) {
-                                (Symbol::Sort(_), _) => {
-                                    fields.push(entry.value.ok_or(DriverError::Table(
-                                        "a sort of a rule has no term on the stack",
-                                    ))?);
-                                },
-                                (
-                                    Symbol::Token(_),
-                                    SyntaxItem::Binder { category, multiple: false, .. },
-                                ) => {
-                                    fields.push(DynamicValue::NativeVariable {
-                                        category: *category,
-                                        variable: variable(&entry.text),
-                                    });
-                                },
-                                (Symbol::Token(_), SyntaxItem::Token(_)) => {},
-                                (_, SyntaxItem::CaptureIdent { .. }) => {
-                                    return Err(DriverError::UnsupportedItem {
-                                        production: id.0,
-                                        item: "an identifier capture",
-                                    })
-                                },
-                                _ => {
-                                    return Err(DriverError::UnsupportedItem {
-                                        production: id.0,
-                                        item: "a syntax item that is not a token, a sort or a \
-                                               binder of one name",
-                                    })
-                                },
-                            }
-                        }
-                        DynamicValue::Term(Box::new(DynamicTerm {
-                            category: rule.result,
-                            constructor: production.constructor,
-                            fields,
-                            span,
-                        }))
-                    },
-                    RuleKind::Helper(helper) => return Err(DriverError::Helper { helper }),
-                };
-                let under = stack
-                    .last()
-                    .ok_or(DriverError::Table("the stack is empty"))?
-                    .state;
-                let to = table
-                    .goto(under, rule.result)
-                    .ok_or(DriverError::Table("a reduction has no goto"))?;
-                stack.push(Entry {
-                    state: to,
-                    span,
-                    value: Some(value),
-                    text: String::new(),
-                });
-            },
-        }
+    match Parse::new(table, grammar, sort, lexemes, end)?.step_to_choice() {
+        Stopped::Done(value) => Ok(value),
+        Stopped::Refused(error) => Err(error),
+        Stopped::Choice { hole: Some(id), at, sorts } => {
+            Err(DriverError::HoleSort { id, at, sorts })
+        },
+        Stopped::Choice { hole: None, at, sorts } => Err(DriverError::LiteralSort { at, sorts }),
     }
 }
 

@@ -16,7 +16,7 @@ use mettail_grammar_core::{
     RuntimeTemplateHole, RuntimeTemplatePiece,
 };
 use mettail_lalr::Table;
-use mettail_lalr_driver::{lex, parse_template, DriverError, LexemeKind};
+use mettail_lalr_driver::{end_of, lex, parse_template, DriverError, LexemeKind, Parse, Stopped};
 use mettail_prattail::runtime_backend::{
     compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
 };
@@ -680,6 +680,205 @@ fn keywords_that_begin_one_another() {
 #[test]
 fn keywords_beside_variables() {
     check("WordsLam", "Elem");
+}
+
+/// Runs a template as a fork would: at each choice, one branch a sort, in
+/// the order the choice gives them. One line a branch: the sorts chosen,
+/// how it ended, and its shifts and reductions.
+fn branches(installed: &Installed, at: &str, case: &Case) -> Vec<String> {
+    let (template, sorts) = case;
+    let at = sort(&installed.core, at);
+    let holes: Vec<RuntimeTemplateHole> = sorts
+        .iter()
+        .enumerate()
+        .map(|(id, name)| RuntimeTemplateHole {
+            id: id as u32,
+            category: name.map(|name| sort(&installed.core, name)),
+        })
+        .collect();
+    let count = holes.len() as u32;
+    let pieces = pieces(template);
+    let lexemes = lex(&installed.table, &installed.core, &pieces, &holes).expect("it lexes");
+    let name = |sort: CategoryId| {
+        installed
+            .core
+            .categories
+            .iter()
+            .find(|category| category.id == sort)
+            .map_or_else(|| format!("{sort:?}"), |category| category.name.clone())
+    };
+    let old: Vec<GroundTerm> = today(installed, at, template, &holes)
+        .map(|parses| {
+            parses
+                .iter()
+                .filter_map(|parse| ground(installed, parse, count).ok())
+                .collect()
+        })
+        .unwrap_or_default();
+    let first = Parse::new(&installed.table, &installed.core, at, &lexemes, end_of(&pieces))
+        .expect("the sort has a start state");
+    let mut open = vec![(first, Vec::<String>::new())];
+    let mut lines = Vec::new();
+    while let Some((mut parse, chosen)) = open.pop() {
+        let stopped = parse.step_to_choice();
+        let counts = format!("shifts {} reductions {}", parse.shifts(), parse.reductions());
+        let path = format!("[{}]", chosen.join(", "));
+        match stopped {
+            Stopped::Choice { hole, sorts, .. } => {
+                assert!(sorts.windows(2).all(|pair| pair[0] < pair[1]), "sorts are in order");
+                for sort in sorts.iter().rev() {
+                    let mut branch = parse.clone();
+                    branch.choose(*sort).expect("an offered sort is taken");
+                    let mut chosen = chosen.clone();
+                    chosen.push(match hole {
+                        Some(id) => format!("hole {id} as {}", name(*sort)),
+                        None => format!("literal as {}", name(*sort)),
+                    });
+                    open.push((branch, chosen));
+                }
+            },
+            Stopped::Refused(error) => {
+                let text = format!("{error:?}");
+                let kind = text.split([' ', '{', '(']).next().unwrap_or("");
+                lines.push(format!("{path} refused {kind}; {counts}"));
+            },
+            Stopped::Done(value) => {
+                let found = match ground(installed, &value, count) {
+                    Ok(term) if old.contains(&term) => "a ground term of today",
+                    Ok(_) => "a ground term today does not have",
+                    Err(_) => "no ground term",
+                };
+                lines.push(format!("{path} done, {found}; {counts}"));
+            },
+        }
+    }
+    lines
+}
+
+#[test]
+fn a_parse_stops_at_a_choice_and_each_branch_goes_on() {
+    let regex = install(REGEX, &[]);
+    let overloaded = install(OVERLOADED, &[]);
+    assert_eq!(
+        branches(&regex, "Pattern", &("${0} *", &[None])),
+        [
+            "[hole 0 as Pattern] done, a ground term of today; shifts 2 reductions 2",
+            "[hole 0 as Scalar] done, a ground term of today; shifts 2 reductions 3",
+        ]
+    );
+    assert_eq!(
+        branches(&overloaded, "Box", &("box(${0})", &[None])),
+        [
+            "[hole 0 as Left] done, a ground term of today; shifts 4 reductions 2",
+            "[hole 0 as Right] done, a ground term of today; shifts 4 reductions 2",
+        ]
+    );
+    assert_eq!(
+        branches(&regex, "Pattern", &("${0} | ${0}", &[None])),
+        [
+            "[hole 0 as Pattern] done, a ground term of today; shifts 3 reductions 3",
+            "[hole 0 as Scalar] done, a ground term of today; shifts 3 reductions 5",
+        ]
+    );
+    assert_eq!(branches(&regex, "Pattern", &("${0} ${1}", &[None, None])), [
+        "[hole 0 as Pattern, hole 1 as Pattern] done, a ground term of today; shifts 2 reductions 3",
+        "[hole 0 as Pattern, hole 1 as Scalar] done, a ground term of today; shifts 2 reductions 4",
+        "[hole 0 as Scalar, hole 1 as Pattern] done, a ground term of today; shifts 2 reductions 4",
+        "[hole 0 as Scalar, hole 1 as Scalar] done, a ground term of today; shifts 2 reductions 5",
+    ]);
+    assert_eq!(
+        branches(&regex, "Computation", &("nEval(${0}, ${0})", &[None])),
+        [
+            "[hole 0 as Pattern] refused Syntax; shifts 3 reductions 1",
+            "[hole 0 as Scalar] refused Syntax; shifts 3 reductions 2",
+        ]
+    );
+    assert_eq!(
+        branches(&regex, "Pattern", &(". *", NONE)),
+        ["[] done, a ground term of today; shifts 2 reductions 2"]
+    );
+}
+
+#[test]
+fn a_choice_is_taken_once_and_only_from_the_sorts_given() {
+    let regex = install(REGEX, &[]);
+    let (pattern, scalar, bool) = (
+        sort(&regex.core, "Pattern"),
+        sort(&regex.core, "Scalar"),
+        sort(&regex.core, "Bool"),
+    );
+    let pieces = pieces("${0} *");
+    let holes = [RuntimeTemplateHole { id: 0, category: None }];
+    let lexemes = lex(&regex.table, &regex.core, &pieces, &holes).expect("it lexes");
+    let mut parse = Parse::new(&regex.table, &regex.core, pattern, &lexemes, end_of(&pieces))
+        .expect("a start state");
+    assert_eq!(parse.choose(pattern), Err(DriverError::NoChoice));
+    let Stopped::Choice { hole, sorts, .. } = parse.step_to_choice() else {
+        panic!("the hole has two readings");
+    };
+    assert_eq!((hole, sorts.clone()), (Some(0), vec![pattern, scalar]));
+    assert_eq!(
+        parse.step_to_choice(),
+        Stopped::Refused(DriverError::ChoiceWaits { sorts: sorts.clone() })
+    );
+    assert_eq!(parse.choose(bool), Err(DriverError::NotOffered { sort: bool, sorts }));
+    assert_eq!(parse.choose(scalar), Ok(()));
+    assert_eq!(parse.choose(scalar), Err(DriverError::NoChoice));
+    assert!(matches!(parse.step_to_choice(), Stopped::Done(_)));
+    assert_eq!(parse.step_to_choice(), Stopped::Refused(DriverError::Ended));
+}
+
+/// The smallest input for the inherited fault: in today's parser `true` and
+/// `false` at a `bool` sort are both the unit value.
+#[test]
+fn today_true_and_false_are_one_value() {
+    let source = r#"Theory B() { Types { noadmit Bool = bool; } Terms { T . |- "t" : Bool; } }"#;
+    let installed = install(source, &[]);
+    let at = sort(&installed.core, "Bool");
+    let mut seen = Vec::new();
+    for template in ["true", "false"] {
+        let parses = installed
+            .installed
+            .parse_template(
+                &installed.grant.handle,
+                &pieces(template),
+                &[],
+                Some(at),
+                &DefaultRuntimeHost,
+                RuntimePolicy::default(),
+                LanguageRight::Construct,
+            )
+            .expect("today's parser parses");
+        assert_eq!(parses.len(), 1);
+        assert!(matches!(parses[0].syntax, DynamicValue::Unit), "the syntax of {template}");
+        assert!(matches!(parses[0].value, DynamicValue::Unit), "the value of {template}");
+        seen.push(ground(&installed, &parses[0].syntax, 0));
+        let new = driven(&installed, at, template, &[]).expect("the driver parses");
+        assert!(matches!(new, DynamicValue::Boolean(value) if value == (template == "true")));
+    }
+    assert_eq!(seen[0], seen[1]);
+    assert!(seen[0].is_ok());
+}
+
+/// A second inherited fault, met while reducing the first: when the `bool`
+/// sort is admitted and exported, today's parser refuses `true` and `false`
+/// with an error of its own construction.
+#[test]
+fn today_refuses_true_at_an_admitted_bool_sort() {
+    let source =
+        r#"Theory B() { Types { Bool = bool; } Exports { Bool; } Terms { T . |- "t" : Bool; } }"#;
+    let installed = install(source, &[]);
+    let at = sort(&installed.core, "Bool");
+    for template in ["true", "false"] {
+        let error = today(&installed, at, template, &[]).expect_err("today's parser refuses");
+        assert!(
+            error.contains("semantic-key construction did not produce one balanced root"),
+            "{error}"
+        );
+        let new = driven(&installed, at, template, &[]).expect("the driver parses");
+        assert!(matches!(new, DynamicValue::Boolean(value) if value == (template == "true")));
+    }
+    assert_eq!(today(&installed, at, "t", &[]).map(|parses| parses.len()), Ok(1));
 }
 
 /// U+0558 is an identifier start in the tables of the `unicode-ident` crate
