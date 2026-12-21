@@ -428,3 +428,71 @@ refused) and `a_choice_is_taken_once_and_only_from_the_sorts_given`.
 `lalr_driver_theories` 15 passed with `charge-trace` off and 16 with it on;
 `lalr_driver_monoid` 4; `bound_variables` 9; `theory_text_to_stored_value`
 5; `mettail-lalr` 2, 4 and 10; `mettail-lalr-driver` 1.
+
+## What the driver hands over for a written ground scalar (proposed 2026-12-21, for Session R)
+
+Written before the lexer for the fifteen scalars is committed. Session R's
+rule: the stored bytes of a literal are decided by one function, rholang's
+own normalization, from the literal as rholang reads it; the position only
+checks the kind. Session B has no channel to Session R, so this is a
+proposal until R agrees through the manager.
+
+**The driver decodes nothing.** It hands over the kind and the text.
+
+- `parse` and `parse_template` return `Parsed { term, literals }`.
+  `Parse::step_to_choice` gives `Stopped::Done(Parsed)`.
+- `literals` has one `GroundLiteral { slot, sort, kind, written, span }`
+  for each ground scalar written in the template, in the order written.
+  - `written` is the token as it stands in the template, whole: `7i32`,
+    `-1.5e3f64`, `"a\"b"` with its quotes, `` `rho:io:stdout` `` with its
+    backquotes, `true`. Nothing is trimmed, unescaped or normalized.
+  - `kind` is one of the fifteen `GroundKind`s. It is what the form of the
+    token says: `7` is `Int`, `7i64` is `Int`, `7i32` is `Int32`, `7u8` is
+    `UInt8`, `7n` is `BigInt`, `7r` is `BigRat`, `1p2` is `FixedPoint`,
+    `1f64` is `Float64`, `1f32` is `Float32`.
+  - `sort` is the sort of the position, which the table took the literal
+    at. The driver has checked that the ground kind of that sort is
+    `kind`: `7` where an `Int32` is taken is refused (`LiteralKind`).
+  - `slot` is a hole number that no hole of the template has: the first is
+    one more than the largest declared hole number.
+- **In the term the literal stands as a hole**:
+  `DynamicValue::TemplateHole { id: slot, category: sort }`. The conversion
+  to a ground term writes it as it writes any hole, `^free(<name>)`, under
+  the name the caller gives for the slot.
+- **The node fills the slot** with `normalize_ground` of `written`, read by
+  rholang's own parser, when the term is compiled. So a written scalar is
+  a hole bound at compile time to the value rholang makes of the same
+  text, and "the same value written and through a hole give the same
+  stored bytes" holds by construction. Range errors (`256u8`), the cut of
+  a fixed-point number at its scale and the bits of a float are the
+  node's, from the one function.
+- **What the driver does refuse**, because it must name a kind to choose
+  the sort: a sized integer or float of a width the node does not have
+  (`7i8`, `1f128`), with the node's own text for that refusal.
+- **Not looked at by the driver**: whether the value fits (`256u8`,
+  `9223372036854775808`), a fixed-point scale, a float out of range.
+
+**Why a hole and not a leaf value.**
+
+- `DynamicValue` has no value for a URI or a float, and its `Integer`
+  carries no width; the label of a leaf (`^dynamic-integer:7`) cannot say
+  `Int32` from `Int`. A leaf value would need a new variant in the grammar
+  core and a new label in the codec, or the sort of the position at every
+  reader.
+- A decoder in mettail would be a second function deciding the bytes.
+
+**What it costs, and is not built.**
+
+- The conversion refuses a hole under a binder (`HoleUnderBinder`). So a
+  scalar written under a binder is refused with that error until the
+  conversion is told which holes are literal slots. None of the six
+  theories has a binder and a ground sort together.
+- The node must do the fill. With `G-1-ground-leaves` a hole of a builtin
+  sort is already ground by its sort at compile time.
+
+**The other shape**, if R prefers it: the same `GroundLiteral` table, and
+in the term a leaf `DynamicValue::Text(written)` in place of the hole. The
+kind is then readable from the text alone, since the text is a rholang
+token. Against it: the conversion writes `^dynamic-text:<hex>`, which is
+also the label of a decoded string, so a reader cannot tell a written
+`7` from the string `7` by the label.
