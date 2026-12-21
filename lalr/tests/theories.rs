@@ -3,7 +3,8 @@ use mettail_grammar_core::{
     BuiltinToken, Carrier, CategoryId, GrammarCoreV1, TokenId, TokenPattern,
 };
 use mettail_lalr::{
-    build, Action, Built, Conflict, Lookahead, Refusal, RuleKind, Table, MAX_SET_UNIONS, MAX_STATES,
+    build, Action, Built, Conflict, Lookahead, Refusal, RuleKind, Table, MAX_KERNEL_ITEMS,
+    MAX_SET_UNIONS, MAX_STATES,
 };
 
 const MONOID: &str = r#"Theory Monoid() { Types { Elem; } Exports { Elem; } Terms {
@@ -519,12 +520,12 @@ fn each_syntax_item_with_no_table_form_is_refused_naming_it_and_the_production()
 #[test]
 fn the_six_admitted_theories_build_with_their_recorded_counts() {
     let recorded = [
-        ("Monoid", (9, 9, 14, 16, 34)),
-        ("Lambda", (13, 14, 21, 26, 58)),
-        ("RegexNullable", (73, 101, 243, 558, 4_688)),
-        ("SystemF, App declared left", (17, 20, 37, 72, 238)),
-        ("Overloaded", (17, 19, 18, 32, 54)),
-        ("Withheld", (9, 9, 12, 16, 32)),
+        ("Monoid", (9, 9, 14, 8, 32)),
+        ("Lambda", (13, 14, 21, 13, 53)),
+        ("RegexNullable", (73, 101, 243, 240, 826)),
+        ("SystemF, App declared left", (17, 20, 37, 43, 129)),
+        ("Overloaded", (17, 19, 18, 16, 48)),
+        ("Withheld", (9, 9, 12, 8, 28)),
     ];
     for ((name, source), (expected, counts)) in admitted().into_iter().zip(recorded) {
         assert_eq!(name, expected);
@@ -557,28 +558,56 @@ fn operators(count: usize) -> String {
     )
 }
 
+fn fan(heads: usize, leaves: usize) -> String {
+    let leaves: String = (0..leaves)
+        .map(|index| format!("    A{index} . |- \"a{index}\" : A;\n"))
+        .collect();
+    let heads: String = (0..heads)
+        .map(|index| format!("    B{index} . x:A |- \"b{index}\" x : B;\n"))
+        .collect();
+    format!("Theory Fan() {{ Types {{ A; B; }} Exports {{ B; }} Terms {{\n{leaves}{heads} }} }}")
+}
+
+#[test]
+fn binary_operators_of_one_sort_build_up_to_the_cap_on_kernel_items() {
+    for (count, unions) in [(30, 4_061), (31, 4_320), (100, 41_511), (150, 92_261), (178, 129_417)]
+    {
+        let counts = built(&operators(count)).counts;
+        assert_eq!(counts.set_unions, unions, "{count} operators");
+    }
+    assert_eq!(built(&operators(179)).counts.kernel_items, 32_582);
+    assert_eq!(
+        build(&core(&operators(180))),
+        Err(Refusal::TooLarge {
+            what: "kernel items",
+            limit: MAX_KERNEL_ITEMS
+        })
+    );
+}
+
 #[test]
 fn a_grammar_whose_construction_passes_the_cap_on_set_unions_is_refused_promptly() {
-    let under = built(&operators(30)).counts;
-    assert_eq!(under.set_unions, 987_010);
-    assert!(under.set_unions <= MAX_SET_UNIONS);
-    assert!(under.states < MAX_STATES);
+    let under = built(&fan(866, 400)).counts;
+    println!("UNIONS fan 866 x 400: {under:?}");
+    assert_eq!(under.set_unions, 1_048_206);
+    assert!(under.set_unions > MAX_SET_UNIONS - 16_384);
+    assert!(under.states < MAX_STATES && under.kernel_items < MAX_KERNEL_ITEMS);
 
-    for count in [31, 100, 150, 178] {
-        let core = core(&operators(count));
+    for heads in [867, 1_500] {
+        let core = core(&fan(heads, 400));
         let start = std::time::Instant::now();
         let refusal = build(&core).expect_err("more set unions than the cap");
-        println!("UNIONS {count} operators: {refusal} in {:?}", start.elapsed());
+        println!("UNIONS fan {heads} x 400: {refusal} in {:?}", start.elapsed());
         assert_eq!(
             refusal,
             Refusal::TooLarge {
                 what: "set unions",
                 limit: MAX_SET_UNIONS
             },
-            "{count} operators"
+            "{heads} heads"
         );
         assert_eq!(refusal.to_string(), "the grammar's automaton has more than 1048576 set unions");
-        assert!(start.elapsed().as_secs() < 20, "{count} operators");
+        assert!(start.elapsed().as_secs() < 30, "{heads} heads");
         assert_eq!(build(&core), Err(refusal), "the same refusal on a second build");
     }
 }

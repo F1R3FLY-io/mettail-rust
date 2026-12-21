@@ -1,0 +1,26 @@
+Monoid	table	421	252e8bf668c25fc7
+Lambda	table	669	828363fd75ea37a8
+RegexNullable	table	5338	4ae105a2da303268
+SystemF, App declared left	table	1127	599e47fa6eb30959
+Overloaded	table	659	464b20e9fff58566
+Withheld	table	406	1d9441e9513b23c4
+SystemF, App undeclared	refused	the grammar is not LALR(1): shift-reduce conflict in state 12 on `(`, between reducing App and shifting: App has no declared associativity and binding power; shift-reduce conflict in state 12 on `Identifier`, between reducing App and shifting: App has no declared associativity and binding power; shift-reduce conflict in state 12 on `k`, between reducing App and shifting: App has no declared associativity and binding power; shift-reduce conflict in state 12 on `y`, between reducing App and shifting: App has no declared associativity and binding power; shift-reduce conflict in state 12 on a hole of Term, between reducing App and shifting: App has no declared associativity and binding power
+long constants x10	table	3111	052a9d8d467d3de3
+long constants x50	table	15071	468f76063ca047ff
+long constants x100	table	30021	3624b8a173e410a9
+long constants x200	table	59921	e002bef37bfce6c3
+long constants x300	table	89821	ced32b101f55ac10
+long constants x340	table	101781	6bfa70be9c9de53e
+long constants x341	table	102080	df4829bde0d35e20
+operators of one sort x10	table	2287	c8448fe91e244e64
+operators of one sort x20	table	6407	b9a9c51d44ecb14b
+operators of one sort x30	table	12527	495c3b7ba8f0ef7b
+operators of one sort x31	table	13249	1f94ea17a0b52b83
+operators of one sort x50	table	30767	f24de43b68e4f6ec
+operators of one sort x100	table	111367	bd697a407b49b0f3
+operators of one sort x150	table	241967	0417b6212d37bd30
+operators of one sort x178	table	336943	7c4b49d8b95af00b
+sorts in a chain x10	table	5431	5773dad360bb6631
+sorts in a chain x20	table	17561	9d5d8679be5318f4
+sorts in a chain x40	table	61621	3071918665f59554
+sorts in a chain x80	table	228941	c7ad51c846eac29b

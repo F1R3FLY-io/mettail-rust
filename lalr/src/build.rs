@@ -154,6 +154,7 @@ struct Grammar {
     first: BTreeMap<CategoryId, BTreeSet<Lookahead>>,
     nullable: BTreeSet<CategoryId>,
     names: Names,
+    leads: BTreeMap<CategoryId, BTreeMap<CategoryId, (BTreeSet<Mark>, bool)>>,
 }
 
 struct Names {
@@ -349,7 +350,16 @@ fn lower(core: &GrammarCoreV1) -> Result<Grammar, Refusal> {
             break;
         }
     }
-    Ok(Grammar { rules, by_head, first, nullable, names })
+    let mut grammar = Grammar {
+        rules,
+        by_head,
+        first,
+        nullable,
+        names,
+        leads: BTreeMap::new(),
+    };
+    grammar.leads = grammar.leading();
+    Ok(grammar)
 }
 
 impl Grammar {
@@ -394,32 +404,95 @@ impl Grammar {
         (set, true)
     }
 
+    fn leading(&self) -> BTreeMap<CategoryId, BTreeMap<CategoryId, (BTreeSet<Mark>, bool)>> {
+        let mut leads: BTreeMap<CategoryId, BTreeMap<CategoryId, (BTreeSet<Mark>, bool)>> =
+            BTreeMap::new();
+        for (sort, rules) in &self.by_head {
+            for rule in rules {
+                let right = &self.rules[*rule as usize].right;
+                let Some(Sym::N(to)) = right.first() else {
+                    continue;
+                };
+                let (first, through) = self.first_of(&right[1..]);
+                let lead = leads.entry(*sort).or_default().entry(*to).or_default();
+                lead.0.extend(first.into_iter().map(Mark::Real));
+                lead.1 |= through;
+            }
+        }
+        leads
+    }
+
     fn marked(
         &self,
         seeds: &BTreeMap<Item, BTreeSet<Mark>>,
         unions: &mut usize,
     ) -> Result<BTreeMap<Item, BTreeSet<Mark>>, Refusal> {
-        let mut all = seeds.clone();
-        let mut work: Vec<Item> = seeds.keys().copied().collect();
-        while let Some(item) = work.pop() {
-            let Some(Sym::N(sort)) = self.after(item) else {
+        debug_assert!(seeds.keys().all(|item| {
+            item.1 > 0 || matches!(self.rules[item.0 as usize].head, Head::Start(_))
+        }));
+        let mut reached: BTreeMap<CategoryId, BTreeSet<Mark>> = BTreeMap::new();
+        let mut unsent: BTreeMap<CategoryId, BTreeSet<Mark>> = BTreeMap::new();
+        let mut opened: BTreeSet<CategoryId> = BTreeSet::new();
+        let mut work: BTreeSet<CategoryId> = BTreeSet::new();
+        let mut give = |sort: CategoryId,
+                        given: &BTreeSet<Mark>,
+                        reached: &mut BTreeMap<CategoryId, BTreeSet<Mark>>,
+                        unsent: &mut BTreeMap<CategoryId, BTreeSet<Mark>>,
+                        work: &mut BTreeSet<CategoryId>|
+         -> Result<(), Refusal> {
+            union(unions)?;
+            let known = reached.contains_key(&sort);
+            let set = reached.entry(sort).or_default();
+            let new: Vec<Mark> = given
+                .iter()
+                .copied()
+                .filter(|mark| !set.contains(mark))
+                .collect();
+            if !known || !new.is_empty() {
+                set.extend(new.iter().copied());
+                unsent.entry(sort).or_default().extend(new);
+                work.insert(sort);
+            }
+            Ok(())
+        };
+        for (item, marks) in seeds {
+            let Some(Sym::N(sort)) = self.after(*item) else {
                 continue;
             };
             let rest = &self.rules[item.0 as usize].right[item.1 as usize + 1..];
             let (first, through) = self.first_of(rest);
-            let mut marks: BTreeSet<Mark> = first.into_iter().map(Mark::Real).collect();
+            let mut given: BTreeSet<Mark> = first.into_iter().map(Mark::Real).collect();
             if through {
-                marks.extend(all.get(&item).into_iter().flatten().copied());
+                given.extend(marks.iter().copied());
             }
-            for rule in self.by_head.get(&sort).into_iter().flatten() {
-                let fresh = !all.contains_key(&(*rule, 0));
-                let target = all.entry((*rule, 0)).or_default();
-                let before = target.len();
-                union(unions)?;
-                target.extend(marks.iter().copied());
-                if fresh || target.len() != before {
-                    work.push((*rule, 0));
+            give(sort, &given, &mut reached, &mut unsent, &mut work)?;
+        }
+        while let Some(sort) = work.pop_first() {
+            let delta = unsent.remove(&sort).unwrap_or_default();
+            let first_time = opened.insert(sort);
+            let whole = match first_time {
+                true => reached[&sort].clone(),
+                false => delta,
+            };
+            for (to, (first, through)) in self.leads.get(&sort).into_iter().flatten() {
+                if first_time {
+                    let mut given = first.clone();
+                    if *through {
+                        given.extend(whole.iter().copied());
+                    }
+                    give(*to, &given, &mut reached, &mut unsent, &mut work)?;
+                } else if *through && !whole.is_empty() {
+                    give(*to, &whole, &mut reached, &mut unsent, &mut work)?;
                 }
+            }
+        }
+        let mut all = seeds.clone();
+        for (sort, marks) in reached {
+            for rule in self.by_head.get(&sort).into_iter().flatten() {
+                union(unions)?;
+                all.entry((*rule, 0))
+                    .or_default()
+                    .extend(marks.iter().copied());
             }
         }
         Ok(all)
@@ -613,23 +686,32 @@ pub fn build(core: &GrammarCoreV1) -> Result<Built, Refusal> {
             }
         }
     }
-    loop {
-        let mut changed = false;
-        for (from, targets) in &links {
-            let source = lookaheads[from.0 as usize][&from.1].clone();
-            for (to, target) in targets {
-                counts.propagation_steps += 1;
-                union(&mut counts.set_unions)?;
-                let set = lookaheads[*to as usize]
-                    .get_mut(target)
-                    .expect("a kernel item");
-                let before = set.len();
-                set.extend(source.iter().copied());
-                changed |= set.len() != before;
+    let mut unsent: BTreeMap<(u32, Item), BTreeSet<Lookahead>> = BTreeMap::new();
+    for (state, items) in lookaheads.iter().enumerate() {
+        for (item, set) in items {
+            if !set.is_empty() && links.contains_key(&(state as u32, *item)) {
+                unsent.insert((state as u32, *item), set.clone());
             }
         }
-        if !changed {
-            break;
+    }
+    while let Some((from, delta)) = unsent.pop_first() {
+        for (to, target) in links.get(&from).into_iter().flatten() {
+            counts.propagation_steps += 1;
+            union(&mut counts.set_unions)?;
+            let set = lookaheads[*to as usize]
+                .get_mut(target)
+                .expect("a kernel item");
+            let new: Vec<Lookahead> = delta
+                .iter()
+                .copied()
+                .filter(|lookahead| !set.contains(lookahead))
+                .collect();
+            if !new.is_empty() {
+                set.extend(new.iter().copied());
+                if links.contains_key(&(*to, *target)) {
+                    unsent.entry((*to, *target)).or_default().extend(new);
+                }
+            }
         }
     }
 
