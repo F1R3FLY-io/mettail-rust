@@ -747,3 +747,60 @@ What may still move:
 `lalr_driver_ground` 9; `lalr_driver_monoid` 4; `bound_variables` 9;
 `theory_text_to_stored_value` 5; `mettail-lalr` 3, 4 and 12;
 `mettail-lalr-driver` 2 and 1.
+
+## The size of a table form for collections (measured 2026-12-21, for Session D)
+
+A model, not the table form: `mettail_lalr::build` refuses a collection
+syntax item today. `rholang-codegen/tests/lalr_collections_size.rs`
+writes each kind as the ordinary productions its table form would need
+and measures `build` on it. Session D was not consulted on the model; the
+shape of the helper rules is D's to choose, and the counts move with it.
+
+**The model.** One element sort `El`, with a constant so that it is not
+empty. A comma-separated sequence is two rules, left-recursive
+(`Els -> El` and `Els -> Els "," El`), shared by list, tuple, set and the
+paths of a path map. Empty collections are a rule each. A tuple is
+`( El , )` or `( El , Els )`. A map has a pair `El : El` and a sequence of
+pairs. A path map is `{| paths |}`, a path being `[ Els ]`. A zipper is a
+sort with no production, used at one constructor argument. One
+constructor of the theory uses `El`.
+
+| Theory | Productions | Rules | States | Kernel items | Set unions |
+|---|---|---|---|---|---|
+| base (one constructor, `El` with one constant) | 2 | 4 | 10 | 10 | 28 |
+| base and List | 6 | 9 | 20 | 23 | 152 |
+| base and Tuple | 6 | 9 | 22 | 27 | 208 |
+| base and Set | 6 | 9 | 21 | 25 | 186 |
+| base and Map | 7 | 11 | 26 | 29 | 219 |
+| base and PathMap | 10 | 15 | 33 | 39 | 312 |
+| base and Zipper | 3 | 6 | 16 | 16 | 44 |
+| base and all six | 22 | 30 | 70 | 88 | 1,090 |
+| base and 13 scalars as elements | 15 | 43 | 75 | 75 | 392 |
+| base, all six and 13 scalars | 35 | 69 | 135 | 153 | 3,001 |
+
+- What one kind adds over the base: List 10 states, 13 kernel items, 124
+  set unions; Tuple 12, 17, 180; Set 11, 15, 158; Map 16, 19, 191; PathMap
+  23, 29, 284; Zipper 6, 6, 16. List, Tuple, Set and PathMap each include
+  the two sequence rules; together they share them, so all six add 60
+  states, not the sum.
+- With all six kinds and thirteen scalars as elements the table has 135
+  states, 153 kernel items and 3,001 set unions, against caps of 4,096,
+  32,768 and 1,048,576. The set unions grow fastest: every element form
+  can follow every opener.
+- Thirteen scalars, not fifteen: `Uri` cannot be declared yet and
+  `ByteArray` has no written form.
+- The model is conflict-free in all sixteen combinations built, with no
+  declaration of associativity. A theory's own parenthesised production
+  cannot meet the tuple, since a term of a theory is an element only
+  through a hole.
+- The driver reads a nested collection of the model today
+  (`use([1, (2,), (3, "a"), Set(4n, true), {5: [6]}, {}, {| [7u8], [] |}, [], Nil])`),
+  each scalar handed over as written, because in the model the helper
+  rules are ordinary productions. `[1,]`, `((1))` and `{1}` are refused.
+
+**What step 3 still needs from the driver**, once the real table form
+exists: values for the helper rules (`RuleKind::Helper` is refused today),
+which is the collection value the conversion and the node agree on. That
+agreement (a bare rho collection or a marked node, Session R's open
+question in `G-1-ground-leaves.md`) is the part with no date; the driver's
+own part is about a day after it and after the table form.
