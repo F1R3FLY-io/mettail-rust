@@ -8,7 +8,7 @@ use mettail_elab::elaborate_theory_language;
 use mettail_grammar_core::{
     Associativity, BuiltinToken, Carrier, CategoryId, GrammarCoreV1, SyntaxItem, TokenPattern,
 };
-use mettail_lalr::{build, build_with, Conflict, Options, Refusal};
+use mettail_lalr::{build, Conflict, Refusal};
 
 const MONOID: &str = r#"Theory Monoid() { Types { Elem; } Exports { Elem; } Terms {
     One  . |- "1" : Elem;
@@ -56,7 +56,7 @@ struct Line {
 /// helper sorts are numbered after the grammar's own, in the order they are
 /// first needed, as the builder numbers them, so that a reduction of ours
 /// and of bison's is the same text.
-fn lines(core: &GrammarCoreV1, options: &Options) -> Vec<Line> {
+fn lines(core: &GrammarCoreV1) -> Vec<Line> {
     let identifier = core
         .tokens
         .iter()
@@ -99,7 +99,10 @@ fn lines(core: &GrammarCoreV1, options: &Options) -> Vec<Line> {
                     Sym::Terminal(identifier.clone().expect("an identifier"))
                 },
                 SyntaxItem::Separated { source, separator } => {
-                    let SyntaxItem::Collection { key: None, element, .. } = source.as_ref() else {
+                    let SyntaxItem::Collection {
+                        key: None, element, trailing_separator, ..
+                    } = source.as_ref()
+                    else {
                         panic!("no Yacc form for {item:?}");
                     };
                     let mut sort = *sequences
@@ -123,7 +126,7 @@ fn lines(core: &GrammarCoreV1, options: &Options) -> Vec<Line> {
                             });
                             sort
                         });
-                    if options.trailing_separator.contains(&production.id) {
+                    if *trailing_separator {
                         let sequence = sort;
                         sort = *wholes.entry(sequence).or_insert_with(|| {
                             let sort = CategoryId(next);
@@ -209,13 +212,13 @@ fn first(lines: &[Line]) -> BTreeMap<CategoryId, BTreeSet<String>> {
 /// The grammar as Yacc text, or why Yacc's one precedence a token cannot
 /// say what our rule says.
 fn yacc(core: &GrammarCoreV1) -> Result<String, String> {
-    yacc_with(core, false, &Options::default())
+    yacc_with(core, false)
 }
 
 /// With `runs`, each rule prints itself when it is reduced and the file
 /// carries a lexer that reads token names from the command line.
-fn yacc_with(core: &GrammarCoreV1, runs: bool, options: &Options) -> Result<String, String> {
-    let lines = lines(core, options);
+fn yacc_with(core: &GrammarCoreV1, runs: bool) -> Result<String, String> {
+    let lines = lines(core);
     let first = first(&lines);
     let mut levels: BTreeMap<u16, Associativity> = BTreeMap::new();
     let mut of_token: BTreeMap<String, u16> = BTreeMap::new();
@@ -374,11 +377,7 @@ fn bison(name: &str, text: &str) -> Verdict {
 }
 
 fn ours(core: &GrammarCoreV1) -> Verdict {
-    ours_with(core, &Options::default())
-}
-
-fn ours_with(core: &GrammarCoreV1, options: &Options) -> Verdict {
-    let conflicts = match build_with(core, options) {
+    let conflicts = match build(core) {
         Ok(_) => Vec::new(),
         Err(Refusal::Conflicts(conflicts)) => conflicts,
         Err(other) => panic!("refused for another reason: {other}"),
@@ -479,16 +478,9 @@ fn lookahead_of(name: &str) -> mettail_lalr::Lookahead {
 }
 
 /// The rules our table reduces, each written as the emitter writes it.
-fn our_reductions(
-    core: &GrammarCoreV1,
-    sort: CategoryId,
-    names: &[String],
-    options: &Options,
-) -> String {
+fn our_reductions(core: &GrammarCoreV1, sort: CategoryId, names: &[String]) -> String {
     use mettail_lalr::{Action, Lookahead, Symbol};
-    let table = build_with(core, options)
-        .expect("the grammar is admitted")
-        .table;
+    let table = build(core).expect("the grammar is admitted").table;
     let input: Vec<Lookahead> = names
         .iter()
         .map(|name| lookahead_of(name))
@@ -588,7 +580,7 @@ fn the_parser_bison_generates_makes_the_same_reductions_as_our_table() {
     ];
     for (name, source, sort, terms) in cases {
         let core = core(source);
-        let text = yacc_with(&core, true, &Options::default()).expect("a Yacc form");
+        let text = yacc_with(&core, true).expect("a Yacc form");
         let sort = core
             .categories
             .iter()
@@ -600,10 +592,8 @@ fn the_parser_bison_generates_makes_the_same_reductions_as_our_table() {
                 .split_whitespace()
                 .map(|word| token_name(&core, word))
                 .collect();
-            let (theirs, mine) = (
-                bison_reductions(name, &text, sort, &names),
-                our_reductions(&core, sort, &names, &Options::default()),
-            );
+            let (theirs, mine) =
+                (bison_reductions(name, &text, sort, &names), our_reductions(&core, sort, &names));
             println!("RUN {name} `{term}`: {mine}");
             let refused = (theirs.ends_with("ERROR"), mine.ends_with("ERROR"));
             if refused.0 || refused.1 {
@@ -632,17 +622,6 @@ fn bison_agrees_on_a_grammar_with_collections() {
         .find(|category| category.name == "T")
         .expect("the sort")
         .id;
-    let holders = core
-        .productions
-        .iter()
-        .filter(|production| {
-            production
-                .syntax
-                .iter()
-                .any(|item| matches!(item, SyntaxItem::Separated { .. }))
-        })
-        .map(|production| production.id)
-        .collect();
     let terms: [(&str, bool, bool); 14] = [
         ("use( [ ] )", true, true),
         ("use( [ Nil ] )", true, true),
@@ -659,26 +638,30 @@ fn bison_agrees_on_a_grammar_with_collections() {
         ("use( ( Nil ) )", false, false),
         ("use( [ Nil Nil ] )", false, false),
     ];
-    for (name, options) in [
-        ("collections", Options::default()),
-        ("collections_trailing", Options { trailing_separator: holders }),
-    ] {
-        let trailing = !options.trailing_separator.is_empty();
-        let text = yacc_with(&core, false, &options).expect("a Yacc form");
-        let (theirs, mine) = (bison(name, &text), ours_with(&core, &options));
+    for (name, trailing) in [("collections", false), ("collections_trailing", true)] {
+        let mut core = core.clone();
+        for production in &mut core.productions {
+            for item in &mut production.syntax {
+                if let SyntaxItem::Separated { source, .. } = item {
+                    if let SyntaxItem::Collection { trailing_separator, .. } = source.as_mut() {
+                        *trailing_separator = trailing;
+                    }
+                }
+            }
+        }
+        let text = yacc_with(&core, false).expect("a Yacc form");
+        let (theirs, mine) = (bison(name, &text), ours(&core));
         println!("ORACLE {name}: bison {theirs:?}, ours {mine:?}");
         assert_eq!(theirs, mine, "{name}\n{text}");
         assert_eq!(mine.states, 0, "{name} is admitted");
-        let text = yacc_with(&core, true, &options).expect("a Yacc form");
+        let text = yacc_with(&core, true).expect("a Yacc form");
         for (term, plain, with_trailing) in terms {
             let names: Vec<String> = term
                 .split_whitespace()
                 .map(|word| token_name(&core, word))
                 .collect();
-            let (theirs, mine) = (
-                bison_reductions(name, &text, sort, &names),
-                our_reductions(&core, sort, &names, &options),
-            );
+            let (theirs, mine) =
+                (bison_reductions(name, &text, sort, &names), our_reductions(&core, sort, &names));
             println!("RUN {name} `{term}`: {mine}");
             let read = if trailing { with_trailing } else { plain };
             assert_eq!(

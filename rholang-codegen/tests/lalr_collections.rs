@@ -8,10 +8,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use mettail_grammar_core::{
-    CategoryId, CollectionKind, GrammarCoreV1, ProductionId, RuntimeTemplateHole,
-    RuntimeTemplatePiece, SyntaxItem, TokenPattern,
+    CategoryId, CollectionKind, GrammarCoreV1, RuntimeTemplateHole, RuntimeTemplatePiece,
+    SyntaxItem, TokenPattern,
 };
-use mettail_lalr::{Counts, Options, Table};
+use mettail_lalr::{Counts, Table};
 use mettail_lalr_driver::{parse_template, DriverError};
 use mettail_rholang_codegen::{
     dynamic_syntax_to_ground_term_with_slots, BinderTable, GroundTerm, ReflectedCodecBudget,
@@ -81,13 +81,13 @@ fn sort(core: &GrammarCoreV1, name: &str) -> CategoryId {
 }
 
 /// The grammar core of the theory, with `EMap` made a map of `El : El` and
-/// `EPathMap` a path map, and the productions that hold a collection.
-fn core(kinds: &[&str], scalars: bool) -> (GrammarCoreV1, BTreeSet<ProductionId>) {
+/// `EPathMap` a path map, and each collection is marked as one that may
+/// end with its separator, or not.
+fn core(kinds: &[&str], scalars: bool, trailing: bool) -> GrammarCoreV1 {
     let language = mettail_elab::elaborate_theory_language(&theory(kinds, scalars))
         .unwrap_or_else(|diagnostic| panic!("the theory elaborates: {diagnostic}"));
     let mut core = language.grammar_core;
     let element = sort(&core, "El");
-    let mut holders = BTreeSet::new();
     let mut colon = false;
     for production in &mut core.productions {
         let label = production.label.clone();
@@ -95,11 +95,17 @@ fn core(kinds: &[&str], scalars: bool) -> (GrammarCoreV1, BTreeSet<ProductionId>
             let SyntaxItem::Separated { source, .. } = item else {
                 continue;
             };
-            let SyntaxItem::Collection { key, kind, key_value_separator, .. } = source.as_mut()
+            let SyntaxItem::Collection {
+                key,
+                kind,
+                key_value_separator,
+                trailing_separator,
+                ..
+            } = source.as_mut()
             else {
                 continue;
             };
-            holders.insert(production.id);
+            *trailing_separator = trailing;
             match label.as_str() {
                 "EMap" => {
                     *kind = CollectionKind::Map;
@@ -130,7 +136,7 @@ fn core(kinds: &[&str], scalars: bool) -> (GrammarCoreV1, BTreeSet<ProductionId>
         token.pattern = TokenPattern::Literal(":".to_string());
         core.tokens.push(token);
     }
-    (core, holders)
+    core
 }
 
 fn built(
@@ -138,11 +144,8 @@ fn built(
     scalars: bool,
     trailing: bool,
 ) -> Result<(GrammarCoreV1, Table, Counts), String> {
-    let (core, holders) = core(kinds, scalars);
-    let options = Options {
-        trailing_separator: if trailing { holders } else { BTreeSet::new() },
-    };
-    let built = mettail_lalr::build_with(&core, &options).map_err(|refusal| refusal.to_string())?;
+    let core = core(kinds, scalars, trailing);
+    let built = mettail_lalr::build(&core).map_err(|refusal| refusal.to_string())?;
     built.table.check().map_err(|error| format!("{error:?}"))?;
     Ok((core, built.table, built.counts))
 }

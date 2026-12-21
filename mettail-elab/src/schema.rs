@@ -6218,6 +6218,7 @@ fn lower_term_body(
                                 core::CollectionKind::Map | core::CollectionKind::PathMap
                             )
                             .then(|| ":".to_string()),
+                            trailing_separator: false,
                         };
                         let mut sequence = Vec::new();
                         if let Some(open) = open {
@@ -6297,6 +6298,7 @@ fn lower_syntax_node(
                             separator: String::new(),
                             kind: *kind,
                             key_value_separator: key.map(|_| ":".to_string()),
+                            trailing_separator: false,
                         }
                     },
                     Some(ParameterDescriptor::Guard) => {

@@ -101,6 +101,7 @@ fn fixture() -> core::GrammarCoreV1 {
                         separator: String::new(),
                         kind: CollectionKind::List,
                         key_value_separator: None,
+                        trailing_separator: false,
                     }),
                     separator: "::".into(),
                 }

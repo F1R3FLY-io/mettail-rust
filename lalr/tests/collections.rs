@@ -3,12 +3,10 @@
 //!
 //!     cargo test -p mettail-lalr --test collections
 
-use std::collections::BTreeSet;
-
 use mettail_grammar_core::{CategoryId, GrammarCoreV1, SyntaxItem};
 use mettail_lalr::{
-    build, build_with, Options, Refusal, RuleKind, Symbol, Table, HELPER_FIRST, HELPER_NEXT,
-    HELPER_TRAILING, HELPER_WHOLE,
+    build, Refusal, RuleKind, Symbol, Table, HELPER_FIRST, HELPER_NEXT, HELPER_TRAILING,
+    HELPER_WHOLE,
 };
 
 const THEORY: &str = r#"Theory C() { Types { T; noadmit El; } Exports { T; } Terms {
@@ -96,18 +94,21 @@ fn a_collection_is_one_rule_empty_and_one_with_a_shared_sequence() {
 }
 
 #[test]
-fn a_trailing_separator_is_asked_for_by_production() {
-    let core = core();
+fn a_trailing_separator_is_read_where_the_collection_is_marked() {
+    let mut core = core();
     let list = core
         .productions
-        .iter()
+        .iter_mut()
         .find(|production| production.label == "EList")
-        .expect("EList")
-        .id;
-    let options = Options {
-        trailing_separator: BTreeSet::from([list]),
-    };
-    let built = build_with(&core, &options).expect("a table");
+        .expect("EList");
+    for item in &mut list.syntax {
+        if let SyntaxItem::Separated { source, .. } = item {
+            if let SyntaxItem::Collection { trailing_separator, .. } = source.as_mut() {
+                *trailing_separator = true;
+            }
+        }
+    }
+    let built = build(&core).expect("a table");
     assert_eq!(built.table.check(), Ok(()));
     assert_eq!(
         rules(&core, &built.table),
@@ -149,5 +150,45 @@ fn a_collection_with_no_separator_token_is_refused_by_name() {
             production: "EBars".to_string(),
             item: "a collection whose separator is not a token",
         })
+    );
+}
+
+/// Two collections of one element sort and one separator, side by side in
+/// one production: the rule with only the first and the rule with only the
+/// second are the same rule, so the grammar is ambiguous and is refused.
+/// The text names the one production twice.
+#[test]
+fn two_collections_side_by_side_are_refused_as_a_conflict() {
+    let theory = THEORY.replace(
+        "EBars . xs:List(El) |- \"<\" xs.*sep(\"|\") \">\" : El;",
+        "EBars . xs:List(El), ys:List(El) |- \"<\" xs.*sep(\",\") ys.*sep(\",\") \">\" : El;",
+    );
+    assert_ne!(theory, THEORY);
+    let core = mettail_elab::elaborate_theory_language(&theory)
+        .unwrap_or_else(|diagnostic| panic!("the theory elaborates: {diagnostic}"))
+        .grammar_core;
+    let refusal = build(&core)
+        .map(|built| built.counts)
+        .expect_err("a refusal");
+    let text = refusal.to_string();
+    let (head, conflicts) = text.split_once(": ").expect("a head");
+    assert_eq!(head, "the grammar is not LALR(1)");
+    assert_eq!(
+        conflicts
+            .split("; no declaration resolves it")
+            .collect::<Vec<_>>(),
+        [
+            "reduce-reduce conflict in state 20 on `)`, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on `,`, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on `<`, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on `>`, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on `Nil`, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on `Set`, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on `[`, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on `]`, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on a hole of El, between EBars and EBars",
+            "; reduce-reduce conflict in state 20 on the end of the term, between EBars and EBars",
+            "",
+        ]
     );
 }

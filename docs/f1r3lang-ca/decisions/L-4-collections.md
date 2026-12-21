@@ -229,17 +229,116 @@ helper functions gained a parameter.
   carries the trailing separator and the tuple kind.
 - `Uri` through a theory waits on the predeclared ground sorts.
 
+## After the order of 21 Dec, 10:19
+
+### The trailing separator is a mark on the collection item
+
+`SyntaxItem::Collection` in `mettail-grammar-core` has a new field,
+`trailing_separator: bool`, with `#[serde(default)]`. `build` reads it,
+from the item or from the collection inside a `Separated` item, and gives
+that collection the wrapper rules. `build_with` and `Options` are gone:
+there is one entry point, so a table built by the node reads a separator
+at the end exactly where the core says so (TD-45).
+
+- Nothing sets the mark yet. The elaborator and prattail's bridge write
+  `false` at each of the eleven places that write a collection item in
+  full, so no theory text and no table of today changes. The predeclared
+  collection productions are to set it; theory text has no way to write
+  it.
+- The mark is per collection, so a production with two collections can
+  mark one. The wrapper is still shared by the sequence it wraps.
+- The tests that asked by production now set the mark on the core:
+  `lalr/tests/collections.rs`, `lalr/tests/bison.rs`,
+  `rholang-codegen/tests/lalr_collections.rs`. Every pinned size and
+  reading is unchanged.
+
+### The tuple kind is not built: escalated
+
+`CollectionKind` is not only the kind of a syntax item. It is the kind of
+a collection sort of a theory and of a collection value, and each of
+these is matched without a default arm. A sixth kind was tried in the
+grammar core and taken out again: the core alone has ten places that
+must decide what a tuple is, and the type is named in 116 source files.
+Among them are four byte encodings with a tag for each kind
+(`semantic_term.rs`, `theory_image.rs` and `theory_image_codec.rs` in
+`mettail-grammar-core`; `reflected_codec.rs` in `rholang-codegen`), the
+order of children of a canonical term, the validation of a theory's
+collection sorts, and the label of the ground term, where a tuple has
+none today. Eight of the files are in crates that cannot be compiled
+on this machine (see below), so a missed match there would not be seen
+here. That is consensus and other tranches' interfaces, so it is with
+the manager as a memo and not decided here.
+
+So the first element of a tuple is still a plain argument, and
+`(${0}, 1)` still stops with fourteen sorts. By Session D's review that
+gap also closes with no tuple kind, once the reserved element sort is
+read by name wherever it is among a hole's sorts.
+
+### Two collections side by side
+
+`two_collections_side_by_side_are_refused_as_a_conflict` in
+`lalr/tests/collections.rs` pins the refusal of a production
+`"<" xs.*sep(",") ys.*sep(",") ">"`: ten reduce-reduce conflicts in one
+state, each "between EBars and EBars". The refusal is right and the text
+names the one production twice; the text is left as it is.
+
+### The oracle on a map
+
+Not done: it waits on the elaborator accepting `Map(K, V)` in a
+production.
+
+### The whole workspace with `Category::scalar`
+
+`cargo check --workspace --all-targets --keep-going`, then the crates
+that were killed or not reached once more with one compiler at a time.
+**No error names the field**: no missing `scalar` in a `Category`
+anywhere that compiled. By crate, of 26:
+
+- **Compile, every target**: the 18 not listed next.
+- **`rholang-codegen`**: compiles but for its unit-test target, which has
+  the two errors Session D named, both in `src/guard_closure.rs` (lines
+  773 and 834): matches over the node's `ExprInstance` and
+  `ConnectiveInstance` that do not cover the node pin's newer variants
+  (`ELambdaBody`, `EAppBody`, `EPiBody`; `ConnInt32`, `ConnUint64` and
+  others). Left as they are.
+- **`rholang-adapter`**: 13 errors in the library, 25 with its tests. It
+  imports `accounting::{authority, oslf, resource_logic, Sig}`,
+  `delta_sigma::{DemandEntry, SigKey, demand, is_funded,
+  desugar_for_funding}` and `models::par_from_default`, which the node at
+  the pinned revision does not have. Not the field; the files are as on
+  trunk.
+- **`parser-macros`**: 2 errors, `blake3` is not a dependency of it
+  (`macros/src/gen/runtime/dovetail_report/semantic_adapter.rs` lines
+  1091 and 1409, compiled into it by path; `macros` itself has the
+  dependency). Not the field; the files are as on trunk.
+  `mettail-rholang-syntax` depends on it and was not reached.
+- **`languages`**: the compiler is killed for lack of memory on this
+  machine, with one job as with two. `rholang-runtime`, `repl` and
+  `mettail` depend on it and were not reached. `rholang-runtime` has one
+  of the 51 scripted places (`src/installed_flt/stored_field_tests.rs`,
+  line 77); it was read and is right.
+
+To confirm on a larger machine:
+
+    cargo check --offline --all-targets -p languages -p rholang-runtime -p repl -p mettail
+
+Whether `rholang-adapter` and `parser-macros` fail on trunk `caba9e1` as
+they do here was not run; it is inferred from their files not having
+changed.
+
 ## What was run
 
-On this branch after the merge, all passing:
+On this branch, all passing:
 
-- `mettail-lalr`: `bison` 4, `collections` 3, `monoid` 4, `theories` 13.
+- `mettail-lalr`: `bison` 4, `collections` 4, `monoid` 4, `theories` 13.
 - `mettail-lalr-driver`: `ground_forms` 2, `identifier_classes` 1.
 - `rholang-codegen`: `lalr_collections` 4, `lalr_collections_size` 3,
   `lalr_driver_ground` 10, `lalr_driver_monoid` 4, `lalr_driver_theories`
   15 with `charge-trace` off and 16 with it on, `bound_variables` 9,
   `theory_text_to_stored_value` 5.
+- `cargo check --all-targets` of the workspace as said above, and once
+  more with the mark on every crate that compiles here: the only errors
+  are the two of `rholang-codegen`'s unit-test target.
 
-Not run: anything else in the workspace, including the other tests that
-came with the merge; anything on the node; the STE Check and the
-reference checker.
+Not run: any other test of the workspace; anything on the node; the STE
+Check and the reference checker.

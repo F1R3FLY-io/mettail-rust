@@ -2,8 +2,8 @@ use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 
 use mettail_grammar_core::{
-    Associativity, BuiltinToken, CategoryId, GrammarCoreV1, ProductionId, ScalarKind, SyntaxItem,
-    TokenId, TokenPattern,
+    Associativity, BuiltinToken, CategoryId, GrammarCoreV1, ScalarKind, SyntaxItem, TokenId,
+    TokenPattern,
 };
 
 use crate::table::{Action, Lookahead, Rule, RuleId, RuleKind, StateId, Symbol, Table};
@@ -131,14 +131,6 @@ pub const HELPER_PAIR: u32 = 2;
 pub const HELPER_WHOLE: u32 = 3;
 /// `W -> H separator`: a sequence that ends with its separator.
 pub const HELPER_TRAILING: u32 = 4;
-
-/// What the construction is told beside the grammar core.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Options {
-    /// The productions whose collections may end with their separator, as
-    /// rholang's do: `[1, 2,]`. An empty collection has no separator.
-    pub trailing_separator: BTreeSet<ProductionId>,
-}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Sym {
@@ -314,7 +306,7 @@ impl Helpers {
     }
 }
 
-fn lower(core: &GrammarCoreV1, options: &Options) -> Result<Grammar, Refusal> {
+fn lower(core: &GrammarCoreV1) -> Result<Grammar, Refusal> {
     let identifier = core
         .tokens
         .iter()
@@ -375,25 +367,35 @@ fn lower(core: &GrammarCoreV1, options: &Options) -> Result<Grammar, Refusal> {
                     element,
                     separator,
                     key_value_separator,
+                    trailing_separator,
                     ..
-                } if !separator.is_empty() => {
-                    Some((*key, *element, separator.as_str(), key_value_separator.as_deref()))
-                },
+                } if !separator.is_empty() => Some((
+                    *key,
+                    *element,
+                    separator.as_str(),
+                    key_value_separator.as_deref(),
+                    *trailing_separator,
+                )),
                 SyntaxItem::Separated { source, separator } => match source.as_ref() {
                     SyntaxItem::Collection {
                         key,
                         element,
                         separator: inner,
                         key_value_separator,
+                        trailing_separator,
                         ..
-                    } if inner.is_empty() || inner == separator => {
-                        Some((*key, *element, separator.as_str(), key_value_separator.as_deref()))
-                    },
+                    } if inner.is_empty() || inner == separator => Some((
+                        *key,
+                        *element,
+                        separator.as_str(),
+                        key_value_separator.as_deref(),
+                        *trailing_separator,
+                    )),
                     _ => None,
                 },
                 _ => None,
             };
-            if let Some((key, element, separator, pair_separator)) = collection {
+            if let Some((key, element, separator, pair_separator, trailing)) = collection {
                 let separator = token(separator)
                     .ok_or_else(|| unsupported("a collection whose separator is not a token"))?;
                 let (element, element_name) = match (key, pair_separator) {
@@ -407,7 +409,7 @@ fn lower(core: &GrammarCoreV1, options: &Options) -> Result<Grammar, Refusal> {
                     _ => return Err(unsupported("a collection with a key and no key separator")),
                 };
                 let mut sort = helpers.sequence(&names, element, &element_name, separator);
-                if options.trailing_separator.contains(&production.id) {
+                if trailing {
                     sort = helpers.whole(sort, separator);
                 }
                 if rights.len() > 8 {
@@ -703,13 +705,10 @@ fn resolve(reduce: &Claim, shift: &[Claim]) -> Resolution {
     }
 }
 
-/// The table of a grammar core. No collection may end with its separator.
+/// The table of a grammar core. A collection may end with its separator
+/// where its item is marked so (`SyntaxItem::Collection::trailing_separator`).
 pub fn build(core: &GrammarCoreV1) -> Result<Built, Refusal> {
-    build_with(core, &Options::default())
-}
-
-pub fn build_with(core: &GrammarCoreV1, options: &Options) -> Result<Built, Refusal> {
-    let grammar = lower(core, options)?;
+    let grammar = lower(core)?;
     let mut counts = Counts {
         productions: core.productions.len(),
         right_symbols: core

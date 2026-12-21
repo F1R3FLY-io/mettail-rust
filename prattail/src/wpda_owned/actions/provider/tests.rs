@@ -284,6 +284,7 @@ fn collection_action_slot_borrows_direct_or_single_separated_payload_unchanged()
         separator: "inner".into(),
         kind: CollectionKind::List,
         key_value_separator: None,
+        trailing_separator: false,
     };
     let direct = collection_action_slot(&collection).expect("direct collection slot");
     assert_eq!((*direct.0, *direct.1), (CategoryId(7), CollectionKind::List));
@@ -319,6 +320,7 @@ fn collection_action_slot_refuses_keyed_nested_mapped_and_noncollection_sources(
         separator: String::new(),
         kind: CollectionKind::List,
         key_value_separator: None,
+        trailing_separator: false,
     };
     let mut keyed = collection.clone();
     let SyntaxItem::Collection { key, .. } = &mut keyed else {

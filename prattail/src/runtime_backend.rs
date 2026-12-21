@@ -345,6 +345,7 @@ mod tests {
                     separator: ",".into(),
                     kind: core::CollectionKind::Map,
                     key_value_separator: Some(":".into()),
+                    trailing_separator: false,
                 }],
                 precedence: core::Precedence::default(),
                 classification: core::ProductionClass::default(),
