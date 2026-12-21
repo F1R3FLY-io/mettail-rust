@@ -196,6 +196,7 @@ fn context_grammar() -> core::GrammarCoreV1 {
             carrier: core::Carrier::Dynamic,
             primary: true,
             admits_variables: true,
+            scalar: None,
         },
         core::Category {
             id: core::CategoryId(1),
@@ -203,6 +204,7 @@ fn context_grammar() -> core::GrammarCoreV1 {
             carrier: core::Carrier::Builtin(core::BuiltinCarrier::Integer),
             primary: false,
             admits_variables: true,
+            scalar: None,
         },
     ];
     grammar

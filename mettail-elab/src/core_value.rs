@@ -459,6 +459,7 @@ mod tests {
             carrier: core::Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         }];
         grammar.tokens = vec![
             TokenDefinition {

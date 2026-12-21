@@ -631,6 +631,7 @@ fn literal_section(salt: u16, literals: &[TheoryLiteralV1]) -> LiteralSection {
             carrier: Carrier::Builtin(builtin),
             primary: false,
             admits_variables: false,
+            scalar: None,
         });
         let id = TheorySortId(
             u32::try_from(fixture.language.theory.sorts.len())

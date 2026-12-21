@@ -26,6 +26,7 @@ fn language(theory: core::TheoryCoreV1) -> core::LanguageCoreV1 {
             carrier: core::Carrier::Dynamic,
             primary: index == 0,
             admits_variables: true,
+            scalar: None,
         });
     }
     core::LanguageCoreV1 {

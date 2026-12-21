@@ -74,6 +74,7 @@ fn tower_core(levels: usize) -> (LanguageCoreV1, Vec<String>) {
         carrier: Carrier::Builtin(BuiltinCarrier::Boolean),
         primary: false,
         admits_variables: false,
+        scalar: None,
     });
     core.theory.sorts.push(TheorySortV1 {
         name: "StoredBool".into(),

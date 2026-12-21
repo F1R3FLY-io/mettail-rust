@@ -1164,6 +1164,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         });
         core
     }

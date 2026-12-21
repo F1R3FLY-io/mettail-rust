@@ -59,6 +59,7 @@ impl Fixture {
                     carrier: Carrier::Dynamic,
                     primary: id.0 == 0,
                     admits_variables: true,
+                    scalar: None,
                 });
                 id
             },

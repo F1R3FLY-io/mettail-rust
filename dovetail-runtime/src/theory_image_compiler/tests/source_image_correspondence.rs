@@ -80,6 +80,7 @@ fn rich_case(
             carrier: Carrier::Builtin(builtin),
             primary: false,
             admits_variables: false,
+            scalar: None,
         });
         language.theory.sorts.push(TheorySortV1 {
             name: s(name),

@@ -399,6 +399,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: true,
+            scalar: None,
         });
         core.modes[0].token_ids = vec![TokenId(0), TokenId(1)];
         core.modes.push(LexerMode {
