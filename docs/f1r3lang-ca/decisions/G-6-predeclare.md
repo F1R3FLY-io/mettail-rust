@@ -1,6 +1,6 @@
 # G-6-predeclare: the ground sorts a theory has without declaring them
 
-Branch `f1r3lang-ca/G-6-predeclare`, cut from `f1r3lang-ca/trunk` at
+Branch `f1r3lang-ca/G-6-predeclare-2`, cut from `f1r3lang-ca/trunk` at
 `8b49f09b`, with B's `f1r3lang-ca/L-4-collections` at `ea570b9f` merged
 first (tuple tests and notes).
 
