@@ -3,7 +3,7 @@ use mettail_grammar_core::{
     BuiltinToken, Carrier, CategoryId, GrammarCoreV1, TokenId, TokenPattern,
 };
 use mettail_lalr::{
-    build, Action, Built, Conflict, Lookahead, Refusal, RuleKind, Table, MAX_STATES,
+    build, Action, Built, Conflict, Lookahead, Refusal, RuleKind, Table, MAX_SET_UNIONS, MAX_STATES,
 };
 
 const MONOID: &str = r#"Theory Monoid() { Types { Elem; } Exports { Elem; } Terms {
@@ -514,4 +514,71 @@ fn each_syntax_item_with_no_table_form_is_refused_naming_it_and_the_production()
         build(&core).expect_err("no identifier to bind").to_string(),
         "production One binds a name and the grammar has no identifier token"
     );
+}
+
+#[test]
+fn the_six_admitted_theories_build_with_their_recorded_counts() {
+    let recorded = [
+        ("Monoid", (9, 9, 14, 16, 34)),
+        ("Lambda", (13, 14, 21, 26, 58)),
+        ("RegexNullable", (73, 101, 243, 558, 4_688)),
+        ("SystemF, App declared left", (17, 20, 37, 72, 238)),
+        ("Overloaded", (17, 19, 18, 32, 54)),
+        ("Withheld", (9, 9, 12, 16, 32)),
+    ];
+    for ((name, source), (expected, counts)) in admitted().into_iter().zip(recorded) {
+        assert_eq!(name, expected);
+        let built = built(&source).counts;
+        assert_eq!(
+            (
+                built.states,
+                built.kernel_items,
+                built.goto_computations,
+                built.propagation_steps,
+                built.set_unions
+            ),
+            counts,
+            "{name}: states, kernel items, goto computations, propagation steps, set unions"
+        );
+    }
+}
+
+fn operators(count: usize) -> String {
+    let lines: String = (0..count)
+        .map(|index| {
+            format!(
+                "    Op{index} . x:E, y:E |- x \"o{index}\" y : E left prefix({});\n",
+                10 + index
+            )
+        })
+        .collect();
+    format!(
+        "Theory Ops() {{ Types {{ E; }} Exports {{ E; }} Terms {{\n    V . |- \"v\" : E;\n{lines} }} }}"
+    )
+}
+
+#[test]
+fn a_grammar_whose_construction_passes_the_cap_on_set_unions_is_refused_promptly() {
+    let under = built(&operators(30)).counts;
+    assert_eq!(under.set_unions, 987_010);
+    assert!(under.set_unions <= MAX_SET_UNIONS);
+    assert!(under.states < MAX_STATES);
+
+    for count in [31, 100, 150, 178] {
+        let core = core(&operators(count));
+        let start = std::time::Instant::now();
+        let refusal = build(&core).expect_err("more set unions than the cap");
+        println!("UNIONS {count} operators: {refusal} in {:?}", start.elapsed());
+        assert_eq!(
+            refusal,
+            Refusal::TooLarge {
+                what: "set unions",
+                limit: MAX_SET_UNIONS
+            },
+            "{count} operators"
+        );
+        assert_eq!(refusal.to_string(), "the grammar's automaton has more than 1048576 set unions");
+        assert!(start.elapsed().as_secs() < 20, "{count} operators");
+        assert_eq!(build(&core), Err(refusal), "the same refusal on a second build");
+    }
 }

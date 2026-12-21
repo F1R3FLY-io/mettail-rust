@@ -122,6 +122,12 @@ fn first(lines: &[Line]) -> BTreeMap<CategoryId, BTreeSet<String>> {
 /// The grammar as Yacc text, or why Yacc's one precedence a token cannot
 /// say what our rule says.
 fn yacc(core: &GrammarCoreV1) -> Result<String, String> {
+    yacc_with(core, false)
+}
+
+/// With `runs`, each rule prints itself when it is reduced and the file
+/// carries a lexer that reads token names from the command line.
+fn yacc_with(core: &GrammarCoreV1, runs: bool) -> Result<String, String> {
     let lines = lines(core);
     let first = first(&lines);
     let mut levels: BTreeMap<u16, Associativity> = BTreeMap::new();
@@ -147,6 +153,13 @@ fn yacc(core: &GrammarCoreV1) -> Result<String, String> {
         }
     }
     let mut text = String::new();
+    if runs {
+        text.push_str(
+            "%{\n#include <stdio.h>\n#include <string.h>\nint yylex(void);\n\
+             void yyerror(const char *s) { (void)s; printf(\"ERROR\"); }\n\
+             static char **words; static int count, at;\n%}\n",
+        );
+    }
     let mut terminals: BTreeSet<String> = lines
         .iter()
         .flat_map(|line| line.right.iter())
@@ -194,7 +207,28 @@ fn yacc(core: &GrammarCoreV1) -> Result<String, String> {
             Some((power, _)) => format!(" %prec LEVEL{power}"),
             None => String::new(),
         };
-        text.push_str(&format!("s{}: {}{precedence};\n", line.head.0, right.join(" ")));
+        let action = if runs {
+            format!(" {{ printf(\"s{}:{};\"); }}", line.head.0, right.join(" "))
+        } else {
+            String::new()
+        };
+        text.push_str(&format!("s{}: {}{precedence}{action};\n", line.head.0, right.join(" ")));
+    }
+    if runs {
+        let table: Vec<String> = terminals
+            .iter()
+            .map(|name| format!("{{\"{name}\", {name}}}"))
+            .collect();
+        text.push_str(&format!(
+            "%%\nstatic struct {{ const char *name; int token; }} names[] = {{ {} }};\n\
+             int yylex(void) {{\n  if (at >= count) return 0;\n  \
+             for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++)\n    \
+             if (!strcmp(words[at], names[i].name)) {{ at++; return names[i].token; }}\n  \
+             at++; return YYUNDEF;\n}}\n\
+             int main(int argc, char **argv) {{ words = argv + 1; count = argc - 1; \
+             return yyparse(); }}\n",
+            table.join(", ")
+        ));
     }
     Ok(text)
 }
@@ -317,4 +351,166 @@ fn a_token_that_would_need_two_binding_powers_has_no_yacc_form() {
     let why = yacc(&core(TIE)).expect_err("the tie has no Yacc form");
     assert!(why.ends_with("would need two binding powers"), "{why}");
     assert!(matches!(build(&core(TIE)), Err(Refusal::Conflicts(_))));
+}
+
+fn token_name(core: &GrammarCoreV1, word: &str) -> String {
+    if word.starts_with('"') {
+        let scalar = core
+            .categories
+            .iter()
+            .find(|category| matches!(category.carrier, Carrier::Builtin(_)))
+            .expect("a sort with a built-in carrier");
+        return format!("LIT{}", scalar.id.0);
+    }
+    let token = core
+        .tokens
+        .iter()
+        .find(|token| matches!(&token.pattern, TokenPattern::Literal(text) if text == word))
+        .or_else(|| {
+            core.tokens.iter().find(|token| {
+                matches!(token.pattern, TokenPattern::Builtin(BuiltinToken::Identifier))
+            })
+        })
+        .expect("a token");
+    format!("T{}", token.id.0)
+}
+
+fn lookahead_of(name: &str) -> mettail_lalr::Lookahead {
+    use mettail_grammar_core::TokenId;
+    use mettail_lalr::Lookahead;
+    if let Some(id) = name.strip_prefix("LIT") {
+        Lookahead::Literal(CategoryId(id.parse().expect("a number")))
+    } else if let Some(id) = name.strip_prefix("HOLE") {
+        Lookahead::Hole(CategoryId(id.parse().expect("a number")))
+    } else {
+        Lookahead::Token(TokenId(name[1..].parse().expect("a number")))
+    }
+}
+
+/// The rules our table reduces, each written as the emitter writes it.
+fn our_reductions(core: &GrammarCoreV1, sort: CategoryId, names: &[String]) -> String {
+    use mettail_lalr::{Action, Lookahead, Symbol};
+    let table = build(core).expect("the grammar is admitted").table;
+    let input: Vec<Lookahead> = names
+        .iter()
+        .map(|name| lookahead_of(name))
+        .chain([Lookahead::End])
+        .collect();
+    let mut states = vec![table.start(sort).expect("a start state")];
+    let (mut at, mut out) = (0, String::new());
+    loop {
+        let state = *states.last().expect("a state");
+        match table.action(state, input[at]) {
+            None => return format!("{out}ERROR"),
+            Some(Action::Accept) => return out,
+            Some(Action::Shift(to)) => {
+                states.push(to);
+                at += 1;
+            },
+            Some(Action::Reduce(id)) => {
+                let rule = table.rule(id).expect("a rule");
+                let right: Vec<String> = rule
+                    .right
+                    .iter()
+                    .map(|symbol| match symbol {
+                        Symbol::Token(token) => format!("T{}", token.0),
+                        Symbol::Hole(sort) => format!("HOLE{}", sort.0),
+                        Symbol::Literal(sort) => format!("LIT{}", sort.0),
+                        Symbol::Sort(sort) => format!("s{}", sort.0),
+                    })
+                    .collect();
+                out.push_str(&format!("s{}:{};", rule.result.0, right.join(" ")));
+                states.truncate(states.len() - rule.right.len());
+                let under = *states.last().expect("a state");
+                states.push(table.goto(under, rule.result).expect("a goto"));
+            },
+        }
+    }
+}
+
+fn bison_reductions(name: &str, text: &str, sort: CategoryId, names: &[String]) -> String {
+    let directory = std::env::temp_dir().join(format!("mettail-lalr-run-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).expect("a scratch directory");
+    let grammar = directory.join(format!("{name}.y"));
+    let source = directory.join(format!("{name}.c"));
+    let program = directory.join(name);
+    std::fs::write(&grammar, text).expect("the grammar is written");
+    let made = Command::new("bison")
+        .arg("-Wno-other")
+        .arg("-o")
+        .arg(&source)
+        .arg(&grammar)
+        .output()
+        .expect("bison runs");
+    assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stderr));
+    let compiled = Command::new("cc")
+        .arg("-o")
+        .arg(&program)
+        .arg(&source)
+        .output()
+        .expect("the C compiler runs");
+    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    let run = Command::new(&program)
+        .arg(format!("START{}", sort.0))
+        .args(names)
+        .output()
+        .expect("the parser runs");
+    String::from_utf8_lossy(&run.stdout).into_owned()
+}
+
+#[test]
+fn the_parser_bison_generates_makes_the_same_reductions_as_our_table() {
+    let missing = |program: &str| Command::new(program).arg("--version").output().is_err();
+    if missing("bison") || missing("cc") {
+        println!("SKIPPED: bison or a C compiler is not installed, so the oracle did not run");
+        return;
+    }
+    let declared = SYSTEM_F.replace("fun arg : Term;", "fun arg : Term left prefix(20);");
+    let cases: [(&str, &str, &str, &[&str]); 4] = [
+        ("monoid", MONOID, "Elem", &["( 1 * ( 1 * 1 ) )", "( 1 1 )"]),
+        ("lambda", LAMBDA, "Term", &["( ( lam x . x ) ( lam y . y ) )"]),
+        (
+            "regex",
+            REGEX,
+            "Pattern",
+            &[
+                ". * ?",
+                ". ? *",
+                ". * *",
+                ". . * ?",
+                ". | . * ?",
+                ". * ? .",
+                ". . | . * .",
+                ". | . | .",
+                "\"a\" ? . *",
+                "| .",
+            ],
+        ),
+        ("systemf", declared.as_str(), "Term", &["k y y y", "k ( lam x . x y ) y"]),
+    ];
+    for (name, source, sort, terms) in cases {
+        let core = core(source);
+        let text = yacc_with(&core, true).expect("a Yacc form");
+        let sort = core
+            .categories
+            .iter()
+            .find(|category| category.name == sort)
+            .expect("the sort")
+            .id;
+        for term in terms {
+            let names: Vec<String> = term
+                .split_whitespace()
+                .map(|word| token_name(&core, word))
+                .collect();
+            let (theirs, mine) =
+                (bison_reductions(name, &text, sort, &names), our_reductions(&core, sort, &names));
+            println!("RUN {name} `{term}`: {mine}");
+            let refused = (theirs.ends_with("ERROR"), mine.ends_with("ERROR"));
+            if refused.0 || refused.1 {
+                assert_eq!(refused, (true, true), "{name} `{term}`: both refuse it");
+            } else {
+                assert_eq!(theirs, mine, "{name} `{term}`");
+            }
+        }
+    }
 }

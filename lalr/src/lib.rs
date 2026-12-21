@@ -10,7 +10,9 @@ mod table;
 
 pub mod monoid;
 
-pub use build::{build, Built, Claim, Conflict, Counts, Refusal, MAX_KERNEL_ITEMS, MAX_STATES};
+pub use build::{
+    build, Built, Claim, Conflict, Counts, Refusal, MAX_KERNEL_ITEMS, MAX_SET_UNIONS, MAX_STATES,
+};
 pub use table::{
     Action, Lookahead, Rule, RuleId, RuleKind, StateId, Symbol, Table, TableError, TABLE_MAGIC,
 };

@@ -10,6 +10,18 @@ use crate::table::{Action, Lookahead, Rule, RuleId, RuleKind, StateId, Symbol, T
 
 pub const MAX_STATES: usize = 4_096;
 pub const MAX_KERNEL_ITEMS: usize = 32_768;
+pub const MAX_SET_UNIONS: usize = 1_048_576;
+
+fn union(made: &mut usize) -> Result<(), Refusal> {
+    if *made == MAX_SET_UNIONS {
+        return Err(Refusal::TooLarge {
+            what: "set unions",
+            limit: MAX_SET_UNIONS,
+        });
+    }
+    *made += 1;
+    Ok(())
+}
 
 /// What the construction did, counted in a fixed order.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -386,7 +398,7 @@ impl Grammar {
         &self,
         seeds: &BTreeMap<Item, BTreeSet<Mark>>,
         unions: &mut usize,
-    ) -> BTreeMap<Item, BTreeSet<Mark>> {
+    ) -> Result<BTreeMap<Item, BTreeSet<Mark>>, Refusal> {
         let mut all = seeds.clone();
         let mut work: Vec<Item> = seeds.keys().copied().collect();
         while let Some(item) = work.pop() {
@@ -403,14 +415,14 @@ impl Grammar {
                 let fresh = !all.contains_key(&(*rule, 0));
                 let target = all.entry((*rule, 0)).or_default();
                 let before = target.len();
+                union(unions)?;
                 target.extend(marks.iter().copied());
-                *unions += 1;
                 if fresh || target.len() != before {
                     work.push((*rule, 0));
                 }
             }
         }
-        all
+        Ok(all)
     }
 
     fn claim(&self, rule: u32) -> Claim {
@@ -576,7 +588,7 @@ pub fn build(core: &GrammarCoreV1) -> Result<Built, Refusal> {
     for (state, kernel) in kernels.iter().enumerate() {
         for seed in kernel {
             let seeds = BTreeMap::from([(*seed, BTreeSet::from([Mark::Dummy]))]);
-            for (item, marks) in grammar.marked(&seeds, &mut counts.set_unions) {
+            for (item, marks) in grammar.marked(&seeds, &mut counts.set_unions)? {
                 let Some(symbol) = grammar.after(item) else {
                     continue;
                 };
@@ -607,7 +619,7 @@ pub fn build(core: &GrammarCoreV1) -> Result<Built, Refusal> {
             let source = lookaheads[from.0 as usize][&from.1].clone();
             for (to, target) in targets {
                 counts.propagation_steps += 1;
-                counts.set_unions += 1;
+                union(&mut counts.set_unions)?;
                 let set = lookaheads[*to as usize]
                     .get_mut(target)
                     .expect("a kernel item");
@@ -636,7 +648,7 @@ pub fn build(core: &GrammarCoreV1) -> Result<Built, Refusal> {
                 (*item, marks)
             })
             .collect();
-        let items = grammar.marked(&seeds, &mut counts.set_unions);
+        let items = grammar.marked(&seeds, &mut counts.set_unions)?;
         let mut reduces: BTreeMap<Lookahead, BTreeSet<u32>> = BTreeMap::new();
         let mut accepts = false;
         for (item, marks) in &items {
