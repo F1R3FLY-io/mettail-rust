@@ -10,7 +10,7 @@ Theory RegexNullable() {
     noadmit Computation;
     noadmit NFrames;
     noadmit Scalar = String;
-    noadmit Flag = bool;
+    noadmit Flag;
   }
   Terms {
     PFail . |- "(?!)" : Pattern;
