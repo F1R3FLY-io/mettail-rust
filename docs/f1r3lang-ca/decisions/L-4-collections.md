@@ -438,19 +438,80 @@ rest. A hole cannot stand for the rest as a whole: the collection has no
 hole rule, so `(1, ${0})` is the first element and one element of the
 rest, never a hole for the list.
 
+## With the predeclared sorts (`G-6-predeclare-2` at 4b00fea1)
+
+Session D's branch is merged here; it was cut from this branch, so the
+merge added nothing but its commits. The three things this branch waited
+on are done.
+
+### One reading at the element sort, by name
+
+`element_reading` and `at_element` are gone. The rule is now one test in
+the driver: a hole with no written sort, which could be read at the
+reserved element sort `mettail_grammar_core::ELEMENT_SORT`
+(`F1r3langTerm`), is read at it. The element sort holds every other sort
+the hole could take beside it, so nothing is lost, and the rule needs no
+knowledge of where the hole stands: it holds in a collection and at a
+plain argument alike.
+
+- **The tuple-first gap is closed**: `use((${0}, 1))` reads as the tuple
+  with the hole as its first element.
+- **A theory's own element sort no longer gets the rule.** In the test
+  theory that declares its own `El` over thirteen scalars, a hole with no
+  written sort stops with fourteen sorts again, at an element as
+  anywhere. Those rows are pinned back. Only the reserved sort has one
+  reading.
+- Pinned in `the_predeclared_element_sort_is_read_by_name`, on a theory
+  that only mentions `F1r3langTerm` and `Uri`: 30 templates. Every
+  predeclared collection reads with and without a separator at the end,
+  nested, and empty; `(1)`, `{1}`, `()` in an element, `()` alone, a
+  remainder and a doubled separator are refused (TD-45); a term of the
+  theory itself is refused in an element, as ruled.
+
+### Uri through a theory
+
+`link(`` `rho:io:stdout` ``)` at a `Uri` argument reads and is handed
+over as a slot with its written text; a hole there reads; `link(1)` is
+refused by its kind; and a written Uri is an element
+(`F1r3langUri`). Same test.
+
+### The oracle on a map
+
+`bison_agrees_on_a_grammar_with_a_map` in `lalr/tests/bison.rs`: a map
+from one sort to another whose values may be lists. The lowering in the
+test now writes an entry as a helper sort `P: key between value`,
+numbered as the builder numbers it. Without and with a separator at the
+end, Bison reports no conflict, as we do, and on 13 inputs each its
+parser and our table make the same reductions on every input read (4
+without, 6 with) and both refuse the rest. The collection test is
+unchanged in what it asserts; both now share one helper.
+
+### For Session R, changed since the note above
+
+The tuple is now `F1r3langTuple` and the shape is as written under "For
+Session R". Two things are new with the predeclared productions and are
+Session D's choices, seen here in the terms:
+
+- A path map is `F1r3langPathMap` over a node labelled `^dynamic-list`,
+  not `^dynamic-pathmap`: like the tuple it is a list in the table and
+  is known by its constructor.
+- A written scalar in an element stands under a cast,
+  `F1r3langInt(<slot>)`, `F1r3langString(<slot>)` and so on; a hole in
+  an element stands bare.
+
 ## What was run
 
 On this branch, all passing:
 
-- `mettail-lalr`: `bison` 4, `collections` 4, `monoid` 4, `theories` 13.
+- `mettail-lalr`: `bison` 5, `collections` 4, `ground_sorts` 12 (Session
+  D's), `monoid` 4, `theories` 13.
 - `mettail-lalr-driver`: `ground_forms` 2, `identifier_classes` 1.
-- `rholang-codegen`: `lalr_collections` 4, `lalr_collections_size` 3,
+- `rholang-codegen`: `lalr_collections` 5, `lalr_collections_size` 3,
   `lalr_driver_ground` 10, `lalr_driver_monoid` 4, `lalr_driver_theories`
   15 with `charge-trace` off and 16 with it on, `bound_variables` 9,
   `theory_text_to_stored_value` 5.
-- `cargo check --all-targets` of the workspace as said above, and once
-  more with the mark on every crate that compiles here: the only errors
-  are the two of `rholang-codegen`'s unit-test target.
 
-Not run: any other test of the workspace; anything on the node; the STE
-Check and the reference checker.
+Not run since the merge: the whole-workspace check; any other test of
+the workspace, among them the `mettail-elab` test Session D reports as
+failing on trunk; anything on the node; the STE Check and the reference
+checker.
