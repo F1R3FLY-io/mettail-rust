@@ -369,6 +369,24 @@ fn a_context_with_its_hole_at_a_collection_position_sorts_at_that_sort() {
     );
 }
 
+/// A behavioural test at a collection sort is decided by this checker: the
+/// list, put into the context, takes a step by rule `RL`. The node refuses
+/// such a test before it reaches the checker (TD-37); this pins what the
+/// checker answers if that refusal is lifted.
+#[test]
+fn a_behavioural_test_at_a_collection_sort_gets_a_verdict_here() {
+    let image = image();
+    let step = C::construct("UseL", vec![C::diamond("(UseL [])", C::True).expect("a context")]);
+    assert_eq!(show(&image, &step, "(UseL (^dynamic-list (ENil)))"), "Holds cost 3");
+    assert_eq!(show(&image, &step, "(UseL (^dynamic-list))"), "Holds cost 3");
+    assert_eq!(show(&image, &step, "(UseS (^dynamic-set (ENil)))"), "DoesNotHold cost 1");
+    let none = C::construct("UseS", vec![C::diamond("(UseL [])", C::True).expect("a context")]);
+    assert_eq!(
+        show(&image, &none, "(UseS (^dynamic-set (ENil)))"),
+        "REFUSED R-SYN-2: <|(UseL [])|> has the sort of its hole, vec(El), and is used at sort set(El)"
+    );
+}
+
 /// A rule may spell a collection out too: its elements are sorted, its
 /// variables get the element sort, and each element is a position with a
 /// label schema.

@@ -90,6 +90,24 @@ modality at a collection sort, the place is `Sorter::diamond`, the
 `Label::Context` arm, beside the refusal the `Label::Tau` arm already
 has.
 
+## Answered on 21 Dec, 14:43
+
+- **TD-37** (Meredith, 21 Dec): behavioural tests on a sort that holds a
+  collection are refused by name in this tranche, and structural tests
+  are allowed. The node enforces it, in `lower_where`. The checker stays
+  as it is. Its verdict is now pinned in
+  `a_behavioural_test_at_a_collection_sort_gets_a_verdict_here`, so that
+  what it answers is known if the node's refusal is lifted.
+- **TD-50**: a spelled-out path-map pattern stays refused by name; a
+  variable there works. Decision 2 stands.
+- **A leaf at any sort, kind not checked**: accepted. Decision 1 stands.
+- **The checker builds no scalar.** The node fills a pattern's slots and
+  hands over the finished leaf. Read: this crate makes a `Term::Literal`
+  in two places only, both in `term.rs`: `Term::decode`, from a language
+  value, and `Term::parse`, from text. Neither computes a hex string or
+  makes a `^scalar/` or `^process` label; `collection::leaf` only looks
+  at one.
+
 ## For Session R
 
 - `Sort` has a third variant. A `match` over it with no default arm no
@@ -103,7 +121,7 @@ has.
 ## What was run
 
 `mettail-oslf-image`, every test, all passing: `check` 9, `collections`
-7 (new), `conditions` 9, `logic_image` 13, `written` 5. The three image
+8 (new), `conditions` 9, `logic_image` 13, `written` 5. The three image
 snapshots of `logic_image` are unchanged.
 
 Not run: any other crate; anything on the node; the STE Check and the
