@@ -14,6 +14,7 @@ fn grammar() -> core::GrammarCoreV1 {
         carrier: core::Carrier::Dynamic,
         primary: true,
         admits_variables: true,
+        scalar: None,
     });
     for (id, pattern, channel) in [
         (0, core::TokenPattern::Regex("[0-9]+".into()), "main"),
@@ -168,6 +169,7 @@ fn structural_holes_remain_typed_and_are_never_tokenized() {
             carrier: core::Carrier::Dynamic,
             primary: false,
             admits_variables,
+            scalar: None,
         });
     }
     let image = compile_parser_image(&grammar).expect("image");

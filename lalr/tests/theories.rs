@@ -582,3 +582,35 @@ fn a_grammar_whose_construction_passes_the_cap_on_set_unions_is_refused_promptly
         assert_eq!(build(&core), Err(refusal), "the same refusal on a second build");
     }
 }
+
+#[test]
+fn a_sort_has_a_scalar_kind_and_a_literal_rule_only_for_a_rholang_carrier() {
+    use mettail_grammar_core::ScalarKind;
+    let source = r#"Theory Kinds() { Types { E; noadmit Text = String; noadmit Small = i8; noadmit Raw = Bytes; noadmit Wide = u64; }
+      Exports { E; } Terms {
+        T . t:Text |- "t(" t ")" : E;
+        S . s:Small |- "s(" s ")" : E;
+        R . r:Raw |- "r(" r ")" : E;
+        W . w:Wide |- "w(" w ")" : E; } }"#;
+    let core = core(source);
+    let kind = |name: &str| core.categories[sort(&core, name).0 as usize].scalar;
+    assert_eq!(kind("E"), None);
+    assert_eq!(kind("Text"), Some(ScalarKind::String));
+    assert_eq!(kind("Small"), None);
+    assert_eq!(kind("Raw"), Some(ScalarKind::ByteArray));
+    assert_eq!(kind("Wide"), Some(ScalarKind::UInt64));
+
+    let table = built(source).table;
+    let literal_rule = |name: &str| {
+        let id = sort(&core, name);
+        table
+            .rules
+            .iter()
+            .any(|rule| rule.kind == RuleKind::Literal && rule.result == id)
+    };
+    assert!(literal_rule("Text"));
+    assert!(literal_rule("Wide"));
+    assert!(!literal_rule("Small"), "i8 is not a rholang type");
+    assert!(!literal_rule("Raw"), "a ByteArray has no written form");
+    assert!(!literal_rule("E"));
+}

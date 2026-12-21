@@ -804,6 +804,80 @@ pub struct Category {
     pub carrier: Carrier,
     pub primary: bool,
     pub admits_variables: bool,
+    #[serde(default)]
+    pub scalar: Option<ScalarKind>,
+}
+
+/// Which of rholang's fifteen ground scalars a sort is. `None` on a
+/// [`Category`] is a theory's own sort, including one whose carrier is not a
+/// rholang type (`i8`, `i16`, `i128`, `isize`, `u128`, `usize`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum ScalarKind {
+    Bool,
+    Int,
+    String,
+    Uri,
+    ByteArray,
+    Int32,
+    UInt8,
+    UInt16,
+    UInt32,
+    UInt64,
+    BigInt,
+    BigRat,
+    FixedPoint,
+    Float64,
+    Float32,
+}
+
+impl ScalarKind {
+    /// The kind of a sort declared with this carrier spelling, if the carrier
+    /// is one of rholang's. `Uri` has no carrier spelling.
+    pub fn of_carrier(spelling: &str) -> Option<Self> {
+        Some(match spelling {
+            "bool" => Self::Bool,
+            "i64" => Self::Int,
+            "str" | "String" => Self::String,
+            "Bytes" => Self::ByteArray,
+            "i32" => Self::Int32,
+            "u8" => Self::UInt8,
+            "u16" => Self::UInt16,
+            "u32" => Self::UInt32,
+            "u64" => Self::UInt64,
+            "BigInt" => Self::BigInt,
+            "BigRat" => Self::BigRat,
+            "Fixed" => Self::FixedPoint,
+            "f64" => Self::Float64,
+            "f32" => Self::Float32,
+            _ => return None,
+        })
+    }
+
+    /// Rholang's name for the type, which is the ground sort's name.
+    pub fn sort_name(self) -> &'static str {
+        match self {
+            Self::Bool => "Bool",
+            Self::Int => "Int",
+            Self::String => "String",
+            Self::Uri => "Uri",
+            Self::ByteArray => "ByteArray",
+            Self::Int32 => "Int32",
+            Self::UInt8 => "UInt8",
+            Self::UInt16 => "UInt16",
+            Self::UInt32 => "UInt32",
+            Self::UInt64 => "UInt64",
+            Self::BigInt => "BigInt",
+            Self::BigRat => "BigRat",
+            Self::FixedPoint => "FixedPoint",
+            Self::Float64 => "Float64",
+            Self::Float32 => "Float32",
+        }
+    }
+
+    /// Whether rholang has a literal for the kind. A `ByteArray` has none.
+    pub fn has_written_form(self) -> bool {
+        !matches!(self, Self::ByteArray)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1340,6 +1414,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         });
         core
     }

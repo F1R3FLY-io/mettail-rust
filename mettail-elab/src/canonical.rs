@@ -2254,6 +2254,7 @@ fn presentation_to_core_legacy(
             carrier: core::Carrier::Dynamic,
             primary: index == 0,
             admits_variables: true,
+            scalar: None,
         })
         .collect();
     let category_ids: HashMap<&str, core::CategoryId> = output

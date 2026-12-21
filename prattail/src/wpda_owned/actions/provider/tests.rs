@@ -80,6 +80,7 @@ fn synthetic_literal_admission_checks_original_home_witness_before_decoding() {
                 carrier: core::Carrier::Dynamic,
                 primary: id == 1,
                 admits_variables: false,
+                scalar: None,
             });
         }
         grammar.tokens.push(core::TokenDefinition {
@@ -364,6 +365,7 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
         carrier: core::Carrier::Dynamic,
         primary: true,
         admits_variables: false,
+        scalar: None,
     });
     grammar.tokens.push(core::TokenDefinition {
         id: core::TokenId(0),

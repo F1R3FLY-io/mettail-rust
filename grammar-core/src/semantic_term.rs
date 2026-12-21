@@ -2792,6 +2792,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: true,
+            scalar: None,
         });
         add_production(&mut grammar, 0, "Leaf", Vec::new(), 0, vec![FieldSource::Unit]);
         add_production(

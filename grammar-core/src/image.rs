@@ -1137,6 +1137,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         });
         let image =
             ParserImageV1::metadata_only(&core, "test", "15.1").expect("valid image metadata");
@@ -1157,6 +1158,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         });
         let image =
             ParserImageV1::metadata_only(&core, "test", "15.1").expect("valid image metadata");

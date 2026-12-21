@@ -82,6 +82,10 @@ impl LanguageSpec {
                     .unwrap_or(core::Carrier::Dynamic),
                 primary: category.is_primary,
                 admits_variables: category.has_var,
+                scalar: category
+                    .native_type
+                    .as_deref()
+                    .and_then(core::ScalarKind::of_carrier),
             })
             .collect();
         if let Some(bindings) = &mut bindings {

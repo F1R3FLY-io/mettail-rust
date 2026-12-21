@@ -609,6 +609,7 @@ fn literal_sorts(fixture: &mut SectionFixture) -> [String; 8] {
             carrier: Carrier::Builtin(builtin),
             primary: false,
             admits_variables: false,
+            scalar: None,
         });
         declare_sort(fixture, name, TheorySortKindV1::Syntax { literal: Some(carrier) });
     }

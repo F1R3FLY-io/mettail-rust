@@ -5089,6 +5089,10 @@ impl LanguageSchema {
                     carrier: declaration.carrier.clone(),
                     primary: index == 0,
                     admits_variables: declaration.admits_variables,
+                    scalar: declaration
+                        .native_type_spelling
+                        .as_deref()
+                        .and_then(core::ScalarKind::of_carrier),
                 };
                 bindings
                     .bind_category(index, category.id)
