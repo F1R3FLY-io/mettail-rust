@@ -353,6 +353,8 @@ fn cases() -> Vec<(&'static str, &'static [Option<&'static str>])> {
         ("use(Set(1 ...x))", NONE),
         ("use({1: 2 ...x})", NONE),
         ("use({| 1 ...x |})", NONE),
+        ("use((1,,))", NONE),
+        ("use((${0},))", &[Some("El")]),
     ]
 }
 
@@ -421,6 +423,8 @@ fn what_is_read_with_no_trailing_separator() {
         "use(Set(1 ...x)) => refused: NoToken",
         "use({1: 2 ...x}) => refused: NoToken",
         "use({| 1 ...x |}) => refused: NoToken",
+        "use((1,,)) => refused: Syntax",
+        "use((${0},)) => Use(ETuple(^free(h0), ^dynamic-list))",
     ]);
 }
 
@@ -480,5 +484,7 @@ fn what_is_read_with_a_trailing_separator() {
         "use(Set(1 ...x)) => refused: NoToken",
         "use({1: 2 ...x}) => refused: NoToken",
         "use({| 1 ...x |}) => refused: NoToken",
+        "use((1,,)) => refused: Syntax",
+        "use((${0},)) => Use(ETuple(^free(h0), ^dynamic-list))",
     ]);
 }
