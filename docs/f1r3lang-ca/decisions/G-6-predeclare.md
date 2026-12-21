@@ -60,10 +60,29 @@ added when the grammar core is built. There is no tuple kind.
    an element: 21 productions, 114 states, 128 kernel items, 2,600 set
    unions. Recorded in `lalr/tests/ground_sorts.rs`.
 
+8. **`Map(K, V)` as an argument sort.** The parser already read it and the
+   stored value already carried it; the front end's check on separator
+   projections refused it. That check now accepts a map or path map from one
+   bare sort name to another. The core's item has the key sort, the value
+   sort and the key separator `:`. Recorded: one map argument over two
+   one-constant sorts gives 22 states and 88 set unions.
+
+9. **A key or value that is itself a collection is refused**, with the
+   existing text (``applies a separator projection to `m`, which is not of a
+   collection sort``). Without this the lowering took the innermost sort
+   name and dropped the collection around it: `Map(K, List(V))` became
+   `Map(K, V)` with nothing said. `List(List(V))` was already refused by the
+   same text.
+
+10. **`PathMap(K, V)` elaborates and the table refuses it**: "production M
+    has a map whose key separator is not a token, which has no table form
+    yet". The core gives a path map argument a key and the key separator
+    `:`, but the token collection does not make `:` a token for a path map.
+    Pinned as it stands in `lalr/tests/ground_sorts.rs`. What a path map
+    argument should be is escalated, not decided here.
+
 ## Not done here
 
-- `Map(K, V)` and `PathMap` as argument sorts of a theory's own production
-  (next item).
 - The node's reserved-name check still has to read declared names; it is on
   the node side.
 - The path map's written form is taken from rholang's `{| ... |}`; I read

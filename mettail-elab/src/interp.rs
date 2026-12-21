@@ -1062,6 +1062,7 @@ impl<'a> Interp<'a> {
                     Binding::Plain { name, sort, .. } => {
                         name == arg && matches!(sort, Sort::Coll { .. })
                     },
+                    Binding::Typed { name, ty, .. } => name == arg && ty.is_keyed_collection(),
                     _ => false,
                 });
                 if !is_coll {

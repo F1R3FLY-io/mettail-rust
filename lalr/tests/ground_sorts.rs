@@ -4,7 +4,7 @@
 
 use mettail_elab::elaborate_theory_language;
 use mettail_grammar_core::{
-    Carrier, GrammarCoreV1, ScalarKind, SyntaxItem, ELEMENT_CARRIER, ELEMENT_SORT,
+    Carrier, CollectionKind, GrammarCoreV1, ScalarKind, SyntaxItem, ELEMENT_CARRIER, ELEMENT_SORT,
     LIST_CONSTRUCTOR, MAP_CONSTRUCTOR, PATH_MAP_CONSTRUCTOR, PROCESS_CARRIER, PROCESS_SORT,
     SET_CONSTRUCTOR, TUPLE_CONSTRUCTOR, URI_CARRIER,
 };
@@ -202,4 +202,72 @@ fn a_theory_may_not_name_a_constructor_as_the_element_sort_names_its_own() {
         let refusal = elaborate_theory_language(&source).expect_err("refused");
         assert_eq!(refusal.msg, format!("constructor `{label}` has a reserved name"));
     }
+}
+
+fn keyed(context: &str, syntax: &str) -> String {
+    format!(
+        "Theory T() {{ Types {{ E; K; V; }} Exports {{ E; }} Terms {{\n    Z . |- \"z\" : E;\n    A . |- \"a\" : K;\n    B . |- \"b\" : V;\n    M . {context} |- {syntax} : E; }} }}"
+    )
+}
+
+#[test]
+fn a_production_takes_a_map_argument() {
+    let core = core(&keyed("m:Map(K, V)", "\"{\" m.*sep(\",\") \"}\""));
+    let production = core
+        .productions
+        .iter()
+        .find(|production| production.label == "M")
+        .expect("the production");
+    let [_, SyntaxItem::Separated { source, separator }, _] = production.syntax.as_slice() else {
+        panic!("{:?}", production.syntax)
+    };
+    assert_eq!(separator, ",");
+    let SyntaxItem::Collection {
+        key,
+        element,
+        kind,
+        key_value_separator,
+        trailing_separator,
+        ..
+    } = source.as_ref()
+    else {
+        panic!("{source:?}")
+    };
+    assert_eq!(*kind, CollectionKind::Map);
+    assert_eq!(*key, Some(core.categories[1].id));
+    assert_eq!(*element, core.categories[2].id);
+    assert_eq!(key_value_separator.as_deref(), Some(":"));
+    assert!(!trailing_separator, "a theory's own collection does not end with its separator");
+
+    let counts = build(&core).expect("the table builds").counts;
+    assert_eq!((counts.states, counts.set_unions), (22, 88));
+}
+
+#[test]
+fn a_map_from_one_ground_sort_to_another_needs_no_declaration() {
+    let core = core(&keyed("m:Map(String, Int)", "\"{\" m.*sep(\",\") \"}\""));
+    assert_eq!(names(&core), ["E", "K", "V", "Int", "String"]);
+    build(&core).expect("the table builds");
+}
+
+#[test]
+fn a_map_whose_key_or_value_is_a_collection_is_refused() {
+    for context in ["m:Map(K, List(V))", "m:Map(Set(K), V)"] {
+        let refusal = elaborate_theory_language(&keyed(context, "\"{\" m.*sep(\",\") \"}\""))
+            .expect_err("refused");
+        assert_eq!(
+            refusal.msg,
+            "term `M` applies a separator projection to `m`, which is not of a collection sort"
+        );
+    }
+}
+
+#[test]
+fn a_path_map_argument_elaborates_and_has_no_table_form() {
+    let core = core(&keyed("m:PathMap(K, V)", "\"{|\" m.*sep(\",\") \"|}\""));
+    let refusal = build(&core).expect_err("refused").to_string();
+    assert_eq!(
+        refusal,
+        "production M has a map whose key separator is not a token, which has no table form yet"
+    );
 }
