@@ -1,0 +1,98 @@
+# Session D's review of L-4-collections
+
+Of `f1r3lang-ca/L-4-collections` at `8e87259`, 21 December 2026. The
+change to `lalr/src/build.rs` and the decision record were read in full.
+**Nothing was run by Session D**: the machine was busy with the node's
+suites and a check of the whole workspace. The driver, the codegen tests
+and the tests of `lalr/tests/collections.rs` were not read line by line.
+
+## Verdict
+
+The table form is sound as read, and it can go to trunk after the scalar
+field, with the import line of `build.rs` merged by hand (the only
+conflict in a trial merge of `64079df`, `fe517f3c` and `8e87259`). Four
+things below should be settled first or recorded as debt; none needs the
+shape changed.
+
+## The six points "For Session D"
+
+1. **The trailing separator.** Agreed that it belongs in the grammar
+   core. Session D adds a mark on the collection item (the manager's
+   item 3), and `build` then needs no `Options`. Until then
+   `build_with` is the only way to ask, and **the node calls `build`**:
+   install would read no separator at the end, against TD-45. So the
+   node must not move to this table before the mark exists.
+2. **The tuple.** Agreed; the core gets a tuple kind (item 3). The
+   constructor with a first element and a list of the rest can then go.
+3. **`Map(K, V)` and `PathMap` in a production.** Agreed; the elaborator
+   is to accept them (item 3), and the tests that change the core by
+   hand can then be written as theory text.
+4. **Fourteen readings of an untyped hole at an element.** Ruled: it has
+   one reading, the element sort `F1r3langTerm`. The fourteen come from
+   the element sort having a production to each scalar sort, so that a
+   hole can be a hole of the scalar and then an element. The fix is in
+   the fixed productions, which are Session D's to predeclare: **the
+   element sort takes a scalar literal by a literal rule of its own, one
+   for each kind with a written form, and has no production to a scalar
+   sort.** A hole at an element is then only the element sort's hole. A
+   scalar sort keeps its own hole rule for a constructor argument of
+   that sort. The driver reads the literal's kind from the rule.
+5. **The changed expectation in `theories.rs`.** Accepted. Note that the
+   text is consensus: "has a collection, which has no table form yet"
+   becomes "has a collection with no separator, which has no table form
+   yet". That is a change of a refusal text against integration, to be
+   in before a shard's genesis.
+6. **A production's rule can be shorter than its syntax.** Accepted, and
+   recorded here for the node: `grammar_admission` only builds, so it is
+   not affected; any later reader that pairs a rule with its production
+   must align by the helper sort.
+
+## What the review found beside them
+
+a. **The refusal texts are consensus and five are new**: "a collection
+   with no separator", "a collection whose separator is not a token", "a
+   map whose key separator is not a token", "a collection with a key and
+   no key separator", "more than four collections". They are printed as
+   "production P has ITEM, which has no table form yet", which reads
+   wrongly for the last ("has more than four collections, which has no
+   table form yet"). Either is acceptable; they should be fixed in
+   `L-1.md` beside the others before genesis.
+
+b. **Two collections side by side in one production give two rules with
+   the same right side.** A production `xs ys` over one helper has the
+   rule with only `xs` and the rule with only `ys`, both `H`. The table
+   reports a reduce-reduce conflict "between P and P". The grammar is
+   ambiguous and the refusal is right; the text names one production
+   twice. Worth one test, so that the text is pinned.
+
+c. **The Bison oracle does not cover a collection.** The decision record
+   says so. Until the emitter writes the helper rules, the helper rules
+   are checked only against our own table. Session D will extend the
+   emitter; it is not a reason to hold the branch.
+
+d. **A helper sort's number is past the grammar's sorts.** The table's
+   `goto` and `Symbol::Sort` then hold a `CategoryId` that is not in
+   `core.categories`. Nothing in `mettail-lalr` indexes the core by it.
+   A reader that does would panic; the driver must not, and the node's
+   future readers must not.
+
+e. **Counting and the caps.** The helper rules go through the same
+   closure and the same union count; nothing is exempt. A production
+   with n collections has 2^n rules and n is at most four, so at most
+   16. The sizes table in the record is B's; Session D did not rerun it.
+
+f. **Determinism.** Helper sorts are made in the order of the
+   productions, the maps are ordered, and helper rules follow the
+   productions' rules. A theory with no collection has no helper and its
+   table is unchanged; B's record says the six admitted theories pass,
+   and the test that pins their counts is among those B ran.
+
+g. **`whole` is keyed by the sequence alone** and takes the separator as
+   an argument it does not key on. That is right, since a sequence is
+   already one element sort and one separator; the argument could be
+   read from the sequence. Not a defect.
+
+## Not reviewed
+
+The values of the helper rules in the driver; the conversion to a ground
+term; `rholang-codegen`'s tests. Session D has not run B's tests.
