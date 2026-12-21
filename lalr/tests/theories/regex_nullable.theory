@@ -10,28 +10,28 @@ Theory RegexNullable() {
     noadmit Computation;
     noadmit NFrames;
     noadmit Scalar = String;
-    noadmit Bool = bool;
+    noadmit Flag = bool;
   }
   Terms {
     PFail . |- "(?!)" : Pattern;
     PEpsilon . |- "()" : Pattern;
     PAny . |- "." : Pattern;
     PLiteral . scalar:Scalar |- scalar : Pattern;
-    BFalse . |- "no" : Bool;
-    BTrue . |- "yes" : Bool;
+    BFalse . |- "no" : Flag;
+    BTrue . |- "yes" : Flag;
     CallNullable . p:Pattern |- "nullable(" p ")" : Computation;
-    DoneBool . b:Bool |- "doneBool(" b ")" : Computation;
+    DoneBool . b:Flag |- "doneBool(" b ")" : Computation;
     ForkYes . |- "forkYes" : Computation;
     TwinYes . |- "twinYes" : Computation;
 
     NNil . |- "nNil" : NFrames;
     NAltLeft . p:Pattern, k:NFrames |- "nAltLeft(" p "," k ")" : NFrames;
-    NAltRight . b:Bool, k:NFrames |- "nAltRight(" b "," k ")" : NFrames;
+    NAltRight . b:Flag, k:NFrames |- "nAltRight(" b "," k ")" : NFrames;
     NConcatLeft . p:Pattern, k:NFrames |- "nConcatLeft(" p "," k ")" : NFrames;
-    NConcatRight . b:Bool, k:NFrames |- "nConcatRight(" b "," k ")" : NFrames;
+    NConcatRight . b:Flag, k:NFrames |- "nConcatRight(" b "," k ")" : NFrames;
     NEval . p:Pattern, k:NFrames |- "nEval(" p "," k ")" : Computation;
-    NReturn . b:Bool, k:NFrames |- "nReturn(" b "," k ")" : Computation;
-    NDone . b:Bool |- "nDone(" b ")" : Computation;
+    NReturn . b:Flag, k:NFrames |- "nReturn(" b "," k ")" : Computation;
+    NDone . b:Flag |- "nDone(" b ")" : Computation;
 
     NullableCore . sub:Computation |- "nullableCore(" sub ")" : Computation;
     PAlt . p:Pattern, q:Pattern |- p "|" q : Pattern left prefix(10);
