@@ -1,52 +1,22 @@
 ---
 doc_type: user_flows
 version: "1.0"
+last_updated: "2026-12-21"
 ---
 
-# User Flows
+# User flows
 
-Detailed user interaction patterns for this project. Each flow captures the
-journey, ordered steps, key interactions (which become integration test
-assertions), and success metrics (which become test budgets). Flows are
-linked bidirectionally to user stories (`docs/UserStories.md`) and to
-epics (`docs/ToDos.md`).
+## FLOW-002 — Qualify an embedded language
 
-**Document Structure**
-- User flows: this file (`docs/User-Flows.md`)
-- User stories: `docs/UserStories.md`
-- Implementation tracking: `docs/ToDos.md` (epics + tasks)
+**Persona** — Language integrator
 
-**Linkage**
-- A flow lists `Related Stories` and an `Implemented in` epic
-- Stories carry a `User Flow:` back-reference
-- Epic YAML carries a `user_flow:` field
-- Integration tests appear on the flow as `Integration Tests:` once authored
-  (late-stage: written after the implementation epic completes and unit
-  tests pass). Run `test-spec FLOW-XXX` to seed the artifact and `link
-  FLOW-XXX <ITEST-NNN|path>` for subsequent additions.
+**Related Stories:** [US-002](UserStories.md)
 
----
+**Implemented in:** [EPOCH-002](ToDos.md)
 
-## Personas
+1. Identify the backend, compiler, feature flags and consumer lockfile.
+2. Apply the grammar and literal cases from the conformance matrix.
+3. Record observed values, diagnostics, elapsed time and allocation measurements.
+4. Submit the results and revision for consumer qualification.
 
-Add reusable persona definitions here (Name + one-line description) and
-reference them by name from each flow's `Personas:` field.
-
----
-
-## Core Workflows
-
-<!-- Created flows are inserted above the "Planned Flows" section below. -->
-
----
-
-## Planned Flows
-
-(Empty)
-
----
-
-## Related Documentation
-
-- [User Stories](UserStories.md)
-- [ToDos](ToDos.md)
+**Acceptance** — Every applicable matrix row has a result or a documented restriction.
