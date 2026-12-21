@@ -18,6 +18,7 @@ fn evidence_image(count: usize, salt: u8) -> (TheorySemanticImageV1, [u8; 32]) {
         carrier: Carrier::Builtin(BuiltinCarrier::Boolean),
         primary: false,
         admits_variables: false,
+        scalar: None,
     });
     language.theory.sorts.push(TheorySortV1 {
         name: "Bool".into(),

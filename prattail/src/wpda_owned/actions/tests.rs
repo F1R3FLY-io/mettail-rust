@@ -146,6 +146,7 @@ fn grammar() -> core::GrammarCoreV1 {
         carrier: core::Carrier::Dynamic,
         primary: true,
         admits_variables: true,
+        scalar: None,
     });
     grammar.tokens.push(core::TokenDefinition {
         id: TokenId(0),
@@ -634,6 +635,7 @@ pub(super) fn synthesized_provider_grammar() -> core::GrammarCoreV1 {
             carrier: core::Carrier::Dynamic,
             primary: index == 0,
             admits_variables: true,
+            scalar: None,
         });
     }
     for (index, (name, pattern)) in [

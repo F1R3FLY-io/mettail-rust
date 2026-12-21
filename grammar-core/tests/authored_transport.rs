@@ -38,6 +38,7 @@ fn fixture() -> GrammarCoreV1 {
         carrier: Carrier::Dynamic,
         primary: true,
         admits_variables: false,
+        scalar: None,
     });
     grammar.reductions.push(ReductionPlan {
         output_category: CategoryId(0),

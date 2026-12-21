@@ -431,6 +431,7 @@ fn graph_carrier_uses_the_actual_grammar_category_namespace() {
         carrier: Carrier::Dynamic,
         primary: false,
         admits_variables: true,
+        scalar: None,
     });
     language
         .theory

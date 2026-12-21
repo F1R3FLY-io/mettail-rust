@@ -243,6 +243,7 @@ mod tests {
             carrier: core::Carrier::Dynamic,
             primary,
             admits_variables: false,
+            scalar: None,
         }
     }
 
@@ -500,6 +501,7 @@ mod tests {
             carrier: core::Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         });
         grammar.tokens.push(core::TokenDefinition {
             id: core::TokenId(0),
@@ -638,6 +640,7 @@ mod tests {
                 carrier: core::Carrier::Dynamic,
                 primary: id == 0,
                 admits_variables: false,
+                scalar: None,
             })
             .collect();
         grammar.tokens = vec![

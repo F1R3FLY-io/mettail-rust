@@ -90,6 +90,7 @@ fn fixture(extra: &[&str], literal: bool) -> LanguageCoreV1 {
         },
         primary: true,
         admits_variables: true,
+        scalar: None,
     });
     for (id, name, arity) in [(0, "Zero", 0), (1, "Wrap", 1), (2, "Add", 2)] {
         let fields: Vec<_> = (0..arity)
@@ -296,6 +297,7 @@ fn compare_finite_closure(extra: &[&str], layers: usize, literal: bool, intrinsi
             carrier: Carrier::Builtin(BuiltinCarrier::Boolean),
             primary: false,
             admits_variables: false,
+            scalar: None,
         });
         language.theory.sorts.push(TheorySortV1 {
             name: "Bool".into(),

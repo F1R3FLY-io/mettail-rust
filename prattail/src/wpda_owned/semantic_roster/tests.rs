@@ -30,6 +30,7 @@ fn fixture() -> core::GrammarCoreV1 {
             carrier: core::Carrier::Dynamic,
             primary: true,
             admits_variables: true,
+            scalar: None,
         },
         core::Category {
             id: CategoryId(1),
@@ -37,6 +38,7 @@ fn fixture() -> core::GrammarCoreV1 {
             carrier: core::Carrier::Builtin(core::BuiltinCarrier::String),
             primary: false,
             admits_variables: false,
+            scalar: None,
         },
     ];
     let mut store = AuthoredRuleStore::new();
@@ -791,6 +793,7 @@ fn synthetic_collection_roster_preserves_exact_declared_pair() {
             }),
             primary: false,
             admits_variables: false,
+            scalar: None,
         });
         grammar
             .authored_bindings

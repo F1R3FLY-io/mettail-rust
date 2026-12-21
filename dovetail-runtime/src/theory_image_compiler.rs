@@ -2319,6 +2319,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: true,
+            scalar: None,
         });
         let specifications = [
             production(0, "Zero", Vec::new(), Vec::new()),
@@ -3358,6 +3359,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: false,
             admits_variables: false,
+            scalar: None,
         });
         let grade_sort = base
             .theory

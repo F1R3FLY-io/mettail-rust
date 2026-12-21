@@ -1372,6 +1372,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         });
         core.reductions = vec![
             ReductionPlan {
@@ -1568,6 +1569,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: false,
             admits_variables: false,
+            scalar: None,
         });
         add_token(
             &mut core,

@@ -21,6 +21,7 @@ impl Fixture {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: !data,
+            scalar: None,
         });
         let mut store = AuthoredRuleStore::new();
         let category = AuthoredNameId(
@@ -509,6 +510,7 @@ fn source_order_is_recorded_during_grouped_normalization_without_rescan() {
         carrier: Carrier::Dynamic,
         primary: false,
         admits_variables: false,
+        scalar: None,
     });
     let mut declaration = f.header.categories[0].clone();
     declaration.name = other;

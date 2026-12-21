@@ -884,6 +884,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: true,
+            scalar: None,
         });
         let base = LanguageCoreV1::structural(grammar);
         let old_bytes = postcard::to_allocvec(&base).unwrap();

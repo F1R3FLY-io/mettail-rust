@@ -791,6 +791,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         });
         let language = table
             .install_static(

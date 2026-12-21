@@ -59,6 +59,7 @@ fn fixture(
         carrier: Carrier::Dynamic,
         primary: true,
         admits_variables: false,
+        scalar: None,
     });
     let mut store = AuthoredRuleStore::new();
     let category = name(&mut store, "Expr");

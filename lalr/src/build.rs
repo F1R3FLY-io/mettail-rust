@@ -2,7 +2,7 @@ use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 
 use mettail_grammar_core::{
-    Associativity, BuiltinToken, Carrier, CategoryId, GrammarCoreV1, ProductionId, SyntaxItem,
+    Associativity, BuiltinToken, CategoryId, GrammarCoreV1, ProductionId, ScalarKind, SyntaxItem,
     TokenId, TokenPattern,
 };
 
@@ -477,7 +477,7 @@ fn lower(core: &GrammarCoreV1, options: &Options) -> Result<Grammar, Refusal> {
         }
     }
     for category in &core.categories {
-        if matches!(category.carrier, Carrier::Builtin(_)) {
+        if category.scalar.is_some_and(ScalarKind::has_written_form) {
             rules.push(Source {
                 head: Head::Sort(category.id),
                 right: vec![Sym::T(Lookahead::Literal(category.id))],

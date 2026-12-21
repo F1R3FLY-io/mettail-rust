@@ -2629,6 +2629,7 @@ mod tests {
             carrier: Carrier::Dynamic,
             primary: true,
             admits_variables: false,
+            scalar: None,
         });
         grammar.tokens.push(TokenDefinition {
             id: TokenId(0),

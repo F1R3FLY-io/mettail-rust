@@ -100,6 +100,7 @@ pub(crate) fn fixture() -> (GrammarCoreV1, SemanticSignatureV1) {
         carrier: Carrier::Dynamic,
         primary: true,
         admits_variables: true,
+        scalar: None,
     });
     grammar.categories.push(Category {
         id: DATA,
@@ -107,6 +108,7 @@ pub(crate) fn fixture() -> (GrammarCoreV1, SemanticSignatureV1) {
         carrier: Carrier::Dynamic,
         primary: false,
         admits_variables: false,
+        scalar: None,
     });
     add_production(&mut grammar, TERM, "Leaf", Vec::new(), 0, vec![FieldSource::Unit]);
     add_production(
