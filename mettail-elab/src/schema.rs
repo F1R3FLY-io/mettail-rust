@@ -352,7 +352,8 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
         .map(|value| decode_semantics(value, "$.semantics"))
         .transpose()?
         .unwrap_or_else(|| vec!["Rust".into()]);
-    let types = decode_sequence(spec.get("types"), "$.types", decode_type)?;
+    let mut types = decode_sequence(spec.get("types"), "$.types", decode_type)?;
+    let element_productions = predeclare_ground_sorts(&mut types, spec.get("terms"))?;
     let rewrite_graphs =
         decode_sequence(spec.get("rewrite_graphs"), "$.rewrite_graphs", decode_rewrite_graph)?;
     let literals = decode_sequence(spec.get("literals"), "$.literals", decode_literal)?;
@@ -366,9 +367,21 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
         .map(|value| decode_guards(value, "$.guards"))
         .transpose()?;
     let allow_aliases = notation != "language/2";
-    let terms = decode_sequence(spec.get("terms"), "$.terms", |value, path| {
+    let mut terms = decode_sequence(spec.get("terms"), "$.terms", |value, path| {
         decode_term(value, path, allow_aliases)
     })?;
+    if let Some(term) = terms
+        .iter()
+        .find(|term| term.label.starts_with(core::RESERVED_PREFIX))
+    {
+        return Err(ValueDecodeError::new(
+            "$.terms",
+            format!("constructor `{}` has a reserved name", term.label),
+        ));
+    }
+    for production in &element_productions {
+        terms.push(decode_term(production, "$.terms", allow_aliases)?);
+    }
     let mut equation_context_types = Vec::new();
     let equations =
         validate_value_sequence(spec.get("equations"), "$.equations", |value, path| {
@@ -2658,6 +2671,156 @@ fn decode_rewrite_graph(
             &format!("{path}.endpoint"),
         )?,
     })
+}
+
+/// A collection of the element sort's own productions may end with its
+/// separator, as rholang's may.
+fn mark_trailing_separator(syntax: &mut [core::SyntaxItem]) {
+    for item in syntax {
+        match item {
+            core::SyntaxItem::Collection { trailing_separator, .. } => *trailing_separator = true,
+            core::SyntaxItem::Separated { source, .. } => {
+                mark_trailing_separator(std::slice::from_mut(source.as_mut()))
+            },
+            _ => {},
+        }
+    }
+}
+
+/// Adds each ground sort the terms mention and the theory does not declare.
+/// The stored theory holds only what its author wrote; a ground sort is one
+/// every theory has, and it enters here, where the core is built. The order
+/// is fixed: the scalars in the order of `ScalarKind::ALL`, then the process
+/// sort, then the element sort.
+///
+/// A theory that mentions the element sort also gets that sort's own
+/// productions, returned here as stored term values: one for each scalar
+/// with a written form, and the list, tuple, set, map and path map.
+fn predeclare_ground_sorts(
+    types: &mut Vec<TypeDecl>,
+    terms: Option<&RhoValue>,
+) -> Result<Vec<RhoValue>, ValueDecodeError> {
+    fn mentions(value: &RhoValue, sorts: bool, found: &mut BTreeSet<String>) {
+        match value {
+            RhoValue::String(name) if sorts => {
+                if core::GroundSort::of_name(name).is_some() {
+                    found.insert(name.clone());
+                }
+            },
+            RhoValue::List(values) => {
+                for value in values {
+                    mentions(value, sorts, found);
+                }
+            },
+            RhoValue::Map(values) => {
+                for (key, value) in values {
+                    mentions(value, sorts || key == "context" || key == "category", found);
+                }
+            },
+            _ => {},
+        }
+    }
+    let mut found = BTreeSet::new();
+    if let Some(terms) = terms {
+        mentions(terms, false, &mut found);
+    }
+    let text = |text: &str| RhoValue::String(text.to_string());
+    let element = found.contains(core::ELEMENT_SORT)
+        && !types
+            .iter()
+            .any(|declared| declared.name == core::ELEMENT_SORT);
+    if element {
+        for kind in core::ScalarKind::ALL {
+            if kind.has_written_form() {
+                found.insert(kind.sort_name().to_string());
+            }
+        }
+    }
+    let mut ground: Vec<(String, RhoValue)> = core::ScalarKind::ALL
+        .iter()
+        .map(|kind| {
+            let carrier = match kind.carrier_spelling() {
+                Some(spelling) => text(spelling),
+                None => RhoValue::List(vec![text("extern"), text(core::URI_CARRIER)]),
+            };
+            (kind.sort_name().to_string(), carrier)
+        })
+        .collect();
+    ground.push((
+        core::PROCESS_SORT.to_string(),
+        RhoValue::List(vec![text("extern"), text(core::PROCESS_CARRIER)]),
+    ));
+    ground.push((
+        core::ELEMENT_SORT.to_string(),
+        RhoValue::List(vec![text("extern"), text(core::ELEMENT_CARRIER)]),
+    ));
+    for (name, carrier) in ground {
+        if !found.contains(&name) || types.iter().any(|declared| declared.name == name) {
+            continue;
+        }
+        let declaration = RhoValue::Map(BTreeMap::from([
+            ("name".to_string(), text(&name)),
+            ("carrier".to_string(), carrier),
+            ("admits_variables".to_string(), RhoValue::Boolean(false)),
+        ]));
+        types.push(decode_type(&declaration, "$.types")?);
+    }
+    if !element {
+        return Ok(Vec::new());
+    }
+    let list = |values: Vec<RhoValue>| RhoValue::List(values);
+    let lit = |token: &str| list(vec![text("lit"), text(token)]);
+    let param = |name: &str, sort: RhoValue| list(vec![text("param"), text(name), sort]);
+    let sep = |name: &str| list(vec![text("sep"), text(name), text(",")]);
+    let of = |tag: &str| list(vec![text(tag), text(core::ELEMENT_SORT)]);
+    let production = |label: &str, context: Vec<RhoValue>, syntax: Vec<RhoValue>| {
+        RhoValue::Map(BTreeMap::from([
+            ("category".to_string(), text(core::ELEMENT_SORT)),
+            ("context".to_string(), list(context)),
+            ("label".to_string(), text(label)),
+            ("syntax".to_string(), list(syntax)),
+        ]))
+    };
+    let mut productions: Vec<RhoValue> = core::ScalarKind::ALL
+        .iter()
+        .filter(|kind| kind.has_written_form())
+        .map(|kind| {
+            production(
+                &kind.element_constructor(),
+                vec![param("x", text(kind.sort_name()))],
+                vec![text("x")],
+            )
+        })
+        .collect();
+    productions.push(production(
+        core::LIST_CONSTRUCTOR,
+        vec![param("xs", of("vec"))],
+        vec![lit("["), sep("xs"), lit("]")],
+    ));
+    productions.push(production(
+        core::TUPLE_CONSTRUCTOR,
+        vec![param("x", text(core::ELEMENT_SORT)), param("xs", of("vec"))],
+        vec![lit("("), text("x"), lit(","), sep("xs"), lit(")")],
+    ));
+    productions.push(production(
+        core::SET_CONSTRUCTOR,
+        vec![param("xs", of("set"))],
+        vec![lit("Set"), lit("("), sep("xs"), lit(")")],
+    ));
+    productions.push(production(
+        core::MAP_CONSTRUCTOR,
+        vec![param(
+            "xs",
+            list(vec![text("map"), text(core::ELEMENT_SORT), text(core::ELEMENT_SORT)]),
+        )],
+        vec![lit("{"), sep("xs"), lit("}")],
+    ));
+    productions.push(production(
+        core::PATH_MAP_CONSTRUCTOR,
+        vec![param("xs", of("vec"))],
+        vec![lit("{|"), sep("xs"), lit("|}")],
+    ));
+    Ok(productions)
 }
 
 fn decode_type(value: &RhoValue, path: &str) -> Result<TypeDecl, ValueDecodeError> {
@@ -5089,10 +5252,10 @@ impl LanguageSchema {
                     carrier: declaration.carrier.clone(),
                     primary: index == 0,
                     admits_variables: declaration.admits_variables,
-                    scalar: declaration
-                        .native_type_spelling
-                        .as_deref()
-                        .and_then(core::ScalarKind::of_carrier),
+                    scalar: core::ScalarKind::of_declaration(
+                        declaration.native_type_spelling.as_deref(),
+                        &declaration.carrier,
+                    ),
                 };
                 bindings
                     .bind_category(index, category.id)
@@ -5401,6 +5564,11 @@ impl LanguageSchema {
                     dependencies.into_iter().collect()
                 })
                 .collect();
+        }
+        for production in &mut output.productions {
+            if production.label.starts_with(core::RESERVED_PREFIX) {
+                mark_trailing_separator(&mut production.syntax);
+            }
         }
         output.validate().map_err(|errors| {
             ValueDecodeError::new("$", format!("invalid GrammarCore: {errors:?}"))

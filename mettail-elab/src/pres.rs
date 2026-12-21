@@ -130,6 +130,11 @@ impl Presentation {
     pub fn has_cat(&self, c: &str) -> bool {
         self.types.iter().any(|e| e.cat == c) || self.opaque_categories.contains(c)
     }
+    /// Whether a rule may name this sort: one the theory declares, or a
+    /// ground sort, which every theory has without declaring it.
+    pub fn knows_cat(&self, c: &str) -> bool {
+        self.has_cat(c) || mettail_grammar_core::GroundSort::of_name(c).is_some()
+    }
     pub fn has_label(&self, l: &str) -> bool {
         self.terms.iter().any(|e| e.rule.label == l) || self.opaque_labels.contains(l)
     }

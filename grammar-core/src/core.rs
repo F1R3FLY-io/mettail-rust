@@ -830,7 +830,103 @@ pub enum ScalarKind {
     Float32,
 }
 
+/// The reserved name of the sort of a collection's element: the union of
+/// theory terms, ground values and processes.
+pub const ELEMENT_SORT: &str = "F1r3langTerm";
+/// The reserved name of the sort of a process, an opaque ground value.
+pub const PROCESS_SORT: &str = "F1r3langProc";
+
+/// The carrier names of the three ground sorts that have no builtin carrier.
+pub const URI_CARRIER: &str = "f1r3lang:ground:uri";
+pub const PROCESS_CARRIER: &str = "f1r3lang:ground:process";
+pub const ELEMENT_CARRIER: &str = "f1r3lang:ground:term";
+
+/// The reserved constructor names of the element sort's own productions.
+/// A tuple and a path map have no collection kind: each is a list in the
+/// table, and a reader knows it by this name alone.
+pub const LIST_CONSTRUCTOR: &str = "F1r3langList";
+pub const TUPLE_CONSTRUCTOR: &str = "F1r3langTuple";
+pub const SET_CONSTRUCTOR: &str = "F1r3langSet";
+pub const MAP_CONSTRUCTOR: &str = "F1r3langMap";
+pub const PATH_MAP_CONSTRUCTOR: &str = "F1r3langPathMap";
+/// Every name a theory may not use for a sort or a constructor of its own
+/// begins with this.
+pub const RESERVED_PREFIX: &str = "F1r3lang";
+
+/// A sort every theory has without declaring it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum GroundSort {
+    Scalar(ScalarKind),
+    Process,
+    Element,
+}
+
+impl GroundSort {
+    /// The ground sort of this name, if the name is one a theory may use
+    /// without declaring it.
+    pub fn of_name(name: &str) -> Option<Self> {
+        match name {
+            PROCESS_SORT => Some(Self::Process),
+            ELEMENT_SORT => Some(Self::Element),
+            _ => ScalarKind::ALL
+                .iter()
+                .find(|kind| kind.sort_name() == name)
+                .map(|kind| Self::Scalar(*kind)),
+        }
+    }
+}
+
 impl ScalarKind {
+    pub const ALL: [Self; 15] = [
+        Self::Bool,
+        Self::Int,
+        Self::String,
+        Self::Uri,
+        Self::ByteArray,
+        Self::Int32,
+        Self::UInt8,
+        Self::UInt16,
+        Self::UInt32,
+        Self::UInt64,
+        Self::BigInt,
+        Self::BigRat,
+        Self::FixedPoint,
+        Self::Float64,
+        Self::Float32,
+    ];
+
+    /// The kind of a sort from what a theory wrote for its carrier, or from
+    /// the reserved carrier of `Uri`.
+    pub fn of_declaration(spelling: Option<&str>, carrier: &Carrier) -> Option<Self> {
+        match (spelling, carrier) {
+            (Some(spelling), _) => Self::of_carrier(spelling),
+            (None, Carrier::Extern { urn }) if urn == URI_CARRIER => Some(Self::Uri),
+            _ => None,
+        }
+    }
+
+    /// The carrier spelling a theory would write to declare the sort itself.
+    /// `Uri` has none.
+    pub fn carrier_spelling(self) -> Option<&'static str> {
+        Some(match self {
+            Self::Bool => "bool",
+            Self::Int => "i64",
+            Self::String => "String",
+            Self::Uri => return None,
+            Self::ByteArray => "Bytes",
+            Self::Int32 => "i32",
+            Self::UInt8 => "u8",
+            Self::UInt16 => "u16",
+            Self::UInt32 => "u32",
+            Self::UInt64 => "u64",
+            Self::BigInt => "BigInt",
+            Self::BigRat => "BigRat",
+            Self::FixedPoint => "Fixed",
+            Self::Float64 => "f64",
+            Self::Float32 => "f32",
+        })
+    }
+
     /// The kind of a sort declared with this carrier spelling, if the carrier
     /// is one of rholang's. `Uri` has no carrier spelling.
     pub fn of_carrier(spelling: &str) -> Option<Self> {
@@ -851,6 +947,12 @@ impl ScalarKind {
             "f32" => Self::Float32,
             _ => return None,
         })
+    }
+
+    /// The reserved constructor of the production that makes a value of
+    /// this kind an element of a collection.
+    pub fn element_constructor(self) -> String {
+        format!("{RESERVED_PREFIX}{}", self.sort_name())
     }
 
     /// Rholang's name for the type, which is the ground sort's name.
