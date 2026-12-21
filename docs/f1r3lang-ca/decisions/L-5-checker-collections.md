@@ -256,6 +256,96 @@ of a kind rholang does not order: those are Session S's and the node's.
   more: a `match` over any of them with no default arm no longer
   compiles.
 
+## The ground sorts in the image
+
+Ordered on 21 Dec, 15:30. `f1r3lang-ca/L-4-collections` at `b6017bdf`,
+which holds Session D's `G-6-predeclare-2` (4b00fea1), is merged here
+first.
+
+### Is the image stored? No; its digest is.
+
+Read in the node at `f1r3lang-ca/integration`
+(`rholang/src/rust/interpreter/f1r3lang_oslf.rs`), not run:
+
+- The image is **derived**. `stored_theory_logic` reads the stored
+  theory's canonical value, checks its hash, and calls `generate`. The
+  result is kept in memory by theory hash (`LogicImages`) and nowhere
+  else. Nothing writes an image to the store.
+- The image's **digest is stored**: a where-guard holds
+  `image: theory.logic.digest`, and `resolve` answers
+  `Unresolved::Image` when the digest of the image it derives is not the
+  one in the guard.
+
+So the stored theory still holds only what its author wrote, and the
+work went ahead. What follows from the digest: the image of a theory
+that mentions a ground sort it does not declare now has more in it, so
+its digest is new. The image of a theory that mentions none is byte for
+byte what it was: the three snapshots of `logic_image` did not move. A
+guard stored against the old digest of a theory of the first kind would
+no longer resolve; before this work such a theory's guards could not
+name those sorts at all.
+
+### What was built
+
+`oslf-image/src/ground.rs`, called once from `generate` after the
+theory's own sorts and constructors are read. It mirrors
+`predeclare_ground_sorts` in `mettail-elab/src/schema.rs`:
+
+- A ground sort is found by name (`GroundSort::of_name`) in a term's
+  result sort or anywhere in its context.
+- Each one found and not declared by the theory is added to `sorts`,
+  after the theory's own: the scalars in the order of `ScalarKind::ALL`,
+  the process sort, the element sort.
+- If the element sort is one of them, every scalar with a written form
+  is added too, and the element sort's constructors are added to the
+  signature after the theory's own: one cast for each such scalar
+  (`F1r3langInt(Int)` and so on), then `F1r3langList(vec(E))`,
+  `F1r3langTuple(E, vec(E))`, `F1r3langSet(set(E))`,
+  `F1r3langMap(map(E, E))`, `F1r3langPathMap(vec(E))`, with `E` the
+  element sort.
+
+The crate now depends on `mettail-grammar-core` for the names.
+
+### Decisions
+
+1. **The two resolutions are tied by a test, not by shared code.**
+   Session D's function is private to the front end and builds its own
+   types. `the_image_resolves_what_the_grammar_core_resolves` asserts,
+   for three theories, that the image's sorts are the grammar core's
+   categories and its constructors the core's productions, by name and
+   result sort, in order. A change on one side alone fails it.
+2. **A ground sort has no `tau`.** `tau` stays the theory's own sorts: a
+   ground sort has no rule. `<||>` at a ground sort is therefore refused
+   at sorting, as at a collection sort.
+3. **The reserved constructors are constructors like any other**: with
+   `observes = All` they are observed, so a constructor condition such
+   as `F1r3langList(true)` sorts at the element sort. These are
+   structural tests, which TD-37 allows.
+4. **The walk that finds a mention is copied as it is**, a parameter's
+   name included: a parameter named `Int` counts as a mention on both
+   sides. Named here for Session D; not changed.
+
+### What a pattern can and cannot say (pinned in `ground_sorts`)
+
+- Sorts and matches: a list of two, a tuple, a set, a map entry, a path
+  map, each under its reserved constructor; a scalar leaf under its
+  cast; a nested list; a `^process` leaf as an element; a variable for
+  the whole element.
+- Refused: a collection with no constructor over it at the element sort
+  (``is a list and is used at sort F1r3langTerm``), as Session D's
+  review expected; the wrong collection under a constructor; a cast of
+  a cast; `F1r3langByteArray`, which does not exist; a term of the
+  theory as an element.
+- `(Use (F1r3langInt 7))`, the cast over a bare literal, sorts and does
+  **not** match a stored `(F1r3langInt (^scalar/Int ".."))`: the literal
+  and the leaf are two spellings of one scalar (the review's item 4).
+  Pinned as it is. The node fills a pattern's slots with leaves, so a
+  bare literal should not reach a pattern from the node.
+- In a theory that mentions none of them the same names are refused:
+  ``is not a constructor of theory N``, and ``F1r3langTerm is not a sort
+  of theory N``. A theory that mentions `Int` alone has `Int` and no
+  `F1r3lang` constructor.
+
 ## For Session R
 
 - `Sort` has a third variant. A `match` over it with no default arm no
@@ -269,10 +359,11 @@ of a kind rholang does not order: those are Session S's and the node's.
 ## What was run
 
 `mettail-oslf-image`, every test, all passing: `check` 9, `collections`
-8, `comparisons` 8 (new), `conditions` 9, `logic_image` 13, `written` 5.
-The three image snapshots of `logic_image` are unchanged. The existing
-tests' price tables gained the new method, answering 0; nothing they
-assert changed.
+8, `comparisons` 8, `conditions` 9, `ground_sorts` 3 (new),
+`logic_image` 13, `written` 5. The three image snapshots of
+`logic_image` are unchanged.
 
-Not run: any other crate; anything on the node; the STE Check and the
-reference checker.
+Not run: any other crate, on this branch after the merge of
+`L-4-collections` (its own tests were run on that branch at
+`b6017bdf`); anything on the node; the STE Check and the reference
+checker.

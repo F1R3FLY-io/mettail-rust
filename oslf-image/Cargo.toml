@@ -14,4 +14,5 @@ name = "mettail_oslf_image"
 
 [dependencies]
 mettail-elab = { path = "../mettail-elab" }
+mettail-grammar-core = { path = "../grammar-core" }
 blake3 = "1"

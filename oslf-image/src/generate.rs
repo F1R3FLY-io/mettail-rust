@@ -13,10 +13,10 @@ use std::collections::BTreeMap;
 /// One declared constructor. `arguments` holds `None` for an argument that
 /// binds or whose sort this generator does not read; such a constructor is
 /// not first-order.
-struct Constructor {
-    label: String,
-    result: String,
-    arguments: Vec<Option<Sort>>,
+pub(crate) struct Constructor {
+    pub(crate) label: String,
+    pub(crate) result: String,
+    pub(crate) arguments: Vec<Option<Sort>>,
 }
 
 impl Constructor {
@@ -57,8 +57,11 @@ pub fn generate(
         _ => return Err(malformed("$.name", "expected the theory's name")),
     };
 
-    let sorts = decode_sorts(fields.get("types"))?;
-    let constructors = decode_constructors(fields.get("terms"))?;
+    let mut sorts = decode_sorts(fields.get("types"))?;
+    let mut constructors = decode_constructors(fields.get("terms"))?;
+    // A step is of a sort the theory declares: a ground sort has no rule.
+    let tau = sorts.clone();
+    crate::ground::resolve(&mut sorts, &mut constructors, fields.get("terms"));
     let table: BTreeMap<&str, &Constructor> =
         constructors.iter().map(|c| (c.label.as_str(), c)).collect();
     let equation_count = match fields.get("equations") {
@@ -131,7 +134,7 @@ pub fn generate(
         theory: name,
         theory_commitment: theory.fingerprint(),
         declaration: declaration.clone(),
-        tau: sorts.clone(),
+        tau,
         sorts,
         signature: constructors
             .iter()
