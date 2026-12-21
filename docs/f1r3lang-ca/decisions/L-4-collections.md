@@ -335,6 +335,109 @@ failure here is this machine's memory. `parser-macros` did not fail
 there; the two `blake3` errors above were seen only on this machine and
 were not looked into further. Nothing more is to be done on this item.
 
+**Looked into afterwards, nothing fixed.** The two `blake3` errors do not
+come from this machine, a lock file or a feature:
+
+- `parser-macros` compiles `macros/src/lib.rs` by path under a second
+  manifest. `macros/Cargo.toml` has `blake3 = "1"`;
+  `parser-macros/Cargo.toml` has no `blake3`. `cargo metadata` shows the
+  same: `blake3` is a direct dependency of `macros` and not of
+  `parser-macros`, which has it only through `ast`.
+- The two uses (`blake3::Hasher::new()` in
+  `macros/src/gen/runtime/dovetail_report/semantic_adapter.rs`, lines
+  1091 and 1409) are under no `cfg`; `mod semantic_adapter` is declared
+  without one.
+- A crate can name only its direct dependencies, so the lock file and
+  the features of other crates cannot supply it.
+- The manifest and the two uses are the same on this branch, on trunk
+  `caba9e1`, on `G-5-scalar-kind` and on the upstream branch
+  `feature/rholang-mettail-modules`; both came in with the snapshot
+  commit `e3c492d`.
+- Run here: `cargo check --offline -p parser-macros --lib` alone gives
+  the same two errors.
+
+So by reading it fails wherever it is compiled. Why the iMac did not
+report it is not known from here. The likeliest reasons are that the
+crate was not attempted there (without `--keep-going`, cargo starts no
+new crate after the first failure) or that the checkout differs. To
+settle it on that machine: `cargo check -p parser-macros --lib`. The fix,
+if it is wanted, is one line, `blake3 = "1"` in
+`parser-macros/Cargo.toml`; it is not made here. `mettail-rholang-syntax`
+is the only crate that depends on `parser-macros`.
+
+## The tuple is ruled: no tuple kind
+
+Ruled by the manager and reported to Meredith, 21 Dec: there is no
+`CollectionKind::Tuple` and there are no new consensus bytes. A tuple
+stays a first element and a marked list in the predeclared production,
+and the node's writer makes the rho tuple from that production.
+
+The first element is therefore not a collection element in the table,
+and `(${0}, 1)` stops with fourteen sorts until the reserved element sort
+`F1r3langTerm` is read by name wherever it is among a hole's sorts.
+`at_element` and `element_reading` go when Session D reports that the
+sort exists.
+
+## For Session R
+
+How a tuple reaches the writer. The names of the production and of its
+sorts are Session D's to fix when the production is predeclared; the
+shape below is what the table and the driver give, and it is pinned in
+`rholang-codegen/tests/lalr_collections.rs` with the production written
+as `ETuple . x:El, xs:List(El) |- "(" x "," xs.*sep(",") ")" : El`.
+
+**The production.** Syntax, in order: the token `(`, the first element,
+the token `,`, a collection, the token `)`. It has two arguments, in
+this order:
+
+0. the first element: one term of the element sort;
+1. the rest: a collection of kind `List` over the same element sort,
+   separated by `,`. **This is the one collection of the production and
+   it is the one that carries the mark** `trailing_separator`. The comma
+   between the first element and the rest is a token of the production
+   and not a separator of the collection.
+
+**The term.** One node with the production's constructor and exactly two
+children in the order above. The second child is always a list value,
+`DynamicValue::Collection` of kind `List`, also when it is empty; it is
+never absent. As a ground term it is the constructor over the first
+element and a node labelled `^dynamic-list`:
+
+| Written | Term | rho tuple |
+| --- | --- | --- |
+| `(1,)` | `ETuple(1, ^dynamic-list)` | one element |
+| `(1, 2)` | `ETuple(1, ^dynamic-list(2))` | two elements |
+| `(1, 2, 3)` | `ETuple(1, ^dynamic-list(2, 3))` | three elements |
+| `(1, 2,)` with the mark | `ETuple(1, ^dynamic-list(2))` | two elements |
+| `(${0},)` | `ETuple(h0, ^dynamic-list)` | one element, a hole |
+
+So the tuple has one more element than the list has, the first child is
+its first element, and the list's elements follow in order. A trailing
+comma leaves no trace in the term: `(1, 2,)` and `(1, 2)` are the same
+term.
+
+**The one-element case** is `(1,)`: the first element, the production's
+own comma, and an empty list. With the mark, `(1,)` is still read by the
+production's own comma and not as a trailing separator; `(1,,)` is
+refused.
+
+**There is no empty case.** `()` is refused (TD-45), and so are `(1)` and
+`((1))`: without the comma the production does not match, and no other
+production of the fixed set reads a parenthesis. The writer never sees a
+tuple production with no first element.
+
+**What the writer cannot tell from the value alone.** The list inside is
+an ordinary list value, the same as a list written with brackets. Only
+its place, as the second child of the tuple production, says it is the
+rest of a tuple. The writer must therefore recognise the production by
+its constructor and write one rho tuple for the node, and must not write
+the second child as a rho list inside it.
+
+**Holes.** A hole can stand as the first element or as an element of the
+rest. A hole cannot stand for the rest as a whole: the collection has no
+hole rule, so `(1, ${0})` is the first element and one element of the
+rest, never a hole for the list.
+
 ## What was run
 
 On this branch, all passing:
