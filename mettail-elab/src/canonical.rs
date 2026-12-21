@@ -2338,6 +2338,7 @@ fn presentation_to_core_legacy(
                             separator: String::new(),
                             kind: *kind,
                             key_value_separator: None,
+                            trailing_separator: false,
                         },
                     });
                 },
@@ -2361,6 +2362,7 @@ fn presentation_to_core_legacy(
                         separator: sep.clone(),
                         kind: *kind,
                         key_value_separator: None,
+                        trailing_separator: false,
                     });
                 },
             }

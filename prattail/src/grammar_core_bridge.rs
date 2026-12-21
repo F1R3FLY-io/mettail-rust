@@ -889,6 +889,7 @@ fn lower_items(
                             separator: separator.clone(),
                             kind,
                             key_value_separator: key_val_separator.clone(),
+                            trailing_separator: false,
                         }
                     },
                     SyntaxItemSpec::Sep { body, separator, kind } => {

@@ -1190,6 +1190,10 @@ pub enum SyntaxItem {
         separator: String,
         kind: CollectionKind,
         key_value_separator: Option<String>,
+        /// Whether the separator may also stand after the last element,
+        /// as rholang reads its own collections. Never after none.
+        #[serde(default)]
+        trailing_separator: bool,
     },
     Repeat {
         body: Vec<SyntaxItem>,

@@ -33,8 +33,10 @@ pub enum Symbol {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum RuleKind {
     /// A production of the theory. Its right side lists the production's
-    /// syntax items one for one, so the n-th `Sort` symbol is the n-th
-    /// field of the constructor.
+    /// syntax items in order, one symbol an item. A collection item is one
+    /// `Sort` symbol of a helper sort, and is left out of the rule that
+    /// reads the collection empty, so a production with a collection has
+    /// two rules. A helper sort has a number no sort of the grammar has.
     Production(ProductionId),
     /// `sort -> Hole(sort)`: the hole becomes a leaf of that sort.
     Hole,
@@ -43,9 +45,9 @@ pub enum RuleKind {
     Variable,
     /// `sort -> Literal(sort)`, for a sort whose carrier is built in.
     Literal,
-    /// A rule the construction adds for a syntax item that is not a single
-    /// symbol (a collection, an optional part). The number identifies the
-    /// helper within the table.
+    /// A rule the construction adds for a collection. The number says
+    /// which: `HELPER_FIRST`, `HELPER_NEXT`, `HELPER_PAIR`, `HELPER_WHOLE`
+    /// or `HELPER_TRAILING`.
     Helper(u32),
 }
 

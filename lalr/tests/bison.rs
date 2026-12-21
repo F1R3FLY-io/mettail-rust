@@ -25,6 +25,13 @@ const TWICE: &str = r#"Theory Twice() { Types { E; A; B; } Exports { E; } Terms 
     FromB . b:B |- b : E left prefix(20);
     OneA  . |- "x" : A;
     OneB  . |- "x" : B; } }"#;
+/// A list, a tuple and a set of one element sort, which share a sequence.
+const COLLECTIONS: &str = r#"Theory Collections() { Types { T; noadmit El; } Exports { T; } Terms {
+    Use . x:El |- "use(" x ")" : T;
+    ENil . |- "Nil" : El;
+    EList . xs:List(El) |- "[" xs.*sep(",") "]" : El;
+    ETuple . x:El, xs:List(El) |- "(" x "," xs.*sep(",") ")" : El;
+    ESet . xs:Set(El) |- "Set" "(" xs.*sep(",") ")" : El; } }"#;
 const TIE: &str = r#"Theory Tie() { Types { E; } Exports { E; } Terms {
     V   . |- "v" : E;
     Neg . x:E |- "-" x : E nonassoc prefix(40);
@@ -43,6 +50,12 @@ struct Line {
     declared: Option<(u16, Associativity)>,
 }
 
+/// The grammar as rules, written here without the builder: a collection
+/// is a helper sort with `H: e | H separator e`, the production with it and
+/// without it, and, where a separator may end it, `W: H | H separator`. The
+/// helper sorts are numbered after the grammar's own, in the order they are
+/// first needed, as the builder numbers them, so that a reduction of ours
+/// and of bison's is the same text.
 fn lines(core: &GrammarCoreV1) -> Vec<Line> {
     let identifier = core
         .tokens
@@ -51,11 +64,29 @@ fn lines(core: &GrammarCoreV1) -> Vec<Line> {
         .map(|token| format!("T{}", token.id.0));
     let mut bound = BTreeSet::new();
     let mut lines = Vec::new();
-    for production in &core.productions {
-        let right = production
-            .syntax
+    let mut next = core
+        .categories
+        .iter()
+        .map(|category| category.id.0 + 1)
+        .max()
+        .unwrap_or(0);
+    let mut sequences: BTreeMap<(CategoryId, String), CategoryId> = BTreeMap::new();
+    let mut wholes: BTreeMap<CategoryId, CategoryId> = BTreeMap::new();
+    let mut helpers = Vec::new();
+    let terminal = |text: &str| {
+        let token = core
+            .tokens
             .iter()
-            .map(|item| match item {
+            .find(
+                |token| matches!(&token.pattern, TokenPattern::Literal(literal) if literal == text),
+            )
+            .expect("the separator is a token");
+        Sym::Terminal(format!("T{}", token.id.0))
+    };
+    for production in &core.productions {
+        let mut rights: Vec<Vec<Sym>> = vec![Vec::new()];
+        for item in &production.syntax {
+            let symbol = match item {
                 SyntaxItem::Token(token) | SyntaxItem::CaptureToken { token, .. } => {
                     Sym::Terminal(format!("T{}", token.0))
                 },
@@ -67,18 +98,77 @@ fn lines(core: &GrammarCoreV1) -> Vec<Line> {
                     bound.insert(*category);
                     Sym::Terminal(identifier.clone().expect("an identifier"))
                 },
+                SyntaxItem::Separated { source, separator } => {
+                    let SyntaxItem::Collection {
+                        key: None, element, trailing_separator, ..
+                    } = source.as_ref()
+                    else {
+                        panic!("no Yacc form for {item:?}");
+                    };
+                    let mut sort = *sequences
+                        .entry((*element, separator.clone()))
+                        .or_insert_with(|| {
+                            let sort = CategoryId(next);
+                            next += 1;
+                            helpers.push(Line {
+                                head: sort,
+                                right: vec![Sym::Sort(*element)],
+                                declared: None,
+                            });
+                            helpers.push(Line {
+                                head: sort,
+                                right: vec![
+                                    Sym::Sort(sort),
+                                    terminal(separator),
+                                    Sym::Sort(*element),
+                                ],
+                                declared: None,
+                            });
+                            sort
+                        });
+                    if *trailing_separator {
+                        let sequence = sort;
+                        sort = *wholes.entry(sequence).or_insert_with(|| {
+                            let sort = CategoryId(next);
+                            next += 1;
+                            helpers.push(Line {
+                                head: sort,
+                                right: vec![Sym::Sort(sequence)],
+                                declared: None,
+                            });
+                            helpers.push(Line {
+                                head: sort,
+                                right: vec![Sym::Sort(sequence), terminal(separator)],
+                                declared: None,
+                            });
+                            sort
+                        });
+                    }
+                    let mut with = rights.clone();
+                    for right in &mut with {
+                        right.push(Sym::Sort(sort));
+                    }
+                    rights.extend(with);
+                    continue;
+                },
                 other => panic!("no Yacc form for {other:?}"),
-            })
-            .collect();
-        lines.push(Line {
-            head: production.result,
-            right,
-            declared: production
-                .precedence
-                .binding_power
-                .map(|power| (power, production.precedence.associativity)),
-        });
+            };
+            for right in &mut rights {
+                right.push(symbol.clone());
+            }
+        }
+        for right in rights {
+            lines.push(Line {
+                head: production.result,
+                right,
+                declared: production
+                    .precedence
+                    .binding_power
+                    .map(|power| (power, production.precedence.associativity)),
+            });
+        }
     }
+    lines.append(&mut helpers);
     for category in &core.categories {
         let mut leaf = |name: String| {
             lines.push(Line {
@@ -509,6 +599,77 @@ fn the_parser_bison_generates_makes_the_same_reductions_as_our_table() {
             if refused.0 || refused.1 {
                 assert_eq!(refused, (true, true), "{name} `{term}`: both refuse it");
             } else {
+                assert_eq!(theirs, mine, "{name} `{term}`");
+            }
+        }
+    }
+}
+
+/// One grammar with collections, with and without a separator at the end:
+/// bison finds no conflict where we find none, and its parser makes the
+/// same reductions, helper rules included, or refuses where ours does.
+#[test]
+fn bison_agrees_on_a_grammar_with_collections() {
+    let missing = |program: &str| Command::new(program).arg("--version").output().is_err();
+    if missing("bison") || missing("cc") {
+        println!("SKIPPED: bison or a C compiler is not installed, so the oracle did not run");
+        return;
+    }
+    let core = core(COLLECTIONS);
+    let sort = core
+        .categories
+        .iter()
+        .find(|category| category.name == "T")
+        .expect("the sort")
+        .id;
+    let terms: [(&str, bool, bool); 14] = [
+        ("use( [ ] )", true, true),
+        ("use( [ Nil ] )", true, true),
+        ("use( [ Nil , Nil , Nil ] )", true, true),
+        ("use( ( Nil , ) )", true, true),
+        ("use( ( Nil , Nil ) )", true, true),
+        ("use( ( Nil , Nil , Nil ) )", true, true),
+        ("use( Set ( ) )", true, true),
+        ("use( Set ( Nil , [ Nil , ( Nil , ) ] ) )", true, true),
+        ("use( [ Nil , ] )", false, true),
+        ("use( ( Nil , Nil , ) )", false, true),
+        ("use( Set ( Nil , ) )", false, true),
+        ("use( [ , ] )", false, false),
+        ("use( ( Nil ) )", false, false),
+        ("use( [ Nil Nil ] )", false, false),
+    ];
+    for (name, trailing) in [("collections", false), ("collections_trailing", true)] {
+        let mut core = core.clone();
+        for production in &mut core.productions {
+            for item in &mut production.syntax {
+                if let SyntaxItem::Separated { source, .. } = item {
+                    if let SyntaxItem::Collection { trailing_separator, .. } = source.as_mut() {
+                        *trailing_separator = trailing;
+                    }
+                }
+            }
+        }
+        let text = yacc_with(&core, false).expect("a Yacc form");
+        let (theirs, mine) = (bison(name, &text), ours(&core));
+        println!("ORACLE {name}: bison {theirs:?}, ours {mine:?}");
+        assert_eq!(theirs, mine, "{name}\n{text}");
+        assert_eq!(mine.states, 0, "{name} is admitted");
+        let text = yacc_with(&core, true).expect("a Yacc form");
+        for (term, plain, with_trailing) in terms {
+            let names: Vec<String> = term
+                .split_whitespace()
+                .map(|word| token_name(&core, word))
+                .collect();
+            let (theirs, mine) =
+                (bison_reductions(name, &text, sort, &names), our_reductions(&core, sort, &names));
+            println!("RUN {name} `{term}`: {mine}");
+            let read = if trailing { with_trailing } else { plain };
+            assert_eq!(
+                (theirs.ends_with("ERROR"), mine.ends_with("ERROR")),
+                (!read, !read),
+                "{name} `{term}`"
+            );
+            if read {
                 assert_eq!(theirs, mine, "{name} `{term}`");
             }
         }

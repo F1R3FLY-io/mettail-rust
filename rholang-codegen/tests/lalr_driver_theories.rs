@@ -17,7 +17,7 @@ use mettail_grammar_core::{
 };
 use mettail_lalr::Table;
 use mettail_lalr_driver::{
-    lex, parse_template, DriverError, GroundKind, LexemeKind, Lexer, Parse, Stopped,
+    lex, parse_template, DriverError, ScalarKind, LexemeKind, Lexer, Parse, Stopped,
 };
 use mettail_prattail::runtime_backend::{
     compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
@@ -165,7 +165,7 @@ fn driven(
 
 /// What the driver gives for the scalars written in a template: the kind
 /// and the text of each.
-fn written(installed: &Installed, at: CategoryId, template: &str) -> Vec<(GroundKind, String)> {
+fn written(installed: &Installed, at: CategoryId, template: &str) -> Vec<(ScalarKind, String)> {
     parse_template(&installed.table, &installed.core, at, &pieces(template), &[])
         .expect("the driver parses")
         .literals
@@ -866,7 +866,7 @@ fn today_true_and_false_are_one_value() {
         assert!(matches!(parses[0].syntax, DynamicValue::Unit), "the syntax of {template}");
         assert!(matches!(parses[0].value, DynamicValue::Unit), "the value of {template}");
         seen.push(ground(&installed, &parses[0].syntax, 0));
-        assert_eq!(written(&installed, at, template), [(GroundKind::Bool, template.to_string())]);
+        assert_eq!(written(&installed, at, template), [(ScalarKind::Bool, template.to_string())]);
     }
     assert_eq!(seen[0], seen[1]);
     assert!(seen[0].is_ok());
@@ -887,7 +887,7 @@ fn today_refuses_true_at_an_admitted_bool_sort() {
             error.contains("semantic-key construction did not produce one balanced root"),
             "{error}"
         );
-        assert_eq!(written(&installed, at, template), [(GroundKind::Bool, template.to_string())]);
+        assert_eq!(written(&installed, at, template), [(ScalarKind::Bool, template.to_string())]);
     }
     assert_eq!(today(&installed, at, "t", &[]).map(|parses| parses.len()), Ok(1));
 }

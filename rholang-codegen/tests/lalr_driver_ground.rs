@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use mettail_grammar_core::{CategoryId, GrammarCoreV1, RuntimeTemplateHole, RuntimeTemplatePiece};
 use mettail_lalr::Table;
-use mettail_lalr_driver::{parse_template, DriverError, GroundKind, Parsed};
+use mettail_lalr_driver::{parse_template, DriverError, ScalarKind, Parsed};
 
 const NONE: &[Option<&str>] = &[];
 use mettail_rholang_codegen::{
@@ -149,7 +149,7 @@ fn term(installed: &Installed, template: &str, holes: &[Option<&str>]) -> String
                         .map(|category| category.name.as_str())
                 })
                 .collect();
-            return format!("refused: written as {}, taken {}", written.name(), takes.join(" "));
+            return format!("refused: written as {}, taken {}", written.sort_name(), takes.join(" "));
         },
         Err(error) => {
             let text = format!("{error:?}");
@@ -165,7 +165,7 @@ fn term(installed: &Installed, template: &str, holes: &[Option<&str>]) -> String
     let literals: Vec<String> = parsed
         .literals
         .iter()
-        .map(|literal| format!("{} {}", literal.kind.name(), literal.written))
+        .map(|literal| format!("{} {}", literal.kind.sort_name(), literal.written))
         .collect();
     let mut work = 0;
     let mut cancelled = || false;
@@ -210,7 +210,7 @@ fn the_reserved_names_give_the_ground_kinds() {
             .iter()
             .find(|category| category.name == name)
             .expect("the sort is declared");
-        assert_eq!(GroundKind::of(category).map(GroundKind::name), Some(name));
+        assert_eq!(category.scalar.map(ScalarKind::sort_name), Some(name));
     }
 }
 
@@ -302,7 +302,7 @@ fn the_written_form_must_be_the_form_of_the_sort() {
         ("fixed(1.5f64)", "refused: written as Float64, taken FixedPoint"),
         ("string(true)", "refused: written as Bool, taken String"),
         ("bool(\"true\")", "refused: written as String, taken Bool"),
-        ("bytes(\"ab\")", "refused: written as String, taken ByteArray"),
+        ("bytes(\"ab\")", "refused: Syntax"),
         ("string(\"a\\qb\")", "refused: NoToken"),
         ("string(\"a)", "refused: NoToken"),
         ("float64(1.5)", "refused: written as Int, taken Float64"),

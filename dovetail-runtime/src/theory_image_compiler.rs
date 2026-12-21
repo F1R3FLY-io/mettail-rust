@@ -5026,6 +5026,7 @@ local_binder: false,
                 separator: ",".into(),
                 kind: CollectionKind::Set,
                 key_value_separator: None,
+                trailing_separator: false,
             }],
             vec![FieldSource::Input(0)],
         );

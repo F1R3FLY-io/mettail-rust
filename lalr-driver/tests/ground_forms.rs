@@ -12,7 +12,7 @@ fn longest(text: &str) -> String {
 
 fn kind_of(form: GroundForm, written: &str) -> String {
     match kind(form, written) {
-        Ok(kind) => kind.name().to_string(),
+        Ok(kind) => kind.sort_name().to_string(),
         Err(message) => format!("refused: {message}"),
     }
 }

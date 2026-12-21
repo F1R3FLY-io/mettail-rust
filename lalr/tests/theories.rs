@@ -429,11 +429,12 @@ fn each_syntax_item_with_no_table_form_is_refused_naming_it_and_the_production()
                 slot: "xs".to_string(),
                 key: None,
                 element: elem,
-                separator: ",".to_string(),
+                separator: String::new(),
                 kind: CollectionKind::List,
                 key_value_separator: None,
+                trailing_separator: false,
             },
-            "a collection",
+            "a collection with no separator",
         ),
         (
             SyntaxItem::Repeat {
