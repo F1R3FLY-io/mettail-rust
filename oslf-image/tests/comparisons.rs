@@ -15,7 +15,7 @@ use mettail_oslf_image::{
     Lowered, Matching, Observes, Sort, SyntacticEngine, Term, Tier, TypedVariable, Verdict,
     Written,
 };
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
 const THEORY: &str = r#"Theory Cmp() { Types { T; El; } Terms {
     ENil . |- "Nil" : El;
@@ -69,9 +69,23 @@ impl CostSchedule for Prices {
 /// different shapes are an error, as a comparison rholang cannot make.
 struct Answers {
     asked: Cell<u32>,
+    /// The left side of each comparison asked, in the order asked.
+    order: RefCell<Vec<String>>,
 }
 
 impl Answers {
+    fn new() -> Answers {
+        Answers {
+            asked: Cell::new(0),
+            order: RefCell::new(Vec::new()),
+        }
+    }
+
+    /// The comparisons asked since the last call, by their left sides.
+    fn taken(&self) -> Vec<String> {
+        std::mem::take(&mut *self.order.borrow_mut())
+    }
+
     fn number(side: &Term) -> Option<i128> {
         match side {
             Term::Literal(Literal::Integer(number)) => Some(*number),
@@ -101,6 +115,7 @@ impl Engine for Answers {
 
     fn compare(&self, comparator: Comparator, left: &Term, right: &Term) -> Comparison {
         self.asked.set(self.asked.get() + 1);
+        self.order.borrow_mut().push(left.to_string());
         let (Some(left), Some(right)) = (Self::number(left), Self::number(right)) else {
             return Comparison::Error;
         };
@@ -176,7 +191,7 @@ fn the_reference_engine_decides_no_comparison() {
 /// verdict.
 #[test]
 fn an_engine_that_answers_decides_each_comparator() {
-    let engine = Answers { asked: Cell::new(0) };
+    let engine = Answers::new();
     let verdicts = |left: i128, right: i128| {
         Comparator::ALL
             .into_iter()
@@ -228,7 +243,7 @@ fn an_engine_that_answers_decides_each_comparator() {
 /// it. Kinds are not compared here.
 #[test]
 fn a_side_is_a_leaf_a_literal_or_a_capture() {
-    let engine = Answers { asked: Cell::new(0) };
+    let engine = Answers::new();
     let less = |left: &str, right: &str| compare(Comparator::Less, left, right);
     assert_eq!(run(&engine, &less("n", &int(5)), &int(3), 1000), "Holds cost 5");
     assert_eq!(run(&engine, &less("n", &int(5)), &int(12), 1000), "DoesNotHold cost 6");
@@ -274,7 +289,7 @@ fn a_side_is_a_leaf_a_literal_or_a_capture() {
 /// stops at a side that does not hold.
 #[test]
 fn connectives_over_comparisons_are_charged_as_before() {
-    let engine = Answers { asked: Cell::new(0) };
+    let engine = Answers::new();
     let less = compare(Comparator::Less, "n", &int(5));
     let more = compare(Comparator::Greater, "n", &int(1));
     assert_eq!(run(&engine, &less.clone().not(), &int(3), 1000), "DoesNotHold cost 5");
@@ -296,7 +311,7 @@ fn connectives_over_comparisons_are_charged_as_before() {
 /// budget nothing is charged and the engine is not asked.
 #[test]
 fn a_comparison_the_budget_does_not_pay_for_is_not_made() {
-    let engine = Answers { asked: Cell::new(0) };
+    let engine = Answers::new();
     let less = compare(Comparator::Less, "n", &int(5));
     assert_eq!(run(&engine, &less, &int(3), 4), "Undecided(Budget) cost 0");
     assert_eq!(engine.asked.get(), 0);
@@ -310,7 +325,7 @@ fn a_comparison_the_budget_does_not_pay_for_is_not_made() {
 /// interim answer and is to change with the ruling.
 #[test]
 fn an_error_of_the_engine_is_a_distinct_answer_interim() {
-    let engine = Answers { asked: Cell::new(0) };
+    let engine = Answers::new();
     let mixed = compare(Comparator::Less, "n", "true");
     assert_eq!(
         engine.compare(
@@ -377,4 +392,76 @@ fn a_comparison_goes_to_the_checker_and_has_a_written_form() {
         .to_value()
     )
     .contains(r#"List([String("compare"), String("lt"), String("n"), "#));
+}
+
+/// The order of evaluation, which is consensus: it decides what is charged
+/// and which comparisons the engine is asked. Left to right; a conjunction
+/// is charged before its sides and stops at a left side that does not
+/// hold; a negation is free; a disjunction, written by de Morgan or as
+/// `or`, therefore stops at a left side that holds; an undecided left side
+/// does not stop it. Each comparison below has a different left side, by
+/// which the engine's calls are told apart.
+#[test]
+fn a_formula_is_evaluated_left_to_right_and_stops_at_a_false_conjunct() {
+    let engine = Answers::new();
+    let holds = |left: i128| compare(Comparator::Less, &left.to_string(), "100");
+    let fails = |left: i128| compare(Comparator::Greater, &left.to_string(), "100");
+    let errors = |left: i128| compare(Comparator::Less, &left.to_string(), "true");
+    let mut seen = Vec::new();
+    let mut check = |name: &str, condition: C, budget: u64| {
+        let answer = run(&engine, &condition, &int(0), budget);
+        seen.push(format!("{name}: {answer}, asked {:?}", engine.taken()));
+    };
+    check("t1 & t2", holds(1).and(holds(2)), 1000);
+    check("t1 & f2", holds(1).and(fails(2)), 1000);
+    check("f1 & t2", fails(1).and(holds(2)), 1000);
+    check("f1 & f2", fails(1).and(fails(2)), 1000);
+    check("(t1 & t2) & t3", holds(1).and(holds(2)).and(holds(3)), 1000);
+    check("(t1 & f2) & t3", holds(1).and(fails(2)).and(holds(3)), 1000);
+    check("t1 & (f2 & t3)", holds(1).and(fails(2).and(holds(3))), 1000);
+    check("f1 & (t2 & t3)", fails(1).and(holds(2).and(holds(3))), 1000);
+    check("~t1", holds(1).not(), 1000);
+    check("~~t1", holds(1).not().not(), 1000);
+    check("~f1 & t2", fails(1).not().and(holds(2)), 1000);
+    check("~t1 & t2", holds(1).not().and(holds(2)), 1000);
+    check("~(~t1 & ~t2)", holds(1).not().and(holds(2).not()).not(), 1000);
+    check("~(~f1 & ~t2)", fails(1).not().and(holds(2).not()).not(), 1000);
+    check("~(~f1 & ~f2)", fails(1).not().and(fails(2).not()).not(), 1000);
+    check("t1 or t2", holds(1).or(holds(2)), 1000);
+    check("f1 or t2", fails(1).or(holds(2)), 1000);
+    check("e1 & t2", errors(1).and(holds(2)), 1000);
+    check("e1 & f2", errors(1).and(fails(2)), 1000);
+    check("t1 & t2, budget 2", holds(1).and(holds(2)), 2);
+    check("t1 & t2, budget 5", holds(1).and(holds(2)), 5);
+    check("t1 & t2, budget 7", holds(1).and(holds(2)), 7);
+    // The two `e1` rows show an undecided left side: the right side is
+    // still asked. Their verdicts follow the interim answer for an error
+    // and are to change with its ruling; the calls and costs are not.
+    assert_eq!(
+        seen,
+        [
+            r#"t1 & t2: Holds cost 8, asked ["1", "2"]"#,
+            r#"t1 & f2: DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"f1 & t2: DoesNotHold cost 5, asked ["1"]"#,
+            r#"f1 & f2: DoesNotHold cost 5, asked ["1"]"#,
+            r#"(t1 & t2) & t3: Holds cost 13, asked ["1", "2", "3"]"#,
+            r#"(t1 & f2) & t3: DoesNotHold cost 10, asked ["1", "2"]"#,
+            r#"t1 & (f2 & t3): DoesNotHold cost 10, asked ["1", "2"]"#,
+            r#"f1 & (t2 & t3): DoesNotHold cost 5, asked ["1"]"#,
+            r#"~t1: DoesNotHold cost 3, asked ["1"]"#,
+            r#"~~t1: Holds cost 3, asked ["1"]"#,
+            r#"~f1 & t2: Holds cost 8, asked ["1", "2"]"#,
+            r#"~t1 & t2: DoesNotHold cost 5, asked ["1"]"#,
+            r#"~(~t1 & ~t2): Holds cost 5, asked ["1"]"#,
+            r#"~(~f1 & ~t2): Holds cost 8, asked ["1", "2"]"#,
+            r#"~(~f1 & ~f2): DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"t1 or t2: Holds cost 5, asked ["1"]"#,
+            r#"f1 or t2: Holds cost 8, asked ["1", "2"]"#,
+            r#"e1 & t2: Undecided(ComparisonError) cost 8, asked ["1", "2"]"#,
+            r#"e1 & f2: DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"t1 & t2, budget 2: Undecided(Budget) cost 2, asked []"#,
+            r#"t1 & t2, budget 5: Undecided(Budget) cost 5, asked ["1"]"#,
+            r#"t1 & t2, budget 7: Undecided(Budget) cost 5, asked ["1"]"#,
+        ]
+    );
 }

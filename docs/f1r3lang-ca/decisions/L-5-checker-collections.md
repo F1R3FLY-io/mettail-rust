@@ -138,6 +138,40 @@ confirmation of 14:39 (TD-47, TD-48, TD-49).
 - **Lowering.** A condition with a comparison is tier M: it is no
   pattern and goes to the checker as a descriptor.
 
+### The order of evaluation, a consensus fact
+
+The order decides what is charged and which comparisons the engine is
+asked, so play and replay must share it. It is the checker's order for
+every condition, unchanged by this work, and now pinned for formulas by
+`a_formula_is_evaluated_left_to_right_and_stops_at_a_false_conjunct`,
+which records the engine's calls.
+
+1. **Left to right.** The left side of a connective is evaluated before
+   the right.
+2. **A conjunction is charged before its sides** (`boolean_and`), and
+   **stops at a left side that does not hold**: the right side is then
+   neither charged nor asked. `f1 & t2` asks one comparison.
+3. **A negation is free** and changes nothing of what is asked.
+4. **A disjunction stops at a left side that holds.** Written by de
+   Morgan, `~(~a & ~b)`, that follows from 2 and 3 and costs one
+   conjunction. Written as `or` it is the same order at the price of
+   `boolean_or`.
+5. **An undecided left side does not stop a conjunction.** The right
+   side is evaluated: if it does not hold the conjunction does not hold,
+   otherwise it is undecided.
+6. **Each comparison is charged before the engine is asked.** If the
+   budget does not pay for it, it is not charged, the engine is not
+   asked, and the check is `Undecided(Budget)` with what was charged
+   before: for `t1 & t2` with prices 2 and 3, a budget of 2 charges 2 and
+   asks nothing, and a budget of 5 to 7 charges 5 and asks the first
+   only.
+
+Rholang's own `and` and `or` evaluate both sides and charge afterwards
+(read in the node's `reduce.rs`, not run). Rule 2 is therefore cheaper
+than rholang on a false left side, and differs from it when the skipped
+side would have been an error. That difference is with Meredith, with
+the question below.
+
 ### Open with Meredith: an error of the comparison
 
 Not ruled: what a check answers when the engine answers `Error`. The
@@ -213,7 +247,7 @@ of a kind rholang does not order: those are Session S's and the node's.
 ## What was run
 
 `mettail-oslf-image`, every test, all passing: `check` 9, `collections`
-8, `comparisons` 7 (new), `conditions` 9, `logic_image` 13, `written` 5.
+8, `comparisons` 8 (new), `conditions` 9, `logic_image` 13, `written` 5.
 The three image snapshots of `logic_image` are unchanged. The existing
 tests' price tables gained the new method, answering 0; nothing they
 assert changed.
