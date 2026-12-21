@@ -4,6 +4,11 @@ Organized documentation for the MeTTaIL project.
 
 ---
 
+## Language integration
+
+Use the [embedded language matrix](design/embedded-language-conformance.md) to compare candidate revisions.
+The [task list](ToDos.md) tracks adoption evidence and the [backlog](Backlog.md) records deferred measurements.
+
 ## Core Documents (Living)
 
 These documents are actively maintained and should always reflect the current state:

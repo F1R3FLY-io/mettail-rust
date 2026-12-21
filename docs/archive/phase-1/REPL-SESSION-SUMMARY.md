@@ -263,24 +263,24 @@ pub fn set_term_with_id(&mut self, term: Box<dyn Term>,
 
 ## 📝 Documentation Created
 
-1. **[REPL-GUIDE.md](REPL-GUIDE.md)** - Comprehensive user guide
+1. **[REPL-GUIDE.md](https://github.com/F1R3FLY-io/mettail-rust/blob/08f87952c0e420b0025ac0833833fac0a5568f16/docs/REPL-GUIDE.md)** - Comprehensive user guide
    - Quick start
    - Command reference
    - Example sessions
    - Architecture overview
    - Implementation notes
 
-2. **[REPL-NEXT-STEPS.md](REPL-NEXT-STEPS.md)** - Development roadmap
+2. **[REPL-NEXT-STEPS.md](https://github.com/F1R3FLY-io/mettail-rust/blob/08f87952c0e420b0025ac0833833fac0a5568f16/docs/REPL-NEXT-STEPS.md)** - Development roadmap
    - Essential features checklist
    - Time estimates
    - Implementation details
    - Success criteria
 
-3. **Updated [POLY-LINGUAL-ROADMAP.md](POLY-LINGUAL-ROADMAP.md)**
+3. **Updated [POLY-LINGUAL-ROADMAP.md](https://github.com/F1R3FLY-io/mettail-rust/blob/08f87952c0e420b0025ac0833833fac0a5568f16/docs/POLY-LINGUAL-ROADMAP.md)**
    - Marked REPL foundation complete
    - Updated Q1 2026 priorities
 
-4. **Updated [README.md](../README.md)**
+4. **Updated [README.md](https://github.com/F1R3FLY-io/mettail-rust/blob/08f87952c0e420b0025ac0833833fac0a5568f16/README.md)**
    - Added REPL quick start
    - Updated status line
    - Highlighted new feature

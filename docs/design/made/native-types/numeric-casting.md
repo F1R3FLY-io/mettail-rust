@@ -1,7 +1,7 @@
 # Numeric casting — design
 
 **Status:** Implemented in `mettail-runtime` + Calculator + RhoCalc (details below).  
-**Related:** [IEEE 754 / fixed-point exploration](../exploring/ieee754-fixed-point.md), [Signed BigRat](./signed-bigrat-design.md), [Float support in Ascent](./float-support-ascent.md), `language!` native types (`languages/src/*.rs`), shared cast dispatch (`runtime/src/numeric_cast_dispatch.rs`, `languages/numeric_dispatch.rs`)
+**Related:** [IEEE 754 / fixed-point exploration](../../exploring/ieee754-fixed-point.md), [Signed BigRat](./signed-bigrat-design.md), [Float support in Ascent](./float-support-ascent.md), `language!` native types (`languages/src/*.rs`), shared cast dispatch (`runtime/src/numeric_cast_dispatch.rs`, `languages/numeric_dispatch.rs`)
 
 ### Implementation status (codebase)
 
@@ -119,7 +119,7 @@ These rules apply **after** any floor/clamp steps defined for `int`/`uint` from 
 
 Two notations often appear in discussion:
 
-- **Suffix style:** `10.23f64` (C/Java-like; already familiar in [IEEE literal design](../exploring/ieee754-fixed-point.md)).
+- **Suffix style:** `10.23f64` (C/Java-like; already familiar in [IEEE literal design](../../exploring/ieee754-fixed-point.md)).
 - **Quasi-quotation / type-first:** `` f64`10.23` `` (type name followed by a literal body).
 
 **Design note:** Both can denote the same **IEEE** value if parsing is unified. Choose one **primary** surface form per language for consistency; the other can be sugar desugaring to the same AST node. Backtick forms avoid ambiguity with identifiers ending in `f64` and scale to **user-defined** numeric types more uniformly.
@@ -141,4 +141,4 @@ When implementing or extending:
 
 - Should **`uint(..., m)`** from **negative bigint** always clamp to **0**, or error for “negative to unsigned” except when the source is **already** an unsigned modular bit pattern? (Current proposal: **clamp** for real negatives; **two’s complement** when the operation is defined as reinterpreting signed bits — clarify in language spec if both paths exist.)
 - **Tie-breaking** for `float` **nearest** mode: IEEE default **ties to even** unless the language pins **toward +∞ / −∞ / toward zero**.
-- **`f80` / `f128` / `f256`:** storage strategy (hardware vs soft float) per [float exploration](../exploring/ieee754-fixed-point.md).
+- **`f80` / `f128` / `f256`:** storage strategy (hardware vs soft float) per [float exploration](../../exploring/ieee754-fixed-point.md).

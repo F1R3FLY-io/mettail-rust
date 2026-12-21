@@ -92,6 +92,6 @@ Each abstract theorem is instantiated for two concrete languages (`ConcreteInsta
 
 ## See Also
 
-- [PraTTaIL to Ascent Codegen Bridge](../../../prattail/docs/design/ascent-codegen-optimizations.md) — Where optimizations are applied in the pipeline
+- [PraTTaIL to Ascent Codegen Bridge](../../../../prattail/docs/design/ascent-codegen-optimizations.md) — Where optimizations are applied in the pipeline
 - [Rule Consolidation](../rule-consolidation/) — Opt 1: N-to-1 rule consolidation (separate proof suite)
-- [Rocq Source](../../../formal/rocq/ascent_optimizations/theories/) — The `.v` proof files
+- [Rocq Source](../../../../formal/rocq/ascent_optimizations/theories/) — The `.v` proof files

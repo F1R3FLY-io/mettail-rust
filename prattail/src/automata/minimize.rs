@@ -332,8 +332,7 @@ pub fn canonicalize_state_order(dfa: &mut Dfa) {
     queue.push_back(dfa.start);
 
     while let Some(old_id) = queue.pop_front() {
-        for class_id in 0..num_classes {
-            let target = dfa.states[old_id as usize].transitions[class_id];
+        for &target in &dfa.states[old_id as usize].transitions[..num_classes] {
             if target != DEAD_STATE && old_to_new[target as usize] == DEAD_STATE {
                 let new_id = new_order.len() as StateId;
                 old_to_new[target as usize] = new_id;

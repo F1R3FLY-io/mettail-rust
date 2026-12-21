@@ -428,4 +428,4 @@ The fixpoint engine propagates these facts until no new rewrites are discovered.
 - [00-overview.md](00-overview.md) — Binder overview and key types
 - [02-multi-binders.md](02-multi-binders.md) — Multi-binder pipeline trace (PInputs)
 - [../collections/01-hashbag.md](../collections/01-hashbag.md) — HashBag pipeline (PPar body)
-- [../../examples/rhocalc/](../../examples/rhocalc/) — Full RhoCalc pipeline documentation
+- [RhoCalc overview](../../../../examples/rhocalc/00-overview.md) — Full RhoCalc pipeline documentation

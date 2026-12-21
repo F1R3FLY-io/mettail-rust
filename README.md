@@ -153,6 +153,8 @@ Applied rewrite →
 
 ### Building and Testing
 
+On Apple Silicon, run `export RUSTDOCFLAGS=-Zcodegen-backend=cranelift` in your shell before running nightly tests or Git hooks. This keeps doctests on the same backend as the test build and prevents a hang in the `HashBag` examples.
+
 ```sh
 cargo build                              # dev build (Cranelift backend)
 cargo build --release                    # release build (LLVM backend)
@@ -183,7 +185,7 @@ git config core.hooksPath hooks/
 - [LALRPOP](https://github.com/lalrpop/lalrpop) - Parser generator
 
 **Inspiration:**
-- [Rholang](https://rchain.coop/) - Motivating use case
+- [Rholang](https://github.com/rchain/rchain/tree/dev/rholang) - Motivating use case
 - [K Framework](http://www.kframework.org/) - Rewriting semantics
 - [BNFC](https://bnfc.digitalgrammars.com/) - Grammar-driven development
 - [egg](https://egraphs-good.github.io/) - E-graph rewriting

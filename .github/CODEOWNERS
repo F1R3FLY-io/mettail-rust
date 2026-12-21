@@ -1,0 +1,16 @@
+/prattail/ @F1R3FLY-io/language-accounting
+/languages/ @F1R3FLY-io/language-accounting
+/runtime/ @F1R3FLY-io/language-accounting
+/macros/ @F1R3FLY-io/language-accounting
+
+/ascent_syntax_export/ @F1R3FLY-io/language-accounting
+/query/ @F1R3FLY-io/language-accounting
+/repl/ @F1R3FLY-io/language-accounting
+/Cargo.toml @F1R3FLY-io/language-accounting
+
+/docs/design/ @F1R3FLY-io/language-accounting
+/docs/ToDos.md @F1R3FLY-io/language-accounting
+/docs/UserStories.md @F1R3FLY-io/language-accounting
+/docs/User-Flows.md @F1R3FLY-io/language-accounting
+
+/.github/CODEOWNERS @F1R3FLY-io/language-accounting

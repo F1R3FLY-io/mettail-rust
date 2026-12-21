@@ -240,7 +240,7 @@ This implementation was inspired by:
 
 - [PARSING-SUCCESS.md](PARSING-SUCCESS.md) - Parser generation milestone
 - [PRECEDENCE-SUCCESS.md](PRECEDENCE-SUCCESS.md) - Precedence handling
-- [K-FRAMEWORK-COMPARISON.md](../design/K-FRAMEWORK-COMPARISON.md) - Comparison with K
+- [K-FRAMEWORK-COMPARISON.md](https://github.com/F1R3FLY-io/mettail-rust/blob/0509fbead40d1d55188bacea6876a51f80c22d57/docs/design/K-FRAMEWORK-COMPARISON.md) - Comparison with K
 - [../phase-1/substitution/](../phase-1/substitution/) - Substitution implementation
 
 ---

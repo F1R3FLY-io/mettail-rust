@@ -69,6 +69,10 @@ jobs:
           key: ${{ runner.os }}-${{ matrix.rust }}-cargo-build-target-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Run tests
+        env:
+          # Match the test profile on Apple Silicon. LLVM doctests linked to
+          # Cranelift code can hang on HashBag insertion.
+          RUSTDOCFLAGS: ${{ runner.os == 'macOS' && runner.arch == 'ARM64' && matrix.rust == 'nightly' && '-Zcodegen-backend=cranelift' || '' }}
         run: cargo test --all-features --workspace
 
   fmt:

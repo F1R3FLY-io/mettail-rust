@@ -210,5 +210,5 @@ With variable support complete, we can now proceed to:
 - [MONIKER-SUCCESS.md](MONIKER-SUCCESS.md) - Successful moniker integration
 - [BINDER-SYNTAX-CORRECTED.md](BINDER-SYNTAX-CORRECTED.md) - Corrected binder syntax
 - [VARIABLE-SUPPORT-PLAN.md](VARIABLE-SUPPORT-PLAN.md) - Original plan for variable support
-- [PHASE-1-PLAN.md](PHASE-1-PLAN.md) - Overall Phase 1 roadmap
+- [PHASE-1-PLAN.md](../PHASE-1-PLAN.md) - Overall Phase 1 roadmap
 

@@ -83,7 +83,7 @@ rw_proc(s, t) <--
 
 #### Proposed Solution: Collection Types
 
-See [Collection Types Design](design/COLLECTION-TYPES-DESIGN.md) for full details.
+See [Collection Types Design](../phase-6/COLLECTION-TYPES-DESIGN.md) for full details.
 
 **Key Idea**: Replace binary constructors with multisets:
 ```rust
@@ -230,12 +230,12 @@ eq_proc(Proc::PPar(p1, q1), Proc::PPar(p2, q2)) <--
 
 ## 📚 Related Documentation
 
-- [Collection Types Design](design/COLLECTION-TYPES-DESIGN.md)
-- [Rewrite Equational Matching Design](design/REWRITE-EQUATIONAL-MATCHING.md)
-- [Variable Equality Implementation](../VARIABLE-EQUALITY-IMPLEMENTATION.md)
-- [Binder Shadowing Fix](design/BINDER-SHADOWING-FIX.md)
-- [Term Generation Assumptions](design/TERM-GENERATION-ASSUMPTIONS.md)
-- [Phase 2 Complete](phase-2/PHASE-2-COMPLETE.md)
+- [Collection Types Design](../phase-6/COLLECTION-TYPES-DESIGN.md)
+- [Rewrite Equational Matching Design](REWRITE-EQUATIONAL-MATCHING.md)
+- [Variable Equality Implementation](VARIABLE-EQUALITY-IMPLEMENTATION.md)
+- [Binder Shadowing Fix](../phase-1/BINDER-SHADOWING-FIX.md)
+- [Term Generation Assumptions](TERM-GENERATION-ASSUMPTIONS.md)
+- [Phase 2 Complete](../phase-2/PHASE-2-COMPLETE.md)
 
 ---
 
