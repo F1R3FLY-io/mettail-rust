@@ -155,3 +155,35 @@ the conversion charges a budget.
   regex excerpt has three parses (the hole as `Pattern`, and twice as
   `Scalar`) and `box(${0})` has two. The driver refuses with the sorts
   (decision 6).
+
+## Session D's answer on the lexer (2026-12-20), and what was found
+
+Session D: the identifier is `TokenId(0)`, `Builtin(Identifier)`, priority 0,
+in every theory; keywords and punctuation are `Literal(text)` at priority 1;
+built-in literals have no token and are known by the sort's carrier; when two
+sorts share a carrier, take the one the state admits. The driver does this.
+Two details differ in wording, not in result: the driver puts a keyword
+first by kind, not by reading `priority` (all literals have 1, the
+identifier 0); and it asks `Table::action` for each sort of the carrier,
+not `Table::expected`.
+
+Asked to report, by reading only:
+
+- **The installed parser exposes its lexer.**
+  `grammar-core/src/runtime.rs` has `lexical_session(source)` and
+  `lexical_template_session(pieces, holes)` on the runtime parser, "without
+  invoking the recognizer". The driver does not use them and was not
+  compared with them token by token; it was compared with the parser's
+  terms.
+- **Literal syntax in the grammar core** (`normalize.rs`,
+  `builtin_token_pattern`): identifier `[\p{XID_Start}_][\p{XID_Continue}_]*`;
+  integer `[0-9]+`; float `[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+`;
+  string `"([^"\\]|\\.)*"`; Boolean `true|false`. No pattern there for
+  rational, fixed point or bytes. `string_literal.rs` decodes a string:
+  `\"` and `\\` become one character, every other escape pair is kept as
+  written. The driver follows these for identifier, integer, string and
+  Boolean, and refuses the other carriers.
+- **Seen by running**: today's parser of the regex excerpt refuses a string
+  literal and gives the unit value for `true` and `false` (see "Where the
+  parsers differ"). So for literals the driver has no working parser of
+  today to agree with; it follows the patterns above.
