@@ -108,6 +108,98 @@ has.
   makes a `^scalar/` or `^process` label; `collection::leaf` only looks
   at one.
 
+## ScalarFormula in the checker
+
+Ordered on 21 Dec, 14:49, after Meredith's ruling of 14:37 and her
+confirmation of 14:39 (TD-47, TD-48, TD-49).
+
+- **The atom.** `Condition::Compare(comparator, left, right)` and
+  `Sorted::Compare`, with `Comparator` of six values. It says nothing of
+  the term under test, so it sorts at any sort.
+- **Sorting** (`Sorter::scalar`). Each side is a `^scalar/<Kind>` leaf
+  over one string, a Bool, Int or String literal, or a variable the
+  receive binds. Anything else is refused: a constructor application, a
+  collection, a `^process` leaf, a hole, a variable bound only in a
+  pattern. Kinds are not looked at (TD-47 and TD-49 are the node's).
+- **Checking.** A variable is replaced by the receive's value for it.
+  Then the schedule's new `comparison(comparator, left, right)` is
+  charged, and only then is the engine's new `compare` asked. With too
+  small a budget nothing is charged and the engine is not asked.
+- **The engine's answer** is `Comparison`: `Holds`, `DoesNotHold`,
+  `Error`, `Unserved`. `compare` has a default body that answers
+  `Unserved`. The reference engine does not override it: it decides no
+  comparison, not even an equality of two leaves that are the same.
+- **Connectives** are unchanged: a negation costs nothing, a conjunction
+  `boolean_and`, and a disjunction written by de Morgan is one
+  conjunction. The conjunction still stops at a side that does not hold,
+  so a comparison on its right is then neither charged nor asked. Rholang
+  evaluates both sides of its own `and`; whether that difference matters
+  is part of the open question below.
+- **Lowering.** A condition with a comparison is tier M: it is no
+  pattern and goes to the checker as a descriptor.
+
+### Open with Meredith: an error of the comparison
+
+Not ruled: what a check answers when the engine answers `Error`. The
+engine's answer is distinct so that either ruling needs no change to the
+trait. Until the ruling, the comparison is `Undecided` with the new
+cause `ComparisonError`, in one arm of `Run::check`, and the test
+`an_error_of_the_engine_is_a_distinct_answer_interim` pins that and
+says it is to change. Under this interim answer a negation of an errored
+comparison is also undecided, and a conjunction with a side that does
+not hold is decided.
+
+### Consensus texts
+
+Proposed by this session. Session S checks them against the node's
+wording; Session D records them in `L-1.md`.
+
+Written form of a condition (`written.rs`), one new tag:
+
+    ["compare", <name>, <left term>, <right term>]
+
+Compiled form in a descriptor (`compile.rs`), one new tag:
+
+    ["cmp", <name>, <left term>, <right term>]
+
+The six names, and the operator each is shown as:
+
+| Name | Shown as |
+| --- | --- |
+| `eq` | `==` |
+| `neq` | `=\=` |
+| `lt` | `<` |
+| `lte` | `<=` |
+| `gt` | `>` |
+| `gte` | `>=` |
+
+A condition is shown as `(left == right)`.
+
+Refusals at sorting, both under `R-SYN-2`:
+
+- ``a side of a comparison is a scalar literal, a scalar leaf or a
+  variable the receive binds; `<term>` is none of these``
+- `` `<name>` in a comparison is not bound by the receive ``
+
+Refusal on reading a written condition:
+
+- `` `<name>` is not a comparator this reader knows ``
+
+Names a trace can show: the engine's answers `Holds`, `DoesNotHold`,
+`Error`, `Unserved`; the cause `ComparisonError` (interim, see above).
+
+No text here for mixed kinds, two scales of a FixedPoint, or an ordering
+of a kind rholang does not order: those are Session S's and the node's.
+
+### What the node must add
+
+- `CostSchedule::comparison` has no default, since this crate holds no
+  price: the node's schedule must give it.
+- `Engine::compare`, or every comparison is `Undecided(Unserved)`.
+- `Cause` and `Condition` each have one more variant, and `Sorted` one
+  more: a `match` over any of them with no default arm no longer
+  compiles.
+
 ## For Session R
 
 - `Sort` has a third variant. A `match` over it with no default arm no
@@ -121,8 +213,10 @@ has.
 ## What was run
 
 `mettail-oslf-image`, every test, all passing: `check` 9, `collections`
-8 (new), `conditions` 9, `logic_image` 13, `written` 5. The three image
-snapshots of `logic_image` are unchanged.
+8, `comparisons` 7 (new), `conditions` 9, `logic_image` 13, `written` 5.
+The three image snapshots of `logic_image` are unchanged. The existing
+tests' price tables gained the new method, answering 0; nothing they
+assert changed.
 
 Not run: any other crate; anything on the node; the STE Check and the
 reference checker.

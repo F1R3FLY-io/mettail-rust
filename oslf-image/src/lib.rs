@@ -29,11 +29,13 @@ mod term;
 mod value;
 mod written;
 
-pub use check::{Cause, Checker, CostSchedule, Engine, Matching, SyntacticEngine, Verdict};
+pub use check::{
+    Cause, Checker, Comparison, CostSchedule, Engine, Matching, SyntacticEngine, Verdict,
+};
 pub use compile::{
     classify, compile, Compiled, Descriptor, Lowered, Pattern, Tier, DESCRIPTOR_SCHEMA,
 };
-pub use condition::{Condition, Label};
+pub use condition::{Comparator, Condition, Label};
 pub use generate::generate;
 pub use resolve::{resolve_context, Instance, ResolveError};
 pub use sorting::{sort_condition, ResolvedLabel, SortError, Sorted, SortedCondition};

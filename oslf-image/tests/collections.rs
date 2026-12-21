@@ -27,6 +27,9 @@ impl CostSchedule for Prices {
     fn substitution(&self, _: &Term) -> u64 {
         1
     }
+    fn comparison(&self, _: mettail_oslf_image::Comparator, _: &Term, _: &Term) -> u64 {
+        0
+    }
 }
 
 const THEORY: &str = r#"Theory Coll() { Types { T; El; } Terms {

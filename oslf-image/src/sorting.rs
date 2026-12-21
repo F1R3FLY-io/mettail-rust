@@ -2,7 +2,7 @@
 
 use crate::collection;
 use crate::resolve::{resolve_context, Instance, ResolveError};
-use crate::{Collection, Condition, Label, LogicImage, Sort, Term, TypedVariable};
+use crate::{Collection, Comparator, Condition, Label, LogicImage, Sort, Term, TypedVariable};
 use std::fmt;
 
 /// Why a condition is refused. `rule` is the requirement it breaks.
@@ -61,6 +61,13 @@ pub enum Sorted {
         label: ResolvedLabel,
         body: Box<Sorted>,
     },
+    /// Two scalars compared. A variable on a side is a capture of the
+    /// receive.
+    Compare {
+        comparator: Comparator,
+        left: Term,
+        right: Term,
+    },
 }
 
 /// A well-sorted condition with the sort it was checked at and the variables
@@ -99,6 +106,31 @@ pub fn sort_condition(
 }
 
 impl Sorter<'_> {
+    /// A side of a comparison: a scalar leaf, a literal, or a variable the
+    /// receive binds. Its kind is not looked at: the image does not record
+    /// kinds, and whether two kinds may be compared is the node's to refuse.
+    fn scalar(&self, side: &Term) -> Result<(), SortError> {
+        match side {
+            Term::Literal(_) => Ok(()),
+            Term::Variable(name) if self.captures.iter().any(|c| &c.name == name) => Ok(()),
+            Term::Variable(name) => {
+                refuse("R-SYN-2", format!("`{name}` in a comparison is not bound by the receive"))
+            },
+            Term::Apply(label, arguments)
+                if label.starts_with("^scalar/")
+                    && matches!(collection::leaf(label, arguments, None), Some(Ok(()))) =>
+            {
+                Ok(())
+            },
+            other => refuse(
+                "R-SYN-2",
+                format!(
+                    "a side of a comparison is a scalar literal, a scalar leaf or a variable the receive binds; `{other}` is none of these"
+                ),
+            ),
+        }
+    }
+
     fn condition(&self, condition: &Condition, sort: &Sort) -> Result<Sorted, SortError> {
         let both = |left: &Condition, right: &Condition| {
             Ok::<_, SortError>((
@@ -127,6 +159,15 @@ impl Sorter<'_> {
                 Ok(Sorted::Pattern { term: term.clone(), locals })
             },
             Condition::Diamond(label, body) => self.diamond(label, body, sort),
+            Condition::Compare(comparator, left, right) => {
+                self.scalar(left)?;
+                self.scalar(right)?;
+                Ok(Sorted::Compare {
+                    comparator: *comparator,
+                    left: left.clone(),
+                    right: right.clone(),
+                })
+            },
             Condition::Graded(label, threshold, _) => {
                 debug_assert_eq!(self.image.declaration.collection, Collection::Set);
                 refuse(
