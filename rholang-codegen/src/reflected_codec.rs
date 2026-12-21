@@ -59,6 +59,8 @@ impl<'a, C: FnMut() -> bool> ReflectedCodecBudget<'a, C> {
         if (self.is_cancelled)() {
             return Err(DynamicReflectionError::Cancelled);
         }
+        #[cfg(feature = "charge-trace")]
+        charge_trace::charge(units, bytes);
         let units = u64::try_from(units).map_err(|_| DynamicReflectionError::WorkLimit)?;
         let total = self
             .work
@@ -1356,3 +1358,31 @@ mod tests {
 
 #[cfg(test)]
 mod complete_stored_tests;
+
+#[cfg(feature = "charge-trace")]
+pub mod charge_trace {
+    use crate::BinderCharge;
+    use std::cell::RefCell;
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Traced {
+        Charge { work: usize, bytes: usize },
+        Binder(BinderCharge),
+    }
+
+    thread_local! {
+        static TRACE: RefCell<Vec<Traced>> = const { RefCell::new(Vec::new()) };
+    }
+
+    pub(crate) fn charge(work: usize, bytes: usize) {
+        TRACE.with(|trace| trace.borrow_mut().push(Traced::Charge { work, bytes }));
+    }
+
+    pub(crate) fn binder(event: BinderCharge) {
+        TRACE.with(|trace| trace.borrow_mut().push(Traced::Binder(event)));
+    }
+
+    pub fn take() -> Vec<Traced> {
+        TRACE.with(|trace| std::mem::take(&mut *trace.borrow_mut()))
+    }
+}

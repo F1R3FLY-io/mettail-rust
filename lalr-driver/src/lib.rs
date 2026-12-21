@@ -1,0 +1,895 @@
+//! The shift-reduce driver for the tables of `mettail-lalr`.
+//!
+//! The driver reads a template (text pieces and holes), runs the table, and
+//! builds the term as a `DynamicValue`. Viewed through `RuntimeSourceView`,
+//! the value gives the events the conversion to a ground term reads: for a
+//! production a `Term` with the constructor, the span and one field for each
+//! sort of its right side, and for a hole the `TemplateHole` scalar. A
+//! variable and the name of a binder are `NativeVariable` leaves; one name
+//! is one variable in a parse, and the conversion to a ground term decides
+//! which binder a use belongs to. A ground scalar written in the template
+//! is not decoded: it stands in the term as a hole with a number of its
+//! own, and the parse gives its kind and its text beside the term.
+
+use std::cmp::Ordering;
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
+
+use mettail_grammar_core::{
+    builtin_token_pattern, is_default_ascii_whitespace, BuiltinToken, CategoryId, DynamicTerm,
+    DynamicValue, GrammarCoreV1, RuntimeTemplateHole, RuntimeTemplatePiece, SourceSpan, SyntaxItem,
+    TokenId, TokenPattern,
+};
+use regex_syntax::hir::{Class, HirKind};
+
+use mettail_lalr::{Action, Lookahead, RuleKind, StateId, Symbol, Table};
+
+pub mod ground;
+
+pub use ground::{GroundForm, GroundKind};
+
+/// A ground scalar written in a template. The driver decodes nothing: the
+/// node makes the value of `written` with rholang's own normalization.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GroundLiteral {
+    /// The hole number that stands for the scalar in the term. No hole of
+    /// the template has it.
+    pub slot: u32,
+    /// The sort of the position.
+    pub sort: CategoryId,
+    /// The kind the form of the token says, which is the kind of `sort`.
+    pub kind: GroundKind,
+    /// The token as it stands in the template, whole.
+    pub written: String,
+    pub span: SourceSpan,
+}
+
+/// The term of a template, and the scalars written in it in their order.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Parsed {
+    pub term: DynamicValue,
+    pub literals: Vec<GroundLiteral>,
+}
+
+/// One symbol of the input, with its place in the template.
+///
+/// A place counts the bytes of the text pieces, and one for each hole, as
+/// the template parser of the grammar core does.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Lexeme {
+    pub kind: LexemeKind,
+    /// The text of an identifier or of a built-in literal, as written. Empty
+    /// for a literal token and for a hole.
+    pub text: String,
+    pub span: SourceSpan,
+    /// The end of the white space that follows the symbol: the start of the
+    /// next symbol, or the end of the template. The span of a term ends
+    /// here, as it does in the template parser of the grammar core.
+    pub reach: u32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LexemeKind {
+    /// A literal token, or the identifier token.
+    Token(TokenId),
+    /// A ground scalar, written as rholang writes it.
+    Literal(GroundForm),
+    /// A hole, with the sort its declaration writes, if it writes one.
+    Hole { id: u32, sort: Option<CategoryId> },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DriverError {
+    /// No token of the grammar begins at this place.
+    NoToken { at: u32 },
+    /// The grammar has a token the lexer of this driver does not read.
+    UnsupportedToken { token: TokenId },
+    /// A written scalar of a width the node does not have. The message is
+    /// the node's.
+    Literal { at: SourceSpan, message: String },
+    /// A scalar is written in the form of one kind where the table takes a
+    /// literal only of other sorts: `7` where an `Int32` is taken.
+    LiteralKind {
+        at: SourceSpan,
+        written: GroundKind,
+        takes: Vec<CategoryId>,
+    },
+    /// A built-in literal may be read at more than one sort here.
+    LiteralSort { at: SourceSpan, sorts: Vec<CategoryId> },
+    /// A production has a syntax item the driver builds no field for.
+    UnsupportedItem { production: u32, item: &'static str },
+    /// A hole piece names a hole that is not declared.
+    UndeclaredHole { id: u32 },
+    /// The table has no start state for the sort.
+    NoStart { sort: CategoryId },
+    /// The symbol at `at` cannot be read in the state the parse is in. `at`
+    /// is the end of the template when the template ended too soon.
+    Syntax { at: SourceSpan, expected: Vec<Lookahead> },
+    /// A hole with no written sort may take more than one sort here, or
+    /// none.
+    HoleSort {
+        id: u32,
+        at: SourceSpan,
+        sorts: Vec<CategoryId>,
+    },
+    /// One hole was read at two sorts.
+    HoleSorts {
+        id: u32,
+        first: CategoryId,
+        second: CategoryId,
+    },
+    /// A rule names a production the grammar does not have.
+    NoProduction { production: u32 },
+    /// The table uses a helper rule. Their shape is not fixed yet.
+    Helper { helper: u32 },
+    /// `step_to_choice` after the parse ended.
+    Ended,
+    /// `step_to_choice` while a choice waits for `choose`.
+    ChoiceWaits { sorts: Vec<CategoryId> },
+    /// `choose` when the parse did not stop at a choice.
+    NoChoice,
+    /// `choose` with a sort the choice did not give.
+    NotOffered { sort: CategoryId, sorts: Vec<CategoryId> },
+    /// The table and the driver disagree. The table is not well formed.
+    Table(&'static str),
+}
+
+type Ranges = Vec<(char, char)>;
+
+fn identifier_classes() -> Option<&'static (Ranges, Ranges)> {
+    static CLASSES: OnceLock<Option<(Ranges, Ranges)>> = OnceLock::new();
+    CLASSES
+        .get_or_init(|| {
+            let pattern = builtin_token_pattern(BuiltinToken::Identifier)?;
+            let hir = regex_syntax::Parser::new().parse(pattern).ok()?;
+            let HirKind::Concat(parts) = hir.kind() else {
+                return None;
+            };
+            let [first, rest] = parts.as_slice() else {
+                return None;
+            };
+            let HirKind::Repetition(rest) = rest.kind() else {
+                return None;
+            };
+            if rest.min != 0 || rest.max.is_some() {
+                return None;
+            }
+            let ranges = |hir: &regex_syntax::hir::Hir| match hir.kind() {
+                HirKind::Class(Class::Unicode(class)) => Some(
+                    class
+                        .ranges()
+                        .iter()
+                        .map(|range| (range.start(), range.end()))
+                        .collect::<Ranges>(),
+                ),
+                _ => None,
+            };
+            Some((ranges(first)?, ranges(&rest.sub)?))
+        })
+        .as_ref()
+}
+
+/// The two classes of an identifier, as sorted ranges: the characters that
+/// may begin one and those that may follow. They are read from the grammar
+/// core's pattern by `regex-syntax`, whose version is a consensus constant.
+pub fn identifier_ranges() -> Option<(&'static [(char, char)], &'static [(char, char)])> {
+    identifier_classes().map(|(start, rest)| (start.as_slice(), rest.as_slice()))
+}
+
+fn within(ranges: &[(char, char)], character: char) -> bool {
+    ranges
+        .binary_search_by(|(start, end)| {
+            if character < *start {
+                Ordering::Greater
+            } else if character > *end {
+                Ordering::Less
+            } else {
+                Ordering::Equal
+            }
+        })
+        .is_ok()
+}
+
+fn identifier_length(classes: &(Ranges, Ranges), text: &str) -> usize {
+    let mut characters = text.char_indices();
+    match characters.next() {
+        Some((_, first)) if within(&classes.0, first) => {},
+        _ => return 0,
+    }
+    for (at, character) in characters {
+        if !within(&classes.1, character) {
+            return at;
+        }
+    }
+    text.len()
+}
+
+/// A place in a template between two symbols.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Cursor {
+    piece: usize,
+    offset: usize,
+    place: u32,
+}
+
+/// The lexer of one template under one table.
+///
+/// At each place it takes the longest of: a literal token that some rule of
+/// the table uses; a ground scalar in a form some sort of the table's
+/// literal rules can hold; an identifier, if the grammar has the identifier
+/// token. At one length a literal token comes first, then a scalar, then an
+/// identifier.
+///
+/// A scalar that begins with `-` is read only where the caller says the
+/// table takes such a literal and does not take the theory's own token
+/// that begins there (TD-41): where both can come, the `-` is the
+/// operator, with white space or without. So `7-1` and `7 - 1` both
+/// subtract, and `7 - -1` subtracts `-1`.
+pub struct Lexer<'a> {
+    pieces: &'a [RuntimeTemplatePiece],
+    holes: &'a [RuntimeTemplateHole],
+    literals: Vec<(&'a str, TokenId)>,
+    identifier: Option<(TokenId, &'static (Ranges, Ranges))>,
+    grounds: Vec<(CategoryId, GroundKind)>,
+}
+
+impl<'a> Lexer<'a> {
+    pub fn new(
+        table: &Table,
+        grammar: &'a GrammarCoreV1,
+        pieces: &'a [RuntimeTemplatePiece],
+        holes: &'a [RuntimeTemplateHole],
+    ) -> Result<Self, DriverError> {
+        let mut literals: Vec<(&str, TokenId)> = Vec::new();
+        let mut identifier = None;
+        for token in &grammar.tokens {
+            let used = table
+                .rules
+                .iter()
+                .any(|rule| rule.right.contains(&Symbol::Token(token.id)));
+            match &token.pattern {
+                TokenPattern::Literal(text) if !text.is_empty() => {
+                    if used {
+                        literals.push((text.as_str(), token.id));
+                    }
+                },
+                TokenPattern::Builtin(BuiltinToken::Identifier) => {
+                    if identifier.is_none() {
+                        let classes = identifier_classes().ok_or(DriverError::Table(
+                            "the identifier pattern of the grammar core is not two classes",
+                        ))?;
+                        identifier = Some((token.id, classes));
+                    }
+                },
+                _ if used => return Err(DriverError::UnsupportedToken { token: token.id }),
+                _ => {},
+            }
+        }
+        literals.sort_by(|left, right| right.0.len().cmp(&left.0.len()).then(left.1.cmp(&right.1)));
+        let grounds = grammar
+            .categories
+            .iter()
+            .filter(|category| {
+                table
+                    .rules
+                    .iter()
+                    .any(|rule| rule.right.contains(&Symbol::Literal(category.id)))
+            })
+            .filter_map(|category| GroundKind::of(category).map(|kind| (category.id, kind)))
+            .collect();
+        Ok(Self {
+            pieces,
+            holes,
+            literals,
+            identifier,
+            grounds,
+        })
+    }
+
+    /// The sorts the table reads a literal of, each with its ground kind.
+    pub fn grounds(&self) -> &[(CategoryId, GroundKind)] {
+        &self.grounds
+    }
+
+    pub fn start(&self) -> Cursor {
+        Cursor { piece: 0, offset: 0, place: 0 }
+    }
+
+    /// The place just after the template.
+    pub fn end(&self) -> u32 {
+        end_of(self.pieces)
+    }
+
+    /// The first hole number that no hole of the template has.
+    pub fn first_slot(&self) -> u32 {
+        self.holes.iter().map(|hole| hole.id + 1).max().unwrap_or(0)
+    }
+
+    fn skip(&self, mut cursor: Cursor) -> Cursor {
+        while let Some(RuntimeTemplatePiece::Text(text)) = self.pieces.get(cursor.piece) {
+            let bytes = text.as_bytes();
+            while cursor.offset < bytes.len() && is_default_ascii_whitespace(bytes[cursor.offset]) {
+                cursor.offset += 1;
+            }
+            if cursor.offset < bytes.len() {
+                break;
+            }
+            cursor = Cursor {
+                piece: cursor.piece + 1,
+                offset: 0,
+                place: cursor.place + bytes.len() as u32,
+            };
+        }
+        cursor
+    }
+
+    /// The symbol at the cursor and the cursor after it, or `None` at the
+    /// end. `signed` says whether a scalar of a form that begins with `-`
+    /// is taken at this place, and `operator` whether a token of the theory
+    /// is.
+    pub fn next(
+        &self,
+        cursor: Cursor,
+        signed: &dyn Fn(GroundForm) -> bool,
+        operator: &dyn Fn(TokenId) -> bool,
+    ) -> Result<Option<(Lexeme, Cursor)>, DriverError> {
+        let cursor = self.skip(cursor);
+        let (lexeme, after) = match self.pieces.get(cursor.piece) {
+            None => return Ok(None),
+            Some(RuntimeTemplatePiece::Hole(id)) => {
+                let declared = self
+                    .holes
+                    .iter()
+                    .find(|hole| hole.id == *id)
+                    .ok_or(DriverError::UndeclaredHole { id: *id })?;
+                (
+                    Lexeme {
+                        kind: LexemeKind::Hole { id: *id, sort: declared.category },
+                        text: String::new(),
+                        span: SourceSpan {
+                            start: cursor.place,
+                            end: cursor.place + 1,
+                        },
+                        reach: 0,
+                    },
+                    Cursor {
+                        piece: cursor.piece + 1,
+                        offset: 0,
+                        place: cursor.place + 1,
+                    },
+                )
+            },
+            Some(RuntimeTemplatePiece::Text(text)) => {
+                let rest = &text[cursor.offset..];
+                let mut best: Option<(usize, LexemeKind)> = self
+                    .literals
+                    .iter()
+                    .find(|(literal, _)| rest.starts_with(literal))
+                    .map(|(literal, token)| (literal.len(), LexemeKind::Token(*token)));
+                let minus = rest.starts_with('-')
+                    && matches!(best, Some((_, LexemeKind::Token(token))) if operator(token));
+                if !self.grounds.is_empty() {
+                    for (form, length) in ground::matches(rest) {
+                        let held = self.grounds.iter().any(|(_, kind)| form.may_be(*kind));
+                        let taken = !rest.starts_with('-') || (!minus && signed(form));
+                        if held && taken && length > best.map_or(0, |(length, _)| length) {
+                            best = Some((length, LexemeKind::Literal(form)));
+                        }
+                    }
+                }
+                if let Some((token, classes)) = self.identifier {
+                    let length = identifier_length(classes, rest);
+                    if length > best.map_or(0, |(length, _)| length) {
+                        best = Some((length, LexemeKind::Token(token)));
+                    }
+                }
+                let start = cursor.place + cursor.offset as u32;
+                let Some((length, kind)) = best else {
+                    return Err(DriverError::NoToken { at: start });
+                };
+                let written = match kind {
+                    LexemeKind::Literal(_) => rest[..length].to_string(),
+                    LexemeKind::Token(token)
+                        if self
+                            .identifier
+                            .is_some_and(|(identifier, _)| identifier == token) =>
+                    {
+                        rest[..length].to_string()
+                    },
+                    _ => String::new(),
+                };
+                (
+                    Lexeme {
+                        kind,
+                        text: written,
+                        span: SourceSpan { start, end: start + length as u32 },
+                        reach: 0,
+                    },
+                    Cursor { offset: cursor.offset + length, ..cursor },
+                )
+            },
+        };
+        let next = self.skip(after);
+        let reach = next.place + next.offset as u32;
+        Ok(Some((Lexeme { reach, ..lexeme }, after)))
+    }
+}
+
+/// Reads a whole template as at places that take every literal and no
+/// operator: a scalar that begins with `-` is always read as one. The parse does not use this;
+/// it asks the table at each place.
+pub fn lex(
+    table: &Table,
+    grammar: &GrammarCoreV1,
+    pieces: &[RuntimeTemplatePiece],
+    holes: &[RuntimeTemplateHole],
+) -> Result<Vec<Lexeme>, DriverError> {
+    let lexer = Lexer::new(table, grammar, pieces, holes)?;
+    let mut cursor = lexer.start();
+    let mut lexemes = Vec::new();
+    while let Some((lexeme, after)) = lexer.next(cursor, &|_| true, &|_| false)? {
+        lexemes.push(lexeme);
+        cursor = after;
+    }
+    Ok(lexemes)
+}
+
+/// The place just after the template.
+pub fn end_of(pieces: &[RuntimeTemplatePiece]) -> u32 {
+    pieces
+        .iter()
+        .map(|piece| match piece {
+            RuntimeTemplatePiece::Hole(_) => 1,
+            RuntimeTemplatePiece::Text(text) => text.len() as u32,
+        })
+        .sum()
+}
+
+#[derive(Clone)]
+struct Entry {
+    state: StateId,
+    span: SourceSpan,
+    value: Option<DynamicValue>,
+    text: String,
+}
+
+/// Where a parse stopped.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Stopped {
+    /// The term of the template and the scalars written in it.
+    Done(Parsed),
+    Refused(DriverError),
+    /// A hole with no written sort (`hole` is its number), or a written
+    /// scalar (`hole` is `None`), may be read at each of `sorts` here. The
+    /// sorts are in the order of `CategoryId`. Go on with [`Parse::choose`].
+    Choice {
+        hole: Option<u32>,
+        at: SourceSpan,
+        sorts: Vec<CategoryId>,
+    },
+}
+
+/// A parse that stops where a symbol has more than one reading, and goes on
+/// when one is chosen. A clone is a second parse from the same place.
+#[derive(Clone)]
+pub struct Parse<'a> {
+    table: &'a Table,
+    grammar: &'a GrammarCoreV1,
+    lexer: &'a Lexer<'a>,
+    cursor: Cursor,
+    ahead: Option<Option<(Lexeme, Cursor)>>,
+    stack: Vec<Entry>,
+    at: usize,
+    hole_sorts: BTreeMap<u32, CategoryId>,
+    literals: Vec<GroundLiteral>,
+    variables: BTreeMap<String, moniker::FreeVar<String>>,
+    picked: Option<(usize, CategoryId)>,
+    waiting: Option<Vec<CategoryId>>,
+    ended: bool,
+    shifts: u64,
+    reductions: u64,
+}
+
+impl<'a> Parse<'a> {
+    pub fn new(
+        table: &'a Table,
+        grammar: &'a GrammarCoreV1,
+        lexer: &'a Lexer<'a>,
+        sort: CategoryId,
+    ) -> Result<Self, DriverError> {
+        let start = table.start(sort).ok_or(DriverError::NoStart { sort })?;
+        Ok(Self {
+            table,
+            grammar,
+            lexer,
+            cursor: lexer.start(),
+            ahead: None,
+            stack: vec![Entry {
+                state: start,
+                span: SourceSpan { start: 0, end: 0 },
+                value: None,
+                text: String::new(),
+            }],
+            at: 0,
+            hole_sorts: BTreeMap::new(),
+            literals: Vec::new(),
+            variables: BTreeMap::new(),
+            picked: None,
+            waiting: None,
+            ended: false,
+            shifts: 0,
+            reductions: 0,
+        })
+    }
+
+    /// The symbols this parse has shifted.
+    pub fn shifts(&self) -> u64 {
+        self.shifts
+    }
+
+    /// The rules this parse has reduced by.
+    pub fn reductions(&self) -> u64 {
+        self.reductions
+    }
+
+    /// Runs to the end of the template, to a refusal, or to a choice.
+    pub fn step_to_choice(&mut self) -> Stopped {
+        if self.ended {
+            return Stopped::Refused(DriverError::Ended);
+        }
+        if let Some(sorts) = &self.waiting {
+            return Stopped::Refused(DriverError::ChoiceWaits { sorts: sorts.clone() });
+        }
+        let stopped = self.run().unwrap_or_else(Stopped::Refused);
+        match &stopped {
+            Stopped::Choice { sorts, .. } => self.waiting = Some(sorts.clone()),
+            _ => self.ended = true,
+        }
+        stopped
+    }
+
+    /// Reads the symbol the parse stopped at as `sort`. The sort must be one
+    /// of those the choice gave.
+    pub fn choose(&mut self, sort: CategoryId) -> Result<(), DriverError> {
+        let sorts = self.waiting.take().ok_or(DriverError::NoChoice)?;
+        if !sorts.contains(&sort) {
+            self.waiting = Some(sorts.clone());
+            return Err(DriverError::NotOffered { sort, sorts });
+        }
+        self.picked = Some((self.at, sort));
+        Ok(())
+    }
+
+    fn variable(&mut self, name: &str) -> moniker::FreeVar<String> {
+        self.variables
+            .entry(name.to_string())
+            .or_insert_with(|| moniker::FreeVar::fresh_named(name.to_string()))
+            .clone()
+    }
+
+    fn run(&mut self) -> Result<Stopped, DriverError> {
+        let (table, grammar, lexer) = (self.table, self.grammar, self.lexer);
+        let end = lexer.end();
+        let end_span = SourceSpan { start: end, end };
+        loop {
+            let at = self.at;
+            let state = self
+                .stack
+                .last()
+                .ok_or(DriverError::Table("the stack is empty"))?
+                .state;
+            let takes = |form: GroundForm| -> Vec<CategoryId> {
+                lexer
+                    .grounds()
+                    .iter()
+                    .filter(|(sort, kind)| {
+                        form.may_be(*kind)
+                            && table.action(state, Lookahead::Literal(*sort)).is_some()
+                    })
+                    .map(|(sort, _)| *sort)
+                    .collect()
+            };
+            if self.ahead.is_none() {
+                self.ahead =
+                    Some(lexer.next(self.cursor, &|form| !takes(form).is_empty(), &|token| {
+                        table.action(state, Lookahead::Token(token)).is_some()
+                    })?);
+            }
+            let ahead = self.ahead.clone().flatten();
+            let current = ahead.as_ref().map(|(lexeme, _)| lexeme);
+            let reach = current.map_or(end, |lexeme| lexeme.reach);
+            let mut scalar = None;
+            let (lookahead, span) = match current {
+                None => (Lookahead::End, end_span),
+                Some(lexeme) => match lexeme.kind {
+                    LexemeKind::Token(token) => (Lookahead::Token(token), lexeme.span),
+                    LexemeKind::Literal(form) => {
+                        let kind = ground::kind(form, &lexeme.text)
+                            .map_err(|message| DriverError::Literal { at: lexeme.span, message })?;
+                        scalar = Some(kind);
+                        let sort = match self.picked {
+                            Some((position, sort)) if position == at => sort,
+                            _ => {
+                                let admitted: Vec<CategoryId> = lexer
+                                    .grounds()
+                                    .iter()
+                                    .filter(|(sort, _)| {
+                                        table.action(state, Lookahead::Literal(*sort)).is_some()
+                                    })
+                                    .map(|(sort, _)| *sort)
+                                    .collect();
+                                let sorts: Vec<CategoryId> = lexer
+                                    .grounds()
+                                    .iter()
+                                    .filter(|(sort, held)| *held == kind && admitted.contains(sort))
+                                    .map(|(sort, _)| *sort)
+                                    .collect();
+                                match sorts.as_slice() {
+                                    [] if admitted.is_empty() => {
+                                        return Err(DriverError::Syntax {
+                                            at: lexeme.span,
+                                            expected: table.expected(state).collect(),
+                                        })
+                                    },
+                                    [] => {
+                                        return Err(DriverError::LiteralKind {
+                                            at: lexeme.span,
+                                            written: kind,
+                                            takes: admitted,
+                                        })
+                                    },
+                                    [only] => {
+                                        self.picked = Some((at, *only));
+                                        *only
+                                    },
+                                    _ => {
+                                        return Ok(Stopped::Choice {
+                                            hole: None,
+                                            at: lexeme.span,
+                                            sorts,
+                                        })
+                                    },
+                                }
+                            },
+                        };
+                        (Lookahead::Literal(sort), lexeme.span)
+                    },
+                    LexemeKind::Hole { sort: Some(sort), .. } => {
+                        (Lookahead::Hole(sort), lexeme.span)
+                    },
+                    LexemeKind::Hole { id, sort: None } => {
+                        let known = self.hole_sorts.get(&id).copied();
+                        let mut sorts: Vec<CategoryId> = table.holes(state).collect();
+                        sorts.sort();
+                        let picked = match self.picked {
+                            Some((position, sort)) if position == at => Some(sort),
+                            _ => None,
+                        };
+                        let chosen = match (known, picked, sorts.as_slice()) {
+                            (Some(known), _, _) if sorts.contains(&known) => Some(known),
+                            (None, Some(picked), _) if sorts.contains(&picked) => Some(picked),
+                            (None, None, [only]) => Some(*only),
+                            _ => None,
+                        };
+                        match chosen {
+                            Some(sort) => (Lookahead::Hole(sort), lexeme.span),
+                            None if sorts.is_empty() || known.is_some() || picked.is_some() => {
+                                return Err(DriverError::Syntax {
+                                    at: lexeme.span,
+                                    expected: table.expected(state).collect(),
+                                })
+                            },
+                            None => {
+                                return Ok(Stopped::Choice {
+                                    hole: Some(id),
+                                    at: lexeme.span,
+                                    sorts,
+                                })
+                            },
+                        }
+                    },
+                },
+            };
+            match table.action(state, lookahead) {
+                None => {
+                    return Err(DriverError::Syntax {
+                        at: span,
+                        expected: table.expected(state).collect(),
+                    })
+                },
+                Some(Action::Accept) => {
+                    let top = self
+                        .stack
+                        .pop()
+                        .ok_or(DriverError::Table("nothing to accept"))?;
+                    let term = top
+                        .value
+                        .ok_or(DriverError::Table("the accepted symbol has no term"))?;
+                    return Ok(Stopped::Done(Parsed {
+                        term,
+                        literals: std::mem::take(&mut self.literals),
+                    }));
+                },
+                Some(Action::Shift(to)) => {
+                    let lexeme = current;
+                    let value = match (lexeme.map(|lexeme| lexeme.kind), lookahead) {
+                        (Some(LexemeKind::Literal(_)), Lookahead::Literal(sort)) => {
+                            let kind = scalar.ok_or(DriverError::Table("a literal has no kind"))?;
+                            let slot = lexer.first_slot() + self.literals.len() as u32;
+                            self.literals.push(GroundLiteral {
+                                slot,
+                                sort,
+                                kind,
+                                written: lexeme.map_or_else(String::new, |l| l.text.clone()),
+                                span,
+                            });
+                            Some(DynamicValue::TemplateHole { id: slot, category: sort })
+                        },
+                        (Some(LexemeKind::Hole { id, .. }), Lookahead::Hole(sort)) => {
+                            match self.hole_sorts.insert(id, sort) {
+                                Some(first) if first != sort => {
+                                    return Err(DriverError::HoleSorts { id, first, second: sort })
+                                },
+                                _ => {},
+                            }
+                            Some(DynamicValue::TemplateHole { id, category: sort })
+                        },
+                        _ => None,
+                    };
+                    self.shifts += 1;
+                    self.stack.push(Entry {
+                        state: to,
+                        span: SourceSpan { start: span.start, end: reach },
+                        value,
+                        text: lexeme.map_or_else(String::new, |lexeme| lexeme.text.clone()),
+                    });
+                    self.at += 1;
+                    if let Some((_, after)) = &ahead {
+                        self.cursor = *after;
+                    }
+                    self.ahead = None;
+                },
+                Some(Action::Reduce(id)) => {
+                    let rule = table
+                        .rule(id)
+                        .ok_or(DriverError::Table("a reduction names no rule"))?;
+                    self.reductions += 1;
+                    if self.stack.len() <= rule.right.len() {
+                        return Err(DriverError::Table("a rule is longer than the stack"));
+                    }
+                    let popped = self.stack.split_off(self.stack.len() - rule.right.len());
+                    let span = match (popped.first(), popped.last()) {
+                        (Some(first), Some(last)) => SourceSpan {
+                            start: first.span.start,
+                            end: last.span.end,
+                        },
+                        _ => SourceSpan { start: span.start, end: span.start },
+                    };
+                    let value = match rule.kind {
+                        RuleKind::Hole => {
+                            popped
+                                .into_iter()
+                                .next()
+                                .and_then(|entry| entry.value)
+                                .ok_or(DriverError::Table("a hole rule did not pop a hole"))?
+                        },
+                        RuleKind::Literal => popped
+                            .into_iter()
+                            .next()
+                            .and_then(|entry| entry.value)
+                            .ok_or(DriverError::Table("a literal rule did not pop a literal"))?,
+                        RuleKind::Variable => {
+                            let name = popped
+                                .first()
+                                .map(|entry| entry.text.as_str())
+                                .filter(|name| !name.is_empty())
+                                .ok_or(DriverError::Table("a variable rule did not pop a name"))?;
+                            DynamicValue::NativeVariable {
+                                category: rule.result,
+                                variable: self.variable(name),
+                            }
+                        },
+                        RuleKind::Production(id) => {
+                            let production = grammar
+                                .productions
+                                .iter()
+                                .find(|production| production.id == id)
+                                .ok_or(DriverError::NoProduction { production: id.0 })?;
+                            if production.syntax.len() != rule.right.len() {
+                                return Err(DriverError::Table(
+                                    "a rule and its production differ in length",
+                                ));
+                            }
+                            let mut fields = Vec::new();
+                            for ((symbol, entry), item) in
+                                rule.right.iter().zip(popped).zip(&production.syntax)
+                            {
+                                match (symbol, item) {
+                                    (Symbol::Sort(_), _) => {
+                                        fields.push(entry.value.ok_or(DriverError::Table(
+                                            "a sort of a rule has no term on the stack",
+                                        ))?);
+                                    },
+                                    (
+                                        Symbol::Token(_),
+                                        SyntaxItem::Binder { category, multiple: false, .. },
+                                    ) => {
+                                        fields.push(DynamicValue::NativeVariable {
+                                            category: *category,
+                                            variable: self.variable(&entry.text),
+                                        });
+                                    },
+                                    (Symbol::Token(_), SyntaxItem::Token(_)) => {},
+                                    (_, SyntaxItem::CaptureIdent { .. }) => {
+                                        return Err(DriverError::UnsupportedItem {
+                                            production: id.0,
+                                            item: "an identifier capture",
+                                        })
+                                    },
+                                    _ => {
+                                        return Err(DriverError::UnsupportedItem {
+                                            production: id.0,
+                                            item: "a syntax item that is not a token, a sort or a \
+                                                   binder of one name",
+                                        })
+                                    },
+                                }
+                            }
+                            DynamicValue::Term(Box::new(DynamicTerm {
+                                category: rule.result,
+                                constructor: production.constructor,
+                                fields,
+                                span,
+                            }))
+                        },
+                        RuleKind::Helper(helper) => return Err(DriverError::Helper { helper }),
+                    };
+                    let under = self
+                        .stack
+                        .last()
+                        .ok_or(DriverError::Table("the stack is empty"))?
+                        .state;
+                    let to = table
+                        .goto(under, rule.result)
+                        .ok_or(DriverError::Table("a reduction has no goto"))?;
+                    self.stack.push(Entry {
+                        state: to,
+                        span,
+                        value: Some(value),
+                        text: String::new(),
+                    });
+                },
+            }
+        }
+    }
+}
+
+/// Runs the table over the template and builds the term of sort `sort`. A
+/// symbol with more than one reading is refused, with the sorts.
+pub fn parse(
+    table: &Table,
+    grammar: &GrammarCoreV1,
+    lexer: &Lexer<'_>,
+    sort: CategoryId,
+) -> Result<Parsed, DriverError> {
+    match Parse::new(table, grammar, lexer, sort)?.step_to_choice() {
+        Stopped::Done(parsed) => Ok(parsed),
+        Stopped::Refused(error) => Err(error),
+        Stopped::Choice { hole: Some(id), at, sorts } => {
+            Err(DriverError::HoleSort { id, at, sorts })
+        },
+        Stopped::Choice { hole: None, at, sorts } => Err(DriverError::LiteralSort { at, sorts }),
+    }
+}
+
+/// Lexes and parses a template at a sort.
+pub fn parse_template(
+    table: &Table,
+    grammar: &GrammarCoreV1,
+    sort: CategoryId,
+    pieces: &[RuntimeTemplatePiece],
+    holes: &[RuntimeTemplateHole],
+) -> Result<Parsed, DriverError> {
+    let lexer = Lexer::new(table, grammar, pieces, holes)?;
+    parse(table, grammar, &lexer, sort)
+}

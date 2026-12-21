@@ -16,7 +16,7 @@ use mettail_grammar_core::{
     RuntimeSourceViewValue, SourceSpan,
 };
 use mettail_runtime::FreeVar;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 pub(crate) const TEXT_LABEL: &str = "^dynamic-text:";
@@ -298,7 +298,7 @@ pub fn dynamic_syntax_to_ground_term(
     core: &GrammarCoreV1,
     hole_names: &BTreeMap<u32, String>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    dynamic_syntax_to_ground_term_in::<fn() -> bool>(value, core, hole_names, None, None)
+    dynamic_syntax_to_ground_term_in::<fn() -> bool>(value, core, hole_names, None, None, None)
 }
 
 pub fn dynamic_syntax_to_ground_term_with_budget<C: FnMut() -> bool>(
@@ -307,7 +307,7 @@ pub fn dynamic_syntax_to_ground_term_with_budget<C: FnMut() -> bool>(
     hole_names: &BTreeMap<u32, String>,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    dynamic_syntax_to_ground_term_in(value, core, hole_names, None, Some(budget))
+    dynamic_syntax_to_ground_term_in(value, core, hole_names, None, None, Some(budget))
 }
 
 /// One binder of one constructor: the slot that holds the bound name and the
@@ -447,7 +447,68 @@ pub fn dynamic_syntax_to_ground_term_with_binders<C: FnMut() -> bool>(
     binders: &BinderTable,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    dynamic_syntax_to_ground_term_in(value, core, hole_names, Some(binders), Some(budget))
+    dynamic_syntax_to_ground_term_in(value, core, hole_names, Some(binders), None, Some(budget))
+}
+
+/// [`dynamic_syntax_to_ground_term_with_binders`] for a term that holds
+/// slots: holes that stand for ground scalars written in the template. A
+/// slot is closed, so it may stand under a binder, where a hole is refused.
+/// It is written as a hole is, under the name `hole_names` gives it.
+pub fn dynamic_syntax_to_ground_term_with_slots<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    core: &GrammarCoreV1,
+    hole_names: &BTreeMap<u32, String>,
+    binders: &BinderTable,
+    slots: &BTreeSet<u32>,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<GroundTerm, DynamicReflectionError> {
+    dynamic_syntax_to_ground_term_in(
+        value,
+        core,
+        hole_names,
+        Some(binders),
+        Some(slots),
+        Some(budget),
+    )
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BinderCharge {
+    Scope,
+    Enter,
+    Binder,
+    Lookup { passed: usize },
+    Bound { label: usize },
+    FreeName { name: usize },
+}
+
+impl BinderCharge {
+    pub fn amounts(self) -> (usize, usize) {
+        match self {
+            Self::Scope => (1, 24),
+            Self::Enter => (1, 8),
+            Self::Binder => (BINDER_LABEL.len() + 1, BINDER_LABEL.len() + 12),
+            Self::Lookup { passed } => (passed, 0),
+            Self::Bound { label } => (label + 1, label + 4),
+            Self::FreeName { name } => (name, name),
+        }
+    }
+}
+
+fn charge_binder<C: FnMut() -> bool>(
+    budget: &mut Option<&mut ReflectedCodecBudget<'_, C>>,
+    event: BinderCharge,
+) -> Result<(), DynamicReflectionError> {
+    #[cfg(feature = "charge-trace")]
+    crate::reflected_codec::charge_trace::binder(event);
+    let (work, bytes) = event.amounts();
+    charge(budget, work, bytes)
+}
+
+struct Scoped<'t> {
+    constructor: u32,
+    fields: &'t BinderFields,
+    bound: Vec<(usize, FreeVar<String>)>,
 }
 
 enum Assembly {
@@ -471,6 +532,7 @@ fn dynamic_syntax_to_ground_term_in<C: FnMut() -> bool>(
     core: &GrammarCoreV1,
     hole_names: &BTreeMap<u32, String>,
     binders: Option<&BinderTable>,
+    slots: Option<&BTreeSet<u32>>,
     mut budget: Option<&mut ReflectedCodecBudget<'_, C>>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
     charge_slots(&mut budget, core.productions.len(), 5)?;
@@ -515,82 +577,206 @@ fn dynamic_syntax_to_ground_term_in<C: FnMut() -> bool>(
 
     enum Task<'a> {
         Visit(&'a DynamicValue),
+        VisitField(usize, &'a DynamicValue),
+        LeaveField,
         Assemble(Assembly),
+        AssembleScoped(Assembly),
     }
 
     charge_slots(&mut budget, 1, 10)?;
     let mut tasks = vec![Task::Visit(value)];
     let mut values = Vec::new();
+    let mut scoped: Vec<Scoped<'_>> = Vec::new();
+    let mut in_scope: Vec<FreeVar<String>> = Vec::new();
+    let mut entered: Vec<usize> = Vec::new();
+    let mut spans: Vec<SourceSpan> = Vec::new();
     while let Some(task) = tasks.pop() {
-        charge(&mut budget, 1, 0)?;
-        match task {
-            Task::Visit(value) => match value {
-                DynamicValue::Source { source, projection } => {
-                    let budget = budget
-                        .as_deref_mut()
-                        .ok_or(DynamicReflectionError::SourceValuePublication)?;
-                    raw_projection(*projection)?;
-                    let term = reflect_raw_source(
-                        source,
-                        *projection,
-                        &constructor_labels,
-                        hole_names,
-                        binders,
-                        budget,
-                    )?;
-                    budget.charge(1, 4)?;
-                    values.push(term);
-                },
-                DynamicValue::Term(term) => {
-                    charge_slots(
-                        &mut budget,
-                        term.fields
-                            .len()
-                            .checked_add(1)
-                            .ok_or(DynamicReflectionError::PayloadByteLimit)?,
-                        10,
-                    )?;
-                    tasks.push(Task::Assemble(Assembly::Term {
-                        constructor: term.constructor.0,
-                        children: term.fields.len(),
-                    }));
-                    tasks.extend(term.fields.iter().rev().map(Task::Visit));
-                },
-                DynamicValue::Sequence(children) => {
-                    charge_slots(
-                        &mut budget,
-                        children
-                            .len()
-                            .checked_add(1)
-                            .ok_or(DynamicReflectionError::PayloadByteLimit)?,
-                        10,
-                    )?;
-                    tasks.push(Task::Assemble(Assembly::Sequence { children: children.len() }));
-                    tasks.extend(children.iter().rev().map(Task::Visit));
-                },
-                DynamicValue::Collection { kind, entries } => {
-                    charge_slots(
-                        &mut budget,
-                        entries
-                            .len()
-                            .checked_add(1)
-                            .ok_or(DynamicReflectionError::PayloadByteLimit)?,
-                        10,
-                    )?;
-                    tasks.push(Task::Assemble(Assembly::Collection {
-                        kind: *kind,
-                        children: entries.len(),
-                    }));
-                    tasks.extend(entries.iter().rev().map(Task::Visit));
-                },
-                value => {
-                    let term = reflect_leaf(value, hole_names, &mut budget)?;
-                    charge_slots(&mut budget, 1, 4)?;
-                    values.push(term);
-                },
+        let (value, field) = match task {
+            Task::LeaveField => {
+                let count = entered.pop().unwrap_or(0);
+                in_scope.truncate(in_scope.len() - count);
+                continue;
             },
             Task::Assemble(assembly) => {
+                charge(&mut budget, 1, 0)?;
+                if binders.is_some() && matches!(assembly, Assembly::Term { .. }) {
+                    spans.pop();
+                }
                 let term = assemble(assembly, &mut values, &constructor_labels, &mut budget)?;
+                charge_slots(&mut budget, 1, 4)?;
+                values.push(term);
+                continue;
+            },
+            Task::AssembleScoped(assembly) => {
+                charge(&mut budget, 1, 0)?;
+                scoped.pop();
+                spans.pop();
+                let term = assemble(assembly, &mut values, &constructor_labels, &mut budget)?;
+                charge_slots(&mut budget, 1, 4)?;
+                values.push(term);
+                continue;
+            },
+            Task::Visit(value) => (value, None),
+            Task::VisitField(field, value) => (value, Some(field)),
+        };
+        charge(&mut budget, 1, 0)?;
+        let mut binder_field = false;
+        if let Some(field) = field {
+            let parent = scoped
+                .last()
+                .ok_or(DynamicReflectionError::SourceValuePublication)?;
+            binder_field = parent.fields.binder.get(field).copied().unwrap_or(false);
+            let before = in_scope.len();
+            for binder in parent.fields.scope.get(field).into_iter().flatten() {
+                if let Some((_, id)) = parent.bound.iter().find(|(bound, _)| bound == binder) {
+                    charge_binder(&mut budget, BinderCharge::Enter)?;
+                    in_scope.push(id.clone());
+                }
+            }
+            entered.push(in_scope.len() - before);
+            tasks.push(Task::LeaveField);
+        }
+        match value {
+            DynamicValue::NativeVariable { variable, .. } if binder_field => {
+                let field = field.ok_or(DynamicReflectionError::SourceValuePublication)?;
+                charge_binder(&mut budget, BinderCharge::Binder)?;
+                scoped
+                    .last_mut()
+                    .ok_or(DynamicReflectionError::SourceValuePublication)?
+                    .bound
+                    .push((field, variable.clone()));
+                values.push(GroundTerm::nullary(BINDER_LABEL));
+            },
+            DynamicValue::Sequence(_) if binder_field => {
+                return Err(DynamicReflectionError::MultipleBinder(
+                    scoped.last().map_or(u32::MAX, |parent| parent.constructor),
+                ));
+            },
+            _ if binder_field => return Err(DynamicReflectionError::SourceValuePublication),
+            DynamicValue::NativeVariable { variable, .. } if binders.is_some() => {
+                let found = in_scope
+                    .iter()
+                    .rev()
+                    .position(|bound| bound.unique_id == variable.unique_id);
+                charge_binder(
+                    &mut budget,
+                    BinderCharge::Lookup {
+                        passed: found.map_or(in_scope.len(), |index| index + 1),
+                    },
+                )?;
+                let Some(index) = found else {
+                    let name = variable
+                        .pretty_name
+                        .clone()
+                        .unwrap_or_else(|| format!("{}", variable.unique_id));
+                    charge_binder(&mut budget, BinderCharge::FreeName { name: name.len() })?;
+                    let span = spans
+                        .last()
+                        .copied()
+                        .unwrap_or(SourceSpan { start: 0, end: 0 });
+                    return Err(DynamicReflectionError::FreeVariable { name, span });
+                };
+                let label = format!("{BOUND_VARIABLE_LABEL}{index}");
+                charge_binder(&mut budget, BinderCharge::Bound { label: label.len() })?;
+                values.push(GroundTerm::nullary(label));
+            },
+            DynamicValue::TemplateHole { id, .. }
+                if !in_scope.is_empty() && !slots.is_some_and(|slots| slots.contains(id)) =>
+            {
+                return Err(DynamicReflectionError::HoleUnderBinder(*id));
+            },
+            DynamicValue::Source { source, projection } => {
+                let budget = budget
+                    .as_deref_mut()
+                    .ok_or(DynamicReflectionError::SourceValuePublication)?;
+                raw_projection(*projection)?;
+                let term = reflect_raw_source(
+                    source,
+                    *projection,
+                    &constructor_labels,
+                    hole_names,
+                    binders,
+                    budget,
+                )?;
+                budget.charge(1, 4)?;
+                values.push(term);
+            },
+            DynamicValue::Term(term) => {
+                let binder_fields = match binders
+                    .and_then(|table| table.constructors.get(&term.constructor.0))
+                {
+                    Some(Ok(fields)) => Some(fields),
+                    Some(Err(label)) => {
+                        return Err(DynamicReflectionError::UnsupportedBinderShape(label.clone()));
+                    },
+                    None => None,
+                };
+                if let Some(fields) = binder_fields {
+                    charge_binder(&mut budget, BinderCharge::Scope)?;
+                    scoped.push(Scoped {
+                        constructor: term.constructor.0,
+                        fields,
+                        bound: Vec::new(),
+                    });
+                }
+                if binders.is_some() {
+                    spans.push(term.span);
+                }
+                charge_slots(
+                    &mut budget,
+                    term.fields
+                        .len()
+                        .checked_add(1)
+                        .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+                    10,
+                )?;
+                let assembly = Assembly::Term {
+                    constructor: term.constructor.0,
+                    children: term.fields.len(),
+                };
+                if binder_fields.is_some() {
+                    tasks.push(Task::AssembleScoped(assembly));
+                    tasks.extend(
+                        term.fields
+                            .iter()
+                            .enumerate()
+                            .rev()
+                            .map(|(index, field)| Task::VisitField(index, field)),
+                    );
+                } else {
+                    tasks.push(Task::Assemble(assembly));
+                    tasks.extend(term.fields.iter().rev().map(Task::Visit));
+                }
+            },
+            DynamicValue::Sequence(children) => {
+                charge_slots(
+                    &mut budget,
+                    children
+                        .len()
+                        .checked_add(1)
+                        .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+                    10,
+                )?;
+                tasks.push(Task::Assemble(Assembly::Sequence { children: children.len() }));
+                tasks.extend(children.iter().rev().map(Task::Visit));
+            },
+            DynamicValue::Collection { kind, entries } => {
+                charge_slots(
+                    &mut budget,
+                    entries
+                        .len()
+                        .checked_add(1)
+                        .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+                    10,
+                )?;
+                tasks.push(Task::Assemble(Assembly::Collection {
+                    kind: *kind,
+                    children: entries.len(),
+                }));
+                tasks.extend(entries.iter().rev().map(Task::Visit));
+            },
+            value => {
+                let term = reflect_leaf(value, hole_names, &mut budget)?;
                 charge_slots(&mut budget, 1, 4)?;
                 values.push(term);
             },
@@ -729,11 +915,6 @@ fn reflect_raw_source<C: FnMut() -> bool>(
     binders: Option<&BinderTable>,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    struct Scoped<'t> {
-        fields: &'t BinderFields,
-        bound: Vec<(usize, FreeVar<String>)>,
-    }
-
     let mut scoped: Vec<(usize, Scoped<'_>)> = Vec::new();
     let mut in_scope: Vec<FreeVar<String>> = Vec::new();
     let mut entered: Vec<(usize, usize)> = Vec::new();
@@ -765,7 +946,7 @@ fn reflect_raw_source<C: FnMut() -> bool>(
                             if let Some((_, id)) =
                                 parent.bound.iter().find(|(bound, _)| bound == binder)
                             {
-                                budget.charge(1, 8)?;
+                                charge_binder(&mut Some(&mut *budget), BinderCharge::Enter)?;
                                 in_scope.push(id.clone());
                             }
                         }
@@ -778,7 +959,7 @@ fn reflect_raw_source<C: FnMut() -> bool>(
                     RuntimeSourceViewValue::FreeVariable { variable, .. } if binder_field => {
                         let (_, parent) = scoped.last_mut().expect("a binder field has an owner");
                         let field = base - frames[depth - 1].1;
-                        budget.charge(BINDER_LABEL.len() + 1, BINDER_LABEL.len() + 12)?;
+                        charge_binder(&mut Some(&mut *budget), BinderCharge::Binder)?;
                         parent.bound.push((field, variable.clone()));
                         values
                             .try_reserve(1)
@@ -801,13 +982,21 @@ fn reflect_raw_source<C: FnMut() -> bool>(
                             .iter()
                             .rev()
                             .position(|bound| bound.unique_id == variable.unique_id);
-                        budget.charge(found.map_or(in_scope.len(), |index| index + 1), 0)?;
+                        charge_binder(
+                            &mut Some(&mut *budget),
+                            BinderCharge::Lookup {
+                                passed: found.map_or(in_scope.len(), |index| index + 1),
+                            },
+                        )?;
                         let Some(index) = found else {
                             let name = variable
                                 .pretty_name
                                 .clone()
                                 .unwrap_or_else(|| format!("{}", variable.unique_id));
-                            budget.charge(name.len(), name.len())?;
+                            charge_binder(
+                                &mut Some(&mut *budget),
+                                BinderCharge::FreeName { name: name.len() },
+                            )?;
                             let span = spans
                                 .last()
                                 .map(|(_, span)| *span)
@@ -815,7 +1004,10 @@ fn reflect_raw_source<C: FnMut() -> bool>(
                             return Err(DynamicReflectionError::FreeVariable { name, span });
                         };
                         let label = format!("{BOUND_VARIABLE_LABEL}{index}");
-                        budget.charge(label.len() + 1, label.len() + 4)?;
+                        charge_binder(
+                            &mut Some(&mut *budget),
+                            BinderCharge::Bound { label: label.len() },
+                        )?;
                         values
                             .try_reserve(1)
                             .map_err(|_| DynamicReflectionError::AllocationFailed)?;
@@ -836,11 +1028,15 @@ fn reflect_raw_source<C: FnMut() -> bool>(
                         if let Some(table) = binders {
                             match table.constructors.get(&constructor.0) {
                                 Some(Ok(binder_fields)) => {
-                                    budget.charge(1, 24)?;
-                                    scoped.push((depth, Scoped {
-                                        fields: binder_fields,
-                                        bound: Vec::new(),
-                                    }));
+                                    charge_binder(&mut Some(&mut *budget), BinderCharge::Scope)?;
+                                    scoped.push((
+                                        depth,
+                                        Scoped {
+                                            constructor: constructor.0,
+                                            fields: binder_fields,
+                                            bound: Vec::new(),
+                                        },
+                                    ));
                                 },
                                 Some(Err(label)) => {
                                     return Err(DynamicReflectionError::UnsupportedBinderShape(

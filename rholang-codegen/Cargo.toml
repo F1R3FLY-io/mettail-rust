@@ -67,6 +67,7 @@ bench-fragment-store = ["dep:pathmap"]
 # bench-only surface, `DRIVE_OPT_IN` untouched); the scion BUILDER itself is always
 # compiled but is only reachable under `StructuralScion`, which this feature gates.
 bench-scion = []
+charge-trace = []
 
 [dev-dependencies]
 # Property-based tests of the Stage 1 term-spread encoding (arbitrary ground terms
@@ -76,6 +77,9 @@ proptest = "1"
 # installed language to a reflected Par. Neither pulls in `languages` or `macros`.
 mettail-elab = { path = "../mettail-elab" }
 mettail-prattail = { package = "prattail", path = "../prattail" }
+# tests/lalr_driver_monoid.rs only: the LALR(1) driver against the parser of today.
+mettail-lalr = { path = "../lalr" }
+mettail-lalr-driver = { path = "../lalr-driver" }
 # A-S5.5 no-regression pins: the Lambda `^drive` receiver family and the legacy Ambient
 # AC σ-receivers are pinned BYTE-identical across the AC-arm extension by prost-encoding
 # the generated `Par`s and comparing length + hash goldens. `prost` is a normal dependency
