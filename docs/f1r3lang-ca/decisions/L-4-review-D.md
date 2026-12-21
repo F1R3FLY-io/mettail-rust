@@ -96,3 +96,77 @@ g. **`whole` is keyed by the sequence alone** and takes the separator as
 
 The values of the helper rules in the driver; the conversion to a ground
 term; `rholang-codegen`'s tests. Session D has not run B's tests.
+
+## Second pass: `8475a11` (21 December 2026)
+
+Read: `at_element` and `element_reading` in `lalr-driver/src/lib.rs`, and
+the change to `lalr/tests/bison.rs`. Again nothing was run by Session D.
+
+### `element_reading` and `at_element`
+
+Both are right for what they are asked today, and both are found from
+the shape of the table and not from the grammar's names.
+
+- **`element_reading`** picks, among the sorts a hole could take, the one
+  that stands in a helper rule, and accepts it when every other candidate
+  is reached from it by productions that are one sort and nothing else.
+- **`at_element`** asks whether the state after the element sort reduces
+  a helper rule that ends with it, or, for a map's key, takes one token
+  and then does.
+
+What to change, in order of weight:
+
+1. **By name, once `F1r3langTerm` is predeclared** (the manager's word).
+   The one reading is the sort of that name. The rule then needs neither
+   function's inference: *if the reserved element sort is among the
+   sorts a hole could take, the hole is read at it.* It is the union, so
+   it is also right at a constructor argument of that sort, and
+   `at_element` is not needed to tell a collection from another place.
+   Session D recommends that both functions are replaced by that test
+   when the sort is predeclared, and kept until then.
+2. **There are now two places that choose a hole's reading.** The node
+   chooses through one function, with the most general sort, and the
+   ruling is that the choice is never a node setting. `element_reading`
+   chooses inside the driver before the node is asked. For a theory's
+   own collection whose element sort has such one-sort productions the
+   two agree, since the element sort is the most general. They agree by
+   construction and not by sharing code. The by-name rule of point 1
+   narrows the driver's choice to the reserved sort, which the node's
+   rule never has to consider; that removes the overlap.
+3. **A map with different key and value sorts.** `at_element` finds a key
+   only where the value's sort is the same element sort. Under
+   `CT[F1r3langTerm]` it always is. For a theory's own `Map(K, V)` a hole
+   at the key stays a choice. Conservative, and correct.
+4. **Two element sorts among the candidates** return no reading and the
+   choice stands. Conservative, and correct.
+5. **Cost.** Each call walks the table's rules, once for each sort
+   reached. It is bounded by the table, which the caps bound. It is work
+   in a parse that no count covers; it goes with the parse's charge when
+   that is designed.
+6. **The shape Session D proposed in the first pass** (the element sort
+   taking scalar literals by rules of its own, with no production to a
+   scalar sort) would give one reading with no rule in the driver at
+   all. It is not needed if point 1 is done, and B's shape keeps a
+   scalar at an element and at a constructor argument the same rule. No
+   change asked.
+
+### The oracle on collections
+
+- The emitter writes the helper rules itself, without the builder, and
+  numbers the helper sorts as the builder does so that a reduction prints
+  the same text. That is the right independence: Bison checks the
+  construction on those rules.
+- It does not check the choice of rules: both sides lower a collection
+  the same way by design. A test that Bison's parser reads what rholang
+  reads (`[1,]`, `(1,)`, `[,]` refused) pins that, and B's record says
+  `lalr_collections` does it on our side.
+- **A map is not in the oracle**: the emitter panics on a collection with
+  a key, and the `COLLECTIONS` theory has a list, a tuple and a set. The
+  pair rule `P -> key separator value` is checked only against our own
+  table. To add when the elaborator accepts `Map(K, V)` in a production.
+- A path map is a sequence like a list and is covered by the list's rule.
+
+### The merge of the scalar field
+
+B merged `64079df` with the one import conflict Session D's trial merge
+found. Two helper functions of `bison.rs` take the options; accepted.
