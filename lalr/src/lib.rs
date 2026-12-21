@@ -5,10 +5,12 @@
 //! stored. Every map is ordered, so two builds of one grammar give the
 //! same bytes.
 
+mod build;
 mod table;
 
 pub mod monoid;
 
+pub use build::{build, Built, Claim, Conflict, Counts, Refusal, MAX_KERNEL_ITEMS, MAX_STATES};
 pub use table::{
     Action, Lookahead, Rule, RuleId, RuleKind, StateId, Symbol, Table, TableError, TABLE_MAGIC,
 };

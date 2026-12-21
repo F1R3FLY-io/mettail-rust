@@ -14,3 +14,6 @@ name = "mettail_lalr"
 
 [dependencies]
 mettail-grammar-core = { path = "../grammar-core" }
+
+[dev-dependencies]
+mettail-elab = { path = "../mettail-elab" }

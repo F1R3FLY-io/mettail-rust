@@ -16,6 +16,8 @@ pub struct RuleId(pub u32);
 pub enum Lookahead {
     Token(TokenId),
     Hole(CategoryId),
+    /// A literal of a sort whose carrier is built in (a string, a number).
+    Literal(CategoryId),
     End,
 }
 
@@ -24,6 +26,7 @@ pub enum Lookahead {
 pub enum Symbol {
     Token(TokenId),
     Hole(CategoryId),
+    Literal(CategoryId),
     Sort(CategoryId),
 }
 
@@ -35,6 +38,11 @@ pub enum RuleKind {
     Production(ProductionId),
     /// `sort -> Hole(sort)`: the hole becomes a leaf of that sort.
     Hole,
+    /// `sort -> identifier`, for a sort that some binder binds: the
+    /// identifier is a variable of that sort.
+    Variable,
+    /// `sort -> Literal(sort)`, for a sort whose carrier is built in.
+    Literal,
     /// A rule the construction adds for a syntax item that is not a single
     /// symbol (a collection, an optional part). The number identifies the
     /// helper within the table.
@@ -164,6 +172,14 @@ impl Table {
                     out.push(2);
                     word(&mut out, id);
                 },
+                RuleKind::Variable => {
+                    out.push(3);
+                    word(&mut out, 0);
+                },
+                RuleKind::Literal => {
+                    out.push(4);
+                    word(&mut out, 0);
+                },
             }
             word(&mut out, rule.result.0);
             word(&mut out, rule.right.len() as u32);
@@ -172,6 +188,7 @@ impl Table {
                     Symbol::Token(id) => (0, id.0),
                     Symbol::Hole(id) => (1, id.0),
                     Symbol::Sort(id) => (2, id.0),
+                    Symbol::Literal(id) => (3, id.0),
                 };
                 out.push(tag);
                 word(&mut out, id);
@@ -190,6 +207,7 @@ impl Table {
                     Lookahead::Token(id) => (0, id.0),
                     Lookahead::Hole(id) => (1, id.0),
                     Lookahead::End => (2, 0),
+                    Lookahead::Literal(id) => (3, id.0),
                 };
                 out.push(tag);
                 word(&mut out, id);
@@ -234,6 +252,8 @@ impl Table {
                 0 => RuleKind::Production(ProductionId(id)),
                 1 => RuleKind::Hole,
                 2 => RuleKind::Helper(id),
+                3 => RuleKind::Variable,
+                4 => RuleKind::Literal,
                 other => return Err(TableError::Tag(other)),
             };
             let result = CategoryId(word(&mut rest)?);
@@ -244,6 +264,7 @@ impl Table {
                     0 => Symbol::Token(TokenId(id)),
                     1 => Symbol::Hole(CategoryId(id)),
                     2 => Symbol::Sort(CategoryId(id)),
+                    3 => Symbol::Literal(CategoryId(id)),
                     other => return Err(TableError::Tag(other)),
                 });
             }
@@ -264,6 +285,7 @@ impl Table {
                     0 => Lookahead::Token(TokenId(id)),
                     1 => Lookahead::Hole(CategoryId(id)),
                     2 => Lookahead::End,
+                    3 => Lookahead::Literal(CategoryId(id)),
                     other => return Err(TableError::Tag(other)),
                 };
                 let (tag, id) = (byte(&mut rest)?, word(&mut rest)?);

@@ -59,7 +59,9 @@ fn parse(table: &Table, text: &str) -> Result<Tree, (usize, Vec<Lookahead>)> {
                         let left = trees.pop().expect("a left field");
                         Tree::Mult(Box::new(left), Box::new(right))
                     },
-                    RuleKind::Helper(_) => unreachable!("Monoid has no helper rule"),
+                    RuleKind::Helper(_) | RuleKind::Variable | RuleKind::Literal => {
+                        unreachable!("Monoid has no helper rule, variable or literal")
+                    },
                 };
                 trees.push(tree);
                 let under = *states.last().expect("a state");

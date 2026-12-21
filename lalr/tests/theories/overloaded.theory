@@ -1,0 +1,10 @@
+Theory Overloaded() {
+  Types { Box; Left; Right; }
+  Exports { Box; }
+  Terms {
+    LeftOne  . |- "l" : Left;
+    RightOne . |- "r" : Right;
+    BoxLeft  . x:Left  |- "box" "(" x ")" : Box;
+    BoxRight . x:Right |- "box" "(" x ")" : Box;
+  }
+}
