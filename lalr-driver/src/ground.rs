@@ -21,91 +21,7 @@
 //! text as written, and the node's `normalize_ground` decides the stored
 //! bytes.
 
-use mettail_grammar_core::{BuiltinCarrier, Carrier, Category};
-
-/// The fifteen ground scalar sorts, named as rholang names its simple types.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum GroundKind {
-    Bool,
-    Int,
-    String,
-    Uri,
-    ByteArray,
-    Int32,
-    UInt8,
-    UInt16,
-    UInt32,
-    UInt64,
-    BigInt,
-    BigRat,
-    FixedPoint,
-    Float64,
-    Float32,
-}
-
-impl GroundKind {
-    pub const ALL: [Self; 15] = [
-        Self::Bool,
-        Self::Int,
-        Self::String,
-        Self::Uri,
-        Self::ByteArray,
-        Self::Int32,
-        Self::UInt8,
-        Self::UInt16,
-        Self::UInt32,
-        Self::UInt64,
-        Self::BigInt,
-        Self::BigRat,
-        Self::FixedPoint,
-        Self::Float64,
-        Self::Float32,
-    ];
-
-    /// The reserved sort name.
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Bool => "Bool",
-            Self::Int => "Int",
-            Self::String => "String",
-            Self::Uri => "Uri",
-            Self::ByteArray => "ByteArray",
-            Self::Int32 => "Int32",
-            Self::UInt8 => "UInt8",
-            Self::UInt16 => "UInt16",
-            Self::UInt32 => "UInt32",
-            Self::UInt64 => "UInt64",
-            Self::BigInt => "BigInt",
-            Self::BigRat => "BigRat",
-            Self::FixedPoint => "FixedPoint",
-            Self::Float64 => "Float64",
-            Self::Float32 => "Float32",
-        }
-    }
-
-    pub fn of_name(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|kind| kind.name() == name)
-    }
-
-    /// The ground kind of a sort: by its name if the name is reserved, and
-    /// for a sort of another name by its carrier, which does not say a
-    /// width.
-    pub fn of(category: &Category) -> Option<Self> {
-        if let Some(kind) = Self::of_name(&category.name) {
-            return Some(kind);
-        }
-        match category.carrier {
-            Carrier::Builtin(BuiltinCarrier::Boolean) => Some(Self::Bool),
-            Carrier::Builtin(BuiltinCarrier::Integer) => Some(Self::Int),
-            Carrier::Builtin(BuiltinCarrier::String) => Some(Self::String),
-            Carrier::Builtin(BuiltinCarrier::Bytes) => Some(Self::ByteArray),
-            Carrier::Builtin(BuiltinCarrier::Rational) => Some(Self::BigRat),
-            Carrier::Builtin(BuiltinCarrier::FixedPoint) => Some(Self::FixedPoint),
-            Carrier::Builtin(BuiltinCarrier::Float) => Some(Self::Float64),
-            _ => None,
-        }
-    }
-}
+use mettail_grammar_core::ScalarKind;
 
 /// Which literal token of rholang a written scalar is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,8 +40,8 @@ pub enum GroundForm {
 
 impl GroundForm {
     /// Whether a literal of this form can be a value of the kind.
-    pub fn may_be(self, kind: GroundKind) -> bool {
-        use GroundKind as K;
+    pub fn may_be(self, kind: ScalarKind) -> bool {
+        use ScalarKind as K;
         match self {
             Self::Bool => kind == K::Bool,
             Self::Long => kind == K::Int,
@@ -272,8 +188,8 @@ pub fn matches(text: &str) -> Vec<(GroundForm, usize)> {
 /// The ground kind a written literal has by its form, or the node's own
 /// refusal for a width the node does not have. Whether the value fits its
 /// kind is not looked at: that is the node's, from the same text.
-pub fn kind(form: GroundForm, written: &str) -> Result<GroundKind, String> {
-    use GroundKind as K;
+pub fn kind(form: GroundForm, written: &str) -> Result<ScalarKind, String> {
+    use ScalarKind as K;
     Ok(match form {
         GroundForm::Bool => K::Bool,
         GroundForm::Long => K::Int,

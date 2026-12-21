@@ -127,10 +127,9 @@ Every configuration builds with no conflict.
    the elaborator refuses `m.*sep(",")` on a `Map(K, V)` argument ("not of
    a collection sort"). The tests write both as lists and change the
    grammar core by hand.
-4. **A hole with no written sort at an element has fourteen readings** in
-   a theory whose element sort holds thirteen scalars: the element sort
-   and each scalar sort. All mean the same. The driver stops at the choice
-   as for any hole.
+4. **A hole with no written sort at an element had fourteen readings** in
+   a theory whose element sort holds thirteen scalars. It now has one: see
+   "After the order of 21 Dec, 07:42" below.
 5. **One expectation of `lalr/tests/theories.rs` changed**: the item that
    was refused as "a collection" is now a collection with an empty
    separator, refused as "a collection with no separator". The doc of
@@ -139,18 +138,108 @@ Every configuration builds with no conflict.
    The driver aligns them by the helper sort. Any other reader of a table
    that zips a rule with its production must do the same.
 
+## After the order of 21 Dec, 07:42
+
+### The scalar kind comes from the grammar core
+
+`f1r3lang-ca/G-5-scalar-kind` (64079df) is merged here. The driver's own
+`GroundKind`, and its reading of the kind from a reserved sort name, are
+gone: the kind of a sort is `Category::scalar`, a
+`mettail_grammar_core::ScalarKind`, and the driver re-exports that type.
+`GroundLiteral::kind` is a `ScalarKind`. The merge conflicted in one place,
+the import line of `lalr/src/build.rs`, which now names both
+`ProductionId` and `ScalarKind`.
+
+One pinned refusal changed because of D's rule that a sort has a literal
+rule only if its kind has a written form: `bytes("ab")` was refused as
+"written as String, taken ByteArray" and is now refused by the table as a
+syntax error, since a `ByteArray` position takes no literal at all. The
+ten sizes of each of the two tables did not move.
+
+### A hole with no written sort at an element has one reading
+
+The order names the reading `F1r3langTerm`. No sort of that name is
+declared yet, so the rule is written against the table: the reading is
+the element sort of the collection. It holds when
+
+- exactly one of the sorts the hole could take is the element sort of a
+  collection (a sort on the right of a sequence or pair helper rule), and
+  every other candidate is that sort by a production that is one sort and
+  nothing else; and
+- the hole stands at an element: the state after a term of the element
+  sort reduces a sequence or a pair, or takes one token and then an
+  element that ends a pair (the key of a map).
+
+Anywhere else the hole is offered as a choice as before, so the ruling of
+20 Dec on a hole with several readings is unchanged outside a collection:
+`use(${0})` still stops with fourteen sorts. Pinned in `lalr_collections`:
+an element of a list, a set and a path map, a key and a value of a map,
+and an element of a tuple after the first each read as the element sort.
+
+**Not covered: the first element of a tuple.** `(${0}, 1)` still stops
+with fourteen sorts, because the tuple is written today as one plain
+argument and a list, and the first is not a collection element in the
+table. It goes away when the tuple kind is in the grammar core. Pinned as
+it is.
+
+### TD-45
+
+Ruled: in a collection element, `(1)`, `{1}` and `()` stay refused; a
+trailing separator is read; a remainder is not read.
+
+- `[(1)]`, `[{1}]`, `[()]`: refused as a syntax error, with and without a
+  trailing separator. So are `(1)`, `((1))`, `{1}` and `()` where a
+  collection is expected.
+- A trailing separator is read in the table built with it (`[1,]`,
+  `(1, 2,)`, `Set(1,)`, `{1: 2,}`, `{| 1, |}`); `[,]` and `[1,,]` are not.
+  Until the grammar core carries it, the table without it is still what
+  `build` gives, and there each of these is refused.
+- A remainder (`[1 ...x]`, `[1, ...x]`, `Set(1 ...x)`, `{1: 2 ...x}`,
+  `{| 1 ...x |}`) is refused. The refusal is "no token": `...` is not a
+  token of the theory, so the lexer stops before the table is asked. A
+  theory that declares `...` as its own token gets its own meaning for
+  it, not rholang's remainder.
+
+Each is a case of `what_is_read_with_no_trailing_separator` and
+`what_is_read_with_a_trailing_separator`.
+
+### The Bison oracle compares a grammar with collections
+
+`lalr/tests/bison.rs` (D's file) gained one test,
+`bison_agrees_on_a_grammar_with_collections`, and its lowering to Yacc now
+writes a collection: the helper sort with its two rules, the production
+with and without it, and the wrapper where a separator may end it. The
+lowering is written in the test, not taken from the builder, and numbers
+the helper sorts as the builder does so that the reductions compare as
+text. The grammar has a list, a tuple and a set of one element sort.
+
+Result, table without and with a trailing separator: Bison reports no
+conflict, as we do; on fourteen inputs each, Bison's parser and our table
+make the same reductions on every input read (8 without, 11 with) and
+both refuse every other (6 without, 3 with). A map and a path map are not
+in it: theory text cannot write them yet, and the oracle reads a grammar
+core made from theory text.
+
+The existing three tests were not changed in what they assert; two
+helper functions gained a parameter.
+
+### Still open
+
+- `build_with` and its set of productions stay until the grammar core
+  carries the trailing separator and the tuple kind.
+- `Uri` through a theory waits on the predeclared ground sorts.
+
 ## What was run
 
-All on this branch, all passing:
+On this branch after the merge, all passing:
 
-- `mettail-lalr`: `bison` 3, `collections` 3 (new), `monoid` 4, `theories`
-  12.
+- `mettail-lalr`: `bison` 4, `collections` 3, `monoid` 4, `theories` 13.
 - `mettail-lalr-driver`: `ground_forms` 2, `identifier_classes` 1.
-- `rholang-codegen`: `lalr_collections` 4 (new), `lalr_collections_size`
-  3, `lalr_driver_ground` 10, `lalr_driver_monoid` 4,
-  `lalr_driver_theories` 15 with `charge-trace` off and 16 with it on,
-  `bound_variables` 9, `theory_text_to_stored_value` 5.
+- `rholang-codegen`: `lalr_collections` 4, `lalr_collections_size` 3,
+  `lalr_driver_ground` 10, `lalr_driver_monoid` 4, `lalr_driver_theories`
+  15 with `charge-trace` off and 16 with it on, `bound_variables` 9,
+  `theory_text_to_stored_value` 5.
 
-Not run: anything else in the workspace; anything on the node. The Bison
-oracle of `lalr/tests/bison.rs` was run as it is and does not yet compare
-a grammar with a collection.
+Not run: anything else in the workspace, including the other tests that
+came with the merge; anything on the node; the STE Check and the
+reference checker.
