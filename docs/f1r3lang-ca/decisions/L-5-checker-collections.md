@@ -169,19 +169,38 @@ which records the engine's calls.
 Rholang's own `and` and `or` evaluate both sides and charge afterwards
 (read in the node's `reduce.rs`, not run). Rule 2 is therefore cheaper
 than rholang on a false left side, and differs from it when the skipped
-side would have been an error. That difference is with Meredith, with
-the question below.
+side would have been an error. That difference is with Meredith. A
+variant that evaluates both sides is prepared on its own branch,
+`f1r3lang-ca/L-5-both-sides`, and is not merged.
 
-### Open with Meredith: an error of the comparison
+### An error of the comparison: ruled, not wired
 
-Not ruled: what a check answers when the engine answers `Error`. The
-engine's answer is distinct so that either ruling needs no change to the
-trait. Until the ruling, the comparison is `Undecided` with the new
-cause `ComparisonError`, in one arm of `Run::check`, and the test
-`an_error_of_the_engine_is_a_distinct_answer_interim` pins that and
-says it is to change. Under this interim answer a negation of an errored
-comparison is also undecided, and a conjunction with a side that does
-not hold is decided.
+TD-51 (Meredith, 21 Dec, 14:48): a guard whose comparison errors at run
+time does not hold; the COMM does not fire, the datum stays, the deploy
+does not fail. How the checker says so waits on a run by Session S: a
+comparison standing alone in a guard is already a rholang expression
+guard, evaluated by the reducer, and the two routes must agree.
+
+Until it is wired, an engine `Error` gives `Undecided` with the cause
+`ComparisonError`, in one arm of `Run::check`. It must not become a
+plain `DoesNotHold` there (Session D's review, item 1): `Verdict::not`
+turns that into `Holds`, and `not (x < y)` with an erroring comparison
+would fire. The interim answer is not flipped by a negation; the test
+`an_error_of_the_engine_is_a_distinct_answer_interim` pins the
+comparison, its negation and its double negation.
+
+### After Session D's review (`L-5-review-D` 83bdfad5)
+
+- **Item 1**: as above. No verdict was added; the arm is as it was.
+- **Item 2**: `Sorter::scalar` now refuses a capture bound at a
+  collection or a map sort, by its sort. A capture at a sort of the
+  theory still sorts: the image cannot tell such a sort from a scalar
+  one, so that refusal is the node's. For that case `Engine::compare`
+  now says that a side may be any closed term and that an engine which
+  compares answers `Error` for a side that is no scalar; pinned with a
+  capture bound to `(ENil)`.
+- Items 3 to 7 are not this session's to settle. Item 3 is the question
+  of the order below and the variant branch.
 
 ### Consensus texts
 
@@ -209,11 +228,14 @@ The six names, and the operator each is shown as:
 
 A condition is shown as `(left == right)`.
 
-Refusals at sorting, both under `R-SYN-2`:
+Refusals at sorting, all under `R-SYN-2`:
 
 - ``a side of a comparison is a scalar literal, a scalar leaf or a
   variable the receive binds; `<term>` is none of these``
 - `` `<name>` in a comparison is not bound by the receive ``
+- `` `<name>` in a comparison is bound at sort <sort>, which holds no
+  scalar `` (a sort is shown as `vec(El)`, `set(El)`, `bag(El)`,
+  `map(K, V)` or `pathmap(K, V)`)
 
 Refusal on reading a written condition:
 

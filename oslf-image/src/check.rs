@@ -62,8 +62,13 @@ pub trait Engine {
     fn substitute(&self, template: &Term, bindings: &[(String, Term)]) -> Option<Term>;
 
     /// Compare two closed scalars as rholang compares values of their kind.
-    /// An engine that compares nothing answers [`Comparison::Unserved`],
-    /// which is what this default does.
+    /// Each side is a `^scalar/<Kind>` leaf or a literal as the condition
+    /// wrote it. A side may also be any other closed term, when the receive
+    /// bound a variable at a sort of the theory to a value that is no
+    /// scalar: sorting cannot refuse that. An engine that compares answers
+    /// [`Comparison::Error`] for such a side. An engine that compares
+    /// nothing answers [`Comparison::Unserved`], which is what this default
+    /// does.
     fn compare(&self, _comparator: Comparator, _left: &Term, _right: &Term) -> Comparison {
         Comparison::Unserved
     }

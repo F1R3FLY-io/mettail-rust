@@ -275,6 +275,26 @@ fn a_side_is_a_leaf_a_literal_or_a_capture() {
         run(&engine, &less("m", "5"), &int(0), 1000),
         "REFUSED R-SYN-2: `m` in a comparison is not bound by the receive"
     );
+    for sort in [
+        Sort::Collection { kind: "vec".into(), of: "El".into() },
+        Sort::Map {
+            kind: "map".into(),
+            key: "El".into(),
+            value: "El".into(),
+        },
+    ] {
+        let declared = [TypedVariable { name: "xs".into(), sort: sort.clone() }];
+        let refusal =
+            sort_condition(&image(), &declared, &less("xs", "5"), &Sort::Named("T".into()))
+                .map(|_| ())
+                .map_err(|error| error.to_string());
+        assert_eq!(
+            refusal,
+            Err(format!(
+                "R-SYN-2: `xs` in a comparison is bound at sort {sort}, which holds no scalar"
+            ))
+        );
+    }
     let local = C::pattern("(Wrap X)")
         .expect("a pattern")
         .and(less("X", "5"));
@@ -319,10 +339,14 @@ fn a_comparison_the_budget_does_not_pay_for_is_not_made() {
     assert_eq!(engine.asked.get(), 1);
 }
 
-/// NOT RULED (21 Dec): what a check answers when the engine's comparison
-/// is an error. The engine's answer is distinct. Until the ruling the
-/// comparison is undecided with a cause of its own; this test pins that
-/// interim answer and is to change with the ruling.
+/// TD-51 (21 Dec): a guard whose comparison errors does not hold. How
+/// the checker says so is not wired yet. The engine's answer is distinct,
+/// and until the wiring the comparison is undecided with a cause of its
+/// own, which a negation does not turn into "holds". A plain "does not
+/// hold" here would: `not` flips it. This test pins the interim answer,
+/// its negation, and that the engine answers an error for a side that is
+/// no scalar, which sorting cannot refuse when the receive binds the
+/// variable at a sort of the theory.
 #[test]
 fn an_error_of_the_engine_is_a_distinct_answer_interim() {
     let engine = Answers::new();
@@ -336,11 +360,14 @@ fn an_error_of_the_engine_is_a_distinct_answer_interim() {
         Comparison::Error
     );
     assert_eq!(run(&engine, &mixed, &int(3), 1000), "Undecided(ComparisonError) cost 4");
-    assert_eq!(
-        run(&engine, &mixed.clone().not(), &int(3), 1000),
-        "Undecided(ComparisonError) cost 4"
-    );
+    let negated = mixed.clone().not();
+    assert_eq!(run(&engine, &negated, &int(3), 1000), "Undecided(ComparisonError) cost 4");
+    assert_ne!(run(&engine, &negated, &int(3), 1000), "Holds cost 4");
+    assert_eq!(run(&engine, &negated.not(), &int(3), 1000), "Undecided(ComparisonError) cost 4");
     assert_ne!(Verdict::Undecided(Cause::ComparisonError), Verdict::Undecided(Cause::Unserved));
+    let less = compare(Comparator::Less, "n", "5");
+    assert_eq!(run(&engine, &less, "(ENil)", 1000), "Undecided(ComparisonError) cost 3");
+    assert_eq!(run(&engine, &less.not(), "(ENil)", 1000), "Undecided(ComparisonError) cost 3");
 }
 
 /// A condition with a comparison is no pattern: it is tier M and lowers to

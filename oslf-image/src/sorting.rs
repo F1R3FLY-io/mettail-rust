@@ -109,12 +109,26 @@ impl Sorter<'_> {
     /// A side of a comparison: a scalar leaf, a literal, or a variable the
     /// receive binds. Its kind is not looked at: the image does not record
     /// kinds, and whether two kinds may be compared is the node's to refuse.
+    /// A capture at a collection sort is refused here, by its sort. A
+    /// capture at a sort of the theory cannot be told here from one at a
+    /// scalar sort, so that refusal is the node's too.
     fn scalar(&self, side: &Term) -> Result<(), SortError> {
         match side {
             Term::Literal(_) => Ok(()),
-            Term::Variable(name) if self.captures.iter().any(|c| &c.name == name) => Ok(()),
-            Term::Variable(name) => {
-                refuse("R-SYN-2", format!("`{name}` in a comparison is not bound by the receive"))
+            Term::Variable(name) => match self.captures.iter().find(|c| &c.name == name) {
+                None => refuse(
+                    "R-SYN-2",
+                    format!("`{name}` in a comparison is not bound by the receive"),
+                ),
+                Some(capture) => match &capture.sort {
+                    Sort::Named(_) => Ok(()),
+                    sort @ (Sort::Collection { .. } | Sort::Map { .. }) => refuse(
+                        "R-SYN-2",
+                        format!(
+                            "`{name}` in a comparison is bound at sort {sort}, which holds no scalar"
+                        ),
+                    ),
+                },
             },
             Term::Apply(label, arguments)
                 if label.starts_with("^scalar/")
