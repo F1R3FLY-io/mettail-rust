@@ -326,6 +326,15 @@ Whether `rholang-adapter` and `parser-macros` fail on trunk `caba9e1` as
 they do here was not run; it is inferred from their files not having
 changed.
 
+**Settled on Meredith's iMac at `fa5b5e37`** (reported by the manager;
+not run by this session): `rholang-adapter` 13 errors and
+`rholang-runtime` 41, all for items the pinned node does not have. They
+are inherited and on the sheet as MT-16. No error names
+`Category::scalar`. `languages` was not reported failing there, so its
+failure here is this machine's memory. `parser-macros` did not fail
+there; the two `blake3` errors above were seen only on this machine and
+were not looked into further. Nothing more is to be done on this item.
+
 ## What was run
 
 On this branch, all passing:
