@@ -985,6 +985,13 @@ impl<'a> Interp<'a> {
         // an argument type is a category declared before the rule or a rewrite
         // graph of the theory: a graph header can follow the terms that carry
         // its values, so `require_type_name` defers such a name.
+        if r.label.starts_with(mettail_grammar_core::RESERVED_PREFIX) {
+            return Err(Diag::new(
+                DiagKind::RepeatLabel,
+                format!("constructor `{}` has a reserved name", r.label),
+                r.span,
+            ));
+        }
         if !p.has_cat(&r.result) {
             return Err(Diag::new(
                 DiagKind::UndeclaredCategory,
@@ -1051,10 +1058,26 @@ impl<'a> Interp<'a> {
         // G2: a projection is meaningful only over a collection sort.
         for item in &r.syntax {
             if let Item::Projection { arg, .. } = item {
+                let path_map = r.context.iter().any(|b| match b {
+                    Binding::Typed { name, ty, .. } => name == arg && ty.is_path_map(),
+                    _ => false,
+                });
+                if path_map {
+                    return Err(Diag::new(
+                        DiagKind::ArgumentUse,
+                        format!(
+                            "term `{}` applies a separator projection to `{arg}`, a path map, \
+                             which has no table form yet",
+                            r.label
+                        ),
+                        r.span,
+                    ));
+                }
                 let is_coll = r.context.iter().any(|b| match b {
                     Binding::Plain { name, sort, .. } => {
                         name == arg && matches!(sort, Sort::Coll { .. })
                     },
+                    Binding::Typed { name, ty, .. } => name == arg && ty.is_map(),
                     _ => false,
                 });
                 if !is_coll {
@@ -1111,7 +1134,7 @@ impl<'a> Interp<'a> {
         subject: impl FnOnce() -> String,
         span: crate::lex::Span,
     ) {
-        if !p.has_cat(name) && !p.rewrite_graphs.iter().any(|graph| graph.name == name) {
+        if !p.knows_cat(name) && !p.rewrite_graphs.iter().any(|graph| graph.name == name) {
             self.pending_graph_names.push(PendingGraphName {
                 name: name.to_owned(),
                 subject: subject(),

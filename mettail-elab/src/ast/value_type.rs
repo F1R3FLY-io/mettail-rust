@@ -58,6 +58,28 @@ impl ValueType {
         }
     }
 
+    /// Whether this type is a map from one bare base name to another. A key
+    /// or a value that is itself a collection is not one.
+    pub fn is_map(&self) -> bool {
+        match &self.0 {
+            RhoValue::List(fields) => matches!(
+                fields.as_slice(),
+                [RhoValue::String(tag), RhoValue::String(_), RhoValue::String(_)] if tag == "map"
+            ),
+            _ => false,
+        }
+    }
+
+    /// Whether this type is a path map.
+    pub fn is_path_map(&self) -> bool {
+        match &self.0 {
+            RhoValue::List(fields) => {
+                matches!(fields.first(), Some(RhoValue::String(tag)) if tag == "pathmap")
+            },
+            _ => false,
+        }
+    }
+
     /// The legacy scope `[from -> to]` that this type spells: an arrow
     /// between two bare base names.
     pub fn legacy_scope(&self) -> Option<(Ident, Ident)> {

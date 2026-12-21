@@ -536,9 +536,12 @@ fn authored_declarations_width_changes_identity_but_omitted_defaults_do_not() {
         .expect("i8 declaration lowers");
     let wide = value_to_core(&language([("types", l([native_type("Number", "i64")]))]))
         .expect("i64 declaration lowers");
+    assert_eq!(narrow.categories[0].carrier, wide.categories[0].carrier);
+    assert_eq!(narrow.categories[0].scalar, None, "`i8` is not a rholang type");
     assert_eq!(
-        narrow.categories, wide.categories,
-        "existing Core carrier projection erases integer width"
+        wide.categories[0].scalar,
+        Some(core::ScalarKind::Int),
+        "a sort with a rholang carrier is the ground sort under another name"
     );
     assert_ne!(header(&narrow).categories[0].native, header(&wide).categories[0].native);
     assert_ne!(
