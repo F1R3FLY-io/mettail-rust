@@ -985,6 +985,13 @@ impl<'a> Interp<'a> {
         // an argument type is a category declared before the rule or a rewrite
         // graph of the theory: a graph header can follow the terms that carry
         // its values, so `require_type_name` defers such a name.
+        if r.label.starts_with(mettail_grammar_core::RESERVED_PREFIX) {
+            return Err(Diag::new(
+                DiagKind::RepeatLabel,
+                format!("constructor `{}` has a reserved name", r.label),
+                r.span,
+            ));
+        }
         if !p.has_cat(&r.result) {
             return Err(Diag::new(
                 DiagKind::UndeclaredCategory,
@@ -1055,6 +1062,7 @@ impl<'a> Interp<'a> {
                     Binding::Plain { name, sort, .. } => {
                         name == arg && matches!(sort, Sort::Coll { .. })
                     },
+                    Binding::Typed { name, ty, .. } => name == arg && ty.is_keyed_collection(),
                     _ => false,
                 });
                 if !is_coll {
@@ -1111,7 +1119,7 @@ impl<'a> Interp<'a> {
         subject: impl FnOnce() -> String,
         span: crate::lex::Span,
     ) {
-        if !p.has_cat(name) && !p.rewrite_graphs.iter().any(|graph| graph.name == name) {
+        if !p.knows_cat(name) && !p.rewrite_graphs.iter().any(|graph| graph.name == name) {
             self.pending_graph_names.push(PendingGraphName {
                 name: name.to_owned(),
                 subject: subject(),
