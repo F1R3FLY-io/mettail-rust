@@ -505,17 +505,17 @@ fn expected() -> Vec<(&'static str, &'static str, Vec<&'static str>)> {
             "11 => today refuses; driver refuses Syntax",
         ]),
         ("Lambda", "Term", vec![
-            "(lam x.x) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
-            "(lam x.(lam x.x)) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
-            "(lam x.(lam y.(x y))) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
-            "(lam f.(lam x.(f (f x)))) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
-            " ( lam x . x )  => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
-            "(lam x.${0}) => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
-            "x => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
+            "(lam x.x) => today 1 ground 1; driver ground; events all; ground all",
+            "(lam x.(lam x.x)) => today 1 ground 1; driver ground; events all; ground all",
+            "(lam x.(lam y.(x y))) => today 1 ground 1; driver ground; events all; ground all",
+            "(lam f.(lam x.(f (f x)))) => today 1 ground 1; driver ground; events all; ground all",
+            " ( lam x . x )  => today 1 ground 1; driver ground; events all; ground all",
+            "(lam x.${0}) => today 1 ground 0; driver no ground HoleUnderBinder; events all; ground -",
+            "x => today 1 ground 0; driver no ground FreeVariable; events all; ground -",
             "(lam lam.lam) => today 1 ground 1; driver refuses Syntax",
-            "(lam x.y) => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
+            "(lam x.y) => today 1 ground 0; driver no ground FreeVariable; events all; ground -",
             "(lamx.x) => today refuses; driver refuses Syntax",
-            "(lam x1.x1) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x1.x1) => today 1 ground 1; driver ground; events all; ground all",
         ]),
         ("Regex", "Pattern", vec![
             ". => today 1 ground 1; driver ground; events all; ground all",
@@ -552,12 +552,12 @@ fn expected() -> Vec<(&'static str, &'static str, Vec<&'static str>)> {
             "k => today 1 ground 1; driver ground; events all; ground all",
             "k y => today 1 ground 1; driver ground; events all; ground all",
             "k y k => today 1 ground 1; driver ground; events all; ground all",
-            "(lam x.x k) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
-            "(lam x.x) k => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x.x k) => today 1 ground 1; driver ground; events all; ground all",
+            "(lam x.x) k => today 1 ground 1; driver ground; events all; ground all",
             "(lam x.(lam y.x y)) k y => today 1 ground 1; driver refuses Syntax",
-            "(lam x.(lam z.x z)) k y => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x.(lam z.x z)) k y => today 1 ground 1; driver ground; events all; ground all",
             "k ${0} => today 4 ground 4; driver ground; events all; ground all",
-            "(lam x.x x) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x.x x) => today 1 ground 1; driver ground; events all; ground all",
             "unit => today 1 ground 0; driver refuses Syntax",
         ]),
         ("Overloaded", "Box", vec![
@@ -613,13 +613,13 @@ fn expected() -> Vec<(&'static str, &'static str, Vec<&'static str>)> {
             "(c1 c10) => today 2 ground 1; driver ground; events some; ground all",
             "(c39 c399) => today 4 ground 1; driver ground; events some; ground all",
             "(c1c3) => today 2 ground 1; driver refuses Syntax",
-            "c2 => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
-            "c1000 => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
-            "(lam c2.c2) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "c2 => today 1 ground 0; driver no ground FreeVariable; events all; ground -",
+            "c1000 => today 1 ground 0; driver no ground FreeVariable; events all; ground -",
+            "(lam c2.c2) => today 1 ground 1; driver ground; events all; ground all",
             "(lam c1.c1) => today 1 ground 1; driver refuses Syntax",
-            "(lam c11.(c11 c1)) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
-            "(lam c1000.(c1000 c100)) => today 2 ground 1; driver no ground NativeVariablePublication; events some; ground none",
-            "(lam x.(c10 x)) => today 2 ground 1; driver no ground NativeVariablePublication; events some; ground none",
+            "(lam c11.(c11 c1)) => today 1 ground 1; driver ground; events all; ground all",
+            "(lam c1000.(c1000 c100)) => today 2 ground 1; driver ground; events some; ground all",
+            "(lam x.(c10 x)) => today 2 ground 1; driver ground; events some; ground all",
         ]),
     ]
 }
@@ -679,4 +679,191 @@ fn keywords_that_begin_one_another() {
 #[test]
 fn keywords_beside_variables() {
     check("WordsLam", "Elem");
+}
+
+#[cfg(feature = "charge-trace")]
+mod charges {
+    use super::*;
+    use mettail_rholang_codegen::charge_trace::{take, Traced};
+    use mettail_rholang_codegen::BinderCharge;
+
+    struct Run {
+        result: Result<GroundTerm, String>,
+        binder: Vec<BinderCharge>,
+        charges: usize,
+        work: usize,
+        bytes: usize,
+    }
+
+    fn run(installed: &Installed, value: &DynamicValue, holes: u32) -> Run {
+        take();
+        let result = ground(installed, value, holes);
+        let trace = take();
+        let mut run = Run {
+            result,
+            binder: Vec::new(),
+            charges: 0,
+            work: 0,
+            bytes: 0,
+        };
+        for event in trace {
+            match event {
+                Traced::Binder(event) => run.binder.push(event),
+                Traced::Charge { work, bytes } => {
+                    run.charges += 1;
+                    run.work += work;
+                    run.bytes += bytes;
+                },
+            }
+        }
+        run
+    }
+
+    fn short(events: &[BinderCharge]) -> String {
+        events
+            .iter()
+            .map(|event| match event {
+                BinderCharge::Scope => "S".to_string(),
+                BinderCharge::Enter => "E".to_string(),
+                BinderCharge::Binder => "B".to_string(),
+                BinderCharge::Lookup { passed } => format!("L{passed}"),
+                BinderCharge::Bound { label } => format!("V{label}"),
+                BinderCharge::FreeName { name } => format!("F{name}"),
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+
+    /// One line for a template: the binder charges, which must be the same
+    /// events in the same order on both paths, then for each path the
+    /// number of charges and the totals of work and bytes.
+    fn line(installed: &Installed, at: &str, case: &Case) -> String {
+        let (template, sorts) = case;
+        let at = sort(&installed.core, at);
+        let holes: Vec<RuntimeTemplateHole> = sorts
+            .iter()
+            .enumerate()
+            .map(|(id, name)| RuntimeTemplateHole {
+                id: id as u32,
+                category: name.map(|name| sort(&installed.core, name)),
+            })
+            .collect();
+        let count = holes.len() as u32;
+        let new = driven(installed, at, template, &holes).expect("the driver parses");
+        let old = today(installed, at, template, &holes)
+            .expect("today's parser parses")
+            .into_iter()
+            .find(|parse| events(parse) == events(&new))
+            .expect("one parse of today has the driver's events");
+        let form = match &old {
+            DynamicValue::Source { .. } => "source",
+            DynamicValue::Term(_) => "today gives a term",
+            DynamicValue::NativeVariable { .. } => "today gives a variable",
+            _ => "today gives another value",
+        };
+        assert!(!matches!(new, DynamicValue::Source { .. }));
+        let source = run(installed, &old, count);
+        let term = run(installed, &new, count);
+        assert_eq!(term.result, source.result, "the result of {template}");
+        assert_eq!(term.binder, source.binder, "the binder charges of {template}");
+        let total = |events: &[BinderCharge]| {
+            events.iter().fold((0, 0), |(work, bytes), event| {
+                let (more_work, more_bytes) = event.amounts();
+                (work + more_work, bytes + more_bytes)
+            })
+        };
+        let (work, bytes) = total(&term.binder);
+        format!(
+            "{template} => {}; binder [{}] work {work} bytes {bytes}; {form} {} charges work {} \
+             bytes {}; term {} charges work {} bytes {}",
+            if term.result.is_ok() {
+                "ground"
+            } else {
+                "refused"
+            },
+            short(&term.binder),
+            source.charges,
+            source.work,
+            source.bytes,
+            term.charges,
+            term.work,
+            term.bytes,
+        )
+    }
+
+    #[test]
+    fn both_paths_make_the_same_binder_charges() {
+        let lambda = install(LAMBDA, &[("Lam", "x", "b")]);
+        let system_f = install(&system_f_declared(), &[("Lam", "x", "body")]);
+        let words = install(&words(true), &[("Lam", "x", "b")]);
+        let monoid = install(MONOID, &[]);
+        let mut lines = Vec::new();
+        for (installed, at, cases) in [
+            (
+                &lambda,
+                "Term",
+                &[
+                    ("(lam x.x)", NONE),
+                    ("(lam x.(lam x.x))", NONE),
+                    ("(lam x.(lam y.(x y)))", NONE),
+                    ("(lam f.(lam x.(f (f x))))", NONE),
+                    (" ( lam x . x ) ", NONE),
+                    ("(lam x1.x1)", NONE),
+                    ("(lam x.${0})", &[None]),
+                    ("x", NONE),
+                    ("(lam x.y)", NONE),
+                ] as &[Case],
+            ),
+            (
+                &system_f,
+                "Term",
+                &[
+                    ("(lam x.x k)", NONE),
+                    ("(lam x.x) k", NONE),
+                    ("(lam x.(lam z.x z)) k y", NONE),
+                    ("(lam x.x x)", NONE),
+                ],
+            ),
+            (
+                &words,
+                "Elem",
+                &[
+                    ("(lam c2.c2)", NONE),
+                    ("(lam c11.(c11 c1))", NONE),
+                    ("(lam c1000.(c1000 c100))", NONE),
+                    ("(lam x.(c10 x))", NONE),
+                    ("c2", NONE),
+                ],
+            ),
+            (&monoid, "Elem", &[("1", NONE), ("(1*1)", NONE), ("((1*1)*1)", NONE)]),
+        ] {
+            for case in cases {
+                lines.push(line(installed, at, case));
+            }
+        }
+        let expected = [
+            "(lam x.x) => ground; binder [S B E L1 V16] work 36 bytes 79; source 78 charges work 122 bytes 540; term 19 charges work 60 bytes 150",
+            "(lam x.(lam x.x)) => ground; binder [S B E S B E L1 V16] work 54 bytes 138; source 131 charges work 198 bytes 914; term 29 charges work 90 bytes 254",
+            "(lam x.(lam y.(x y))) => ground; binder [S B E S B E L2 V16 L1 V16] work 73 bytes 158; source 187 charges work 279 bytes 1283; term 38 charges work 121 bytes 319",
+            "(lam f.(lam x.(f (f x)))) => ground; binder [S B E S B E L2 V16 L2 V16 L1 V16] work 92 bytes 178; source 243 charges work 360 bytes 1652; term 47 charges work 152 bytes 384",
+            " ( lam x . x )  => ground; binder [S B E L1 V16] work 36 bytes 79; source 78 charges work 122 bytes 540; term 19 charges work 60 bytes 150",
+            "(lam x1.x1) => ground; binder [S B E L1 V16] work 36 bytes 79; source 78 charges work 122 bytes 540; term 19 charges work 60 bytes 150",
+            "(lam x.${0}) => refused; binder [S B E] work 18 bytes 59; source 67 charges work 92 bytes 501; term 13 charges work 35 bytes 115",
+            "x => refused; binder [L0 F1] work 1 bytes 1; today gives a variable 9 charges work 13 bytes 27; term 9 charges work 13 bytes 27",
+            "(lam x.y) => refused; binder [S B E L1 F1] work 20 bytes 60; source 69 charges work 94 bytes 502; term 15 charges work 37 bytes 116",
+            "(lam x.x k) => ground; binder [S B E L1 V16] work 36 bytes 79; source 138 charges work 195 bytes 881; term 37 charges work 88 bytes 231",
+            "(lam x.x) k => ground; binder [S B E L1 V16] work 36 bytes 79; source 138 charges work 195 bytes 881; term 37 charges work 88 bytes 231",
+            "(lam x.(lam z.x z)) k y => ground; binder [S B E S B E L2 V16 L1 V16] work 73 bytes 158; source 301 charges work 413 bytes 1944; term 68 charges work 165 bytes 460",
+            "(lam x.x x) => ground; binder [S B E L1 V16 L1 V16] work 54 bytes 99; source 140 charges work 214 bytes 930; term 34 charges work 102 bytes 236",
+            "(lam c2.c2) => ground; binder [S B E L1 V16] work 36 bytes 79; source 98 charges work 171 bytes 619; term 39 charges work 109 bytes 229",
+            "(lam c11.(c11 c1)) => ground; binder [S B E L1 V16] work 36 bytes 79; source 152 charges work 234 bytes 941; term 51 charges work 127 bytes 291",
+            "(lam c1000.(c1000 c100)) => ground; binder [S B E L1 V16] work 36 bytes 79; source 152 charges work 236 bytes 943; term 51 charges work 129 bytes 293",
+            "(lam x.(c10 x)) => ground; binder [S B E L1 V16] work 36 bytes 79; source 152 charges work 235 bytes 942; term 51 charges work 128 bytes 292",
+            "c2 => refused; binder [L0 F2] work 2 bytes 2; today gives a variable 29 charges work 63 bytes 107; term 29 charges work 63 bytes 107",
+            "1 => ground; binder [] work 0 bytes 0; source 23 charges work 30 bytes 120; term 12 charges work 19 bytes 44",
+            "(1*1) => ground; binder [] work 0 bytes 0; source 77 charges work 94 bytes 443; term 24 charges work 38 bytes 107",
+            "((1*1)*1) => ground; binder [] work 0 bytes 0; source 131 charges work 158 bytes 766; term 36 charges work 57 bytes 170",
+        ];
+        assert_eq!(lines, expected);
+    }
 }

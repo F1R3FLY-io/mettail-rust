@@ -193,10 +193,9 @@ pub use dynamic_admission::{
 };
 pub use dynamic_reflection::{
     dynamic_syntax_to_ground_term, dynamic_syntax_to_ground_term_with_binders,
-    dynamic_syntax_to_ground_term_with_budget, BinderScope, BinderTable, BINDER_LABEL,
-    BOUND_VARIABLE_LABEL,
-    dynamic_template_hole_categories, dynamic_template_hole_categories_with_budget,
-    DynamicNativeRef, DynamicReflectionError,
+    dynamic_syntax_to_ground_term_with_budget, dynamic_template_hole_categories,
+    dynamic_template_hole_categories_with_budget, BinderCharge, BinderScope, BinderTable,
+    DynamicNativeRef, DynamicReflectionError, BINDER_LABEL, BOUND_VARIABLE_LABEL,
 };
 pub use flip::{decide_rho_flip, RhoFlipBlocker, RhoFlipDecision, RhoFlipGates};
 pub use guard_closure::{all_operands_ground, is_binder_closed};
@@ -232,6 +231,8 @@ pub use need::{
     CallByNeedInitialState, CallByNeedThunkAst, CallByNeedThunkPlan, CallByNeedThunkPlanError,
     CallByNeedThunkSpec, CallByNeedThunkSpecError,
 };
+#[cfg(feature = "charge-trace")]
+pub use reflected_codec::charge_trace;
 pub use reflected_codec::{
     decode_dynamic_native_label, encode_dynamic_native_label, ReflectedCodecBudget,
     ReflectedPositionalContext, ReflectedPositionalHead, ReflectedStoredField,

@@ -67,6 +67,7 @@ bench-fragment-store = ["dep:pathmap"]
 # bench-only surface, `DRIVE_OPT_IN` untouched); the scion BUILDER itself is always
 # compiled but is only reachable under `StructuralScion`, which this feature gates.
 bench-scion = []
+charge-trace = []
 
 [dev-dependencies]
 # Property-based tests of the Stage 1 term-spread encoding (arbitrary ground terms
