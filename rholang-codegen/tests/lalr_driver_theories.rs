@@ -1,0 +1,682 @@
+//! The LALR(1) driver against the parser of today, on every theory that
+//! `mettail_lalr::build` admits.
+//!
+//! For each template the driver's term and each term of `parse_template`
+//! must give the same view events and the same `GroundTerm`.
+//!
+//!     cargo test -p rholang-codegen --test lalr_driver_theories
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use mettail_grammar_core::{
+    CategoryId, DefaultRuntimeHost, DynamicValue, GrammarCoreV1, InstalledLanguageGrant,
+    InstalledLanguageTable, LanguageRight, LanguageRights, RuntimePolicy, RuntimeSourceView,
+    RuntimeSourceViewEvent, RuntimeSourceViewValue, RuntimeTemplateHole, RuntimeTemplatePiece,
+};
+use mettail_lalr::Table;
+use mettail_lalr_driver::{parse_template, DriverError};
+use mettail_prattail::runtime_backend::{
+    compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
+};
+use mettail_prattail::wpda_owned::backend::SharedWpdaRuntimeFactory;
+use mettail_rholang_codegen::{
+    dynamic_syntax_to_ground_term_with_binders, BinderScope, BinderTable, GroundTerm,
+    ReflectedCodecBudget,
+};
+
+const CAPABILITY_ABI: &str = "mettail-language-capability/1";
+
+const MONOID: &str = r#"Theory Monoid() { Types { Elem; } Exports { Elem; } Terms {
+    One  . |- "1" : Elem;
+    Mult . x:Elem, y:Elem |- "(" x "*" y ")" : Elem; } }"#;
+const LAMBDA: &str = r#"Theory Lambda() { Types { Term; } Exports { Term; } Terms {
+    Lam . ^x.b:[Term -> Term] |- "(" "lam" x "." b ")" : Term;
+    App . f:Term, a:Term |- "(" f a ")" : Term; } }"#;
+const REGEX: &str = include_str!("../../lalr/tests/theories/regex_nullable.theory");
+const SYSTEM_F: &str = include_str!("../../lalr/tests/theories/juxtaposition_system_f.theory");
+const OVERLOADED: &str = include_str!("../../lalr/tests/theories/overloaded.theory");
+const WITHHELD: &str = include_str!("../../lalr/tests/theories/withheld.theory");
+const UNDECLARED: &str = "fun arg : Term;";
+const WORDS: [&str; 10] = ["c1", "c3", "c4", "c9", "c10", "c39", "c40", "c99", "c100", "c399"];
+
+fn system_f_declared() -> String {
+    assert!(SYSTEM_F.contains(UNDECLARED));
+    SYSTEM_F.replace(UNDECLARED, "fun arg : Term left prefix(20);")
+}
+
+fn words(binder: bool) -> String {
+    let constants: String = WORDS
+        .iter()
+        .map(|word| format!("    K{} . |- \"{word}\" : Elem;\n", &word[1..]))
+        .collect();
+    let lam = if binder {
+        "    Lam . ^x.b:[Elem -> Elem] |- \"(\" \"lam\" x \".\" b \")\" : Elem;\n"
+    } else {
+        ""
+    };
+    format!(
+        "Theory Words() {{ Types {{ Elem; }} Exports {{ Elem; }} Terms {{\n{constants}{lam}    \
+         Pair . x:Elem, y:Elem |- \"(\" x y \")\" : Elem; }} }}"
+    )
+}
+
+struct Installed {
+    installed: InstalledLanguageTable,
+    grant: InstalledLanguageGrant,
+    core: GrammarCoreV1,
+    table: Table,
+    binders: BinderTable,
+}
+
+fn install(source: &str, scopes: &[(&str, &str, &str)]) -> Installed {
+    let language = mettail_elab::elaborate_theory_language(source)
+        .unwrap_or_else(|diagnostic| panic!("the theory elaborates: {diagnostic}"));
+    let core = language.grammar_core;
+    let table = mettail_lalr::build(&core)
+        .unwrap_or_else(|refusal| panic!("the table is built: {refusal}"))
+        .table;
+    assert_eq!(table.check(), Ok(()));
+    let image = compile_parser_image(&core).expect("parser image compiles");
+    let installed =
+        InstalledLanguageTable::with_runtime_factory(Arc::new(SharedWpdaRuntimeFactory));
+    let grant = installed
+        .install_runtime(
+            core.clone(),
+            image,
+            LanguageRights::from_rights([LanguageRight::Parse, LanguageRight::Construct]),
+            RUNTIME_COMPILER_ABI,
+            RUNTIME_UNICODE_ABI,
+            CAPABILITY_ABI,
+            [0; 32],
+        )
+        .expect("the language installs");
+    let scopes: Vec<BinderScope> = scopes
+        .iter()
+        .map(|(constructor, binder, body)| BinderScope {
+            constructor: constructor.to_string(),
+            binder: binder.to_string(),
+            body: body.to_string(),
+        })
+        .collect();
+    let binders = BinderTable::new(&core, &scopes).expect("the binders are placed");
+    Installed { installed, grant, core, table, binders }
+}
+
+fn sort(core: &GrammarCoreV1, name: &str) -> CategoryId {
+    core.categories
+        .iter()
+        .find(|category| category.name == name)
+        .unwrap_or_else(|| panic!("no sort {name}"))
+        .id
+}
+
+/// `"(${0}*1)"` to pieces; `${n}` is hole n.
+fn pieces(template: &str) -> Vec<RuntimeTemplatePiece> {
+    let mut pieces = Vec::new();
+    let mut rest = template;
+    while let Some(open) = rest.find("${") {
+        if open > 0 {
+            pieces.push(RuntimeTemplatePiece::Text(rest[..open].to_string()));
+        }
+        let close = rest[open..].find('}').expect("a hole closes") + open;
+        pieces.push(RuntimeTemplatePiece::Hole(rest[open + 2..close].parse().expect("a number")));
+        rest = &rest[close + 1..];
+    }
+    if !rest.is_empty() {
+        pieces.push(RuntimeTemplatePiece::Text(rest.to_string()));
+    }
+    pieces
+}
+
+fn today(
+    installed: &Installed,
+    at: CategoryId,
+    template: &str,
+    holes: &[RuntimeTemplateHole],
+) -> Result<Vec<DynamicValue>, String> {
+    installed
+        .installed
+        .parse_template(
+            &installed.grant.handle,
+            &pieces(template),
+            holes,
+            Some(at),
+            &DefaultRuntimeHost,
+            RuntimePolicy::default(),
+            LanguageRight::Construct,
+        )
+        .map(|parses| parses.into_iter().map(|parse| parse.syntax).collect())
+        .map_err(|error| format!("{error:?}"))
+}
+
+fn driven(
+    installed: &Installed,
+    at: CategoryId,
+    template: &str,
+    holes: &[RuntimeTemplateHole],
+) -> Result<DynamicValue, DriverError> {
+    parse_template(&installed.table, &installed.core, at, &pieces(template), holes)
+}
+
+fn events(value: &DynamicValue) -> Vec<String> {
+    let mut view = match value {
+        DynamicValue::Source { source, projection } => source.view(*projection),
+        other => RuntimeSourceView::dynamic(other),
+    };
+    let mut names: Vec<String> = Vec::new();
+    let mut number = |id: String| match names.iter().position(|known| *known == id) {
+        Some(index) => index,
+        None => {
+            names.push(id);
+            names.len() - 1
+        },
+    };
+    let mut events = Vec::new();
+    loop {
+        match view
+            .try_next_raw(&mut |_| Ok::<(), ()>(()))
+            .expect("the view reads")
+        {
+            None => return events,
+            Some(RuntimeSourceViewEvent::End) => events.push("end".to_string()),
+            Some(RuntimeSourceViewEvent::Value(value)) => events.push(match value {
+                RuntimeSourceViewValue::Term { category, head, span, fields, .. } => {
+                    format!("term {category:?} {head:?} {}..{} {fields}", span.start, span.end)
+                },
+                RuntimeSourceViewValue::Scalar(DynamicValue::TemplateHole { id, category }) => {
+                    format!("hole {id} {category:?}")
+                },
+                RuntimeSourceViewValue::FreeVariable { category, variable } => format!(
+                    "free {category:?} {:?} #{}",
+                    variable.pretty_name,
+                    number(format!("{:?}", variable.unique_id))
+                ),
+                other => format!("other {other:?}"),
+            }),
+        }
+    }
+}
+
+fn ground(installed: &Installed, value: &DynamicValue, holes: u32) -> Result<GroundTerm, String> {
+    let names: BTreeMap<u32, String> = (0..holes).map(|id| (id, format!("h{id}"))).collect();
+    let mut work = 0;
+    let mut cancelled = || false;
+    let mut budget = ReflectedCodecBudget::new(&mut work, 1_000_000, 1_000_000, &mut cancelled);
+    dynamic_syntax_to_ground_term_with_binders(
+        value,
+        &installed.core,
+        &names,
+        &installed.binders,
+        &mut budget,
+    )
+    .map_err(|error| format!("{error:?}"))
+}
+
+type Case = (&'static str, &'static [Option<&'static str>]);
+
+/// One line that says what each parser did with a template.
+///
+/// `today n` is the number of parses of today's parser and `ground m` the
+/// number of them that convert to a ground term. `events` and `ground` at the
+/// end compare the driver's term with the parses of today's parser: `all`,
+/// `some` or `none` of them are equal.
+fn outcome(installed: &Installed, at: &str, case: &Case) -> String {
+    let (template, sorts) = case;
+    let at = sort(&installed.core, at);
+    let holes: Vec<RuntimeTemplateHole> = sorts
+        .iter()
+        .enumerate()
+        .map(|(id, name)| RuntimeTemplateHole {
+            id: id as u32,
+            category: name.map(|name| sort(&installed.core, name)),
+        })
+        .collect();
+    let count = holes.len() as u32;
+    let old = today(installed, at, template, &holes);
+    let new = driven(installed, at, template, &holes);
+    let share = |equal: usize, of: usize| match (equal, of) {
+        (_, 0) => "-",
+        (0, _) => "none",
+        (equal, of) if equal == of => "all",
+        _ => "some",
+    };
+    let old_text = match &old {
+        Err(_) => "today refuses".to_string(),
+        Ok(parses) => {
+            let converted = parses
+                .iter()
+                .filter(|parse| ground(installed, parse, count).is_ok())
+                .count();
+            format!("today {} ground {converted}", parses.len())
+        },
+    };
+    let new_text = match &new {
+        Err(error) => {
+            let text = format!("{error:?}");
+            format!("driver refuses {}", text.split([' ', '{', '(']).next().unwrap_or(""))
+        },
+        Ok(value) => match ground(installed, value, count) {
+            Ok(_) => "driver ground".to_string(),
+            Err(error) => {
+                format!("driver no ground {}", error.split([' ', '{', '(']).next().unwrap_or(""))
+            },
+        },
+    };
+    let compared = match (&old, &new) {
+        (Ok(parses), Ok(value)) => {
+            let events_equal = parses
+                .iter()
+                .filter(|parse| events(parse) == events(value))
+                .count();
+            let converting: Vec<GroundTerm> = parses
+                .iter()
+                .filter_map(|parse| ground(installed, parse, count).ok())
+                .collect();
+            let ground_equal = match ground(installed, value, count) {
+                Ok(term) => converting.iter().filter(|old| **old == term).count(),
+                Err(_) => 0,
+            };
+            format!(
+                "; events {}; ground {}",
+                share(events_equal, parses.len()),
+                share(ground_equal, converting.len())
+            )
+        },
+        _ => String::new(),
+    };
+    format!("{template} => {old_text}; {new_text}{compared}")
+}
+
+fn outcomes(source: &str, scopes: &[(&str, &str, &str)], at: &str, cases: &[Case]) -> Vec<String> {
+    let installed = install(source, scopes);
+    cases
+        .iter()
+        .map(|case| outcome(&installed, at, case))
+        .collect()
+}
+
+const NONE: &[Option<&str>] = &[];
+
+type Group = (
+    &'static str,
+    String,
+    Vec<(&'static str, &'static str, &'static str)>,
+    &'static str,
+    Vec<Case>,
+);
+
+fn groups() -> Vec<Group> {
+    vec![
+        (
+            "Monoid",
+            MONOID.to_string(),
+            vec![],
+            "Elem",
+            vec![
+                ("1", NONE),
+                ("(1*1)", NONE),
+                ("((1*1)*1)", NONE),
+                (" ( 1 * ( 1 * 1 ) ) ", NONE),
+                ("(${0}*1)", &[None]),
+                ("(${0}*${0})", &[Some("Elem")]),
+                ("(1*1", NONE),
+                ("11", NONE),
+            ],
+        ),
+        (
+            "Lambda",
+            LAMBDA.to_string(),
+            vec![("Lam", "x", "b")],
+            "Term",
+            vec![
+                ("(lam x.x)", NONE),
+                ("(lam x.(lam x.x))", NONE),
+                ("(lam x.(lam y.(x y)))", NONE),
+                ("(lam f.(lam x.(f (f x))))", NONE),
+                (" ( lam x . x ) ", NONE),
+                ("(lam x.${0})", &[None]),
+                ("x", NONE),
+                ("(lam lam.lam)", NONE),
+                ("(lam x.y)", NONE),
+                ("(lamx.x)", NONE),
+                ("(lam x1.x1)", NONE),
+            ],
+        ),
+        (
+            "Regex",
+            REGEX.to_string(),
+            vec![],
+            "Pattern",
+            vec![
+                (".", NONE),
+                (".*", NONE),
+                (". .", NONE),
+                (". | .", NONE),
+                (".|. .", NONE),
+                (". . | .", NONE),
+                ("()?", NONE),
+                ("(?!)", NONE),
+                (".*?", NONE),
+                (". * | ()", NONE),
+                ("\"a\"", NONE),
+                ("\"a\" | \"b\" .", NONE),
+                ("\"a", NONE),
+                ("${0} *", &[None]),
+                ("${0} *", &[Some("Pattern")]),
+                ("${0} *", &[Some("Scalar")]),
+                ("${0} | ${1} ${0}", &[Some("Pattern"), Some("Pattern")]),
+            ],
+        ),
+        (
+            "Regex",
+            REGEX.to_string(),
+            vec![],
+            "Computation",
+            vec![
+                ("nullable(.)", NONE),
+                ("nEval(. , nNil)", NONE),
+                ("nReturn(yes, nAltRight(no, nNil))", NONE),
+                ("doneBool(yes)", NONE),
+                ("nullableCore(nullable(.*))", NONE),
+                ("doneBool(true)", NONE),
+                ("doneBool(false)", NONE),
+                ("doneBool(truey)", NONE),
+                ("nEval(${0}, ${1})", &[Some("Pattern"), Some("NFrames")]),
+                ("forkYes", NONE),
+            ],
+        ),
+        (
+            "SystemF",
+            system_f_declared(),
+            vec![("Lam", "x", "body")],
+            "Term",
+            vec![
+                ("k", NONE),
+                ("k y", NONE),
+                ("k y k", NONE),
+                ("(lam x.x k)", NONE),
+                ("(lam x.x) k", NONE),
+                ("(lam x.(lam y.x y)) k y", NONE),
+                ("(lam x.(lam z.x z)) k y", NONE),
+                ("k ${0}", &[None]),
+                ("(lam x.x x)", NONE),
+                ("unit", NONE),
+            ],
+        ),
+        (
+            "Overloaded",
+            OVERLOADED.to_string(),
+            vec![],
+            "Box",
+            vec![
+                ("box(l)", NONE),
+                ("box(r)", NONE),
+                ("box ( l )", NONE),
+                ("box(${0})", &[None]),
+                ("box(${0})", &[Some("Left")]),
+                ("box(x)", NONE),
+            ],
+        ),
+        (
+            "Withheld",
+            WITHHELD.to_string(),
+            vec![],
+            "Proc",
+            vec![
+                ("stop", NONE),
+                ("go", NONE),
+                ("wrap(go)", NONE),
+                ("wrap(wrap(stop))", NONE),
+                ("wrap(${0})", &[None]),
+                ("wrap(gone)", NONE),
+            ],
+        ),
+        (
+            "Words",
+            words(false),
+            vec![],
+            "Elem",
+            vec![
+                ("c1", NONE),
+                ("c3", NONE),
+                ("c4", NONE),
+                ("c9", NONE),
+                ("c10", NONE),
+                ("c39", NONE),
+                ("c40", NONE),
+                ("c99", NONE),
+                ("c100", NONE),
+                ("c399", NONE),
+                ("(c1 c10)", NONE),
+                ("(c10 c1)", NONE),
+                ("(c39 c399)", NONE),
+                ("(c4 c40)", NONE),
+                ("(c99 c9)", NONE),
+                ("(c100 c1)", NONE),
+                ("(c1c3)", NONE),
+                ("(c10c399)", NONE),
+                ("c2", NONE),
+                ("c1000", NONE),
+                ("(c1 0)", NONE),
+            ],
+        ),
+        (
+            "WordsLam",
+            words(true),
+            vec![("Lam", "x", "b")],
+            "Elem",
+            vec![
+                ("c1", NONE),
+                ("c3", NONE),
+                ("c4", NONE),
+                ("c9", NONE),
+                ("c10", NONE),
+                ("c39", NONE),
+                ("c40", NONE),
+                ("c99", NONE),
+                ("c100", NONE),
+                ("c399", NONE),
+                ("(c1 c10)", NONE),
+                ("(c39 c399)", NONE),
+                ("(c1c3)", NONE),
+                ("c2", NONE),
+                ("c1000", NONE),
+                ("(lam c2.c2)", NONE),
+                ("(lam c1.c1)", NONE),
+                ("(lam c11.(c11 c1))", NONE),
+                ("(lam c1000.(c1000 c100))", NONE),
+                ("(lam x.(c10 x))", NONE),
+            ],
+        ),
+    ]
+}
+
+fn expected() -> Vec<(&'static str, &'static str, Vec<&'static str>)> {
+    vec![
+        ("Monoid", "Elem", vec![
+            "1 => today 1 ground 1; driver ground; events all; ground all",
+            "(1*1) => today 1 ground 1; driver ground; events all; ground all",
+            "((1*1)*1) => today 1 ground 1; driver ground; events all; ground all",
+            " ( 1 * ( 1 * 1 ) )  => today 1 ground 1; driver ground; events all; ground all",
+            "(${0}*1) => today 1 ground 1; driver ground; events all; ground all",
+            "(${0}*${0}) => today 1 ground 1; driver ground; events all; ground all",
+            "(1*1 => today refuses; driver refuses Syntax",
+            "11 => today refuses; driver refuses Syntax",
+        ]),
+        ("Lambda", "Term", vec![
+            "(lam x.x) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x.(lam x.x)) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x.(lam y.(x y))) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam f.(lam x.(f (f x)))) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            " ( lam x . x )  => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x.${0}) => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
+            "x => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
+            "(lam lam.lam) => today 1 ground 1; driver refuses Syntax",
+            "(lam x.y) => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
+            "(lamx.x) => today refuses; driver refuses Syntax",
+            "(lam x1.x1) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+        ]),
+        ("Regex", "Pattern", vec![
+            ". => today 1 ground 1; driver ground; events all; ground all",
+            ".* => today 1 ground 1; driver ground; events all; ground all",
+            ". . => today 1 ground 1; driver ground; events all; ground all",
+            ". | . => today 1 ground 1; driver ground; events all; ground all",
+            ".|. . => today 1 ground 1; driver ground; events all; ground all",
+            ". . | . => today 1 ground 1; driver ground; events all; ground all",
+            "()? => today 1 ground 1; driver ground; events all; ground all",
+            "(?!) => today 1 ground 1; driver ground; events all; ground all",
+            ".*? => today refuses; driver ground",
+            ". * | () => today 1 ground 1; driver ground; events all; ground all",
+            "\"a\" => today refuses; driver ground",
+            "\"a\" | \"b\" . => today refuses; driver ground",
+            "\"a => today refuses; driver refuses NoToken",
+            "${0} * => today 3 ground 3; driver refuses HoleSort",
+            "${0} * => today 1 ground 1; driver ground; events all; ground all",
+            "${0} * => today 2 ground 2; driver ground; events all; ground all",
+            "${0} | ${1} ${0} => today 1 ground 1; driver ground; events all; ground all",
+        ]),
+        ("Regex", "Computation", vec![
+            "nullable(.) => today 1 ground 1; driver ground; events all; ground all",
+            "nEval(. , nNil) => today 1 ground 1; driver ground; events all; ground all",
+            "nReturn(yes, nAltRight(no, nNil)) => today 1 ground 1; driver ground; events all; ground all",
+            "doneBool(yes) => today 1 ground 1; driver ground; events all; ground all",
+            "nullableCore(nullable(.*)) => today 1 ground 1; driver ground; events all; ground all",
+            "doneBool(true) => today 1 ground 1; driver ground; events none; ground none",
+            "doneBool(false) => today 1 ground 1; driver ground; events none; ground none",
+            "doneBool(truey) => today refuses; driver refuses Syntax",
+            "nEval(${0}, ${1}) => today 1 ground 1; driver ground; events all; ground all",
+            "forkYes => today 1 ground 1; driver ground; events all; ground all",
+        ]),
+        ("SystemF", "Term", vec![
+            "k => today 1 ground 1; driver ground; events all; ground all",
+            "k y => today 1 ground 1; driver ground; events all; ground all",
+            "k y k => today 1 ground 1; driver ground; events all; ground all",
+            "(lam x.x k) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x.x) k => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam x.(lam y.x y)) k y => today 1 ground 1; driver refuses Syntax",
+            "(lam x.(lam z.x z)) k y => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "k ${0} => today 4 ground 4; driver ground; events all; ground all",
+            "(lam x.x x) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "unit => today 1 ground 0; driver refuses Syntax",
+        ]),
+        ("Overloaded", "Box", vec![
+            "box(l) => today 2 ground 1; driver ground; events some; ground all",
+            "box(r) => today 2 ground 1; driver ground; events some; ground all",
+            "box ( l ) => today 2 ground 1; driver ground; events some; ground all",
+            "box(${0}) => today 2 ground 2; driver refuses HoleSort",
+            "box(${0}) => today 1 ground 1; driver ground; events all; ground all",
+            "box(x) => today 2 ground 0; driver refuses Syntax",
+        ]),
+        ("Withheld", "Proc", vec![
+            "stop => today 1 ground 1; driver ground; events all; ground all",
+            "go => today 1 ground 1; driver ground; events all; ground all",
+            "wrap(go) => today 1 ground 1; driver ground; events all; ground all",
+            "wrap(wrap(stop)) => today 1 ground 1; driver ground; events all; ground all",
+            "wrap(${0}) => today 1 ground 1; driver ground; events all; ground all",
+            "wrap(gone) => today 1 ground 0; driver refuses Syntax",
+        ]),
+        ("Words", "Elem", vec![
+            "c1 => today 1 ground 1; driver ground; events all; ground all",
+            "c3 => today 1 ground 1; driver ground; events all; ground all",
+            "c4 => today 1 ground 1; driver ground; events all; ground all",
+            "c9 => today 1 ground 1; driver ground; events all; ground all",
+            "c10 => today 2 ground 1; driver ground; events some; ground all",
+            "c39 => today 2 ground 1; driver ground; events some; ground all",
+            "c40 => today 2 ground 1; driver ground; events some; ground all",
+            "c99 => today 2 ground 1; driver ground; events some; ground all",
+            "c100 => today 2 ground 1; driver ground; events some; ground all",
+            "c399 => today 2 ground 1; driver ground; events some; ground all",
+            "(c1 c10) => today 2 ground 1; driver ground; events some; ground all",
+            "(c10 c1) => today 2 ground 1; driver ground; events some; ground all",
+            "(c39 c399) => today 4 ground 1; driver ground; events some; ground all",
+            "(c4 c40) => today 2 ground 1; driver ground; events some; ground all",
+            "(c99 c9) => today 2 ground 1; driver ground; events some; ground all",
+            "(c100 c1) => today 2 ground 1; driver ground; events some; ground all",
+            "(c1c3) => today 2 ground 1; driver refuses Syntax",
+            "(c10c399) => today 3 ground 1; driver refuses Syntax",
+            "c2 => today 1 ground 0; driver refuses Syntax",
+            "c1000 => today 1 ground 0; driver refuses Syntax",
+            "(c1 0) => today refuses; driver refuses NoToken",
+        ]),
+        ("WordsLam", "Elem", vec![
+            "c1 => today 1 ground 1; driver ground; events all; ground all",
+            "c3 => today 1 ground 1; driver ground; events all; ground all",
+            "c4 => today 1 ground 1; driver ground; events all; ground all",
+            "c9 => today 1 ground 1; driver ground; events all; ground all",
+            "c10 => today 2 ground 1; driver ground; events some; ground all",
+            "c39 => today 2 ground 1; driver ground; events some; ground all",
+            "c40 => today 2 ground 1; driver ground; events some; ground all",
+            "c99 => today 2 ground 1; driver ground; events some; ground all",
+            "c100 => today 2 ground 1; driver ground; events some; ground all",
+            "c399 => today 2 ground 1; driver ground; events some; ground all",
+            "(c1 c10) => today 2 ground 1; driver ground; events some; ground all",
+            "(c39 c399) => today 4 ground 1; driver ground; events some; ground all",
+            "(c1c3) => today 2 ground 1; driver refuses Syntax",
+            "c2 => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
+            "c1000 => today 1 ground 0; driver no ground NativeVariablePublication; events all; ground -",
+            "(lam c2.c2) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam c1.c1) => today 1 ground 1; driver refuses Syntax",
+            "(lam c11.(c11 c1)) => today 1 ground 1; driver no ground NativeVariablePublication; events all; ground none",
+            "(lam c1000.(c1000 c100)) => today 2 ground 1; driver no ground NativeVariablePublication; events some; ground none",
+            "(lam x.(c10 x)) => today 2 ground 1; driver no ground NativeVariablePublication; events some; ground none",
+        ]),
+    ]
+}
+
+fn check(name: &str, at: &str) {
+    let (_, source, scopes, _, cases) = groups()
+        .into_iter()
+        .find(|group| group.0 == name && group.3 == at)
+        .expect("the group is listed");
+    let (_, _, expected) = expected()
+        .into_iter()
+        .find(|group| group.0 == name && group.1 == at)
+        .expect("the group has its outcomes");
+    assert_eq!(outcomes(&source, &scopes, at, &cases), expected);
+}
+
+#[test]
+fn monoid() {
+    check("Monoid", "Elem");
+}
+
+#[test]
+fn lambda() {
+    check("Lambda", "Term");
+}
+
+#[test]
+fn the_regex_excerpt_at_patterns() {
+    check("Regex", "Pattern");
+}
+
+#[test]
+fn the_regex_excerpt_at_computations() {
+    check("Regex", "Computation");
+}
+
+#[test]
+fn system_f_with_app_declared() {
+    check("SystemF", "Term");
+}
+
+#[test]
+fn overloaded() {
+    check("Overloaded", "Box");
+}
+
+#[test]
+fn withheld() {
+    check("Withheld", "Proc");
+}
+
+#[test]
+fn keywords_that_begin_one_another() {
+    check("Words", "Elem");
+}
+
+#[test]
+fn keywords_beside_variables() {
+    check("WordsLam", "Elem");
+}

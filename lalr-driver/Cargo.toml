@@ -15,3 +15,5 @@ name = "mettail_lalr_driver"
 [dependencies]
 mettail-grammar-core = { path = "../grammar-core" }
 mettail-lalr = { path = "../lalr" }
+moniker = { workspace = true }
+unicode-ident = "1"

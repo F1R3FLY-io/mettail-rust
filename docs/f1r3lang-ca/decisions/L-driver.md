@@ -49,3 +49,109 @@ that begins no token, an undeclared hole, a hole where none may stand.
 
 Run: 4 passed. `lalr`'s own 4 tests also pass on this branch; no file of that
 crate changed.
+
+## 2026-12-20: the built table, the identifier and the literals
+
+Trunk `2dff4d0` was merged into this branch (a merge commit, not a rebase: a
+rebase of a pushed branch needs a forced push, which the project forbids).
+The driver now runs the tables of `mettail_lalr::build`.
+
+9. **The lexer** takes, at each place, the longest of: a literal token; a
+   built-in literal of a carrier that some sort of the grammar has; an
+   identifier, if the grammar has the identifier token. At one length the
+   order is literal token, built-in literal, identifier. So a keyword comes
+   before an identifier of the same spelling, and `c100` is one keyword, not
+   `c10` and `0`. Supersedes decision 5.
+10. **A literal token that no rule of the table uses is not read.** The
+    grammar core of the regex excerpt has `true` and `false` as tokens; the
+    table reads them as literals of `Bool` (`Lookahead::Literal`). Without
+    this rule the token would shadow the literal.
+11. **The written forms**: an identifier is `[XID_Start or _][XID_Continue or
+    _]*`, by the tables of the `unicode-ident` crate (new dependency; the
+    grammar core states the same classes as a regex, read by `regex-syntax`.
+    The two crates can differ in Unicode version. To agree with Session D).
+    A string is `"` to the next unescaped `"`, decoded by
+    `decode_double_quoted_string_literal`. An integer is ASCII digits, with
+    no sign, held as `i128`. A Boolean is `true` or `false`. The driver
+    refuses a table that reads literals of a sort with any other carrier
+    (rational, fixed point, float, bytes): `UnsupportedLiteral`.
+12. **The sort of a literal** is the one sort of its carrier that the state
+    has an action for. Two such sorts: `LiteralSort`. The choice is made
+    once a literal.
+13. **Values.** `RuleKind::Literal` gives `DynamicValue::Text`, `Integer` or
+    `Boolean`. `RuleKind::Variable` gives `DynamicValue::NativeVariable` of
+    the rule's sort. A binder of one name gives a `NativeVariable` field of
+    the binder's sort, in the place of its syntax item. One name is one
+    variable in a parse; the driver does not decide which binder a use
+    belongs to. Today's parser does the same: its two `x` in
+    `(lam x.(lam x.x))` are one variable, and the conversion to a ground
+    term finds the nearest binder.
+14. **Refused by name** (`UnsupportedItem`): `CaptureIdent`, and any syntax
+    item that is not a token, a sort or a binder of one name. The table
+    admits `CaptureIdent` as the identifier token; no theory we have uses
+    one, so its field was not compared with today's parser.
+15. **Spans**: the span of a symbol reaches the start of the next symbol, or
+    the end of the template. This is the white space rule of decision 4 and
+    it now holds after a hole too (seen in `${0} *` at `Scalar`).
+
+## Tests, 2026-12-20
+
+`rholang-codegen/tests/lalr_driver_theories.rs`: 9 tests, 109 templates, on
+the tables `build()` gives for Monoid, Lambda, the regex excerpt (at
+`Pattern` and at `Computation`), System F with `App` declared, Overloaded,
+Withheld, and two theories of the ten keywords (`c1` to `c399`), one with a
+binder. Each template has one fixed outcome line: the number of parses of
+today's parser, how many convert to a ground term, what the driver did, and
+whether the driver's events and ground term equal today's.
+
+Run: 9 passed; `lalr_driver_monoid` 4 passed; `mettail-lalr` 2, 4 and 10
+passed. Not run: any other test of the workspace.
+
+Counts over the 109 templates:
+
+| Outcome | Templates |
+|---|---|
+| One parse today; the driver's events and ground term equal it | 41 |
+| More than one parse today; the driver's events equal at least one, and its ground term equals each of today's that converts | 25 |
+| Both refuse | 6 |
+| A term with a bound variable: events equal one of today's parses, today's converts, the driver's `Term` does not (see below) | 14 |
+| A free variable, or a hole under a binder: events equal, neither converts | 5 |
+| The parsers differ (listed below) | 18 |
+
+### Open: a `Term` with a variable does not convert
+
+`dynamic_syntax_to_ground_term_with_binders` reads binders and variables
+from a `DynamicValue::Source` only. For a `DynamicValue::Term` it meets
+`NativeVariable` and returns `NativeVariablePublication`. So for Lambda's
+`(lam x.x)` the events are equal and the ground terms cannot be compared.
+`DynamicValue` has no other form for a variable. Escalated, not changed:
+the conversion charges a budget.
+
+### Where the parsers differ
+
+- **A keyword as a name.** Today `(lam lam.lam)` in Lambda, `(lam c1.c1)`
+  in the keyword theory and `(lam y.x y)` in System F parse, with the
+  keyword as the binder's name. The driver refuses: a keyword comes before
+  an identifier.
+- **Keywords with no space.** Today `(c1c3)` is `Pair(K1, K3)`. For the
+  driver `c1c3` is one identifier, by longest match, and the term is
+  refused. The same for `(c10c399)`.
+- **A variable where no binder binds.** Today `c10`, `box(l)` and others
+  have a second parse with the word as a variable, which does not convert;
+  `box(x)`, `wrap(gone)`, `c2`, `unit` at `Term` parse and do not convert.
+  The table has a variable only in a sort some binder binds, so the driver
+  gives the one parse, or refuses.
+- **String literals.** Today the regex excerpt refuses `"a"` (a lexer
+  error at byte 0); the excerpt leaves out the token declarations. The
+  driver reads it as `PLiteral` of the text.
+- **Boolean literals.** Today `doneBool(true)` and `doneBool(false)` both
+  give `DoneBool` of the unit value: the two are one ground term. The
+  driver gives `Boolean(true)` and `Boolean(false)`.
+- **Two postfix operators.** Today `.*?` is refused (`NoParse`); `PStar`
+  and `POptional` are `nonassoc` at one power. The table reads it as
+  `POptional(PStar(PAny))`: the state after `. *` has one item, so there
+  is no conflict for the declaration to settle. For Session D.
+- **A hole with no written sort and two readings.** Today `${0} *` in the
+  regex excerpt has three parses (the hole as `Pattern`, and twice as
+  `Scalar`) and `box(${0})` has two. The driver refuses with the sorts
+  (decision 6).

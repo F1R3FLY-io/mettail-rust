@@ -2405,6 +2405,8 @@ version = "0.1.0"
 dependencies = [
  "mettail-grammar-core",
  "mettail-lalr",
+ "moniker",
+ "unicode-ident",
 ]
 
 [[package]]
