@@ -804,3 +804,23 @@ which is the collection value the conversion and the node agree on. That
 agreement (a bare rho collection or a marked node, Session R's open
 question in `G-1-ground-leaves.md`) is the part with no date; the driver's
 own part is about a day after it and after the table form.
+
+## Ruling of 2026-12-21, 07:02: the prefix minus
+
+Ruled: TD-41 covers every token of the theory that begins with `-`, as
+built. Kept; no code changed.
+
+Test `a_prefix_minus_of_the_theory_is_the_operator`, on a theory with
+`Neg . x:E |- "-" x : E`:
+
+- `-7` and `- 7` at the start are `Neg` of `7`. `--7` is `Neg(Neg(7))`.
+- **The theory's parentheses do not give the literal**: `(-7)` is
+  `Paren(Neg(7))`, because after the `(` the operator can come too. This
+  corrects what was written above for the infix case, where `7 (-1)` does
+  give the literal: there the state after `(` takes no infix operator.
+- **The literal `-7` is written** where the table takes an `Int` and no
+  operator, in this theory the argument of a constructor of the ground
+  sort, `int(-7)`; or it comes through a hole, `${x}` with `x` bound to
+  `-7`.
+- So in a theory with a prefix minus over a sort that an `Int` can begin,
+  a negative literal has no bare written form at a place of that sort.

@@ -485,3 +485,32 @@ fn a_written_scalar_may_stand_under_a_binder() {
     assert_eq!(outside_work, convert("((lam x.x) 7)", &[], false).1);
     assert!(told_work > 0);
 }
+
+/// TD-41 covers every token of the theory that begins with `-`. In a
+/// theory with a prefix minus, `-7` at the start is the operator on `7`.
+/// The literal `-7` is written where the table takes an `Int` and no
+/// operator, here the argument of `int(`, or comes through a hole. The
+/// theory's parentheses do not help: inside them the operator can come too.
+#[test]
+fn a_prefix_minus_of_the_theory_is_the_operator() {
+    let installed = install(
+        r#"Theory Negated() { Types { E; noadmit Int = i64; } Exports { E; } Terms {
+            Num . v:Int |- v : E;
+            KInt . v:Int |- "int(" v ")" : E;
+            Neg . x:E |- "-" x : E;
+            Paren . x:E |- "(" x ")" : E; } }"#,
+    );
+    for (template, holes, expected) in [
+        ("-7", NONE, "Neg(Num(^free(lit0))) with Int 7"),
+        ("- 7", NONE, "Neg(Num(^free(lit0))) with Int 7"),
+        ("--7", NONE, "Neg(Neg(Num(^free(lit0)))) with Int 7"),
+        ("(-7)", NONE, "Paren(Neg(Num(^free(lit0)))) with Int 7"),
+        ("int(-7)", NONE, "KInt(^free(lit0)) with Int -7"),
+        ("-int(-7)", NONE, "Neg(KInt(^free(lit0))) with Int -7"),
+        ("${0}", &[Some("Int")][..], "Num(^free(h0))"),
+        ("-${0}", &[Some("Int")][..], "Neg(Num(^free(h0)))"),
+        ("7", NONE, "Num(^free(lit0)) with Int 7"),
+    ] {
+        assert_eq!(term(&installed, template, holes), expected, "{template}");
+    }
+}
