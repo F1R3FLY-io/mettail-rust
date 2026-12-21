@@ -20,7 +20,7 @@ blake3 = "1"
 num-bigint = "0.4"
 num-integer = "0.1"
 regex-automata = "0.4"
-regex-syntax = { version = "0.8", default-features = false, features = ["unicode"] }
+regex-syntax = { version = "=0.8.12", default-features = false, features = ["unicode"] }
 rigail = { path = "../rigail" }
 mettail-semantic-key = { path = "../semantic-key" }
 
