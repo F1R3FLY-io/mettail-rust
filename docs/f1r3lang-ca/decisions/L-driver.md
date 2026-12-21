@@ -824,3 +824,15 @@ Test `a_prefix_minus_of_the_theory_is_the_operator`, on a theory with
   `-7`.
 - So in a theory with a prefix minus over a sort that an `Int` can begin,
   a negative literal has no bare written form at a place of that sort.
+
+## Ruling of 2026-12-21: the collection value
+
+Ruled: a collection in a stored term is the bare rho collection, with no
+marker node. So nothing of step 3 waits on Session R. The driver waits
+only on Session D: the scalar kind on the category, and the table's helper
+rules for a sequence.
+
+The six configurations of the sizing model that were built but not kept
+(each kind alone beside the thirteen scalars) are now a test,
+`each_kind_beside_the_scalars_is_conflict_free`: states 85, 87, 86, 91, 98
+and 81 for List, Tuple, Set, Map, PathMap and Zipper.

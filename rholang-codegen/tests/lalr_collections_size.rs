@@ -167,3 +167,22 @@ fn the_driver_reads_a_nested_collection_of_the_model() {
     assert_eq!(read("use((1))"), Err("Syntax".to_string()));
     assert_eq!(read("use({1})"), Err("Syntax".to_string()));
 }
+
+/// Each kind alone beside the thirteen scalars: conflict-free, with these
+/// counts.
+#[test]
+fn each_kind_beside_the_scalars_is_conflict_free() {
+    let lines: Vec<String> = ALL
+        .iter()
+        .map(|kind| line(&format!("{kind} and 13 scalars"), &[kind], true))
+        .collect();
+    assert_eq!(lines, [
+        "List and 13 scalars: productions 19 rules 48 states 85 kernel items 88 set unions 958",
+        "Tuple and 13 scalars: productions 19 rules 48 states 87 kernel items 92 set unions 1300",
+        "Set and 13 scalars: productions 19 rules 48 states 86 kernel items 90 set unions 1148",
+        "Map and 13 scalars: productions 20 rules 50 states 91 kernel items 94 set unions 1168",
+        "PathMap and 13 scalars: productions 23 rules 54 states 98 kernel items 104 set unions \
+         1274",
+        "Zipper and 13 scalars: productions 16 rules 45 states 81 kernel items 81 set unions 408",
+    ]);
+}
