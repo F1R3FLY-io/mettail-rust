@@ -7,20 +7,49 @@
 //! sort of its right side, and for a hole the `TemplateHole` scalar. A
 //! variable and the name of a binder are `NativeVariable` leaves; one name
 //! is one variable in a parse, and the conversion to a ground term decides
-//! which binder a use belongs to.
+//! which binder a use belongs to. A ground scalar written in the template
+//! is not decoded: it stands in the term as a hole with a number of its
+//! own, and the parse gives its kind and its text beside the term.
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use mettail_grammar_core::{
-    builtin_token_pattern, decode_double_quoted_string_literal, is_default_ascii_whitespace,
-    BuiltinCarrier, BuiltinToken, Carrier, CategoryId, DynamicTerm, DynamicValue, GrammarCoreV1,
-    RuntimeTemplateHole, RuntimeTemplatePiece, SourceSpan, SyntaxItem, TokenId, TokenPattern,
+    builtin_token_pattern, is_default_ascii_whitespace, BuiltinToken, CategoryId, DynamicTerm,
+    DynamicValue, GrammarCoreV1, RuntimeTemplateHole, RuntimeTemplatePiece, SourceSpan, SyntaxItem,
+    TokenId, TokenPattern,
 };
 use regex_syntax::hir::{Class, HirKind};
 
 use mettail_lalr::{Action, Lookahead, RuleKind, StateId, Symbol, Table};
+
+pub mod ground;
+
+pub use ground::{GroundForm, GroundKind};
+
+/// A ground scalar written in a template. The driver decodes nothing: the
+/// node makes the value of `written` with rholang's own normalization.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GroundLiteral {
+    /// The hole number that stands for the scalar in the term. No hole of
+    /// the template has it.
+    pub slot: u32,
+    /// The sort of the position.
+    pub sort: CategoryId,
+    /// The kind the form of the token says, which is the kind of `sort`.
+    pub kind: GroundKind,
+    /// The token as it stands in the template, whole.
+    pub written: String,
+    pub span: SourceSpan,
+}
+
+/// The term of a template, and the scalars written in it in their order.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Parsed {
+    pub term: DynamicValue,
+    pub literals: Vec<GroundLiteral>,
+}
 
 /// One symbol of the input, with its place in the template.
 ///
@@ -43,8 +72,8 @@ pub struct Lexeme {
 pub enum LexemeKind {
     /// A literal token, or the identifier token.
     Token(TokenId),
-    /// A built-in literal. The sorts that have this carrier may read it.
-    Literal(BuiltinCarrier),
+    /// A ground scalar, written as rholang writes it.
+    Literal(GroundForm),
     /// A hole, with the sort its declaration writes, if it writes one.
     Hole { id: u32, sort: Option<CategoryId> },
 }
@@ -55,11 +84,16 @@ pub enum DriverError {
     NoToken { at: u32 },
     /// The grammar has a token the lexer of this driver does not read.
     UnsupportedToken { token: TokenId },
-    /// The table reads literals of a sort whose carrier this driver has no
-    /// written form for.
-    UnsupportedLiteral { sort: CategoryId },
-    /// A built-in literal that its carrier does not hold.
-    BadLiteral { at: SourceSpan },
+    /// A written scalar of a width the node does not have. The message is
+    /// the node's.
+    Literal { at: SourceSpan, message: String },
+    /// A scalar is written in the form of one kind where the table takes a
+    /// literal only of other sorts: `7` where an `Int32` is taken.
+    LiteralKind {
+        at: SourceSpan,
+        written: GroundKind,
+        takes: Vec<CategoryId>,
+    },
     /// A built-in literal may be read at more than one sort here.
     LiteralSort { at: SourceSpan, sorts: Vec<CategoryId> },
     /// A production has a syntax item the driver builds no field for.
@@ -170,165 +204,226 @@ fn identifier_length(classes: &(Ranges, Ranges), text: &str) -> usize {
     text.len()
 }
 
-fn string_length(text: &str) -> usize {
-    let bytes = text.as_bytes();
-    if bytes.first() != Some(&b'"') {
-        return 0;
-    }
-    let mut characters = text.char_indices().skip(1);
-    while let Some((at, character)) = characters.next() {
-        match character {
-            '"' => return at + 1,
-            '\\' => {
-                if characters.next().is_none() {
-                    return 0;
-                }
-            },
-            _ => {},
-        }
-    }
-    0
+/// A place in a template between two symbols.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Cursor {
+    piece: usize,
+    offset: usize,
+    place: u32,
 }
 
-fn literal_length(carrier: BuiltinCarrier, text: &str) -> usize {
-    match carrier {
-        BuiltinCarrier::String => string_length(text),
-        BuiltinCarrier::Integer => text.bytes().take_while(u8::is_ascii_digit).count(),
-        BuiltinCarrier::Boolean => {
-            if text.starts_with("false") {
-                5
-            } else if text.starts_with("true") {
-                4
-            } else {
-                0
-            }
-        },
-        _ => 0,
-    }
-}
-
-/// Reads the text pieces as tokens of the grammar and passes holes through.
+/// The lexer of one template under one table.
 ///
-/// At each place the lexer takes the longest of: a literal token, a built-in
-/// literal of a carrier some sort of the grammar has, and an identifier if
-/// the grammar has the identifier token. At one length a literal token comes
-/// first, then a built-in literal, then an identifier. A literal token that
-/// no rule of the table uses is not read: the grammar core has `true` as a
-/// token where the table reads it as a literal of a sort.
+/// At each place it takes the longest of: a literal token that some rule of
+/// the table uses; a ground scalar in a form some sort of the table's
+/// literal rules can hold; an identifier, if the grammar has the identifier
+/// token. At one length a literal token comes first, then a scalar, then an
+/// identifier.
+///
+/// A scalar that begins with `-` is read only where the caller says the
+/// table takes such a literal. Elsewhere the `-` is the theory's own token,
+/// as in `x-1`.
+pub struct Lexer<'a> {
+    pieces: &'a [RuntimeTemplatePiece],
+    holes: &'a [RuntimeTemplateHole],
+    literals: Vec<(&'a str, TokenId)>,
+    identifier: Option<(TokenId, &'static (Ranges, Ranges))>,
+    grounds: Vec<(CategoryId, GroundKind)>,
+}
+
+impl<'a> Lexer<'a> {
+    pub fn new(
+        table: &Table,
+        grammar: &'a GrammarCoreV1,
+        pieces: &'a [RuntimeTemplatePiece],
+        holes: &'a [RuntimeTemplateHole],
+    ) -> Result<Self, DriverError> {
+        let mut literals: Vec<(&str, TokenId)> = Vec::new();
+        let mut identifier = None;
+        for token in &grammar.tokens {
+            let used = table
+                .rules
+                .iter()
+                .any(|rule| rule.right.contains(&Symbol::Token(token.id)));
+            match &token.pattern {
+                TokenPattern::Literal(text) if !text.is_empty() => {
+                    if used {
+                        literals.push((text.as_str(), token.id));
+                    }
+                },
+                TokenPattern::Builtin(BuiltinToken::Identifier) => {
+                    if identifier.is_none() {
+                        let classes = identifier_classes().ok_or(DriverError::Table(
+                            "the identifier pattern of the grammar core is not two classes",
+                        ))?;
+                        identifier = Some((token.id, classes));
+                    }
+                },
+                _ if used => return Err(DriverError::UnsupportedToken { token: token.id }),
+                _ => {},
+            }
+        }
+        literals.sort_by(|left, right| right.0.len().cmp(&left.0.len()).then(left.1.cmp(&right.1)));
+        let grounds = grammar
+            .categories
+            .iter()
+            .filter(|category| {
+                table
+                    .rules
+                    .iter()
+                    .any(|rule| rule.right.contains(&Symbol::Literal(category.id)))
+            })
+            .filter_map(|category| GroundKind::of(category).map(|kind| (category.id, kind)))
+            .collect();
+        Ok(Self {
+            pieces,
+            holes,
+            literals,
+            identifier,
+            grounds,
+        })
+    }
+
+    /// The sorts the table reads a literal of, each with its ground kind.
+    pub fn grounds(&self) -> &[(CategoryId, GroundKind)] {
+        &self.grounds
+    }
+
+    pub fn start(&self) -> Cursor {
+        Cursor { piece: 0, offset: 0, place: 0 }
+    }
+
+    /// The place just after the template.
+    pub fn end(&self) -> u32 {
+        end_of(self.pieces)
+    }
+
+    /// The first hole number that no hole of the template has.
+    pub fn first_slot(&self) -> u32 {
+        self.holes.iter().map(|hole| hole.id + 1).max().unwrap_or(0)
+    }
+
+    fn skip(&self, mut cursor: Cursor) -> Cursor {
+        while let Some(RuntimeTemplatePiece::Text(text)) = self.pieces.get(cursor.piece) {
+            let bytes = text.as_bytes();
+            while cursor.offset < bytes.len() && is_default_ascii_whitespace(bytes[cursor.offset]) {
+                cursor.offset += 1;
+            }
+            if cursor.offset < bytes.len() {
+                break;
+            }
+            cursor = Cursor {
+                piece: cursor.piece + 1,
+                offset: 0,
+                place: cursor.place + bytes.len() as u32,
+            };
+        }
+        cursor
+    }
+
+    /// The symbol at the cursor and the cursor after it, or `None` at the
+    /// end. `signed` says whether a scalar of a form that begins with `-`
+    /// is taken at this place.
+    pub fn next(
+        &self,
+        cursor: Cursor,
+        signed: &dyn Fn(GroundForm) -> bool,
+    ) -> Result<Option<(Lexeme, Cursor)>, DriverError> {
+        let cursor = self.skip(cursor);
+        let (lexeme, after) = match self.pieces.get(cursor.piece) {
+            None => return Ok(None),
+            Some(RuntimeTemplatePiece::Hole(id)) => {
+                let declared = self
+                    .holes
+                    .iter()
+                    .find(|hole| hole.id == *id)
+                    .ok_or(DriverError::UndeclaredHole { id: *id })?;
+                (
+                    Lexeme {
+                        kind: LexemeKind::Hole { id: *id, sort: declared.category },
+                        text: String::new(),
+                        span: SourceSpan {
+                            start: cursor.place,
+                            end: cursor.place + 1,
+                        },
+                        reach: 0,
+                    },
+                    Cursor {
+                        piece: cursor.piece + 1,
+                        offset: 0,
+                        place: cursor.place + 1,
+                    },
+                )
+            },
+            Some(RuntimeTemplatePiece::Text(text)) => {
+                let rest = &text[cursor.offset..];
+                let mut best: Option<(usize, LexemeKind)> = self
+                    .literals
+                    .iter()
+                    .find(|(literal, _)| rest.starts_with(literal))
+                    .map(|(literal, token)| (literal.len(), LexemeKind::Token(*token)));
+                if !self.grounds.is_empty() {
+                    for (form, length) in ground::matches(rest) {
+                        let held = self.grounds.iter().any(|(_, kind)| form.may_be(*kind));
+                        let taken = !rest.starts_with('-') || signed(form);
+                        if held && taken && length > best.map_or(0, |(length, _)| length) {
+                            best = Some((length, LexemeKind::Literal(form)));
+                        }
+                    }
+                }
+                if let Some((token, classes)) = self.identifier {
+                    let length = identifier_length(classes, rest);
+                    if length > best.map_or(0, |(length, _)| length) {
+                        best = Some((length, LexemeKind::Token(token)));
+                    }
+                }
+                let start = cursor.place + cursor.offset as u32;
+                let Some((length, kind)) = best else {
+                    return Err(DriverError::NoToken { at: start });
+                };
+                let written = match kind {
+                    LexemeKind::Literal(_) => rest[..length].to_string(),
+                    LexemeKind::Token(token)
+                        if self
+                            .identifier
+                            .is_some_and(|(identifier, _)| identifier == token) =>
+                    {
+                        rest[..length].to_string()
+                    },
+                    _ => String::new(),
+                };
+                (
+                    Lexeme {
+                        kind,
+                        text: written,
+                        span: SourceSpan { start, end: start + length as u32 },
+                        reach: 0,
+                    },
+                    Cursor { offset: cursor.offset + length, ..cursor },
+                )
+            },
+        };
+        let next = self.skip(after);
+        let reach = next.place + next.offset as u32;
+        Ok(Some((Lexeme { reach, ..lexeme }, after)))
+    }
+}
+
+/// Reads a whole template as at places that take every literal: a scalar
+/// that begins with `-` is always read as one. The parse does not use this;
+/// it asks the table at each place.
 pub fn lex(
     table: &Table,
     grammar: &GrammarCoreV1,
     pieces: &[RuntimeTemplatePiece],
     holes: &[RuntimeTemplateHole],
 ) -> Result<Vec<Lexeme>, DriverError> {
-    let mut literals: Vec<(&str, TokenId)> = Vec::new();
-    let mut identifier = None;
-    for token in &grammar.tokens {
-        match &token.pattern {
-            TokenPattern::Literal(text) if !text.is_empty() => {
-                let used = table
-                    .rules
-                    .iter()
-                    .any(|rule| rule.right.contains(&Symbol::Token(token.id)));
-                if used {
-                    literals.push((text.as_str(), token.id));
-                }
-            },
-            TokenPattern::Builtin(BuiltinToken::Identifier) if identifier.is_none() => {
-                identifier = Some(token.id);
-            },
-            _ => {},
-        }
-    }
-    let classes = identifier_classes();
-    if identifier.is_some() && classes.is_none() {
-        return Err(DriverError::Table(
-            "the identifier pattern of the grammar core is not two classes",
-        ));
-    }
-    literals.sort_by(|left, right| right.0.len().cmp(&left.0.len()).then(left.1.cmp(&right.1)));
-    let mut carriers: Vec<BuiltinCarrier> = Vec::new();
-    for category in &grammar.categories {
-        if let Carrier::Builtin(carrier) = category.carrier {
-            if !carriers.contains(&carrier) {
-                carriers.push(carrier);
-            }
-        }
-    }
+    let lexer = Lexer::new(table, grammar, pieces, holes)?;
+    let mut cursor = lexer.start();
     let mut lexemes = Vec::new();
-    let mut place = 0u32;
-    for piece in pieces {
-        match piece {
-            RuntimeTemplatePiece::Hole(id) => {
-                let declared = holes
-                    .iter()
-                    .find(|hole| hole.id == *id)
-                    .ok_or(DriverError::UndeclaredHole { id: *id })?;
-                lexemes.push(Lexeme {
-                    kind: LexemeKind::Hole { id: *id, sort: declared.category },
-                    text: String::new(),
-                    span: SourceSpan { start: place, end: place + 1 },
-                    reach: place + 1,
-                });
-                place += 1;
-            },
-            RuntimeTemplatePiece::Text(text) => {
-                let bytes = text.as_bytes();
-                let mut at = 0usize;
-                while at < bytes.len() {
-                    if is_default_ascii_whitespace(bytes[at]) {
-                        at += 1;
-                        continue;
-                    }
-                    let rest = &text[at..];
-                    let mut best: Option<(usize, LexemeKind)> = literals
-                        .iter()
-                        .find(|(literal, _)| rest.starts_with(literal))
-                        .map(|(literal, token)| (literal.len(), LexemeKind::Token(*token)));
-                    for carrier in &carriers {
-                        let length = literal_length(*carrier, rest);
-                        if length > best.map_or(0, |(length, _)| length) {
-                            best = Some((length, LexemeKind::Literal(*carrier)));
-                        }
-                    }
-                    if let Some((token, classes)) = identifier.zip(classes) {
-                        let length = identifier_length(classes, rest);
-                        if length > best.map_or(0, |(length, _)| length) {
-                            best = Some((length, LexemeKind::Token(token)));
-                        }
-                    }
-                    let Some((length, kind)) = best else {
-                        return Err(DriverError::NoToken { at: place + at as u32 });
-                    };
-                    let written = match kind {
-                        LexemeKind::Literal(_) => rest[..length].to_string(),
-                        LexemeKind::Token(token) if Some(token) == identifier => {
-                            rest[..length].to_string()
-                        },
-                        _ => String::new(),
-                    };
-                    let start = place + at as u32;
-                    at += length;
-                    let end = place + at as u32;
-                    while at < bytes.len() && is_default_ascii_whitespace(bytes[at]) {
-                        at += 1;
-                    }
-                    lexemes.push(Lexeme {
-                        kind,
-                        text: written,
-                        span: SourceSpan { start, end },
-                        reach: place + at as u32,
-                    });
-                }
-                place += bytes.len() as u32;
-            },
-        }
-    }
-    for index in 0..lexemes.len() {
-        lexemes[index].reach = match lexemes.get(index + 1) {
-            Some(next) => next.span.start,
-            None => place,
-        };
+    while let Some((lexeme, after)) = lexer.next(cursor, &|_| true)? {
+        lexemes.push(lexeme);
+        cursor = after;
     }
     Ok(lexemes)
 }
@@ -352,29 +447,14 @@ struct Entry {
     text: String,
 }
 
-fn literal_value(carrier: BuiltinCarrier, text: &str) -> Option<DynamicValue> {
-    match carrier {
-        BuiltinCarrier::String => decode_double_quoted_string_literal(text)
-            .ok()
-            .map(DynamicValue::Text),
-        BuiltinCarrier::Integer => text.parse().ok().map(DynamicValue::Integer),
-        BuiltinCarrier::Boolean => match text {
-            "true" => Some(DynamicValue::Boolean(true)),
-            "false" => Some(DynamicValue::Boolean(false)),
-            _ => None,
-        },
-        _ => None,
-    }
-}
-
 /// Where a parse stopped.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Stopped {
-    /// The term of the template.
-    Done(DynamicValue),
+    /// The term of the template and the scalars written in it.
+    Done(Parsed),
     Refused(DriverError),
-    /// A hole with no written sort (`hole` is its number), or a built-in
-    /// literal (`hole` is `None`), may be read at each of `sorts` here. The
+    /// A hole with no written sort (`hole` is its number), or a written
+    /// scalar (`hole` is `None`), may be read at each of `sorts` here. The
     /// sorts are in the order of `CategoryId`. Go on with [`Parse::choose`].
     Choice {
         hole: Option<u32>,
@@ -389,11 +469,13 @@ pub enum Stopped {
 pub struct Parse<'a> {
     table: &'a Table,
     grammar: &'a GrammarCoreV1,
-    lexemes: &'a [Lexeme],
-    end: u32,
+    lexer: &'a Lexer<'a>,
+    cursor: Cursor,
+    ahead: Option<Option<(Lexeme, Cursor)>>,
     stack: Vec<Entry>,
     at: usize,
     hole_sorts: BTreeMap<u32, CategoryId>,
+    literals: Vec<GroundLiteral>,
     variables: BTreeMap<String, moniker::FreeVar<String>>,
     picked: Option<(usize, CategoryId)>,
     waiting: Option<Vec<CategoryId>>,
@@ -406,16 +488,16 @@ impl<'a> Parse<'a> {
     pub fn new(
         table: &'a Table,
         grammar: &'a GrammarCoreV1,
+        lexer: &'a Lexer<'a>,
         sort: CategoryId,
-        lexemes: &'a [Lexeme],
-        end: u32,
     ) -> Result<Self, DriverError> {
         let start = table.start(sort).ok_or(DriverError::NoStart { sort })?;
         Ok(Self {
             table,
             grammar,
-            lexemes,
-            end,
+            lexer,
+            cursor: lexer.start(),
+            ahead: None,
             stack: vec![Entry {
                 state: start,
                 span: SourceSpan { start: 0, end: 0 },
@@ -424,6 +506,7 @@ impl<'a> Parse<'a> {
             }],
             at: 0,
             hole_sorts: BTreeMap::new(),
+            literals: Vec::new(),
             variables: BTreeMap::new(),
             picked: None,
             waiting: None,
@@ -479,7 +562,8 @@ impl<'a> Parse<'a> {
     }
 
     fn run(&mut self) -> Result<Stopped, DriverError> {
-        let (table, grammar, lexemes, end) = (self.table, self.grammar, self.lexemes, self.end);
+        let (table, grammar, lexer) = (self.table, self.grammar, self.lexer);
+        let end = lexer.end();
         let end_span = SourceSpan { start: end, end };
         loop {
             let at = self.at;
@@ -488,31 +572,61 @@ impl<'a> Parse<'a> {
                 .last()
                 .ok_or(DriverError::Table("the stack is empty"))?
                 .state;
-            let reach = lexemes.get(at).map_or(end, |lexeme| lexeme.reach);
-            let (lookahead, span) = match lexemes.get(at) {
+            let takes = |form: GroundForm| -> Vec<CategoryId> {
+                lexer
+                    .grounds()
+                    .iter()
+                    .filter(|(sort, kind)| {
+                        form.may_be(*kind)
+                            && table.action(state, Lookahead::Literal(*sort)).is_some()
+                    })
+                    .map(|(sort, _)| *sort)
+                    .collect()
+            };
+            if self.ahead.is_none() {
+                self.ahead = Some(lexer.next(self.cursor, &|form| !takes(form).is_empty())?);
+            }
+            let ahead = self.ahead.clone().flatten();
+            let current = ahead.as_ref().map(|(lexeme, _)| lexeme);
+            let reach = current.map_or(end, |lexeme| lexeme.reach);
+            let mut scalar = None;
+            let (lookahead, span) = match current {
                 None => (Lookahead::End, end_span),
                 Some(lexeme) => match lexeme.kind {
                     LexemeKind::Token(token) => (Lookahead::Token(token), lexeme.span),
-                    LexemeKind::Literal(carrier) => {
+                    LexemeKind::Literal(form) => {
+                        let kind = ground::kind(form, &lexeme.text)
+                            .map_err(|message| DriverError::Literal { at: lexeme.span, message })?;
+                        scalar = Some(kind);
                         let sort = match self.picked {
                             Some((position, sort)) if position == at => sort,
                             _ => {
-                                let sorts: Vec<CategoryId> = grammar
-                                    .categories
+                                let admitted: Vec<CategoryId> = lexer
+                                    .grounds()
                                     .iter()
-                                    .filter(|category| {
-                                        category.carrier == Carrier::Builtin(carrier)
-                                            && table
-                                                .action(state, Lookahead::Literal(category.id))
-                                                .is_some()
+                                    .filter(|(sort, _)| {
+                                        table.action(state, Lookahead::Literal(*sort)).is_some()
                                     })
-                                    .map(|category| category.id)
+                                    .map(|(sort, _)| *sort)
+                                    .collect();
+                                let sorts: Vec<CategoryId> = lexer
+                                    .grounds()
+                                    .iter()
+                                    .filter(|(sort, held)| *held == kind && admitted.contains(sort))
+                                    .map(|(sort, _)| *sort)
                                     .collect();
                                 match sorts.as_slice() {
-                                    [] => {
+                                    [] if admitted.is_empty() => {
                                         return Err(DriverError::Syntax {
                                             at: lexeme.span,
                                             expected: table.expected(state).collect(),
+                                        })
+                                    },
+                                    [] => {
+                                        return Err(DriverError::LiteralKind {
+                                            at: lexeme.span,
+                                            written: kind,
+                                            takes: admitted,
                                         })
                                     },
                                     [only] => {
@@ -579,21 +693,29 @@ impl<'a> Parse<'a> {
                         .stack
                         .pop()
                         .ok_or(DriverError::Table("nothing to accept"))?;
-                    return top
+                    let term = top
                         .value
-                        .map(Stopped::Done)
-                        .ok_or(DriverError::Table("the accepted symbol has no term"));
+                        .ok_or(DriverError::Table("the accepted symbol has no term"))?;
+                    return Ok(Stopped::Done(Parsed {
+                        term,
+                        literals: std::mem::take(&mut self.literals),
+                    }));
                 },
                 Some(Action::Shift(to)) => {
-                    let lexeme = lexemes.get(at);
+                    let lexeme = current;
                     let value = match (lexeme.map(|lexeme| lexeme.kind), lookahead) {
-                        (Some(LexemeKind::Literal(carrier)), Lookahead::Literal(_)) => Some(
-                            literal_value(
-                                carrier,
-                                lexeme.map_or("", |lexeme| lexeme.text.as_str()),
-                            )
-                            .ok_or(DriverError::BadLiteral { at: span })?,
-                        ),
+                        (Some(LexemeKind::Literal(_)), Lookahead::Literal(sort)) => {
+                            let kind = scalar.ok_or(DriverError::Table("a literal has no kind"))?;
+                            let slot = lexer.first_slot() + self.literals.len() as u32;
+                            self.literals.push(GroundLiteral {
+                                slot,
+                                sort,
+                                kind,
+                                written: lexeme.map_or_else(String::new, |l| l.text.clone()),
+                                span,
+                            });
+                            Some(DynamicValue::TemplateHole { id: slot, category: sort })
+                        },
                         (Some(LexemeKind::Hole { id, .. }), Lookahead::Hole(sort)) => {
                             match self.hole_sorts.insert(id, sort) {
                                 Some(first) if first != sort => {
@@ -613,6 +735,10 @@ impl<'a> Parse<'a> {
                         text: lexeme.map_or_else(String::new, |lexeme| lexeme.text.clone()),
                     });
                     self.at += 1;
+                    if let Some((_, after)) = &ahead {
+                        self.cursor = *after;
+                    }
+                    self.ahead = None;
                 },
                 Some(Action::Reduce(id)) => {
                     let rule = table
@@ -729,17 +855,16 @@ impl<'a> Parse<'a> {
     }
 }
 
-/// Runs the table over the lexemes and builds the term of sort `sort`. A
+/// Runs the table over the template and builds the term of sort `sort`. A
 /// symbol with more than one reading is refused, with the sorts.
 pub fn parse(
     table: &Table,
     grammar: &GrammarCoreV1,
+    lexer: &Lexer<'_>,
     sort: CategoryId,
-    lexemes: &[Lexeme],
-    end: u32,
-) -> Result<DynamicValue, DriverError> {
-    match Parse::new(table, grammar, sort, lexemes, end)?.step_to_choice() {
-        Stopped::Done(value) => Ok(value),
+) -> Result<Parsed, DriverError> {
+    match Parse::new(table, grammar, lexer, sort)?.step_to_choice() {
+        Stopped::Done(parsed) => Ok(parsed),
         Stopped::Refused(error) => Err(error),
         Stopped::Choice { hole: Some(id), at, sorts } => {
             Err(DriverError::HoleSort { id, at, sorts })
@@ -755,35 +880,7 @@ pub fn parse_template(
     sort: CategoryId,
     pieces: &[RuntimeTemplatePiece],
     holes: &[RuntimeTemplateHole],
-) -> Result<DynamicValue, DriverError> {
-    for token in &grammar.tokens {
-        let used = table
-            .rules
-            .iter()
-            .any(|rule| rule.right.contains(&Symbol::Token(token.id)));
-        let read = matches!(
-            token.pattern,
-            TokenPattern::Literal(_) | TokenPattern::Builtin(BuiltinToken::Identifier)
-        );
-        if used && !read {
-            return Err(DriverError::UnsupportedToken { token: token.id });
-        }
-    }
-    for category in &grammar.categories {
-        let used = table
-            .rules
-            .iter()
-            .any(|rule| rule.right.contains(&Symbol::Literal(category.id)));
-        let read = matches!(
-            category.carrier,
-            Carrier::Builtin(
-                BuiltinCarrier::String | BuiltinCarrier::Integer | BuiltinCarrier::Boolean
-            )
-        );
-        if used && !read {
-            return Err(DriverError::UnsupportedLiteral { sort: category.id });
-        }
-    }
-    let lexemes = lex(table, grammar, pieces, holes)?;
-    parse(table, grammar, sort, &lexemes, end_of(pieces))
+) -> Result<Parsed, DriverError> {
+    let lexer = Lexer::new(table, grammar, pieces, holes)?;
+    parse(table, grammar, &lexer, sort)
 }

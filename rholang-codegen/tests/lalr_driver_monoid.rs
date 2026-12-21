@@ -148,6 +148,7 @@ fn driven(
     holes: &[RuntimeTemplateHole],
 ) -> Result<DynamicValue, DriverError> {
     parse_template(&installed.table, &installed.core, installed.ids.elem, &pieces(template), holes)
+        .map(|parsed| parsed.term)
 }
 
 fn events(value: &DynamicValue) -> Vec<String> {

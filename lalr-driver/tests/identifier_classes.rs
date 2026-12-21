@@ -22,6 +22,9 @@ fn fingerprint(ranges: &[(char, char)]) -> u64 {
 fn the_two_class_tables_are_the_pinned_ones() {
     let (start, rest) = identifier_ranges().expect("the pattern is two classes");
     assert_eq!((start.len(), rest.len()), (685, 800));
-    assert_eq!((fingerprint(start), fingerprint(rest)), (777996090865918020, 10407641160154456258));
+    assert_eq!(
+        (fingerprint(start), fingerprint(rest)),
+        (777996090865918020, 10407641160154456258)
+    );
     assert!(start.contains(&('_', '_')));
 }

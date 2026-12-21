@@ -496,3 +496,159 @@ kind is then readable from the text alone, since the text is a rholang
 token. Against it: the conversion writes `^dynamic-text:<hex>`, which is
 also the label of a decoded string, so a reader cannot tell a written
 `7` from the string `7` by the label.
+
+## Objections to Session D's design note (2026-12-21)
+
+The note is on f1r3node-rust `f1r3lang-ca/N-1-collections-note` at
+`6eda60175`. Read whole; rholang-rs read at the node's pin `360a286`.
+
+### `ground-types.md`, section 10 (signed integers)
+
+1. **Yes, the driver can ask the table, and now does.** The lexer no
+   longer runs before the parse. The parse asks for one symbol at a time
+   and says, for a scalar that begins with `-`, whether the state on top of
+   the stack has an action for a literal of a sort that form can be. This
+   is sound for an LALR(1) table: a symbol that can come next has an action
+   in the state before any reduction is made. Built and tested.
+2. **Only the sign asks the table.** Everything else stays longest match
+   at every place, as ruled on 20 December (a keyword cannot be a name;
+   keywords need a separator). "As tree-sitter does" taken for every token
+   would undo that ruling: `(c1c3)` would be two keywords again.
+3. **A consequence the note does not state.** In a theory that has a
+   juxtaposition as well as an infix `-`, the table takes a literal after
+   an operand. There `7-1` and `7 -1` are `7` applied to `-1`, and only
+   `7 - 1` is a subtraction. Rholang has no juxtaposition, so rholang
+   never shows this. Pinned in a test. A theory's author must know it, or
+   the rule needs a second condition.
+4. **Unsigned forms have no sign**: `uint8(-7u8)` is a syntax error, since
+   no literal with a sign is taken there.
+
+### `ground-types.md`, section 6 (carriers and decoders)
+
+5. **No decoder in mettail at all** (Session R's rule, and mine). The note
+   asks for an unquoting string decoder and for floats decoded as text.
+   Both make mettail a second place that decides bytes. The driver hands
+   over the kind and the text as written and the node normalizes; see "What
+   the driver hands over". With that, sections 3, 4 and 6 need no decoder
+   of any token, and `DynamicValue` needs no float and no URI.
+6. **If a string decoder is written anyway, it must not unescape.**
+   Rholang's parser (`ast_builder.rs`, `alloc_string_literal`) stores the
+   text between the quotes, one quote off each end, and `normalize_ground`
+   stores that text unchanged. The stored string of `"a\nb"` is five
+   characters with a backslash. mettail's
+   `decode_double_quoted_string_literal` turns `\"` and `\\` into one
+   character, so it would store other bytes than rholang does.
+7. **The string token is narrower than mettail's.** Rholang's is
+   `"([^"\\]|(\\[0nrt\\"])|(\\[0-9]+))*"`: `"a\qb"` is not a string. The
+   grammar core's built-in string pattern takes any escaped character.
+   The driver follows rholang's.
+8. **The grammar core cannot tell the driver a sort's width.** `Category`
+   has the carrier's kind only (`Integer` for `Int`, `Int32`, the four
+   unsigned and `BigInt` alike), and the table has less. The driver
+   therefore reads the ground kind from the reserved sort name
+   (`GroundKind::of`). That is right only while no theory can give a
+   reserved name another carrier, which section 7 of the note rules. The
+   core should carry the ground kind, or the native type, on the category.
+9. **Sorts of another name with a builtin carrier** (`Scalar = String`,
+   `Small = i8`). The note says they keep today's stored form and are not
+   ground sorts. The driver cannot see a width for them and has one way of
+   reading a literal, so it reads them by carrier: a `String` carrier as a
+   rholang string, an integer carrier as `Int` (so `7` and `7i64` only),
+   and hands over kind and text like the others. Sections 4 and 6 disagree
+   here: section 4 says a term refuses `7i8`, section 6 keeps `i8` sorts.
+   For Session D to say what a literal of `Small = i8` is written as.
+10. **`Uri` cannot be tested through a theory** until it has a carrier and
+    the table a literal rule for it. The token and the kind are built and
+    tested alone.
+11. **A fixed-point scale is unbounded in the node** (read, not run):
+    `decimal_str_to_unscaled` pads the fraction to `scale` characters, and
+    the scale is any `u32`. `1p4000000000` asks for a four-gigabyte string
+    from a twelve-byte literal. This is rholang's own normalizer, with or
+    without theories. For the inherited-bugs sheet.
+
+### `collections-in-terms.md`, section 4 (the tokens a collection brings)
+
+12. **`Set` as a word.** With longest match and "a keyword before an
+    identifier", `Set` is a keyword at every place of such a theory, not
+    only where an element is expected: a binder cannot be named `Set`, and
+    `Setx` is an identifier. That is the ruled behaviour of 20 December for
+    every keyword; the note's "where an element is expected" is narrower
+    than what the driver does.
+13. **`{` against `{|`, `(` against `()`**: longest match in the lexer
+    settles them, as the note says. But the lexer reads only tokens some
+    rule of the table uses, so `{|` is read only in a theory whose table
+    has a path map.
+14. **The scalar tokens are not tokens of the theory.** The driver reads a
+    scalar form when some sort of the table's literal rules can hold it,
+    not from a token list. If the element sort brings all fifteen scalars
+    into every collection-using theory, then in such a theory every scalar
+    form is read at every place: `7n` is a big integer and not `7` and a
+    name `n`; `1p2` is a fixed-point number. A theory with its own tokens
+    of those shapes changes meaning when it gains a collection.
+15. **A backquote inside a term.** The note has it (`ground-types.md`,
+    section 3). For the driver it means: a URI is read in a template
+    only when the term was opened with the fence or the brace, and the
+    driver does not know which opener was used. The refusal that names the
+    cause must come from the node.
+16. **The 256-byte cap** counts the written scalars. A slot costs nothing
+    more in the template.
+
+## Built 2026-12-21: the fifteen scalars
+
+Trunk `caba9e1` merged in. Supersedes decisions 9 to 13 where they speak
+of literals.
+
+- `lalr-driver/src/ground.rs`: the ten literal tokens of
+  `rholang-tree-sitter/grammar.js` (lines 722 to 731 at `360a286`), token
+  for token, written by hand as matchers; `GroundKind` (the fifteen);
+  `GroundForm` (the ten tokens); `kind(form, written)`. No value is
+  decoded.
+- `Lexer`: one symbol at a time (`Lexer::next`), with the sign question
+  asked of the caller. `lex` remains for tests and reads every sign as a
+  literal.
+- A scalar form is read at all only if some sort of the table's literal
+  rules has a kind that form can be. A theory with no such sort reads no
+  scalar: Monoid's `1` is still its keyword.
+- The hand-over is as proposed above: `Parsed { term, literals }`, a slot
+  in the term.
+- New refusals: `LiteralKind` (`7` where `Int32` is taken), `Literal` (a
+  width the node does not have, with the node's text).
+- The old refusal of a whole table for a `Bytes` sort is gone: a
+  `ByteArray` enters by a hole and has no written form.
+
+**For Session S: the resumable parse changed its signature.** It is now
+`Lexer::new(table, grammar, pieces, holes)` and
+`Parse::new(table, grammar, &lexer, sort)`; `step_to_choice` gives
+`Stopped::Done(Parsed)`. `choose`, `Clone`, the counts and the refusals
+are as before. The parse lexes as it goes, so a branch after a choice may
+read a later `-` differently from its sibling.
+
+**Not built.**
+
+- Nothing on the node. The fill of a slot is the node's.
+- The conversion does not know a slot from a hole, so a scalar written
+  under a binder is refused (`HoleUnderBinder`).
+- `Uri` through a theory (objection 10). Collections and the process.
+- The elaborator's predeclaration: the test theory declares its ground
+  sorts by hand, with the reserved names and the carriers of the note.
+
+**Tests, all run and passing.**
+
+- `lalr-driver/tests/ground_forms.rs`, 2: 48 texts against the token each
+  begins with, and 20 tokens against their kind or the node's refusal.
+- `rholang-codegen/tests/lalr_driver_ground.rs`, 8: each of 14 sorts
+  through a hole (sort written, sort not written, wrong sort); each of
+  the 13 with a written form, written (19 templates); the form of the
+  token against the sort (17); values the driver does not judge (4); the
+  sign in a theory without juxtaposition (10) and with it (5); a theory
+  with no ground sort.
+- Still passing after the change: `lalr_driver_theories` 16 with
+  `charge-trace` on, `lalr_driver_monoid` 4, `bound_variables` 9,
+  `theory_text_to_stored_value` 5, `mettail-lalr` 3, 4 and 12,
+  `identifier_classes` 1.
+- Not run: anything else in the workspace; `lalr_driver_theories` with
+  the feature off after the change.
+
+In `lalr_driver_theories` the two Boolean tests now assert the hand-over
+(`Bool`, `true`) in place of a decoded value, and the lexer comparison
+names the literal `Bool` where it said `Boolean`.

@@ -16,7 +16,9 @@ use mettail_grammar_core::{
     RuntimeTemplateHole, RuntimeTemplatePiece,
 };
 use mettail_lalr::Table;
-use mettail_lalr_driver::{end_of, lex, parse_template, DriverError, LexemeKind, Parse, Stopped};
+use mettail_lalr_driver::{
+    lex, parse_template, DriverError, GroundKind, LexemeKind, Lexer, Parse, Stopped,
+};
 use mettail_prattail::runtime_backend::{
     compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
 };
@@ -158,6 +160,18 @@ fn driven(
     holes: &[RuntimeTemplateHole],
 ) -> Result<DynamicValue, DriverError> {
     parse_template(&installed.table, &installed.core, at, &pieces(template), holes)
+        .map(|parsed| parsed.term)
+}
+
+/// What the driver gives for the scalars written in a template: the kind
+/// and the text of each.
+fn written(installed: &Installed, at: CategoryId, template: &str) -> Vec<(GroundKind, String)> {
+    parse_template(&installed.table, &installed.core, at, &pieces(template), &[])
+        .expect("the driver parses")
+        .literals
+        .into_iter()
+        .map(|literal| (literal.kind, literal.written))
+        .collect()
 }
 
 fn events(value: &DynamicValue) -> Vec<String> {
@@ -200,7 +214,7 @@ fn events(value: &DynamicValue) -> Vec<String> {
 }
 
 fn ground(installed: &Installed, value: &DynamicValue, holes: u32) -> Result<GroundTerm, String> {
-    let names: BTreeMap<u32, String> = (0..holes).map(|id| (id, format!("h{id}"))).collect();
+    let names: BTreeMap<u32, String> = (0..holes + 8).map(|id| (id, format!("h{id}"))).collect();
     let mut work = 0;
     let mut cancelled = || false;
     let mut budget = ReflectedCodecBudget::new(&mut work, 1_000_000, 1_000_000, &mut cancelled);
@@ -698,7 +712,7 @@ fn branches(installed: &Installed, at: &str, case: &Case) -> Vec<String> {
         .collect();
     let count = holes.len() as u32;
     let pieces = pieces(template);
-    let lexemes = lex(&installed.table, &installed.core, &pieces, &holes).expect("it lexes");
+    let lexer = Lexer::new(&installed.table, &installed.core, &pieces, &holes).expect("a lexer");
     let name = |sort: CategoryId| {
         installed
             .core
@@ -715,7 +729,7 @@ fn branches(installed: &Installed, at: &str, case: &Case) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default();
-    let first = Parse::new(&installed.table, &installed.core, at, &lexemes, end_of(&pieces))
+    let first = Parse::new(&installed.table, &installed.core, &lexer, at)
         .expect("the sort has a start state");
     let mut open = vec![(first, Vec::<String>::new())];
     let mut lines = Vec::new();
@@ -742,8 +756,8 @@ fn branches(installed: &Installed, at: &str, case: &Case) -> Vec<String> {
                 let kind = text.split([' ', '{', '(']).next().unwrap_or("");
                 lines.push(format!("{path} refused {kind}; {counts}"));
             },
-            Stopped::Done(value) => {
-                let found = match ground(installed, &value, count) {
+            Stopped::Done(parsed) => {
+                let found = match ground(installed, &parsed.term, count) {
                     Ok(term) if old.contains(&term) => "a ground term of today",
                     Ok(_) => "a ground term today does not have",
                     Err(_) => "no ground term",
@@ -809,9 +823,8 @@ fn a_choice_is_taken_once_and_only_from_the_sorts_given() {
     );
     let pieces = pieces("${0} *");
     let holes = [RuntimeTemplateHole { id: 0, category: None }];
-    let lexemes = lex(&regex.table, &regex.core, &pieces, &holes).expect("it lexes");
-    let mut parse = Parse::new(&regex.table, &regex.core, pattern, &lexemes, end_of(&pieces))
-        .expect("a start state");
+    let lexer = Lexer::new(&regex.table, &regex.core, &pieces, &holes).expect("a lexer");
+    let mut parse = Parse::new(&regex.table, &regex.core, &lexer, pattern).expect("a start state");
     assert_eq!(parse.choose(pattern), Err(DriverError::NoChoice));
     let Stopped::Choice { hole, sorts, .. } = parse.step_to_choice() else {
         panic!("the hole has two readings");
@@ -853,8 +866,7 @@ fn today_true_and_false_are_one_value() {
         assert!(matches!(parses[0].syntax, DynamicValue::Unit), "the syntax of {template}");
         assert!(matches!(parses[0].value, DynamicValue::Unit), "the value of {template}");
         seen.push(ground(&installed, &parses[0].syntax, 0));
-        let new = driven(&installed, at, template, &[]).expect("the driver parses");
-        assert!(matches!(new, DynamicValue::Boolean(value) if value == (template == "true")));
+        assert_eq!(written(&installed, at, template), [(GroundKind::Bool, template.to_string())]);
     }
     assert_eq!(seen[0], seen[1]);
     assert!(seen[0].is_ok());
@@ -875,8 +887,7 @@ fn today_refuses_true_at_an_admitted_bool_sort() {
             error.contains("semantic-key construction did not produce one balanced root"),
             "{error}"
         );
-        let new = driven(&installed, at, template, &[]).expect("the driver parses");
-        assert!(matches!(new, DynamicValue::Boolean(value) if value == (template == "true")));
+        assert_eq!(written(&installed, at, template), [(GroundKind::Bool, template.to_string())]);
     }
     assert_eq!(today(&installed, at, "t", &[]).map(|parses| parses.len()), Ok(1));
 }
@@ -1015,9 +1026,9 @@ fn the_lexer_against_the_lexer_of_today() {
         [
             "\"a\" => only today refuses: Lex { byte: 0 }",
             "\"a\" | \"b\" . => only today refuses: Lex { byte: 0 }",
-            "doneBool(true) => today lacks [literal Boolean 9..13]; today also reads [Identifier \
+            "doneBool(true) => today lacks [literal Bool 9..13]; today also reads [Identifier \
          0..8, terminal/true 9..13, Identifier 9..13]",
-            "doneBool(false) => today lacks [literal Boolean 9..14]; today also reads [Identifier \
+            "doneBool(false) => today lacks [literal Bool 9..14]; today also reads [Identifier \
          0..8, terminal/false 9..14, Identifier 9..14]",
         ]
     );
