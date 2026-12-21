@@ -350,20 +350,31 @@ fn a_sign_is_read_only_where_the_table_takes_a_literal() {
     }
 }
 
-/// With a juxtaposition in the theory the table does take a literal after
-/// an operand, so `7-1` is `7` applied to `-1`. This is the rule of
-/// tree-sitter, and a consequence a theory's author must know.
+/// TD-41: where the state takes both the theory's `-` and a signed literal,
+/// the `-` is the operator. With a juxtaposition in the theory the table
+/// does take a literal after an operand, and still `7-1`, `7 -1` and `7 - 1`
+/// all subtract. A negative argument is written in the theory's grouping,
+/// or comes through a hole.
 #[test]
-fn with_juxtaposition_a_sign_after_an_operand_is_a_literal() {
+fn where_an_operator_and_a_sign_can_both_come_it_is_the_operator() {
     let installed = install(&lits(true));
-    for (template, expected) in [
-        ("7-1", "App(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int -1"),
-        ("7 -1", "App(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int -1"),
-        ("7 - 1", "Sub(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int 1"),
-        ("7 - -1", "Sub(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int -1"),
-        ("7 1", "App(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int 1"),
+    for (template, holes, expected) in [
+        ("7-1", NONE, "Sub(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int 1"),
+        ("7 -1", NONE, "Sub(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int 1"),
+        ("7 - 1", NONE, "Sub(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int 1"),
+        ("7 - -1", NONE, "Sub(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int -1"),
+        ("7--1", NONE, "Sub(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int -1"),
+        ("-7-1", NONE, "Sub(Num(^free(lit0)), Num(^free(lit1))) with Int -7; Int 1"),
+        ("7 1", NONE, "App(Num(^free(lit0)), Num(^free(lit1))) with Int 7; Int 1"),
+        (
+            "7 (-1)",
+            NONE,
+            "App(Num(^free(lit0)), Paren(Num(^free(lit1)))) with Int 7; Int -1",
+        ),
+        ("7 int(-1)", NONE, "App(Num(^free(lit0)), KInt(^free(lit1))) with Int 7; Int -1"),
+        ("7 ${0}", &[Some("Int")][..], "App(Num(^free(lit0)), Num(^free(h0))) with Int 7"),
     ] {
-        assert_eq!(term(&installed, template, NONE), expected, "{template}");
+        assert_eq!(term(&installed, template, holes), expected, "{template}");
     }
 }
 
@@ -383,4 +394,94 @@ fn a_theory_with_no_ground_sort_reads_no_scalar() {
     assert_eq!(parse("(1*1)").map(|parsed| parsed.literals.len()), Ok(0));
     assert_eq!(parse("\"a\""), Err(DriverError::NoToken { at: 0 }));
     assert_eq!(parse("-1"), Err(DriverError::NoToken { at: 0 }));
+}
+
+/// A slot is closed, so it may stand under a binder. A hole may not.
+#[test]
+fn a_written_scalar_may_stand_under_a_binder() {
+    use mettail_rholang_codegen::{dynamic_syntax_to_ground_term_with_slots, BinderScope};
+    use std::collections::BTreeSet;
+
+    let language = mettail_elab::elaborate_theory_language(
+        r#"Theory LambdaInt() { Types { Term; noadmit Int = i64; } Exports { Term; } Terms {
+            Lam . ^x.b:[Term -> Term] |- "(" "lam" x "." b ")" : Term;
+            App . f:Term, a:Term |- "(" f a ")" : Term;
+            Num . v:Int |- v : Term; } }"#,
+    )
+    .unwrap_or_else(|diagnostic| panic!("the theory elaborates: {diagnostic}"));
+    let core = language.grammar_core;
+    let table = mettail_lalr::build(&core)
+        .expect("the table is built")
+        .table;
+    let scopes = [BinderScope {
+        constructor: "Lam".to_string(),
+        binder: "x".to_string(),
+        body: "b".to_string(),
+    }];
+    let binders = BinderTable::new(&core, &scopes).expect("the binder is placed");
+    let at = sort(&core, "Term");
+    let convert = |template: &str, holes: &[RuntimeTemplateHole], with_slots: bool| {
+        let parsed =
+            parse_template(&table, &core, at, &pieces(template), holes).expect("it parses");
+        let mut names: BTreeMap<u32, String> = holes
+            .iter()
+            .map(|hole| (hole.id, format!("h{}", hole.id)))
+            .collect();
+        let mut slots = BTreeSet::new();
+        for (index, literal) in parsed.literals.iter().enumerate() {
+            names.insert(literal.slot, format!("lit{index}"));
+            slots.insert(literal.slot);
+        }
+        let mut work = 0;
+        let mut cancelled = || false;
+        let mut budget = ReflectedCodecBudget::new(&mut work, 1_000_000, 1_000_000, &mut cancelled);
+        let result = if with_slots {
+            dynamic_syntax_to_ground_term_with_slots(
+                &parsed.term,
+                &core,
+                &names,
+                &binders,
+                &slots,
+                &mut budget,
+            )
+        } else {
+            dynamic_syntax_to_ground_term_with_binders(
+                &parsed.term,
+                &core,
+                &names,
+                &binders,
+                &mut budget,
+            )
+        };
+        (
+            result
+                .map(|term| show(&term))
+                .map_err(|error| format!("{error:?}")),
+            work,
+        )
+    };
+    let hole = [RuntimeTemplateHole { id: 0, category: Some(at) }];
+
+    let (told, told_work) = convert("(lam x.(x 7))", &[], true);
+    assert_eq!(
+        told.as_deref(),
+        Ok("Lam(^dynamic-binder, App(^dynamic-bound:0, Num(^free(lit0))))")
+    );
+    assert_eq!(convert("(lam x.(x 7))", &[], false).0, Err("HoleUnderBinder(0)".to_string()));
+    assert_eq!(
+        convert("(lam x.(x ${0}))", &hole, true).0,
+        Err("HoleUnderBinder(0)".to_string())
+    );
+    assert_eq!(
+        convert("(lam x.(${0} 7))", &hole, true).0,
+        Err("HoleUnderBinder(0)".to_string())
+    );
+    assert_eq!(
+        convert("((lam x.x) 7)", &[], false).0.as_deref(),
+        Ok("App(Lam(^dynamic-binder, ^dynamic-bound:0), Num(^free(lit0)))")
+    );
+    let (outside, outside_work) = convert("((lam x.x) 7)", &[], true);
+    assert_eq!(outside, convert("((lam x.x) 7)", &[], false).0);
+    assert_eq!(outside_work, convert("((lam x.x) 7)", &[], false).1);
+    assert!(told_work > 0);
 }

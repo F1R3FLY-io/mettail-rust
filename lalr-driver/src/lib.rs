@@ -221,8 +221,10 @@ pub struct Cursor {
 /// identifier.
 ///
 /// A scalar that begins with `-` is read only where the caller says the
-/// table takes such a literal. Elsewhere the `-` is the theory's own token,
-/// as in `x-1`.
+/// table takes such a literal and does not take the theory's own token
+/// that begins there (TD-41): where both can come, the `-` is the
+/// operator, with white space or without. So `7-1` and `7 - 1` both
+/// subtract, and `7 - -1` subtracts `-1`.
 pub struct Lexer<'a> {
     pieces: &'a [RuntimeTemplatePiece],
     holes: &'a [RuntimeTemplateHole],
@@ -323,11 +325,13 @@ impl<'a> Lexer<'a> {
 
     /// The symbol at the cursor and the cursor after it, or `None` at the
     /// end. `signed` says whether a scalar of a form that begins with `-`
-    /// is taken at this place.
+    /// is taken at this place, and `operator` whether a token of the theory
+    /// is.
     pub fn next(
         &self,
         cursor: Cursor,
         signed: &dyn Fn(GroundForm) -> bool,
+        operator: &dyn Fn(TokenId) -> bool,
     ) -> Result<Option<(Lexeme, Cursor)>, DriverError> {
         let cursor = self.skip(cursor);
         let (lexeme, after) = match self.pieces.get(cursor.piece) {
@@ -362,10 +366,12 @@ impl<'a> Lexer<'a> {
                     .iter()
                     .find(|(literal, _)| rest.starts_with(literal))
                     .map(|(literal, token)| (literal.len(), LexemeKind::Token(*token)));
+                let minus = rest.starts_with('-')
+                    && matches!(best, Some((_, LexemeKind::Token(token))) if operator(token));
                 if !self.grounds.is_empty() {
                     for (form, length) in ground::matches(rest) {
                         let held = self.grounds.iter().any(|(_, kind)| form.may_be(*kind));
-                        let taken = !rest.starts_with('-') || signed(form);
+                        let taken = !rest.starts_with('-') || (!minus && signed(form));
                         if held && taken && length > best.map_or(0, |(length, _)| length) {
                             best = Some((length, LexemeKind::Literal(form)));
                         }
@@ -409,8 +415,8 @@ impl<'a> Lexer<'a> {
     }
 }
 
-/// Reads a whole template as at places that take every literal: a scalar
-/// that begins with `-` is always read as one. The parse does not use this;
+/// Reads a whole template as at places that take every literal and no
+/// operator: a scalar that begins with `-` is always read as one. The parse does not use this;
 /// it asks the table at each place.
 pub fn lex(
     table: &Table,
@@ -421,7 +427,7 @@ pub fn lex(
     let lexer = Lexer::new(table, grammar, pieces, holes)?;
     let mut cursor = lexer.start();
     let mut lexemes = Vec::new();
-    while let Some((lexeme, after)) = lexer.next(cursor, &|_| true)? {
+    while let Some((lexeme, after)) = lexer.next(cursor, &|_| true, &|_| false)? {
         lexemes.push(lexeme);
         cursor = after;
     }
@@ -584,7 +590,10 @@ impl<'a> Parse<'a> {
                     .collect()
             };
             if self.ahead.is_none() {
-                self.ahead = Some(lexer.next(self.cursor, &|form| !takes(form).is_empty())?);
+                self.ahead =
+                    Some(lexer.next(self.cursor, &|form| !takes(form).is_empty(), &|token| {
+                        table.action(state, Lookahead::Token(token)).is_some()
+                    })?);
             }
             let ahead = self.ahead.clone().flatten();
             let current = ahead.as_ref().map(|(lexeme, _)| lexeme);

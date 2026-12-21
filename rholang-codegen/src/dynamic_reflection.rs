@@ -16,7 +16,7 @@ use mettail_grammar_core::{
     RuntimeSourceViewValue, SourceSpan,
 };
 use mettail_runtime::FreeVar;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 pub(crate) const TEXT_LABEL: &str = "^dynamic-text:";
@@ -298,7 +298,7 @@ pub fn dynamic_syntax_to_ground_term(
     core: &GrammarCoreV1,
     hole_names: &BTreeMap<u32, String>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    dynamic_syntax_to_ground_term_in::<fn() -> bool>(value, core, hole_names, None, None)
+    dynamic_syntax_to_ground_term_in::<fn() -> bool>(value, core, hole_names, None, None, None)
 }
 
 pub fn dynamic_syntax_to_ground_term_with_budget<C: FnMut() -> bool>(
@@ -307,7 +307,7 @@ pub fn dynamic_syntax_to_ground_term_with_budget<C: FnMut() -> bool>(
     hole_names: &BTreeMap<u32, String>,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    dynamic_syntax_to_ground_term_in(value, core, hole_names, None, Some(budget))
+    dynamic_syntax_to_ground_term_in(value, core, hole_names, None, None, Some(budget))
 }
 
 /// One binder of one constructor: the slot that holds the bound name and the
@@ -447,7 +447,29 @@ pub fn dynamic_syntax_to_ground_term_with_binders<C: FnMut() -> bool>(
     binders: &BinderTable,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
-    dynamic_syntax_to_ground_term_in(value, core, hole_names, Some(binders), Some(budget))
+    dynamic_syntax_to_ground_term_in(value, core, hole_names, Some(binders), None, Some(budget))
+}
+
+/// [`dynamic_syntax_to_ground_term_with_binders`] for a term that holds
+/// slots: holes that stand for ground scalars written in the template. A
+/// slot is closed, so it may stand under a binder, where a hole is refused.
+/// It is written as a hole is, under the name `hole_names` gives it.
+pub fn dynamic_syntax_to_ground_term_with_slots<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    core: &GrammarCoreV1,
+    hole_names: &BTreeMap<u32, String>,
+    binders: &BinderTable,
+    slots: &BTreeSet<u32>,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<GroundTerm, DynamicReflectionError> {
+    dynamic_syntax_to_ground_term_in(
+        value,
+        core,
+        hole_names,
+        Some(binders),
+        Some(slots),
+        Some(budget),
+    )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -510,6 +532,7 @@ fn dynamic_syntax_to_ground_term_in<C: FnMut() -> bool>(
     core: &GrammarCoreV1,
     hole_names: &BTreeMap<u32, String>,
     binders: Option<&BinderTable>,
+    slots: Option<&BTreeSet<u32>>,
     mut budget: Option<&mut ReflectedCodecBudget<'_, C>>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
     charge_slots(&mut budget, core.productions.len(), 5)?;
@@ -657,7 +680,9 @@ fn dynamic_syntax_to_ground_term_in<C: FnMut() -> bool>(
                 charge_binder(&mut budget, BinderCharge::Bound { label: label.len() })?;
                 values.push(GroundTerm::nullary(label));
             },
-            DynamicValue::TemplateHole { id, .. } if !in_scope.is_empty() => {
+            DynamicValue::TemplateHole { id, .. }
+                if !in_scope.is_empty() && !slots.is_some_and(|slots| slots.contains(id)) =>
+            {
                 return Err(DynamicReflectionError::HoleUnderBinder(*id));
             },
             DynamicValue::Source { source, projection } => {

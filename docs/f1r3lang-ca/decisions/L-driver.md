@@ -652,3 +652,98 @@ read a later `-` differently from its sibling.
 In `lalr_driver_theories` the two Boolean tests now assert the hand-over
 (`Bool`, `true`) in place of a decoded value, and the lexer comparison
 names the literal `Bool` where it said `Boolean`.
+
+## Rulings of 2026-12-21, 06:31 and 06:33
+
+- **The hand-over is agreed with Session R**: kind and exact token text,
+  the slot in the term, the node fills the slot. It is no longer a
+  proposal.
+- **Kept, as ruled.** `Set` is a keyword at every place of a theory that
+  uses a collection. In such a theory all fifteen scalar forms are read at
+  every place (objections 12 and 14 stand as recorded behaviour, not as
+  open points).
+- **The sign (TD-41).** Where the current state takes both the theory's
+  own token that begins with `-` and a signed literal, the `-` is the
+  operator. White space does not change the meaning.
+  - Built: `Lexer::next` takes a second question, whether the state takes a
+    token of the theory. A scalar that begins with `-` is read only where
+    the state takes such a literal and does not take the theory's token
+    that begins at the same place.
+  - `7-1`, `7 -1` and `7 - 1` all subtract, in a theory with a
+    juxtaposition and in one without. `7 - -1` and `7--1` subtract `-1`:
+    after the operator the state takes a literal and no operator. `-7-1`
+    is `-7` less `1`: at the start no infix `-` can come.
+  - **How a negative argument is written** where an operator could come
+    (after an operand, in a theory with a juxtaposition): inside the
+    theory's own grouping, `7 (-1)` or `7 int(-1)`, where the state after
+    the opener takes a literal and no operator; or through a hole, `7 ${x}`
+    with `x` bound to `-1`.
+  - The rule is stated for every token of the theory that begins with
+    `-`, not only an infix one. A theory with a prefix `-` reads `-7` at
+    the start as its prefix operator on `7`, never as the literal `-7`.
+    No theory we have has one; not tested.
+  - The test of the earlier behaviour (`7-1` as an application) is
+    replaced by `where_an_operator_and_a_sign_can_both_come_it_is_the_operator`.
+    Objection 3 is closed by this ruling.
+
+## Slots under a binder (built 2026-12-21)
+
+A slot is closed: it stands for a scalar, not for a term with variables.
+`dynamic_syntax_to_ground_term_with_slots` takes the set of slot numbers
+beside the binder table. A hole whose number is in the set is not refused
+under a binder; it is written as any hole, `^free(<name>)`. A hole not in
+the set is refused there as before (`HoleUnderBinder`). The other entry
+points are unchanged and know no slot.
+
+- No charge is added: the test for the set is made where the refusal was,
+  and a term with no binder is charged the same with the set as without
+  (asserted for one term).
+- Only the `Term` path knows slots. A `Source` value comes from today's
+  parser, which reads no scalar.
+- Test `a_written_scalar_may_stand_under_a_binder`: `(lam x.(x 7))`
+  converts with the set and is refused without it; a hole under the
+  binder is refused with the set given.
+
+## For Session D: the scalar kind in the grammar core
+
+Ruled: the grammar core carries the scalar kind; the driver does not read
+it from the sort's name. What the driver needs, and nothing more:
+
+- on `Category`, one field that is `None` for a sort of the theory and
+  otherwise one of the fifteen kinds (`Bool`, `Int`, `String`, `Uri`,
+  `ByteArray`, `Int32`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `BigInt`,
+  `BigRat`, `FixedPoint`, `Float64`, `Float32`);
+- the table's literal rule for every such sort that has a written form
+  (`Uri` included, whatever its carrier), and none needed for
+  `ByteArray`;
+- for a sort of another name with a builtin carrier (`Scalar = String`,
+  `Small = i8`): either a kind, or `None` and no literal rule. Today the
+  driver reads those by carrier; with the field it will read only what the
+  field says.
+
+Until the field exists the driver uses `GroundKind::of`, by name and then
+by carrier. When it exists, `GroundKind` should be the core's type, and
+the driver's becomes a re-export of it.
+
+## For Session S: what is final in the resumable parse
+
+Final: `Lexer::new(table, grammar, pieces, holes)`,
+`Parse::new(table, grammar, &lexer, sort)`, `step_to_choice`, `choose`,
+`Clone`, `shifts`, `reductions`, `Stopped` with `Done(Parsed)`, `Parsed`
+and `GroundLiteral` with their fields, and the refusals.
+
+What may still move:
+
+- `GroundKind` becomes the grammar core's type when Session D adds it.
+  The name and the fifteen cases stay; the path of the import may change.
+- `Lexer::next` and `lex` are not part of what a fork needs and changed
+  today (a second question). Do not build on them.
+- When collections come, `Parsed` may gain a field. Nothing in it will be
+  taken away.
+
+## Run at the head, 2026-12-21
+
+`lalr_driver_theories` 15 with `charge-trace` off and 16 with it on;
+`lalr_driver_ground` 9; `lalr_driver_monoid` 4; `bound_variables` 9;
+`theory_text_to_stored_value` 5; `mettail-lalr` 3, 4 and 12;
+`mettail-lalr-driver` 2 and 1.
