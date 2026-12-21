@@ -9,7 +9,7 @@ isProject: false
 
 ## Existing operators (reference)
 
-From [languages/src/calculator.rs](languages/src/calculator.rs) and [languages/src/rhocalc.rs](languages/src/rhocalc.rs):
+From [languages/src/calculator.rs](../../../languages/src/calculator.rs) and [languages/src/rhocalc.rs](../../../languages/src/rhocalc.rs):
 
 
 | Collection | Operator                             | Signature (conceptually) | Role                    |
@@ -25,7 +25,7 @@ From [languages/src/calculator.rs](languages/src/calculator.rs) and [languages/s
 | **Bag**    | `diff(a, b)`                         | Bag × Bag → Bag          | Multiset difference     |
 
 
-The design doc [docs/design/made/map-type-design.md](docs/design/made/map-type-design.md) (Phase 3) already mentions: *"Basic operations (get, insert, remove) as term rules if needed"*.
+The design doc [Map type design](../made/native-types/map-type-design.md) (Phase 3) already mentions: *"Basic operations (get, insert, remove) as term rules if needed"*.
 
 ---
 
@@ -93,9 +93,9 @@ Naming can follow existing style: e.g. `GetMap` / `ElemMap` (to mirror `ElemList
 ## Implementation notes
 
 - **Where to add:** In a language that already has `![HashMap] as Map` and `ProcMap` (e.g. Calculator or RhoCalc). Same pattern as List/Bag: term rules with `![...]` Rust blocks using `HashMapLit` (or the underlying map type).
-- **Runtime:** `HashMapLit` in [runtime/src/hashmap_lit.rs](runtime/src/hashmap_lit.rs) wraps `HashMap`; operations are `get`, `insert`, `remove`, `len`, iteration. No new runtime type needed; only term (and congruence) rules in the language macro.
+- **Runtime:** `HashMapLit` in [runtime/src/hashmap_lit.rs](../../../runtime/src/hashmap_lit.rs) wraps `HashMap`; operations are `get`, `insert`, `remove`, `len`, iteration. No new runtime type needed; only term (and congruence) rules in the language macro.
 - **Error handling:** For `get(m, k)` when `k` is missing, either (a) return `Proc::Err` so languages can test, or (b) panic to match `at(..., i)` out-of-bounds. Recommend (a) for Map so that “key absent” is a normal case.
-- **Congruence:** For each new term constructor (GetMap, PutMap, etc.), add congruence rules for all argument positions so that rewrites under contexts are supported, mirroring [rhocalc.rs](languages/src/rhocalc.rs) (e.g. `ElemListCongL`, `ElemListCongR`).
+- **Congruence:** For each new term constructor (GetMap, PutMap, etc.), add congruence rules for all argument positions so that rewrites under contexts are supported, mirroring [rhocalc.rs](../../../languages/src/rhocalc.rs) (e.g. `ElemListCongL`, `ElemListCongR`).
 
 ---
 

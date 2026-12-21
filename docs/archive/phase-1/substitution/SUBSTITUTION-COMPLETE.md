@@ -215,9 +215,9 @@ With substitution complete, we can now:
 
 ## Related Documents
 
-- [PHASE-1-PLAN.md](PHASE-1-PLAN.md) - Overall Phase 1 roadmap (updated)
-- [VARIABLE-SUPPORT-COMPLETE.md](docs/binding/VARIABLE-SUPPORT-COMPLETE.md) - Variable support implementation
-- [MONIKER-SUCCESS.md](docs/binding/MONIKER-SUCCESS.md) - Moniker integration details
+- [PHASE-1-PLAN.md](../PHASE-1-PLAN.md) - Overall Phase 1 roadmap (updated)
+- [VARIABLE-SUPPORT-COMPLETE.md](VARIABLE-SUPPORT-COMPLETE.md) - Variable support implementation
+- [MONIKER-SUCCESS.md](MONIKER-SUCCESS.md) - Moniker integration details
 
 ## Technical Notes
 

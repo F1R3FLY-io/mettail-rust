@@ -500,10 +500,10 @@ pub fn write_frame_enum(
                 },
             ];
             // Previous operands as captured fields
-            for j in 0..i {
+            for previous in &op.mixfix_parts[..i] {
                 fields.push(FrameField {
-                    name: format!("param_{}", op.mixfix_parts[j].param_name),
-                    type_str: op.mixfix_parts[j].operand_category.clone(),
+                    name: format!("param_{}", previous.param_name),
+                    type_str: previous.operand_category.clone(),
                 });
             }
             variants.push(FrameVariant {
@@ -2574,8 +2574,8 @@ fn write_unwind_handlers(
 
             // Build field destructuring: rename frame's `lhs` to `orig_lhs`
             let mut field_list = String::from("lhs: orig_lhs, saved_bp");
-            for j in 0..i {
-                write!(field_list, ", param_{}", op.mixfix_parts[j].param_name).unwrap();
+            for previous in &op.mixfix_parts[..i] {
+                write!(field_list, ", param_{}", previous.param_name).unwrap();
             }
 
             write!(
@@ -2604,8 +2604,8 @@ fn write_unwind_handlers(
             if is_last {
                 // Construct the AST node: Cat::Label(Box::new(orig_lhs), Box::new(param_0), ..., Box::new(param_N))
                 write!(buf, "lhs = {}::{}(Box::new(orig_lhs)", cat, op.label).unwrap();
-                for j in 0..op.mixfix_parts.len() {
-                    write!(buf, ", Box::new(param_{})", op.mixfix_parts[j].param_name).unwrap();
+                for operand in &op.mixfix_parts {
+                    write!(buf, ", Box::new(param_{})", operand.param_name).unwrap();
                 }
                 buf.push_str(");");
                 buf.push_str("cur_bp = saved_bp;");
@@ -2620,8 +2620,8 @@ fn write_unwind_handlers(
                 )
                 .unwrap();
                 buf.push_str("saved_bp,");
-                for j in 0..=i {
-                    write!(buf, "param_{},", op.mixfix_parts[j].param_name).unwrap();
+                for operand in &op.mixfix_parts[..=i] {
+                    write!(buf, "param_{},", operand.param_name).unwrap();
                 }
                 buf.push_str("});");
                 buf.push_str("cur_bp = 0;");

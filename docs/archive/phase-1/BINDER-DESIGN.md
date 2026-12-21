@@ -295,9 +295,9 @@ impl Proc {
 
 ## References
 
-- [Moniker README](../moniker/README.md)
+- [Moniker README](https://github.com/brendanzab/moniker#readme)
 - [The Locally Nameless Representation](https://www.chargueraud.org/research/2009/ln/main.pdf)
-- [Moniker Lambda Calculus Example](../moniker/moniker/examples/lc.rs)
+- [Moniker Lambda Calculus Example](https://github.com/brendanzab/moniker/blob/b66f9f8f27df141ae5e6e8da9816edea6c894019/moniker/examples/lc.rs)
 
 ---
 

@@ -127,6 +127,6 @@ cargo build --package mettail-runtime
 ## References
 
 - **LALRPOP Book:** https://lalrpop.github.io/lalrpop/
-- **Precedence:** https://lalrpop.github.io/lalrpop/tutorial/005_building_ASTs.html
+- **Precedence:** https://lalrpop.github.io/lalrpop/tutorial/004_full_expressions.html
 - **Binders:** See `mettail-macros/src/lalrpop_gen.rs:generate_binder_alternative()`
 

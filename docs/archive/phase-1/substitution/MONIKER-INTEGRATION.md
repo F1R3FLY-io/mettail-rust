@@ -338,10 +338,10 @@ fn test_rho_communication() {
 
 ## References
 
-- [Moniker Repository](../../moniker/)
+- [Moniker Repository](https://github.com/brendanzab/moniker)
 - [The Locally Nameless Representation (Paper)](https://www.chargueraud.org/research/2009/ln/main.pdf)
 - [Binders Unbound (Paper)](http://www.seas.upenn.edu/~sweirich/papers/icfp11.pdf)
-- [Moniker Lambda Calculus Example](../../moniker/moniker/examples/lc.rs)
+- [Moniker Lambda Calculus Example](https://github.com/brendanzab/moniker/blob/b66f9f8f27df141ae5e6e8da9816edea6c894019/moniker/examples/lc.rs)
 
 ---
 
