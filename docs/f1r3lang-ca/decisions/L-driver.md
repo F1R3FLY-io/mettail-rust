@@ -187,3 +187,38 @@ Asked to report, by reading only:
   literal and gives the unit value for `true` and `false` (see "Where the
   parsers differ"). So for literals the driver has no working parser of
   today to agree with; it follows the patterns above.
+
+## The binder charges of the conversion (ruled 2026-12-20: option A)
+
+Ruling: the `Term` path of `dynamic_syntax_to_ground_term_with_binders`
+learns the binder table, and its charges are those of the `Source` path,
+event for event. The list below was written before the code.
+
+The `Source` path (`reflect_raw_source`) makes six charges that exist only
+because of binders. Each is `budget.charge(work, bytes)`:
+
+| Name | When | Work | Bytes |
+|---|---|---|---|
+| Scope | a term whose constructor has binder fields in the table is met | 1 | 24 |
+| Enter | a field of such a term begins, once for each binder of the term that binds in that field and whose name was already read | 1 | 8 |
+| Binder | the field is a binder field and holds a variable; the leaf `^dynamic-binder` is stored | 15 + 1 | 15 + 12 |
+| Lookup | a variable that is not a binder field is looked for among the binders in scope, nearest first | the number of binders passed, counting the one found; all of them if none is found | 0 |
+| Bound | it was found; the leaf `^dynamic-bound:<index>` is stored | the length of that label + 1 | the length of that label + 4 |
+| FreeName | it was not found; the error carries the name | the length of the name | the length of the name |
+
+Order at one value: Enter (zero or more), then one of Scope, Binder, or
+Lookup followed by Bound or FreeName. The values come in the order of the
+term, each term before its fields, fields left to right.
+
+Three refusals come with no charge of their own: a hole under a binder
+(`HoleUnderBinder`), a binder field that holds a sequence
+(`MultipleBinder`), a binder field that holds anything else that is not a
+variable (`SourceValuePublication`). A constructor whose binders the table
+could not place is refused with `UnsupportedBinderShape`.
+
+Every other charge of the two paths is not about binders and is left as it
+is: on the `Source` path one `(1, 14)` for each value, the charges of the
+view for reading the source record, and the charges of leaves and assembly;
+on the `Term` path one `(1, 0)` for each task, `(n + 1, 10(n + 1))` for a
+term of n fields, and the same charges of leaves and assembly. These two
+sets already differ for a term with no binder (Monoid), before this change.
