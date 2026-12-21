@@ -218,6 +218,34 @@ fn joined(first: Option<Cause>, later: Cause) -> Option<Cause> {
     })
 }
 
+/// In what order a connective evaluates its two sides.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Order {
+    /// Left to right, charged first, stopping at a left side that decides
+    /// it. This is the order of every condition without a comparison.
+    StopWhenDecided,
+    /// As rholang evaluates its own `and` and `or`: a connective that holds
+    /// a comparison evaluates both sides, left then right, and is charged
+    /// after them. A connective that holds none is as above.
+    BothSides,
+}
+
+/// THE SWITCH: the order [`Checker::check`] uses. One line.
+pub const ORDER: Order = Order::StopWhenDecided;
+
+/// Whether a comparison stands anywhere in `condition`.
+fn holds_a_comparison(condition: &Sorted) -> bool {
+    match condition {
+        Sorted::Compare { .. } => true,
+        Sorted::True | Sorted::Pattern { .. } => false,
+        Sorted::Not(body) | Sorted::Diamond { body, .. } => holds_a_comparison(body),
+        Sorted::And(left, right) | Sorted::Or(left, right) | Sorted::Implies(left, right) => {
+            holds_a_comparison(left) || holds_a_comparison(right)
+        },
+        Sorted::Construct { arguments, .. } => arguments.iter().any(holds_a_comparison),
+    }
+}
+
 /// The three verdicts of R-SEM-8. `Undecided` carries its cause.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Verdict {
@@ -257,6 +285,7 @@ struct Run<'a> {
     budget: u64,
     cost: u64,
     exhausted: bool,
+    order: Order,
 }
 
 fn closed(term: &Term) -> bool {
@@ -303,6 +332,21 @@ impl Checker<'_> {
         captures: &[(String, Term)],
         budget: u64,
     ) -> (Verdict, u64) {
+        self.check_in(ORDER, image, condition, term, captures, budget)
+    }
+
+    /// [`Checker::check`] in a given order. For the tests that run both;
+    /// a node calls `check`.
+    #[doc(hidden)]
+    pub fn check_in(
+        &self,
+        order: Order,
+        image: &LogicImage,
+        condition: &SortedCondition,
+        term: &Term,
+        captures: &[(String, Term)],
+        budget: u64,
+    ) -> (Verdict, u64) {
         let supplied = |name: &str| captures.iter().any(|(known, _)| known == name);
         if !closed(term)
             || captures.iter().any(|(_, value)| !closed(value))
@@ -321,6 +365,7 @@ impl Checker<'_> {
             budget,
             cost: 0,
             exhausted: false,
+            order,
         };
         let verdict = run.check(&condition.condition, term);
         (verdict, run.cost)
@@ -408,6 +453,16 @@ impl Run<'_> {
     fn check(&mut self, condition: &Sorted, term: &Term) -> Verdict {
         if self.exhausted {
             return STOPPED;
+        }
+        if self.order == Order::BothSides {
+            if let Sorted::And(left, right)
+            | Sorted::Or(left, right)
+            | Sorted::Implies(left, right) = condition
+            {
+                if holds_a_comparison(condition) {
+                    return self.both_sides(condition, left, right, term);
+                }
+            }
         }
         match condition {
             Sorted::True => Verdict::Holds,
@@ -510,6 +565,44 @@ impl Run<'_> {
                 ResolvedLabel::Context { instances, .. } => self.context(instances, body, term),
                 ResolvedLabel::Tau { .. } => self.tau(body, term),
             },
+        }
+    }
+
+    /// A connective in [`Order::BothSides`]: both sides, left then right,
+    /// then the connective's own charge, then the strong Kleene value.
+    fn both_sides(
+        &mut self,
+        connective: &Sorted,
+        left: &Sorted,
+        right: &Sorted,
+        term: &Term,
+    ) -> Verdict {
+        let left = self.check(left, term);
+        let right = self.check(right, term);
+        if self.exhausted {
+            return STOPPED;
+        }
+        let price = match connective {
+            Sorted::And(..) => self.schedule.boolean_and(),
+            _ => self.schedule.boolean_or(),
+        };
+        if !self.charge(price) {
+            return STOPPED;
+        }
+        let and = |left: Verdict, right: Verdict| match (left, right) {
+            (Verdict::DoesNotHold, _) | (_, Verdict::DoesNotHold) => Verdict::DoesNotHold,
+            (Verdict::Holds, Verdict::Holds) => Verdict::Holds,
+            (Verdict::Undecided(cause), Verdict::Undecided(later)) => {
+                Verdict::Undecided(cause.with(later))
+            },
+            (Verdict::Undecided(cause), _) | (_, Verdict::Undecided(cause)) => {
+                Verdict::Undecided(cause)
+            },
+        };
+        match connective {
+            Sorted::And(..) => and(left, right),
+            Sorted::Or(..) => and(left.not(), right.not()).not(),
+            _ => and(left, right.not()).not(),
         }
     }
 

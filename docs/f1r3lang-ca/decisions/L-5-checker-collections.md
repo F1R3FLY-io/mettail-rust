@@ -173,6 +173,53 @@ side would have been an error. That difference is with Meredith. A
 variant that evaluates both sides is prepared on its own branch,
 `f1r3lang-ca/L-5-both-sides`, and is not merged.
 
+### The variant: both sides evaluated (this branch only)
+
+Branch `f1r3lang-ca/L-5-both-sides`, cut from
+`f1r3lang-ca/L-5-checker-collections` at `034e6814`. Prepared, not to be
+merged until the order is ruled.
+
+- **One switch**: `pub const ORDER: Order` in `check.rs`. It is
+  `Order::StopWhenDecided` here, so `Checker::check` on this branch
+  answers exactly as on the parent branch. The other value is
+  `Order::BothSides`.
+- **`Order::BothSides`**: a conjunction, a disjunction or an implication
+  that holds a comparison anywhere inside it evaluates its left side,
+  then its right side, then makes its own charge, as rholang's `and` and
+  `or` do, and its value is the strong Kleene value of the two. A
+  connective that holds no comparison is evaluated as before, so no
+  condition without a comparison changes in cost or verdict.
+- **Run both ways**: `Checker::check_in(order, ..)`, hidden from the
+  documentation, is for the tests. 26 shapes (the 22 of the parent
+  branch and four with a term pattern) are pinned in each order, in
+  `a_formula_is_evaluated_left_to_right_and_stops_at_a_false_conjunct`
+  and `the_same_formulas_with_both_sides_evaluated`. The first also
+  asserts the switch.
+
+What differs between the two orders, with a comparison priced 3 and a
+conjunction 2:
+
+| Formula | Stop when decided | Both sides |
+| --- | --- | --- |
+| `f1 & t2` | cost 5, asks 1 | cost 8, asks 2 |
+| `f1 & (t2 & t3)` | cost 5, asks 1 | cost 13, asks 3 |
+| `~t1 & t2` | cost 5, asks 1 | cost 8, asks 2 |
+| `~(~t1 & ~t2)` | cost 5, asks 1 | cost 8, asks 2 |
+| `t1 or t2` | cost 5, asks 1 | cost 8, asks 2 |
+| a term test that fails `& t1` | cost 4, asks 0 | cost 7, asks 1 |
+| `t1 & t2`, budget 2 | charges 2, asks 0 | charges 0, asks 0 |
+| `t1 & t2`, budget 5 | charges 5, asks 1 | charges 3, asks 1 |
+| `t1 & t2`, budget 7 | charges 5, asks 1 | charges 6, asks 2 |
+
+No verdict differs in the 26 shapes. A verdict can differ only where the
+skipped side would not have been decided: with an error on the right of
+a side that does not hold, which is the case TD-51 turns on once the
+error arm is wired.
+
+Not decided here: in `Order::BothSides` a term test beside a comparison
+is evaluated even when the comparison already decides the connective,
+and the reverse. That follows "a connective holding a comparison".
+
 ### An error of the comparison: ruled, not wired
 
 TD-51 (Meredith, 21 Dec, 14:48): a guard whose comparison errors at run
@@ -269,7 +316,7 @@ of a kind rholang does not order: those are Session S's and the node's.
 ## What was run
 
 `mettail-oslf-image`, every test, all passing: `check` 9, `collections`
-8, `comparisons` 8 (new), `conditions` 9, `logic_image` 13, `written` 5.
+8, `comparisons` 9 (new), `conditions` 9, `logic_image` 13, `written` 5.
 The three image snapshots of `logic_image` are unchanged. The existing
 tests' price tables gained the new method, answering 0; nothing they
 assert changed.

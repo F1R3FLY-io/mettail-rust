@@ -30,7 +30,8 @@ mod value;
 mod written;
 
 pub use check::{
-    Cause, Checker, Comparison, CostSchedule, Engine, Matching, SyntacticEngine, Verdict,
+    Cause, Checker, Comparison, CostSchedule, Engine, Matching, Order, SyntacticEngine, Verdict,
+    ORDER,
 };
 pub use compile::{
     classify, compile, Compiled, Descriptor, Lowered, Pattern, Tier, DESCRIPTOR_SCHEMA,

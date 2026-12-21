@@ -12,8 +12,8 @@
 use mettail_oslf_image::{
     classify, compile, generate, sort_condition, Cause, Checker, Collection, Comparator,
     Comparison, Condition as C, CostSchedule, Engine, Literal, LogicDeclaration, LogicImage,
-    Lowered, Matching, Observes, Sort, SyntacticEngine, Term, Tier, TypedVariable, Verdict,
-    Written,
+    Lowered, Matching, Observes, Order, Sort, SyntacticEngine, Term, Tier, TypedVariable, Verdict,
+    Written, ORDER,
 };
 use std::cell::{Cell, RefCell};
 
@@ -151,13 +151,18 @@ const SUBJECT: &str = "(Wrap (ENil))";
 /// Sort at `T` with the capture `n` declared, and check with `n` bound to
 /// `bound`, on a term the comparison never looks at.
 fn run(engine: &dyn Engine, condition: &C, bound: &str, budget: u64) -> String {
+    run_in(Order::StopWhenDecided, engine, condition, bound, budget)
+}
+
+fn run_in(order: Order, engine: &dyn Engine, condition: &C, bound: &str, budget: u64) -> String {
     let image = image();
     match sort_condition(&image, &captures(), condition, &Sort::Named("T".into())) {
         Err(error) => format!("REFUSED {error}"),
         Ok(sorted) => {
             let checker = Checker { schedule: &Prices, engine };
             let bindings = [("n".to_string(), Term::parse(bound).expect("a term"))];
-            let (verdict, cost) = checker.check(
+            let (verdict, cost) = checker.check_in(
+                order,
                 &image,
                 &sorted,
                 &Term::parse(SUBJECT).expect("a term"),
@@ -428,15 +433,14 @@ fn a_comparison_goes_to_the_checker_and_has_a_written_form() {
 /// `or`, therefore stops at a left side that holds; an undecided left side
 /// does not stop it. Each comparison below has a different left side, by
 /// which the engine's calls are told apart.
-#[test]
-fn a_formula_is_evaluated_left_to_right_and_stops_at_a_false_conjunct() {
+fn shapes(order: Order) -> Vec<String> {
     let engine = Answers::new();
     let holds = |left: i128| compare(Comparator::Less, &left.to_string(), "100");
     let fails = |left: i128| compare(Comparator::Greater, &left.to_string(), "100");
     let errors = |left: i128| compare(Comparator::Less, &left.to_string(), "true");
     let mut seen = Vec::new();
     let mut check = |name: &str, condition: C, budget: u64| {
-        let answer = run(&engine, &condition, &int(0), budget);
+        let answer = run_in(order, &engine, &condition, &int(0), budget);
         seen.push(format!("{name}: {answer}, asked {:?}", engine.taken()));
     };
     check("t1 & t2", holds(1).and(holds(2)), 1000);
@@ -461,6 +465,19 @@ fn a_formula_is_evaluated_left_to_right_and_stops_at_a_false_conjunct() {
     check("t1 & t2, budget 2", holds(1).and(holds(2)), 2);
     check("t1 & t2, budget 5", holds(1).and(holds(2)), 5);
     check("t1 & t2, budget 7", holds(1).and(holds(2)), 7);
+    let pattern = || C::pattern("(Wrap _)").expect("a pattern");
+    let no_pattern = || C::pattern("(Wrap (^scalar/Int \"1\"))").expect("a pattern");
+    check("pattern & t1", pattern().and(holds(1)), 1000);
+    check("no-pattern & t1", no_pattern().and(holds(1)), 1000);
+    check("pattern & no-pattern", pattern().and(no_pattern()), 1000);
+    check("no-pattern & pattern", no_pattern().and(pattern()), 1000);
+    seen
+}
+
+#[test]
+fn a_formula_is_evaluated_left_to_right_and_stops_at_a_false_conjunct() {
+    assert_eq!(ORDER, Order::StopWhenDecided, "the switch");
+    let seen = shapes(Order::StopWhenDecided);
     // The two `e1` rows show an undecided left side: the right side is
     // still asked. Their verdicts follow the interim answer for an error
     // and are to change with its ruling; the calls and costs are not.
@@ -489,6 +506,50 @@ fn a_formula_is_evaluated_left_to_right_and_stops_at_a_false_conjunct() {
             r#"t1 & t2, budget 2: Undecided(Budget) cost 2, asked []"#,
             r#"t1 & t2, budget 5: Undecided(Budget) cost 5, asked ["1"]"#,
             r#"t1 & t2, budget 7: Undecided(Budget) cost 5, asked ["1"]"#,
+            r#"pattern & t1: Holds cost 7, asked ["1"]"#,
+            r#"no-pattern & t1: DoesNotHold cost 4, asked []"#,
+            r#"pattern & no-pattern: DoesNotHold cost 6, asked []"#,
+            r#"no-pattern & pattern: DoesNotHold cost 4, asked []"#,
+        ]
+    );
+}
+
+/// The same shapes in the other order, as rholang evaluates its own `and`
+/// and `or`: a connective that holds a comparison asks and charges both
+/// sides, and is charged after them. A connective that holds none is as
+/// before, which the last two rows show.
+#[test]
+fn the_same_formulas_with_both_sides_evaluated() {
+    let seen = shapes(Order::BothSides);
+    assert_eq!(
+        seen,
+        [
+            r#"t1 & t2: Holds cost 8, asked ["1", "2"]"#,
+            r#"t1 & f2: DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"f1 & t2: DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"f1 & f2: DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"(t1 & t2) & t3: Holds cost 13, asked ["1", "2", "3"]"#,
+            r#"(t1 & f2) & t3: DoesNotHold cost 13, asked ["1", "2", "3"]"#,
+            r#"t1 & (f2 & t3): DoesNotHold cost 13, asked ["1", "2", "3"]"#,
+            r#"f1 & (t2 & t3): DoesNotHold cost 13, asked ["1", "2", "3"]"#,
+            r#"~t1: DoesNotHold cost 3, asked ["1"]"#,
+            r#"~~t1: Holds cost 3, asked ["1"]"#,
+            r#"~f1 & t2: Holds cost 8, asked ["1", "2"]"#,
+            r#"~t1 & t2: DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"~(~t1 & ~t2): Holds cost 8, asked ["1", "2"]"#,
+            r#"~(~f1 & ~t2): Holds cost 8, asked ["1", "2"]"#,
+            r#"~(~f1 & ~f2): DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"t1 or t2: Holds cost 8, asked ["1", "2"]"#,
+            r#"f1 or t2: Holds cost 8, asked ["1", "2"]"#,
+            r#"e1 & t2: Undecided(ComparisonError) cost 8, asked ["1", "2"]"#,
+            r#"e1 & f2: DoesNotHold cost 8, asked ["1", "2"]"#,
+            r#"t1 & t2, budget 2: Undecided(Budget) cost 0, asked []"#,
+            r#"t1 & t2, budget 5: Undecided(Budget) cost 3, asked ["1"]"#,
+            r#"t1 & t2, budget 7: Undecided(Budget) cost 6, asked ["1", "2"]"#,
+            r#"pattern & t1: Holds cost 7, asked ["1"]"#,
+            r#"no-pattern & t1: DoesNotHold cost 7, asked ["1"]"#,
+            r#"pattern & no-pattern: DoesNotHold cost 6, asked []"#,
+            r#"no-pattern & pattern: DoesNotHold cost 4, asked []"#,
         ]
     );
 }
