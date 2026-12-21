@@ -2406,7 +2406,7 @@ dependencies = [
  "mettail-grammar-core",
  "mettail-lalr",
  "moniker",
- "unicode-ident",
+ "regex-syntax",
 ]
 
 [[package]]

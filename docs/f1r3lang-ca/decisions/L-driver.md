@@ -118,14 +118,12 @@ Counts over the 109 templates:
 | A free variable, or a hole under a binder: events equal, neither converts | 5 |
 | The parsers differ (listed below) | 18 |
 
-### Open: a `Term` with a variable does not convert
+### Closed: a `Term` with a variable did not convert
 
-`dynamic_syntax_to_ground_term_with_binders` reads binders and variables
-from a `DynamicValue::Source` only. For a `DynamicValue::Term` it meets
-`NativeVariable` and returns `NativeVariablePublication`. So for Lambda's
-`(lam x.x)` the events are equal and the ground terms cannot be compared.
-`DynamicValue` has no other form for a variable. Escalated, not changed:
-the conversion charges a budget.
+It does now; see "The binder charges of the conversion". The 14 templates
+with a bound variable give today's ground term, and the 5 with a free
+variable or a hole under a binder are refused with today's error
+(`FreeVariable`, `HoleUnderBinder`). The counts above are of the first run.
 
 ### Where the parsers differ
 
@@ -222,3 +220,143 @@ view for reading the source record, and the charges of leaves and assembly;
 on the `Term` path one `(1, 0)` for each task, `(n + 1, 10(n + 1))` for a
 term of n fields, and the same charges of leaves and assembly. These two
 sets already differ for a term with no binder (Monoid), before this change.
+
+### Built (2026-12-20)
+
+`rholang-codegen/src/dynamic_reflection.rs`:
+
+- `BinderCharge` names the six charges and `BinderCharge::amounts` is the
+  one place their work and bytes are written. Both paths charge through
+  `charge_binder`. The `Source` path's six `budget.charge` calls were
+  replaced by it with the same amounts; nothing else on that path changed.
+- The `Term` path keeps its own stack of scopes. A term whose constructor
+  has binder fields visits its fields by index (`VisitField`), so it knows
+  the binder field and which binders enter; `LeaveField` takes them out of
+  scope and is not charged, because it is not a task the path had before.
+- Feature `charge-trace` (off by default) records every charge and every
+  binder charge of the thread, for the test. With it off the crate has no
+  new code but the above.
+
+Consequences for inputs that existed before, by reading the code (the old
+`Term` path was not run again for comparison):
+
+- A `Term` with no variable, with or without a binder table, makes the
+  charges it made before.
+- A `Term` that holds a `NativeVariable` was refused with
+  `NativeVariablePublication`. With a binder table it now converts, or is
+  refused with `FreeVariable` after a Lookup and a FreeName charge. Today's
+  parser gives a lone variable (`x` at `Term`) as a bare `NativeVariable`,
+  not a `Source`, so that input changes its error from
+  `NativeVariablePublication` to `FreeVariable`. Without a binder table
+  nothing changes.
+
+Test `charges::both_paths_make_the_same_binder_charges`
+(`cargo test -p rholang-codegen --features charge-trace --test
+lalr_driver_theories`): 21 templates, each parsed by today's parser
+(`Source`) and by the driver (`Term`), each converted with the trace on.
+Asserted for each: the same result, and the same binder charges in the same
+order. Pinned for each: the number of charges and the totals of work and
+bytes on both paths.
+
+**The binder charges are equal. The totals are not, and were not before.**
+The other charges of the two paths differ, as the list above says:
+
+| Template | Binder charges (both paths) | `Source` path: charges, work, bytes | `Term` path: charges, work, bytes |
+|---|---|---|---|
+| `(1*1)` (Monoid, no binder) | none | 77, 94, 443 | 24, 38, 107 |
+| `(lam x.x)` | Scope, Binder, Enter, Lookup 1, Bound: work 36, bytes 79 | 78, 122, 540 | 19, 60, 150 |
+| `(lam x.(lam y.(x y)))` | 10 events: work 73, bytes 158 | 187, 279, 1283 | 38, 121, 319 |
+| `(lam f.(lam x.(f (f x))))` | 12 events: work 92, bytes 178 | 243, 360, 1652 | 47, 152, 384 |
+
+Most of the `Source` path's charges are the view's, for reading the record
+today's parser builds (its arguments and their paths). A `Term` has no such
+record. To make the totals equal, the `Term` path would have to charge for
+a record that does not exist. Not done; for a ruling.
+
+## What the driver must expose for the fork on an untyped hole
+
+Today `parse` runs to the end or to an error, and at a hole with no written
+sort and two possible sorts it returns `HoleSort { id, at, sorts }`. For a
+fork above it (one branch a reading, at most 64, `choose_reading` on top)
+the driver needs:
+
+1. **A parse that stops and goes on.** `Parse::new(table, grammar, sort,
+   lexemes, end)` and `Parse::step_to_choice() -> Stopped`, where `Stopped`
+   is `Done(DynamicValue)`, `Refused(DriverError)` or
+   `Choice { hole, at, sorts }`. The sorts are those `Table::holes(state)`
+   gives, in the order of `CategoryId`, so every validator forks in one
+   order.
+2. **`Parse::choose(sort)`**, which reads the hole at that sort and goes on.
+3. **`Parse: Clone`**, cheap enough to do at a choice. Its state is the
+   stack (state, span, value, text), the place in the lexemes, the sort
+   each hole was read at, and the one-name-one-variable map. The values on
+   the stack are owned `DynamicValue`s; a clone copies them. If that is too
+   much work under the cap, the stack must share its lower part.
+4. **The count of what a branch did** (shifts and reductions), so the fork
+   can charge and can stop at its cap before a branch runs away.
+5. **The rule "one hole, one sort" stays inside a branch**: a hole read at
+   `Pattern` in a branch must be `Pattern` at its second use in that
+   branch, or the branch is refused (`HoleSorts`).
+
+Literals with two possible sorts (`LiteralSort`) are the same case and can
+use the same `Choice`. None of this is built.
+
+## The lexer against the lexer of today (2026-12-20)
+
+Test `the_lexer_against_the_lexer_of_today`: for the 109 templates, the
+driver's lexemes against the accepted edges of `lexical_template_session`.
+Today's lexer keeps every token that can begin at a place (the longest of
+each kind); the driver keeps one.
+
+| Result | Templates |
+|---|---|
+| The same tokens, and today reads no other at those places | 22 |
+| The driver's token is one of today's; today also reads others there | 81 |
+| Both refuse | 2 |
+| Only today refuses (a string literal, `"a"`) | 2 |
+| Today has no literal where the driver reads `true` or `false` as a literal of `Bool` | 2 |
+| Only the driver refuses | 0 |
+
+What today reads besides, in the 81: every keyword that is a word also as
+an identifier (`lam`, `k`, `box`, `c10`); a shorter keyword at the start of
+a longer one (`c1` and `c10` in `c100`; `go` in `gone`; `true` in `truey`);
+`(` at the start of `()` and `(?!)`. These are the readings that give
+today's parser its second parses.
+
+## The identifier classes: `unicode-ident` or the grammar core's regex
+
+Checked by a scratch program over all 1,112,064 scalar values, with the
+versions in `Cargo.lock`: `unicode-ident` 1.0.27 has 17,470 identifier-start
+characters and 17,559 identifier-continue characters that `regex-syntax`
+0.8.12 does not have (first: U+0558), and none the other way. Today's lexer
+is built from the `regex-syntax` classes. So decision 11's worry was real.
+
+Changed: the driver now parses `builtin_token_pattern(Identifier)` with
+`regex-syntax` once a process and keeps the two classes as sorted ranges
+(685 and 800 ranges); a character is found by binary search, at most 10
+steps. `unicode-ident` is no longer a dependency of the driver;
+`regex-syntax` is, at the version the grammar core already uses. If the
+pattern is ever not "one class, then a class repeated", the driver refuses
+a grammar that has the identifier token. Test: U+0558 as a binder name is
+refused by both parsers; U+03B1 is read by both.
+
+## Inherited: `true` and `false` are one value in today's parser
+
+Smallest input: the theory
+
+    Theory B() { Types { Bool = bool; } Exports { Bool; } Terms { T . |- "t" : Bool; } }
+
+(or the regex excerpt), the template `true` at sort `Bool`, then `false`.
+Seen by running on the regex excerpt: `parse_template` gives `syntax` =
+`DynamicValue::Unit` and `value` = `DynamicValue::Unit` for both, and
+`doneBool(true)` and `doneBool(false)` both convert to
+`DoneBool(^dynamic-unit)`. The one-line theory above was not run.
+
+Where the value is dropped, by reading: `mettail-elab/src/schema.rs`, near
+line 5307, gives every terminal, `true` and `false` of a `bool` sort among
+them, the token `terminal/<text>` with `decoder: TokenDecoder::Unit`. The
+core does mark the two tokens `WpdaTokenObservation::BooleanText`, and
+`TokenDecoder::Boolean { true_text, false_text }` exists, but it is not
+used here. So the token's payload is the unit value, and the literal of the
+sort passes it on. `prattail/src/grammar_core_bridge.rs` line 231 does the
+same for the macro frontend.

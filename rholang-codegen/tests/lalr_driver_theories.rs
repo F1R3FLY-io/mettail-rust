@@ -11,11 +11,12 @@ use std::sync::Arc;
 
 use mettail_grammar_core::{
     CategoryId, DefaultRuntimeHost, DynamicValue, GrammarCoreV1, InstalledLanguageGrant,
-    InstalledLanguageTable, LanguageRight, LanguageRights, RuntimePolicy, RuntimeSourceView,
-    RuntimeSourceViewEvent, RuntimeSourceViewValue, RuntimeTemplateHole, RuntimeTemplatePiece,
+    InstalledLanguageTable, LanguageRight, LanguageRights, LexicalEdge, RuntimeParser,
+    RuntimePolicy, RuntimeSourceView, RuntimeSourceViewEvent, RuntimeSourceViewValue,
+    RuntimeTemplateHole, RuntimeTemplatePiece,
 };
 use mettail_lalr::Table;
-use mettail_lalr_driver::{parse_template, DriverError};
+use mettail_lalr_driver::{lex, parse_template, DriverError, LexemeKind};
 use mettail_prattail::runtime_backend::{
     compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
 };
@@ -679,6 +680,148 @@ fn keywords_that_begin_one_another() {
 #[test]
 fn keywords_beside_variables() {
     check("WordsLam", "Elem");
+}
+
+/// U+0558 is an identifier start in the tables of the `unicode-ident` crate
+/// and not in those of `regex-syntax`, which the lexer of today is built
+/// from. The driver takes its classes from the grammar core's own pattern.
+#[test]
+fn an_identifier_is_what_the_pattern_of_the_grammar_core_says() {
+    let cases: &[Case] = &[("(lam \u{558}.\u{558})", NONE), ("(lam \u{3b1}.\u{3b1})", NONE)];
+    assert_eq!(
+        outcomes(LAMBDA, &[("Lam", "x", "b")], "Term", cases),
+        [
+            "(lam \u{558}.\u{558}) => today refuses; driver refuses NoToken",
+            "(lam \u{3b1}.\u{3b1}) => today 1 ground 1; driver ground; events all; ground all",
+        ]
+    );
+}
+
+/// One line that compares the driver's lexer with the lexer of today's
+/// parser (`lexical_template_session`) on a template. Today's lexer gives
+/// every token that can begin at a place; the driver gives one.
+fn lexed(installed: &Installed, parser: &RuntimeParser<'_>, case: &Case) -> String {
+    let (template, sorts) = case;
+    let holes: Vec<RuntimeTemplateHole> = sorts
+        .iter()
+        .enumerate()
+        .map(|(id, name)| RuntimeTemplateHole {
+            id: id as u32,
+            category: name.map(|name| sort(&installed.core, name)),
+        })
+        .collect();
+    let pieces = pieces(template);
+    let name = |token: mettail_grammar_core::TokenId| {
+        installed
+            .core
+            .tokens
+            .iter()
+            .find(|definition| definition.id == token)
+            .map_or_else(|| format!("{token:?}"), |definition| definition.name.clone())
+    };
+    let mine = lex(&installed.table, &installed.core, &pieces, &holes);
+    let session = parser.lexical_template_session(&pieces, &holes);
+    let (mine, session) = match (mine, session) {
+        (Err(mine), Err(_)) => {
+            let text = format!("{mine:?}");
+            return format!("{template} => both refuse ({})", text.split(' ').next().unwrap_or(""));
+        },
+        (Err(mine), Ok(_)) => return format!("{template} => only the driver refuses: {mine:?}"),
+        (Ok(_), Err(error)) => return format!("{template} => only today refuses: {error:?}"),
+        (Ok(mine), Ok(session)) => (mine, session),
+    };
+    let mut accepted: Vec<(usize, mettail_grammar_core::TokenId, usize)> = Vec::new();
+    for (position, node) in session.nodes() {
+        for edge in &node.edges {
+            if let LexicalEdge::Accepted { token, target, .. } = edge {
+                let edge = (position.offset, *token, target.offset);
+                if !accepted.contains(&edge) {
+                    accepted.push(edge);
+                }
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    let mut also = Vec::new();
+    for lexeme in &mine {
+        let (start, end) = (lexeme.span.start as usize, lexeme.span.end as usize);
+        let here: Vec<_> = accepted.iter().filter(|edge| edge.0 == start).collect();
+        match lexeme.kind {
+            LexemeKind::Hole { .. } => {
+                if session.hole_at(start).is_none() {
+                    missing.push(format!("hole at {start}"));
+                }
+            },
+            LexemeKind::Token(token) => {
+                if !here.iter().any(|edge| edge.1 == token && edge.2 == end) {
+                    missing.push(format!("{} {start}..{end}", name(token)));
+                }
+                for edge in here
+                    .iter()
+                    .filter(|edge| !(edge.1 == token && edge.2 == end))
+                {
+                    also.push(format!("{} {}..{}", name(edge.1), edge.0, edge.2));
+                }
+            },
+            LexemeKind::Literal(carrier) => {
+                missing.push(format!("literal {carrier:?} {start}..{end}"));
+                for edge in here {
+                    also.push(format!("{} {}..{}", name(edge.1), edge.0, edge.2));
+                }
+            },
+        }
+    }
+    match (missing.is_empty(), also.is_empty()) {
+        (true, true) => format!("{template} => same"),
+        (true, false) => format!("{template} => same; today also reads [{}]", also.join(", ")),
+        (false, _) => format!(
+            "{template} => today lacks [{}]; today also reads [{}]",
+            missing.join(", "),
+            also.join(", ")
+        ),
+    }
+}
+
+#[test]
+fn the_lexer_against_the_lexer_of_today() {
+    let mut lines = Vec::new();
+    for (_, source, scopes, _, cases) in groups() {
+        let installed = install(&source, &scopes);
+        let image = compile_parser_image(&installed.core).expect("parser image compiles");
+        let parser = RuntimeParser::new(
+            &installed.core,
+            &image,
+            RUNTIME_COMPILER_ABI,
+            RUNTIME_UNICODE_ABI,
+            &DefaultRuntimeHost,
+        )
+        .expect("the parser is built");
+        for case in &cases {
+            lines.push(lexed(&installed, &parser, case));
+        }
+    }
+    let count = |test: &dyn Fn(&str) -> bool| lines.iter().filter(|line| test(line)).count();
+    assert_eq!(lines.len(), 109);
+    assert_eq!(count(&|line| line.ends_with("=> same")), 22);
+    assert_eq!(count(&|line| line.contains("=> same; today also reads")), 81);
+    assert_eq!(count(&|line| line.contains("=> both refuse")), 2);
+    assert_eq!(count(&|line| line.contains("only the driver refuses")), 0);
+    let rest: Vec<&str> = lines
+        .iter()
+        .map(String::as_str)
+        .filter(|line| line.contains("only today refuses") || line.contains("today lacks"))
+        .collect();
+    assert_eq!(
+        rest,
+        [
+            "\"a\" => only today refuses: Lex { byte: 0 }",
+            "\"a\" | \"b\" . => only today refuses: Lex { byte: 0 }",
+            "doneBool(true) => today lacks [literal Boolean 9..13]; today also reads [Identifier \
+         0..8, terminal/true 9..13, Identifier 9..13]",
+            "doneBool(false) => today lacks [literal Boolean 9..14]; today also reads [Identifier \
+         0..8, terminal/false 9..14, Identifier 9..14]",
+        ]
+    );
 }
 
 #[cfg(feature = "charge-trace")]

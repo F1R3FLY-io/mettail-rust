@@ -9,13 +9,18 @@
 //! is one variable in a parse, and the conversion to a ground term decides
 //! which binder a use belongs to.
 
+use std::cmp::Ordering;
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 use mettail_grammar_core::{
-    decode_double_quoted_string_literal, is_default_ascii_whitespace, BuiltinCarrier, BuiltinToken,
-    Carrier, CategoryId, DynamicTerm, DynamicValue, GrammarCoreV1, Production, RuntimeTemplateHole,
-    RuntimeTemplatePiece, SourceSpan, SyntaxItem, TokenId, TokenPattern,
+    builtin_token_pattern, decode_double_quoted_string_literal, is_default_ascii_whitespace,
+    BuiltinCarrier, BuiltinToken, Carrier, CategoryId, DynamicTerm, DynamicValue, GrammarCoreV1,
+    Production, RuntimeTemplateHole, RuntimeTemplatePiece, SourceSpan, SyntaxItem, TokenId,
+    TokenPattern,
 };
+use regex_syntax::hir::{Class, HirKind};
+
 use mettail_lalr::{Action, Lookahead, RuleKind, StateId, Symbol, Table};
 
 /// One symbol of the input, with its place in the template.
@@ -88,14 +93,63 @@ pub enum DriverError {
     Table(&'static str),
 }
 
-fn identifier_length(text: &str) -> usize {
+type Ranges = Vec<(char, char)>;
+
+fn identifier_classes() -> Option<&'static (Ranges, Ranges)> {
+    static CLASSES: OnceLock<Option<(Ranges, Ranges)>> = OnceLock::new();
+    CLASSES
+        .get_or_init(|| {
+            let pattern = builtin_token_pattern(BuiltinToken::Identifier)?;
+            let hir = regex_syntax::Parser::new().parse(pattern).ok()?;
+            let HirKind::Concat(parts) = hir.kind() else {
+                return None;
+            };
+            let [first, rest] = parts.as_slice() else {
+                return None;
+            };
+            let HirKind::Repetition(rest) = rest.kind() else {
+                return None;
+            };
+            if rest.min != 0 || rest.max.is_some() {
+                return None;
+            }
+            let ranges = |hir: &regex_syntax::hir::Hir| match hir.kind() {
+                HirKind::Class(Class::Unicode(class)) => Some(
+                    class
+                        .ranges()
+                        .iter()
+                        .map(|range| (range.start(), range.end()))
+                        .collect::<Ranges>(),
+                ),
+                _ => None,
+            };
+            Some((ranges(first)?, ranges(&rest.sub)?))
+        })
+        .as_ref()
+}
+
+fn within(ranges: &[(char, char)], character: char) -> bool {
+    ranges
+        .binary_search_by(|(start, end)| {
+            if character < *start {
+                Ordering::Greater
+            } else if character > *end {
+                Ordering::Less
+            } else {
+                Ordering::Equal
+            }
+        })
+        .is_ok()
+}
+
+fn identifier_length(classes: &(Ranges, Ranges), text: &str) -> usize {
     let mut characters = text.char_indices();
     match characters.next() {
-        Some((_, first)) if first == '_' || unicode_ident::is_xid_start(first) => {},
+        Some((_, first)) if within(&classes.0, first) => {},
         _ => return 0,
     }
     for (at, character) in characters {
-        if character != '_' && !unicode_ident::is_xid_continue(character) {
+        if !within(&classes.1, character) {
             return at;
         }
     }
@@ -172,6 +226,12 @@ pub fn lex(
             _ => {},
         }
     }
+    let classes = identifier_classes();
+    if identifier.is_some() && classes.is_none() {
+        return Err(DriverError::Table(
+            "the identifier pattern of the grammar core is not two classes",
+        ));
+    }
     literals.sort_by(|left, right| right.0.len().cmp(&left.0.len()).then(left.1.cmp(&right.1)));
     let mut carriers: Vec<BuiltinCarrier> = Vec::new();
     for category in &grammar.categories {
@@ -217,8 +277,8 @@ pub fn lex(
                             best = Some((length, LexemeKind::Literal(*carrier)));
                         }
                     }
-                    if let Some(token) = identifier {
-                        let length = identifier_length(rest);
+                    if let Some((token, classes)) = identifier.zip(classes) {
+                        let length = identifier_length(classes, rest);
                         if length > best.map_or(0, |(length, _)| length) {
                             best = Some((length, LexemeKind::Token(token)));
                         }
