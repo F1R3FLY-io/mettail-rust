@@ -1,9 +1,3 @@
----
-doc_type: completed_tasks
-version: "1.0"
-last_updated: [DATE]
----
-
 # Completed Tasks
 
 <!--
@@ -31,6 +25,35 @@ See [Task Tracking Standard]([RELATIVE_PATH]/top-level-gitlab-profile/docs/commo
 [Task Tracking Standard](https://gitlab.com/smart-assets.io/gitlab-profile/-/blob/master/docs/common/task-tracking-standard.md)
 
 ---
+
+## Completion Statistics
+
+<!-- Optional: Track metrics over time -->
+
+| Period | Epochs Completed | Tasks Completed | Notes |
+|--------|------------------|-----------------|-------|
+| [PROJECT_SPECIFIC: Period] | [Count] | [Count] | [Notes] |
+
+---
+
+## Archive Format
+
+When moving epics from `docs/ToDos.md` to this file:
+
+1. Copy the entire epic block (YAML frontmatter + context)
+2. Update `status: complete`
+3. Add `completed_at`, `completed_by`, and optionally `mr_pr`
+4. Update all task statuses to `complete` with `completed_at` dates
+5. Add a brief **Summary** section
+6. Optionally add **Key Changes** and **Lessons Learned**
+
+---
+
+## References
+
+- **Active Work:** `docs/ToDos.md`
+- **User Stories:** `docs/UserStories.md`
+- **Backlog:** `docs/Backlog.md`
 
 ## Completed Epochs
 
@@ -77,32 +100,3 @@ tasks:
 <!-- Add more completed epochs following the same format -->
 
 ---
-
-## Completion Statistics
-
-<!-- Optional: Track metrics over time -->
-
-| Period | Epochs Completed | Tasks Completed | Notes |
-|--------|------------------|-----------------|-------|
-| [PROJECT_SPECIFIC: Period] | [Count] | [Count] | [Notes] |
-
----
-
-## Archive Format
-
-When moving epochs from `docs/ToDos.md` to this file:
-
-1. Copy the entire epoch block (YAML frontmatter + context)
-2. Update `status: complete`
-3. Add `completed_at`, `completed_by`, and optionally `mr_pr`
-4. Update all task statuses to `complete` with `completed_at` dates
-5. Add a brief **Summary** section
-6. Optionally add **Key Changes** and **Lessons Learned**
-
----
-
-## References
-
-- **Active Work:** `docs/ToDos.md`
-- **User Stories:** `docs/UserStories.md`
-- **Backlog:** `docs/Backlog.md`

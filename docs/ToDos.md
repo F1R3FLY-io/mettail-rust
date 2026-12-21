@@ -1,11 +1,51 @@
----
-doc_type: todos
-version: "1.0"
-last_updated: [DATE]
+## MR/PR Tracking
+
+When all tasks in this file are complete and ready for merge, update the frontmatter:
+
+```yaml
 mr_status:
-  ready: false
+  ready: true
   target_branch: main
+  title: "feat: [PROJECT_SPECIFIC: MR title]"
+  description: |
+    ## Summary
+    - [Completed items]
+
+    ## Test plan
+    - [x] All tests passing
+  labels: ["feature", "enhancement"]
+```
+
 ---
+
+## Task States
+
+| Status | Meaning | Next Action |
+|--------|---------|-------------|
+| `pending` | Not started | Available to claim |
+| `in_progress` | Being worked on | Continue or handoff |
+| `blocked` | Waiting on dependency | Check `blocked_by` |
+| `review` | Ready for review | Review and approve |
+| `complete` | Done | Move to CompletedTasks.md |
+
+---
+
+## Workflow
+
+1. **Find next task**: Use `/nextTask` to identify the highest priority unclaimed task
+2. **Claim task**: Set `claimed_by` using [Implementer Identification](../common/stigmergic-collaboration.md#implementer-identification) format and `status: in_progress`
+3. **Implement**: Use `/implement` to execute with full context
+4. **Complete**: Mark `status: complete` when acceptance criteria met
+5. **Move epic**: When all tasks complete, move epic to `docs/CompletedTasks.md`
+
+---
+
+## References
+
+- **User Stories:** `docs/UserStories.md`
+- **Completed Work:** `docs/CompletedTasks.md`
+- **Backlog:** `docs/Backlog.md`
+- **MR/PR Tracking Standard:** [docs/common/todos-mr_pr-tracking-standard.md]([RELATIVE_PATH]/top-level-gitlab-profile/docs/common/todos-mr_pr-tracking-standard.md)
 
 # Tasks and Epochs
 
@@ -34,26 +74,6 @@ See [Task Tracking Standard]([RELATIVE_PATH]/top-level-gitlab-profile/docs/commo
 
 **For reference (GitLab):**
 [Task Tracking Standard](https://gitlab.com/smart-assets.io/gitlab-profile/-/blob/master/docs/common/task-tracking-standard.md)
-
----
-
-## MR/PR Tracking
-
-When all tasks in this file are complete and ready for merge, update the frontmatter:
-
-```yaml
-mr_status:
-  ready: true
-  target_branch: main
-  title: "feat: [PROJECT_SPECIFIC: MR title]"
-  description: |
-    ## Summary
-    - [Completed items]
-
-    ## Test plan
-    - [x] All tests passing
-  labels: ["feature", "enhancement"]
-```
 
 ---
 
@@ -133,32 +153,3 @@ tasks:
 ```
 
 ---
-
-## Task States
-
-| Status | Meaning | Next Action |
-|--------|---------|-------------|
-| `pending` | Not started | Available to claim |
-| `in_progress` | Being worked on | Continue or handoff |
-| `blocked` | Waiting on dependency | Check `blocked_by` |
-| `review` | Ready for review | Review and approve |
-| `complete` | Done | Move to CompletedTasks.md |
-
----
-
-## Workflow
-
-1. **Find next task**: Use `/nextTask` to identify the highest priority unclaimed task
-2. **Claim task**: Set `claimed_by` using [Implementer Identification](../common/stigmergic-collaboration.md#implementer-identification) format and `status: in_progress`
-3. **Implement**: Use `/implement` to execute with full context
-4. **Complete**: Mark `status: complete` when acceptance criteria met
-5. **Move epoch**: When all tasks complete, move epoch to `docs/CompletedTasks.md`
-
----
-
-## References
-
-- **User Stories:** `docs/UserStories.md`
-- **Completed Work:** `docs/CompletedTasks.md`
-- **Backlog:** `docs/Backlog.md`
-- **MR/PR Tracking Standard:** [docs/common/todos-mr_pr-tracking-standard.md]([RELATIVE_PATH]/top-level-gitlab-profile/docs/common/todos-mr_pr-tracking-standard.md)

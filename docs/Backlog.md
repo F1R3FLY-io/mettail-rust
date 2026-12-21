@@ -1,9 +1,3 @@
----
-doc_type: backlog
-version: "1.0"
-last_updated: [DATE]
----
-
 # Backlog
 
 <!--
@@ -169,7 +163,7 @@ promotion_criteria:
 
 When a backlog item is ready for active development:
 
-1. Create an epoch in `docs/ToDos.md` based on the backlog item
+1. Create an epic in `docs/ToDos.md` based on the backlog item
 2. Create or link a user story in `docs/UserStories.md` if needed
 3. Remove the item from this backlog (or mark as `promoted: true`)
 4. Add a note referencing the original backlog ID
