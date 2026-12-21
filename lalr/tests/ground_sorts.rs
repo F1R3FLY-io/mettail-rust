@@ -252,7 +252,7 @@ fn a_map_from_one_ground_sort_to_another_needs_no_declaration() {
 
 #[test]
 fn a_map_whose_key_or_value_is_a_collection_is_refused() {
-    for context in ["m:Map(K, List(V))", "m:Map(Set(K), V)"] {
+    for context in ["m:Map(K, List(V))", "m:Map(Set(K), V)", "m:Map(K, PathMap(K, V))"] {
         let refusal = elaborate_theory_language(&keyed(context, "\"{\" m.*sep(\",\") \"}\""))
             .expect_err("refused");
         assert_eq!(
@@ -263,11 +263,13 @@ fn a_map_whose_key_or_value_is_a_collection_is_refused() {
 }
 
 #[test]
-fn a_path_map_argument_elaborates_and_has_no_table_form() {
-    let core = core(&keyed("m:PathMap(K, V)", "\"{|\" m.*sep(\",\") \"|}\""));
-    let refusal = build(&core).expect_err("refused").to_string();
-    assert_eq!(
-        refusal,
-        "production M has a map whose key separator is not a token, which has no table form yet"
-    );
+fn a_path_map_argument_is_refused_by_name() {
+    for context in ["m:PathMap(K, V)", "m:PathMap(K, List(V))"] {
+        let refusal = elaborate_theory_language(&keyed(context, "\"{|\" m.*sep(\",\") \"|}\""))
+            .expect_err("refused");
+        assert_eq!(
+            refusal.msg,
+            "term `M` applies a separator projection to `m`, a path map, which has no table form yet"
+        );
+    }
 }

@@ -74,12 +74,24 @@ added when the grammar core is built. There is no tuple kind.
    `Map(K, V)` with nothing said. `List(List(V))` was already refused by the
    same text.
 
-10. **`PathMap(K, V)` elaborates and the table refuses it**: "production M
-    has a map whose key separator is not a token, which has no table form
-    yet". The core gives a path map argument a key and the key separator
-    `:`, but the token collection does not make `:` a token for a path map.
-    Pinned as it stands in `lalr/tests/ground_sorts.rs`. What a path map
-    argument should be is escalated, not decided here.
+10. **A path map argument written out is refused by name** (manager, 21
+    December, option (a) for this tranche). Front end, proposed text,
+    consensus once accepted: ``term `M` applies a separator projection to
+    `m`, a path map, which has no table form yet``. Before this it
+    elaborated and the table refused it with the map's key-separator text.
+    The refusal is at the projection only. A path map as a complete value
+    type of an argument that is not written out with a separator still
+    elaborates, as `wire::typed_value_tests` relies on; refusing the type
+    wherever it stands broke that test, so I did not.
+
+11. **Ruled behaviour change in an existing test.**
+    `authored_declarations_width_changes_identity_but_omitted_defaults_do_not`
+    asserted that `Number = i8` and `Number = i64` give equal categories.
+    Since G-5 they do not: `i64` is rholang's Int, so the sort has the
+    scalar kind `Int`; `i8` is not a rholang type and has none (ruled 21
+    December). The assertion now states that: equal carriers, kinds `None`
+    and `Int`. Changed on the manager's word, not to make an exit test
+    pass.
 
 ## Not done here
 
@@ -87,11 +99,3 @@ added when the grammar core is built. There is no tuple kind.
   the node side.
 - The path map's written form is taken from rholang's `{| ... |}`; I read
   that, I did not run rholang's parser on it here.
-
-## Found, not changed
-
-`schema::authored_declarations_tests::authored_declarations_width_changes_identity_but_omitted_defaults_do_not`
-fails on trunk `8b49f09b` and here. It asserts that `Number = i8` and
-`Number = i64` give equal categories; since G-5 the second has the scalar
-kind `Int` and the first has none (`Small = i8` is not an alias, as ruled).
-The assertion contradicts the ruling. I have not edited the test.
