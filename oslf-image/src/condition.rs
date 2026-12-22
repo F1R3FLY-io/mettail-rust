@@ -56,7 +56,7 @@ impl Comparator {
     pub fn symbol(self) -> &'static str {
         match self {
             Comparator::Equal => "==",
-            Comparator::NotEqual => "=\\=",
+            Comparator::NotEqual => "!=",
             Comparator::Less => "<",
             Comparator::LessOrEqual => "<=",
             Comparator::Greater => ">",

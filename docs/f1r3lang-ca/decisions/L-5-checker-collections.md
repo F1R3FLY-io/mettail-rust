@@ -220,7 +220,7 @@ The six names, and the operator each is shown as:
 | Name | Shown as |
 | --- | --- |
 | `eq` | `==` |
-| `neq` | `=\=` |
+| `neq` | `!=` |
 | `lt` | `<` |
 | `lte` | `<=` |
 | `gt` | `>` |
@@ -376,6 +376,25 @@ neither needs further work. `f1r3lang-ca/L-5-both-sides` at `bd1a49c7`
 is left as it is, recorded as an option if mixed conditions (a
 comparison beside a term test in one where-condition) are wanted later.
 
+## A grouping production and the not-equal sign (21 Dec, 17:15)
+
+Trunk at `4e9e8055` is merged here; it holds Session D's mark for a
+grouping production, which the stored theory carries as
+`"grouping": true` on the term.
+
+- **A marked production is left out of the image's signature**, and so
+  out of the observed constructors. It leaves no node in a term, so no
+  pattern and no constructor condition can name it: both are refused
+  with the existing text, ``is not a constructor of theory P``. The
+  grammar core keeps the production. Unmarked, the same production is a
+  constructor as before. The image of a theory with no marked production
+  is unchanged. Pinned in
+  `a_grouping_production_is_no_constructor_of_the_image`.
+- **Not-equal is shown as `!=`**, as rholang writes it. `=\=` was
+  Meredith's notation in the ruling, not syntax, and had been copied
+  into `Comparator::symbol` and the table above. The name in the written
+  and the compiled form, `neq`, is unchanged, so no stored bytes move.
+
 ## For Session R
 
 - `Sort` has a third variant. A `match` over it with no default arm no
@@ -389,7 +408,7 @@ comparison beside a term test in one where-condition) are wanted later.
 ## What was run
 
 `mettail-oslf-image`, every test, all passing: `check` 9, `collections`
-8, `comparisons` 8, `conditions` 9, `ground_sorts` 3, `logic_image` 13,
+8, `comparisons` 8, `conditions` 9, `ground_sorts` 4, `logic_image` 13,
 `written` 5. The three image snapshots of `logic_image` are unchanged.
 
 Not run: any other crate on this branch; anything on the node; the STE

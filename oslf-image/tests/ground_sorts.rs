@@ -288,3 +288,74 @@ fn the_reserved_names_are_refused_where_the_theory_does_not_mention_them() {
         ]
     );
 }
+
+fn grouped(mark: &str) -> String {
+    format!(
+        "Theory P() {{ Types {{ E; }} Exports {{ E; }} Terms {{\n    N . |- \"n\" : E;\n    Add . x:E, y:E |- x \"+\" y : E left prefix(10);\n    Group . e:E |- \"(\" e \")\" : E{mark};\n }} }}"
+    )
+}
+
+/// A production marked `grouping` leaves no node in a term, so the image
+/// has no constructor for it and a pattern cannot name it. The grammar
+/// core keeps the production: it is how the group is read.
+#[test]
+fn a_grouping_production_is_no_constructor_of_the_image() {
+    let labels = |image: &LogicImage| -> Vec<String> {
+        image
+            .signature
+            .iter()
+            .map(|constructor| constructor.label.clone())
+            .collect()
+    };
+    let at_e = |image: &LogicImage, pattern: &str, subject: &str| {
+        let condition = C::pattern(pattern).expect("a pattern");
+        match sort_condition(image, &[], &condition, &Sort::Named("E".into())) {
+            Err(error) => format!("REFUSED {error}"),
+            Ok(sorted) => {
+                let checker = Checker {
+                    schedule: &Prices,
+                    engine: &SyntacticEngine,
+                };
+                let subject = Term::parse(subject).expect("a term");
+                format!("{:?}", checker.check(image, &sorted, &subject, &[], 1000).0)
+            },
+        }
+    };
+    let (image, core) = built(&grouped(" grouping"));
+    assert_eq!(labels(&image), ["N", "Add"]);
+    assert_eq!(
+        image
+            .observed
+            .iter()
+            .map(|constructor| constructor.label.as_str())
+            .collect::<Vec<_>>(),
+        ["N", "Add"]
+    );
+    assert_eq!(
+        core.productions
+            .iter()
+            .map(|production| production.label.as_str())
+            .collect::<Vec<_>>(),
+        ["N", "Add", "Group"]
+    );
+    assert_eq!(
+        at_e(&image, "(Group X)", "(N)"),
+        "REFUSED R-SYN-2: `Group` is not a constructor of theory P"
+    );
+    assert_eq!(
+        at_e(&image, "(Add (Group X) Y)", "(Add (N) (N))"),
+        "REFUSED R-SYN-2: `Group` is not a constructor of theory P"
+    );
+    assert_eq!(at_e(&image, "(Add X Y)", "(Add (N) (N))"), "Holds");
+    let constructed = C::construct("Group", vec![C::True]);
+    assert_eq!(
+        sort_condition(&image, &[], &constructed, &Sort::Named("E".into()))
+            .map(|_| ())
+            .map_err(|error| error.to_string()),
+        Err("R-SYN-2: `Group` is not a constructor of theory P".to_string())
+    );
+
+    let (image, _) = built(&grouped(""));
+    assert_eq!(labels(&image), ["N", "Add", "Group"]);
+    assert_eq!(at_e(&image, "(Group X)", "(Group (N))"), "Holds");
+}
