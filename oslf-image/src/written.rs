@@ -9,7 +9,7 @@
 use crate::sorting::{sort_condition, SortError, SortedCondition};
 use crate::term::HOLE;
 use crate::value::{list, map, s, sort as sort_value, variables};
-use crate::{Condition, Label, LogicImage, Sort, Term, TypedVariable};
+use crate::{Comparator, Condition, Label, LogicImage, Sort, Term, TypedVariable};
 use mettail_elab::canonical::RhoValue;
 
 /// The schema word of a written condition's value.
@@ -51,6 +51,9 @@ fn condition_value(condition: &Condition) -> RhoValue {
         },
         Condition::Graded(label, threshold, body) => {
             list([s("graded"), label_value(label), s(threshold), condition_value(body)])
+        },
+        Condition::Compare(comparator, left, right) => {
+            list([s("compare"), s(comparator.name()), left.encode(), right.encode()])
         },
     }
 }
@@ -109,6 +112,11 @@ fn condition_of(value: &RhoValue) -> Result<Condition, String> {
             ))
         },
         ("pattern", [term]) => Ok(Condition::Pattern(term_of(term)?)),
+        ("compare", [RhoValue::String(name), left, right]) => {
+            let comparator = Comparator::of_name(name)
+                .ok_or_else(|| format!("`{name}` is not a comparator this reader knows"))?;
+            Ok(Condition::Compare(comparator, term_of(left)?, term_of(right)?))
+        },
         ("diamond", [label, body]) => Ok(Condition::Diamond(label_of(label)?, boxed(body)?)),
         ("graded", [label, RhoValue::String(threshold), body]) => {
             Ok(Condition::Graded(label_of(label)?, threshold.clone(), boxed(body)?))
@@ -124,7 +132,14 @@ fn sort_of(value: &RhoValue) -> Result<Sort, String> {
             [RhoValue::String(kind), RhoValue::String(of)] => {
                 Ok(Sort::Collection { kind: kind.clone(), of: of.clone() })
             },
-            _ => Err("a collection sort must be a kind and a type".into()),
+            [RhoValue::String(kind), RhoValue::String(key), RhoValue::String(value)] => {
+                Ok(Sort::Map {
+                    kind: kind.clone(),
+                    key: key.clone(),
+                    value: value.clone(),
+                })
+            },
+            _ => Err("a collection sort must be a kind and one or two types".into()),
         },
         _ => Err("a sort must be a word or a list".into()),
     }
