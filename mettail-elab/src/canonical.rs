@@ -1622,7 +1622,7 @@ fn decode_term(value: &RhoValue, path: &str) -> Result<TermRule, ValueDecodeErro
     let item = expect_map(value, path.into())?;
     reject_unknown_keys(
         item,
-        &["label", "category", "context", "syntax", "assoc", "prefix_bp"],
+        &["label", "category", "context", "syntax", "assoc", "prefix_bp", "grouping"],
         path,
     )?;
     let associativity = item
@@ -1643,6 +1643,16 @@ fn decode_term(value: &RhoValue, path: &str) -> Result<TermRule, ValueDecodeErro
             _ => Err(ValueDecodeError::new(format!("{path}.prefix_bp"), "expected a u16 integer")),
         })
         .transpose()?;
+    let grouping = match item.get("grouping") {
+        None => false,
+        Some(RhoValue::Boolean(true)) => true,
+        Some(_) => {
+            return Err(ValueDecodeError::new(
+                format!("{path}.grouping"),
+                "expected true, or no entry",
+            ))
+        },
+    };
     Ok(TermRule {
         label: expect_string(field(item, "label", path)?, format!("{path}.label"))?.to_string(),
         result: expect_string(field(item, "category", path)?, format!("{path}.category"))?
@@ -1659,6 +1669,7 @@ fn decode_term(value: &RhoValue, path: &str) -> Result<TermRule, ValueDecodeErro
             .collect::<Result<Vec<_>, _>>()?,
         associativity,
         prefix_binding_power,
+        grouping,
         span: Span { line: 0, col: 0 },
     })
 }
@@ -2025,6 +2036,9 @@ fn term_to_value(rule: &TermRule) -> RhoValue {
     }
     if let Some(power) = rule.prefix_binding_power {
         fields.insert("prefix_bp".into(), RhoValue::Integer(i128::from(power)));
+    }
+    if rule.grouping {
+        fields.insert("grouping".into(), RhoValue::Boolean(true));
     }
     RhoValue::Map(fields)
 }
@@ -2689,6 +2703,7 @@ mod tests {
                     result: "Expr".into(),
                     associativity: None,
                     prefix_binding_power: None,
+                    grouping: false,
                     span,
                 },
                 span,

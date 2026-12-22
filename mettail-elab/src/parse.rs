@@ -837,9 +837,14 @@ impl Parser {
         let result = self.ident()?;
         let mut associativity = None;
         let mut prefix_binding_power = None;
+        let mut grouping = false;
         while !self.at(&Tok::Semi) {
             let attribute = self.ident()?;
-            if attribute == "prefix" {
+            if attribute == "grouping" {
+                if std::mem::replace(&mut grouping, true) {
+                    return self.err("duplicate grouping");
+                }
+            } else if attribute == "prefix" {
                 if prefix_binding_power.is_some() {
                     return self.err("duplicate prefix binding power");
                 }
@@ -874,6 +879,7 @@ impl Parser {
             result,
             associativity,
             prefix_binding_power,
+            grouping,
             span,
         })
     }

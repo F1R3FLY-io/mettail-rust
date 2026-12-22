@@ -1578,6 +1578,7 @@ mod tests {
             associativity: Associativity::Left,
             prefix_binding_power: None,
             shares_previous_level: false,
+            grouping: false,
             tier: None,
         }
     }
