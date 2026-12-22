@@ -18,9 +18,11 @@
 //! crate or the node.
 
 mod check;
+mod collection;
 mod compile;
 mod condition;
 mod generate;
+mod ground;
 mod render;
 mod resolve;
 mod sorting;
@@ -28,11 +30,13 @@ mod term;
 mod value;
 mod written;
 
-pub use check::{Cause, Checker, CostSchedule, Engine, Matching, SyntacticEngine, Verdict};
+pub use check::{
+    Cause, Checker, Comparison, CostSchedule, Engine, Matching, SyntacticEngine, Verdict,
+};
 pub use compile::{
     classify, compile, Compiled, Descriptor, Lowered, Pattern, Tier, DESCRIPTOR_SCHEMA,
 };
-pub use condition::{Condition, Label};
+pub use condition::{Comparator, Condition, Label};
 pub use generate::generate;
 pub use resolve::{resolve_context, Instance, ResolveError};
 pub use sorting::{sort_condition, ResolvedLabel, SortError, Sorted, SortedCondition};
@@ -95,6 +99,8 @@ pub enum Sort {
     Named(String),
     /// A collection of a declared type: `bag`, `set` or `vec`.
     Collection { kind: String, of: String },
+    /// A keyed collection of two declared types: `map` or `pathmap`.
+    Map { kind: String, key: String, value: String },
 }
 
 impl fmt::Display for Sort {
@@ -102,6 +108,7 @@ impl fmt::Display for Sort {
         match self {
             Sort::Named(name) => f.write_str(name),
             Sort::Collection { kind, of } => write!(f, "{kind}({of})"),
+            Sort::Map { kind, key, value } => write!(f, "{kind}({key}, {value})"),
         }
     }
 }

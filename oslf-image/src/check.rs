@@ -22,7 +22,7 @@
 //! the budget.
 
 use crate::sorting::{ResolvedLabel, Sorted, SortedCondition};
-use crate::{LogicImage, Term};
+use crate::{Comparator, LogicImage, Term};
 
 /// The entries of the node's cost schedule the checker uses
 /// (`rholang/src/rust/interpreter/accounting/costs.rs`). The node supplies
@@ -37,6 +37,10 @@ pub trait CostSchedule {
     /// The charge the node makes for a substitution: the size of the
     /// substituted term, as the node measures it.
     fn substitution(&self, reduct: &Term) -> u64;
+    /// The charge rholang makes for comparing these two values with this
+    /// comparator. Both sides are closed. It is charged before the engine
+    /// is asked.
+    fn comparison(&self, comparator: Comparator, left: &Term, right: &Term) -> u64;
 }
 
 /// The matcher and the substitution. On the node these are the node's own
@@ -56,6 +60,30 @@ pub trait Engine {
     /// `template` with its variables replaced from `bindings`; `None` if a
     /// variable has no binding.
     fn substitute(&self, template: &Term, bindings: &[(String, Term)]) -> Option<Term>;
+
+    /// Compare two closed scalars as rholang compares values of their kind.
+    /// Each side is a `^scalar/<Kind>` leaf or a literal as the condition
+    /// wrote it. A side may also be any other closed term, when the receive
+    /// bound a variable at a sort of the theory to a value that is no
+    /// scalar: sorting cannot refuse that. An engine that compares answers
+    /// [`Comparison::Error`] for such a side. An engine that compares
+    /// nothing answers [`Comparison::Unserved`], which is what this default
+    /// does.
+    fn compare(&self, _comparator: Comparator, _left: &Term, _right: &Term) -> Comparison {
+        Comparison::Unserved
+    }
+}
+
+/// How a comparison ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Comparison {
+    Holds,
+    DoesNotHold,
+    /// The comparison could not be evaluated on these two values: rholang's
+    /// own operator gave an error.
+    Error,
+    /// The engine does not compare. Nothing is known.
+    Unserved,
 }
 
 /// How a match ended.
@@ -166,6 +194,8 @@ pub enum Cause {
     Unserved,
     /// The term or a capture is not closed, or a capture is missing.
     Input,
+    /// The engine's comparison of two scalars gave an error.
+    ComparisonError,
 }
 
 impl Cause {
@@ -418,6 +448,33 @@ impl Run<'_> {
                     Ok(true) => Verdict::Holds,
                     Ok(false) => Verdict::DoesNotHold,
                     Err(cause) => Verdict::Undecided(cause),
+                }
+            },
+            Sorted::Compare { comparator, left, right } => {
+                let side = |side: &Term| match side {
+                    Term::Variable(name) => self
+                        .captures
+                        .iter()
+                        .find(|(known, _)| known == name)
+                        .map(|(_, value)| value.clone()),
+                    other => Some(other.clone()),
+                };
+                let (Some(left), Some(right)) = (side(left), side(right)) else {
+                    return Verdict::Undecided(Cause::Input);
+                };
+                let price = self.schedule.comparison(*comparator, &left, &right);
+                if !self.charge(price) {
+                    return STOPPED;
+                }
+                match self.engine.compare(*comparator, &left, &right) {
+                    Comparison::Holds => Verdict::Holds,
+                    Comparison::DoesNotHold => Verdict::DoesNotHold,
+                    Comparison::Unserved => Verdict::Undecided(Cause::Unserved),
+                    // Not ruled yet (21 Dec): what a check answers when a
+                    // comparison errors. Until it is, the comparison is
+                    // undecided with a cause of its own, and this arm is
+                    // the one place to change.
+                    Comparison::Error => Verdict::Undecided(Cause::ComparisonError),
                 }
             },
             Sorted::Construct { label, arguments } => {

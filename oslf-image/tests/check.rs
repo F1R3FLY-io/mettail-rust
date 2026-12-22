@@ -35,6 +35,9 @@ impl CostSchedule for TestPrices {
     fn substitution(&self, reduct: &Term) -> u64 {
         nodes(reduct)
     }
+    fn comparison(&self, _: mettail_oslf_image::Comparator, _: &Term, _: &Term) -> u64 {
+        0
+    }
 }
 
 fn image(theory: &str) -> LogicImage {
@@ -400,6 +403,9 @@ fn a_match_is_never_allowed_more_steps_than_the_budget_pays_for() {
         }
         fn substitution(&self, reduct: &Term) -> u64 {
             nodes(reduct)
+        }
+        fn comparison(&self, _: mettail_oslf_image::Comparator, _: &Term, _: &Term) -> u64 {
+            0
         }
     }
     let engine = Watched(std::cell::Cell::new(0));

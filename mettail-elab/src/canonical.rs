@@ -1622,7 +1622,7 @@ fn decode_term(value: &RhoValue, path: &str) -> Result<TermRule, ValueDecodeErro
     let item = expect_map(value, path.into())?;
     reject_unknown_keys(
         item,
-        &["label", "category", "context", "syntax", "assoc", "prefix_bp"],
+        &["label", "category", "context", "syntax", "assoc", "prefix_bp", "grouping"],
         path,
     )?;
     let associativity = item
@@ -1643,6 +1643,16 @@ fn decode_term(value: &RhoValue, path: &str) -> Result<TermRule, ValueDecodeErro
             _ => Err(ValueDecodeError::new(format!("{path}.prefix_bp"), "expected a u16 integer")),
         })
         .transpose()?;
+    let grouping = match item.get("grouping") {
+        None => false,
+        Some(RhoValue::Boolean(true)) => true,
+        Some(_) => {
+            return Err(ValueDecodeError::new(
+                format!("{path}.grouping"),
+                "expected true, or no entry",
+            ))
+        },
+    };
     Ok(TermRule {
         label: expect_string(field(item, "label", path)?, format!("{path}.label"))?.to_string(),
         result: expect_string(field(item, "category", path)?, format!("{path}.category"))?
@@ -1659,6 +1669,7 @@ fn decode_term(value: &RhoValue, path: &str) -> Result<TermRule, ValueDecodeErro
             .collect::<Result<Vec<_>, _>>()?,
         associativity,
         prefix_binding_power,
+        grouping,
         span: Span { line: 0, col: 0 },
     })
 }
@@ -2025,6 +2036,9 @@ fn term_to_value(rule: &TermRule) -> RhoValue {
     }
     if let Some(power) = rule.prefix_binding_power {
         fields.insert("prefix_bp".into(), RhoValue::Integer(i128::from(power)));
+    }
+    if rule.grouping {
+        fields.insert("grouping".into(), RhoValue::Boolean(true));
     }
     RhoValue::Map(fields)
 }
@@ -2689,6 +2703,7 @@ mod tests {
                     result: "Expr".into(),
                     associativity: None,
                     prefix_binding_power: None,
+                    grouping: false,
                     span,
                 },
                 span,
@@ -2771,4 +2786,59 @@ mod tests {
         let decoded = decode_ast(&value, "$.ast").expect("canonical collection decodes");
         assert_eq!(crate::pres::render_ast(&decoded), "{(PZero), ...rest}");
     }
+}
+
+/// The ground sort names the stored term declarations mention: as a result
+/// sort or as a sort in the type of a parameter or a binder. A parameter's
+/// own name is not a mention, whatever it is.
+///
+/// The grammar core and the logic image both add the ground sorts a theory
+/// mentions and does not declare. Both ask here, so they agree.
+pub fn ground_sorts_mentioned(terms: Option<&RhoValue>) -> std::collections::BTreeSet<String> {
+    fn sorts_in(ty: &RhoValue, found: &mut std::collections::BTreeSet<String>) {
+        let mut pending = vec![ty];
+        while let Some(value) = pending.pop() {
+            match value {
+                RhoValue::String(name) => {
+                    if mettail_grammar_core::GroundSort::of_name(name).is_some() {
+                        found.insert(name.clone());
+                    }
+                },
+                RhoValue::List(values) => pending.extend(values),
+                _ => {},
+            }
+        }
+    }
+    let mut found = std::collections::BTreeSet::new();
+    let Some(RhoValue::List(terms)) = terms else {
+        return found;
+    };
+    for term in terms {
+        let RhoValue::Map(fields) = term else {
+            continue;
+        };
+        if let Some(category) = fields.get("category") {
+            sorts_in(category, &mut found);
+        }
+        let Some(RhoValue::List(context)) = fields.get("context") else {
+            continue;
+        };
+        let mut pending: Vec<&RhoValue> = context.iter().collect();
+        while let Some(parameter) = pending.pop() {
+            let RhoValue::List(parts) = parameter else {
+                continue;
+            };
+            match parts.as_slice() {
+                [RhoValue::String(tag), _, ty, ..] if tag == "param" => sorts_in(ty, &mut found),
+                [RhoValue::String(tag), _, _, ty] if tag == "binder" || tag == "binders" => {
+                    sorts_in(ty, &mut found)
+                },
+                [RhoValue::String(tag), RhoValue::List(inner)] if tag == "optional" => {
+                    pending.extend(inner)
+                },
+                _ => {},
+            }
+        }
+    }
+    found
 }

@@ -180,6 +180,7 @@ struct TermDecl {
     prefix_binding_power: Option<u16>,
     shares_previous_level: bool,
     tier: Option<core::TierDirective>,
+    grouping: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -2700,30 +2701,7 @@ fn predeclare_ground_sorts(
     types: &mut Vec<TypeDecl>,
     terms: Option<&RhoValue>,
 ) -> Result<Vec<RhoValue>, ValueDecodeError> {
-    fn mentions(value: &RhoValue, sorts: bool, found: &mut BTreeSet<String>) {
-        match value {
-            RhoValue::String(name) if sorts => {
-                if core::GroundSort::of_name(name).is_some() {
-                    found.insert(name.clone());
-                }
-            },
-            RhoValue::List(values) => {
-                for value in values {
-                    mentions(value, sorts, found);
-                }
-            },
-            RhoValue::Map(values) => {
-                for (key, value) in values {
-                    mentions(value, sorts || key == "context" || key == "category", found);
-                }
-            },
-            _ => {},
-        }
-    }
-    let mut found = BTreeSet::new();
-    if let Some(terms) = terms {
-        mentions(terms, false, &mut found);
-    }
+    let mut found = crate::canonical::ground_sorts_mentioned(terms);
     let text = |text: &str| RhoValue::String(text.to_string());
     let element = found.contains(core::ELEMENT_SORT)
         && !types
@@ -3473,6 +3451,7 @@ fn decode_term(
             "assoc",
             "prefix_bp",
             "shares_previous_level",
+            "grouping",
             "tier",
             "doc",
         ],
@@ -3580,6 +3559,11 @@ fn decode_term(
         prefix_binding_power,
         shares_previous_level,
         tier,
+        grouping: values
+            .get("grouping")
+            .map(|value| expect_bool(value, &format!("{path}.grouping")))
+            .transpose()?
+            .unwrap_or(false),
     })
 }
 
@@ -5521,7 +5505,8 @@ impl LanguageSchema {
                     .map(|_| term.mode.unwrap_or(core::EvaluationMode::Fold)),
                 tier: term.tier.clone(),
             });
-            let classification = classify_production(&syntax, &term.context);
+            let mut classification = classify_production(&syntax, &term.context);
+            classification.grouping = term.grouping;
             let production_id = core::ProductionId(u32::try_from(index).map_err(|_| {
                 ValueDecodeError::new(&path, "original production occurrence exceeds u32")
             })?);

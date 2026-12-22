@@ -29,6 +29,7 @@ pub(crate) fn sort(sort: &Sort) -> RhoValue {
     match sort {
         Sort::Named(name) => s(name),
         Sort::Collection { kind, of } => list([s(kind), s(of)]),
+        Sort::Map { kind, key, value } => list([s(kind), s(key), s(value)]),
     }
 }
 

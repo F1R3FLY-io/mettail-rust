@@ -143,6 +143,9 @@ pub(crate) fn sorted_to_value(sorted: &Sorted) -> RhoValue {
             list([s("con"), s(label), list(arguments.iter().map(sorted_to_value))])
         },
         Sorted::Pattern { term, .. } => list([s("pat"), term.encode()]),
+        Sorted::Compare { comparator, left, right } => {
+            list([s("cmp"), s(comparator.name()), left.encode(), right.encode()])
+        },
         Sorted::Diamond { label, body } => {
             let label = match label {
                 ResolvedLabel::Tau { sort } => list([s("tau"), s(sort)]),
@@ -185,7 +188,8 @@ fn tier_of(image: &LogicImage, sorted: &Sorted) -> Tier {
         {
             Tier::E
         },
-        Sorted::Diamond { .. } => Tier::M,
+        // A comparison is no pattern: it goes to the checker.
+        Sorted::Diamond { .. } | Sorted::Compare { .. } => Tier::M,
     }
 }
 
@@ -360,6 +364,9 @@ impl Compiler<'_> {
             },
             Sorted::Diamond { label: ResolvedLabel::Tau { .. }, .. } => {
                 unreachable!("a tau modality is tier M and is not compiled")
+            },
+            Sorted::Compare { .. } => {
+                unreachable!("a comparison is tier M and is not compiled")
             },
         }
     }

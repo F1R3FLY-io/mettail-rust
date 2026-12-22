@@ -1,5 +1,6 @@
 //! From a canonical language value and a logic declaration to the image.
 
+use crate::collection::{self, Inside};
 use crate::term::{malformed, Term};
 use crate::{
     Collection, ConstructorSignature, GenerationError, Hypothesis, IntrinsicPremise, Limits,
@@ -12,10 +13,10 @@ use std::collections::BTreeMap;
 /// One declared constructor. `arguments` holds `None` for an argument that
 /// binds or whose sort this generator does not read; such a constructor is
 /// not first-order.
-struct Constructor {
-    label: String,
-    result: String,
-    arguments: Vec<Option<Sort>>,
+pub(crate) struct Constructor {
+    pub(crate) label: String,
+    pub(crate) result: String,
+    pub(crate) arguments: Vec<Option<Sort>>,
 }
 
 impl Constructor {
@@ -56,8 +57,11 @@ pub fn generate(
         _ => return Err(malformed("$.name", "expected the theory's name")),
     };
 
-    let sorts = decode_sorts(fields.get("types"))?;
-    let constructors = decode_constructors(fields.get("terms"))?;
+    let mut sorts = decode_sorts(fields.get("types"))?;
+    let mut constructors = decode_constructors(fields.get("terms"))?;
+    // A step is of a sort the theory declares: a ground sort has no rule.
+    let tau = sorts.clone();
+    crate::ground::resolve(&mut sorts, &mut constructors, fields.get("terms"));
     let table: BTreeMap<&str, &Constructor> =
         constructors.iter().map(|c| (c.label.as_str(), c)).collect();
     let equation_count = match fields.get("equations") {
@@ -130,7 +134,7 @@ pub fn generate(
         theory: name,
         theory_commitment: theory.fingerprint(),
         declaration: declaration.clone(),
-        tau: sorts.clone(),
+        tau,
         sorts,
         signature: constructors
             .iter()
@@ -177,6 +181,15 @@ fn decode_sort(value: &RhoValue) -> Option<Sort> {
                 if matches!(kind.as_str(), "bag" | "set" | "vec") =>
             {
                 Some(Sort::Collection { kind: kind.clone(), of: of.clone() })
+            },
+            [RhoValue::String(kind), RhoValue::String(key), RhoValue::String(value)]
+                if matches!(kind.as_str(), "map" | "pathmap") =>
+            {
+                Some(Sort::Map {
+                    kind: kind.clone(),
+                    key: key.clone(),
+                    value: value.clone(),
+                })
             },
             _ => None,
         },
@@ -453,6 +466,15 @@ fn sort_term(
             }
         },
         Term::Apply(label, arguments) => {
+            if let Some(leaf) = collection::leaf(label, arguments, expected) {
+                return leaf.map_err(ill);
+            }
+            if let Some(children) = collection::children(label, arguments, expected) {
+                for (child, sort) in children.map_err(ill)? {
+                    sort_term(rule, child, Some(&sort), table, sorts)?;
+                }
+                return Ok(());
+            }
             let Some(constructor) = table.get(label.as_str()) else {
                 return Err(ill(format!("unknown constructor `{label}`")));
             };
@@ -554,6 +576,9 @@ fn schemata_of(
 ) -> Result<Vec<Schema>, GenerationError> {
     let mut out = Vec::new();
     for position in rule.left.proper_positions() {
+        if rule.left.at(&position).is_some_and(collection::is_entry) {
+            continue;
+        }
         let hole_sort =
             sort_at(&rule.left, &position, table).ok_or_else(|| GenerationError::IllTyped {
                 rule: rule.name.clone(),
@@ -597,14 +622,24 @@ fn schemata_of(
 
 /// The sort the constructor table requires at `position` of `term`.
 fn sort_at(term: &Term, position: &[u32], table: &BTreeMap<&str, &Constructor>) -> Option<Sort> {
-    let (&last, prefix) = position.split_last()?;
-    match term.at(prefix)? {
-        Term::Apply(label, _) => table
-            .get(label.as_str())?
-            .arguments
-            .get(last as usize)?
-            .clone(),
-        _ => None,
+    if position.is_empty() {
+        return None;
+    }
+    let mut term = term;
+    let mut here = Inside::Sort(None);
+    for &index in position {
+        let Term::Apply(label, arguments) = term else {
+            return None;
+        };
+        here = match table.get(label.as_str()) {
+            Some(constructor) => Inside::Sort(constructor.arguments.get(index as usize)?.clone()),
+            None => collection::child_sort(label, index as usize, &here)?,
+        };
+        term = arguments.get(index as usize)?;
+    }
+    match here {
+        Inside::Sort(sort) => sort,
+        Inside::Entry { .. } => None,
     }
 }
 
