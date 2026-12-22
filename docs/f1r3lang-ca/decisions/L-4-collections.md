@@ -499,6 +499,121 @@ Session D's choices, seen here in the terms:
   `F1r3langInt(<slot>)`, `F1r3langString(<slot>)` and so on; a hole in
   an element stands bare.
 
+## What the driver expected (21 Dec, 16:44)
+
+Found by Session S: for `tag a a` the driver listed the end of the term
+among what it expected after `tag a`, though `tag a` is no term. The set
+was wrong, not only its wording.
+
+**Cause.** The driver reported `Table::expected` of the state it was in.
+A state that reduces lists every lookahead its reduction has anywhere in
+the grammar (the LALR set, merged over all places). Some of them are
+refused once the reduction is made. The table is right; the report was
+taken too early.
+
+**Built**, in the driver only (`survives`, `expected`):
+
+1. At the three places a syntax refusal is made, the expected set is the
+   lookaheads that survive: each is followed through its reductions on a
+   copy of the state stack and kept if it reaches a shift or the
+   acceptance.
+2. Before a reduction is made on a lookahead, the driver checks once that
+   the lookahead survives. If it does not, the refusal is made there,
+   with the full surviving set. Without this a literal or a token the
+   place does not take still drove one reduction, and the set reported
+   was that of one branch only (`s a 1` below listed `m` and not `n`).
+   The same input is refused at the same place as before; fewer
+   reductions are counted on the way to a refusal.
+3. The sorts offered for a hole with no written sort are filtered the
+   same way.
+
+**Refusal content that changes.** Only `DriverError::Syntax::expected`,
+and only where the refusal is in a state that reduces. Of the pinned
+tests one moved: Monoid, `(1 1)`, was `*`, `)`, the end, and is `*`.
+Every other pinned refusal is pinned by its kind and place, which did
+not move. No refusal became an acceptance or the reverse.
+
+Pinned in `rholang-codegen/tests/lalr_driver_expected.rs`, on a theory
+where an `a` is an `E` that stands before an `F` in `tag` and at the end
+in `last`:
+
+| Input | Refused at | Expected, before | Expected, now |
+| --- | --- | --- | --- |
+| `tag a a` | the second `a` | `b`, a hole of `F`, the end | `b`, a hole of `F` |
+| `last b a a` | the last `a` | `b`, a hole of `F`, the end | the end |
+| `tag a` | the end | `b`, a hole of `F` | the same |
+
+Session S's own theory for `tag a a` has not reached this session; the
+first row is this session's theory of the same shape.
+
+### Can the merging make a hole take a wrong sort?
+
+**Not by itself.** A sort picked in a state that reduces only selects
+the reduction; the hole is read again in the state after it. When the
+state offers one sort, no other reading of the hole exists that needed
+another reduction, for its sort would be a second one offered. So with
+one sort offered the worst was a refusal with a wrong expected set.
+
+**Through the by-name rule, yes**, and one case needs no merging at all.
+The rule as built at `b6017bdf` read a hole at the element sort whenever
+the state listed it. Two cases, on the theory `TWO_SORTS` of the same
+test file (what the old code did is by reading it; what the code does
+now was run):
+
+- `s a $`, where an `a` is an `E` or a `G`, and after `s` an `E` is
+  followed by an `M` and a `G` by an `N`. The state lists the element
+  sort only because `r` follows an `E` by an element elsewhere. The old
+  rule picked it, which made the `a` an `E` and read the hole at `M`,
+  and the reading with `N` was dropped without a word. Now: a choice of
+  `M`, `N`.
+- `u $`, where `u` takes an element or a `K`, a sort of the theory. Both
+  readings are real. The old rule read the element and dropped `K`. Now:
+  a choice of `K`, `F1r3langTerm`.
+
+**Decision made here, to be confirmed.** The by-name rule is narrowed to
+what its reason covers: a hole that could be read at the element sort is
+not also offered a sort the element sort holds (a scalar with a cast).
+A sort it does not hold, such as a sort of the theory, stays a reading
+of its own, so the hole is offered both and the ruling of 20 Dec on a
+hole with several readings applies. Where the element sort and what it
+holds are all the place takes, the hole is read at the element sort as
+before: every row pinned at `b6017bdf` is unchanged. The ruling "the
+one reading at an element is that sort by name" was given for an
+element position; this differs from it only where a sort outside the
+element sort is also possible.
+
+## A grouping production (Meredith, 21 Dec, 16:42)
+
+Ruled: a grouping production is marked as grouping in the theory and
+leaves no node: `(t)` stores as `t`. The mark in the DDL is Session
+D's. This session's part is the driver's conversion dropping the node,
+with the table treating the production as an ordinary one.
+
+**Can the mark add a conflict? No.** The table does not read the mark:
+a marked production is lowered to the same rule as an unmarked one, so
+the states, the conflicts and the counts are those of the theory with
+that production unmarked. What can add a conflict is the production
+itself, as any production can.
+
+**Counts**, SystemF with `App` declared `left prefix(20)`, measured by a
+scratch test that was not kept:
+
+| | productions | rules | states | kernel items | set unions |
+| --- | --- | --- | --- | --- | --- |
+| as recorded | 5 | 8 | 17 | 20 | 238 |
+| with `Paren . t:Term \|- "(" t ")" : Term` | 6 | 9 | 19 | 24 | 370 |
+
+No conflict with it. With `App` undeclared the theory is refused with
+five conflicts, with the production and without.
+
+**Not built: the driver dropping the node.** It waits on the field in
+the grammar core that carries the mark, which is Session D's to name.
+The change is in one place, the reduction of a production: a marked
+production gives its one argument's value as its own. Two things for
+Session D to settle with the mark: that a marked production has exactly
+one argument and that its sort is the production's result sort, since
+otherwise dropping the node changes the sort of what is stored.
+
 ## What was run
 
 On this branch, all passing:
@@ -506,12 +621,12 @@ On this branch, all passing:
 - `mettail-lalr`: `bison` 5, `collections` 4, `ground_sorts` 12 (Session
   D's), `monoid` 4, `theories` 13.
 - `mettail-lalr-driver`: `ground_forms` 2, `identifier_classes` 1.
-- `rholang-codegen`: `lalr_collections` 5, `lalr_collections_size` 3,
-  `lalr_driver_ground` 10, `lalr_driver_monoid` 4, `lalr_driver_theories`
-  15 with `charge-trace` off and 16 with it on, `bound_variables` 9,
+- `rholang-codegen`: `lalr_driver_expected` 2 (new), `lalr_collections`
+  5, `lalr_collections_size` 3, `lalr_driver_ground` 10,
+  `lalr_driver_monoid` 4, `lalr_driver_theories` 15 with `charge-trace`
+  off and 16 with it on, `bound_variables` 9,
   `theory_text_to_stored_value` 5.
 
-Not run since the merge: the whole-workspace check; any other test of
-the workspace, among them the `mettail-elab` test Session D reports as
-failing on trunk; anything on the node; the STE Check and the reference
-checker.
+Not run: the whole-workspace check since the merge of
+`G-6-predeclare-2`; any other test of the workspace; anything on the
+node; the STE Check and the reference checker.
