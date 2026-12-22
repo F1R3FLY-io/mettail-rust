@@ -346,6 +346,36 @@ The crate now depends on `mettail-grammar-core` for the names.
   of theory N``. A theory that mentions `Int` alone has `Int` and no
   `F1r3lang` constructor.
 
+## The fifteenth cast (21 Dec, 16:44)
+
+Session D's ruling as relayed: the grammar stays at fourteen casts, the
+image and the node's reader carry fifteen. `ground.rs` now adds, for a
+theory that mentions the element sort, the sort `ByteArray` and the cast
+`F1r3langByteArray(ByteArray)`, in the place `ScalarKind::ALL` gives
+them (after `Uri`). A byte array has no written form, so the grammar
+core has no production for it; it is an element when it comes through a
+hole, and a pattern can now name it. There is still no cast for the
+process or a zipper.
+
+Trunk at `70c9282` is merged here first: it holds Session D's change by
+which `ground.rs` finds the mentions through
+`mettail_elab::canonical::ground_sorts_mentioned`, the walk the grammar
+core uses, so decision 4 above (the copied walk) no longer applies.
+
+The test that ties the image to the grammar core now states the one
+difference: for a theory with the element sort the image has exactly one
+sort and one constructor more, `ByteArray` and its cast, and is the
+core's otherwise.
+
+## ScalarFormula is the rholang expression guard (Meredith, 21 Dec, 16:42)
+
+A ScalarFormula is the existing rholang expression guard, evaluated by
+the reducer. The comparison atom built here stays, unused by the node.
+The error arm keeps its interim answer and the order is as stated above;
+neither needs further work. `f1r3lang-ca/L-5-both-sides` at `bd1a49c7`
+is left as it is, recorded as an option if mixed conditions (a
+comparison beside a term test in one where-condition) are wanted later.
+
 ## For Session R
 
 - `Sort` has a third variant. A `match` over it with no default arm no
@@ -359,11 +389,8 @@ The crate now depends on `mettail-grammar-core` for the names.
 ## What was run
 
 `mettail-oslf-image`, every test, all passing: `check` 9, `collections`
-8, `comparisons` 8, `conditions` 9, `ground_sorts` 3 (new),
-`logic_image` 13, `written` 5. The three image snapshots of
-`logic_image` are unchanged.
+8, `comparisons` 8, `conditions` 9, `ground_sorts` 3, `logic_image` 13,
+`written` 5. The three image snapshots of `logic_image` are unchanged.
 
-Not run: any other crate, on this branch after the merge of
-`L-4-collections` (its own tests were run on that branch at
-`b6017bdf`); anything on the node; the STE Check and the reference
-checker.
+Not run: any other crate on this branch; anything on the node; the STE
+Check and the reference checker.
