@@ -376,7 +376,7 @@ fn an_error_of_the_engine_is_a_distinct_answer_interim() {
 fn a_comparison_goes_to_the_checker_and_has_a_written_form() {
     let image = image();
     let condition = compare(Comparator::NotEqual, "n", &int(5));
-    assert_eq!(condition.to_string(), "(n =\\= (^scalar/Int \"5\"))");
+    assert_eq!(condition.to_string(), "(n != (^scalar/Int \"5\"))");
     let sorted = sort_condition(&image, &captures(), &condition, &Sort::Named("T".into()))
         .expect("it sorts");
     assert_eq!(classify(&image, &sorted), Tier::M);
@@ -402,7 +402,7 @@ fn a_comparison_goes_to_the_checker_and_has_a_written_form() {
         Comparator::ALL.map(|comparator| (comparator.name(), comparator.symbol())),
         [
             ("eq", "=="),
-            ("neq", "=\\="),
+            ("neq", "!="),
             ("lt", "<"),
             ("lte", "<="),
             ("gt", ">"),

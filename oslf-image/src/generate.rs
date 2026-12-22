@@ -214,6 +214,11 @@ fn decode_constructors(value: Option<&RhoValue>) -> Result<Vec<Constructor>, Gen
         else {
             return Err(malformed(&path, "expected `label` and `category`"));
         };
+        // A grouping production leaves no node in a term, so it is no
+        // constructor of the image: no pattern can name it.
+        if fields.get("grouping") == Some(&RhoValue::Boolean(true)) {
+            continue;
+        }
         let context = match fields.get("context") {
             None => &[][..],
             Some(RhoValue::List(context)) => context.as_slice(),
