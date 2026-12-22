@@ -2700,30 +2700,7 @@ fn predeclare_ground_sorts(
     types: &mut Vec<TypeDecl>,
     terms: Option<&RhoValue>,
 ) -> Result<Vec<RhoValue>, ValueDecodeError> {
-    fn mentions(value: &RhoValue, sorts: bool, found: &mut BTreeSet<String>) {
-        match value {
-            RhoValue::String(name) if sorts => {
-                if core::GroundSort::of_name(name).is_some() {
-                    found.insert(name.clone());
-                }
-            },
-            RhoValue::List(values) => {
-                for value in values {
-                    mentions(value, sorts, found);
-                }
-            },
-            RhoValue::Map(values) => {
-                for (key, value) in values {
-                    mentions(value, sorts || key == "context" || key == "category", found);
-                }
-            },
-            _ => {},
-        }
-    }
-    let mut found = BTreeSet::new();
-    if let Some(terms) = terms {
-        mentions(terms, false, &mut found);
-    }
+    let mut found = crate::canonical::ground_sorts_mentioned(terms);
     let text = |text: &str| RhoValue::String(text.to_string());
     let element = found.contains(core::ELEMENT_SORT)
         && !types

@@ -99,3 +99,16 @@ added when the grammar core is built. There is no tuple kind.
   the node side.
 - The path map's written form is taken from rholang's `{| ... |}`; I read
   that, I did not run rholang's parser on it here.
+
+## After B's review of the walk (branch `f1r3lang-ca/G-7-mention`)
+
+12. **A parameter's name is not a mention.** The walk that finds the
+    ground sorts a theory mentions looked at every string under a term's
+    context, so a parameter or a binder named `Int` added the sort `Int`.
+    That was wrong: nothing in the theory is of that sort. The walk now
+    reads the result sort and the type of each parameter and binder,
+    nothing else. It is one public function,
+    `mettail_elab::canonical::ground_sorts_mentioned`, so the grammar core
+    and the logic image ask the same question. `oslf-image/src/ground.rs`
+    had its own copy of the old walk (Session B named it and left it for
+    me); it now calls the function. Pinned in `lalr/tests/ground_sorts.rs`.

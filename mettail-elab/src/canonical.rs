@@ -2772,3 +2772,58 @@ mod tests {
         assert_eq!(crate::pres::render_ast(&decoded), "{(PZero), ...rest}");
     }
 }
+
+/// The ground sort names the stored term declarations mention: as a result
+/// sort or as a sort in the type of a parameter or a binder. A parameter's
+/// own name is not a mention, whatever it is.
+///
+/// The grammar core and the logic image both add the ground sorts a theory
+/// mentions and does not declare. Both ask here, so they agree.
+pub fn ground_sorts_mentioned(terms: Option<&RhoValue>) -> std::collections::BTreeSet<String> {
+    fn sorts_in(ty: &RhoValue, found: &mut std::collections::BTreeSet<String>) {
+        let mut pending = vec![ty];
+        while let Some(value) = pending.pop() {
+            match value {
+                RhoValue::String(name) => {
+                    if mettail_grammar_core::GroundSort::of_name(name).is_some() {
+                        found.insert(name.clone());
+                    }
+                },
+                RhoValue::List(values) => pending.extend(values),
+                _ => {},
+            }
+        }
+    }
+    let mut found = std::collections::BTreeSet::new();
+    let Some(RhoValue::List(terms)) = terms else {
+        return found;
+    };
+    for term in terms {
+        let RhoValue::Map(fields) = term else {
+            continue;
+        };
+        if let Some(category) = fields.get("category") {
+            sorts_in(category, &mut found);
+        }
+        let Some(RhoValue::List(context)) = fields.get("context") else {
+            continue;
+        };
+        let mut pending: Vec<&RhoValue> = context.iter().collect();
+        while let Some(parameter) = pending.pop() {
+            let RhoValue::List(parts) = parameter else {
+                continue;
+            };
+            match parts.as_slice() {
+                [RhoValue::String(tag), _, ty, ..] if tag == "param" => sorts_in(ty, &mut found),
+                [RhoValue::String(tag), _, _, ty] if tag == "binder" || tag == "binders" => {
+                    sorts_in(ty, &mut found)
+                },
+                [RhoValue::String(tag), RhoValue::List(inner)] if tag == "optional" => {
+                    pending.extend(inner)
+                },
+                _ => {},
+            }
+        }
+    }
+    found
+}
