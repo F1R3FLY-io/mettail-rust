@@ -275,6 +275,8 @@ pub struct TermRule {
     pub result: Cat,
     pub associativity: Option<TermAssociativity>,
     pub prefix_binding_power: Option<u16>,
+    /// Marked `grouping`: the production leaves no node.
+    pub grouping: bool,
     pub span: Span,
 }
 

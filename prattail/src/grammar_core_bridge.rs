@@ -306,6 +306,7 @@ impl LanguageSpec {
                     cross_category: rule.is_cross_category,
                     cast: rule.is_cast,
                     generated: rule.is_auto_injected,
+                    grouping: false,
                 },
                 reduction: index as u32,
                 provenance: rule.source_location.map(|location| core::SourceProvenance {
