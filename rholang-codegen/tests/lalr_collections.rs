@@ -403,18 +403,18 @@ fn what_is_read_with_no_trailing_separator() {
         "use({| 1 |}) => Use(EPathMap(^dynamic-pathmap(EInt(^free(1)))))",
         "use({| 1, |}) => refused: Syntax",
         "use({| [1, 2], [3] |}) => Use(EPathMap(^dynamic-pathmap(EList(^dynamic-list(EInt(^free(1)), EInt(^free(2)))), EList(^dynamic-list(EInt(^free(3)))))))",
-        "use([${0}, 1]) => Use(EList(^dynamic-list(^free(h0), EInt(^free(1)))))",
+        "use([${0}, 1]) => refused: a hole with 14 readings",
         "use([${0}, 1]) => Use(EList(^dynamic-list(^free(h0), EInt(^free(1)))))",
         "use(${0}) => Use(^free(h0))",
         "use([${0}, ${0}]) => Use(EList(^dynamic-list(EInt(^free(h0)), EInt(^free(h0)))))",
         "zip(${0}) => UseZipper(^free(h0))",
         "use([-1, 1]) => Use(EList(^dynamic-list(EInt(^free(-1)), EInt(^free(1)))))",
         "use(${0}) => refused: a hole with 14 readings",
-        "use({${0}: ${1}}) => Use(EMap(^dynamic-map(^kv(^free(h0), ^free(h1)))))",
-        "use((1, ${0})) => Use(ETuple(EInt(^free(1)), ^dynamic-list(^free(h0))))",
+        "use({${0}: ${1}}) => refused: a hole with 14 readings",
+        "use((1, ${0})) => refused: a hole with 14 readings",
         "use((${0}, 1)) => refused: a hole with 14 readings",
-        "use({| ${0} |}) => Use(EPathMap(^dynamic-pathmap(^free(h0))))",
-        "use(Set(1, ${0})) => Use(ESet(^dynamic-set(EInt(^free(1)), ^free(h0))))",
+        "use({| ${0} |}) => refused: a hole with 14 readings",
+        "use(Set(1, ${0})) => refused: a hole with 14 readings",
         "use([(1)]) => refused: Syntax",
         "use([{1}]) => refused: Syntax",
         "use([()]) => refused: Syntax",
@@ -464,18 +464,18 @@ fn what_is_read_with_a_trailing_separator() {
         "use({| 1 |}) => Use(EPathMap(^dynamic-pathmap(EInt(^free(1)))))",
         "use({| 1, |}) => Use(EPathMap(^dynamic-pathmap(EInt(^free(1)))))",
         "use({| [1, 2], [3] |}) => Use(EPathMap(^dynamic-pathmap(EList(^dynamic-list(EInt(^free(1)), EInt(^free(2)))), EList(^dynamic-list(EInt(^free(3)))))))",
-        "use([${0}, 1]) => Use(EList(^dynamic-list(^free(h0), EInt(^free(1)))))",
+        "use([${0}, 1]) => refused: a hole with 14 readings",
         "use([${0}, 1]) => Use(EList(^dynamic-list(^free(h0), EInt(^free(1)))))",
         "use(${0}) => Use(^free(h0))",
         "use([${0}, ${0}]) => Use(EList(^dynamic-list(EInt(^free(h0)), EInt(^free(h0)))))",
         "zip(${0}) => UseZipper(^free(h0))",
         "use([-1, 1]) => Use(EList(^dynamic-list(EInt(^free(-1)), EInt(^free(1)))))",
         "use(${0}) => refused: a hole with 14 readings",
-        "use({${0}: ${1}}) => Use(EMap(^dynamic-map(^kv(^free(h0), ^free(h1)))))",
-        "use((1, ${0})) => Use(ETuple(EInt(^free(1)), ^dynamic-list(^free(h0))))",
+        "use({${0}: ${1}}) => refused: a hole with 14 readings",
+        "use((1, ${0})) => refused: a hole with 14 readings",
         "use((${0}, 1)) => refused: a hole with 14 readings",
-        "use({| ${0} |}) => Use(EPathMap(^dynamic-pathmap(^free(h0))))",
-        "use(Set(1, ${0})) => Use(ESet(^dynamic-set(EInt(^free(1)), ^free(h0))))",
+        "use({| ${0} |}) => refused: a hole with 14 readings",
+        "use(Set(1, ${0})) => refused: a hole with 14 readings",
         "use([(1)]) => refused: Syntax",
         "use([{1}]) => refused: Syntax",
         "use([()]) => refused: Syntax",
@@ -487,4 +487,94 @@ fn what_is_read_with_a_trailing_separator() {
         "use((1,,)) => refused: Syntax",
         "use((${0},)) => Use(ETuple(^free(h0), ^dynamic-list))",
     ]);
+}
+
+const PREDECLARED: &str = r#"Theory G() { Types { T; } Exports { T; } Terms {
+    Z . |- "z" : T;
+    Use . x:F1r3langTerm |- "use(" x ")" : T;
+    Link . u:Uri |- "link(" u ")" : T; } }"#;
+
+/// A theory that only mentions the reserved element sort. Its collections
+/// are the predeclared ones, each read with a separator at the end, and a
+/// hole with no written sort that could be read at the element sort is
+/// read at it, in a collection or not, the first element of a tuple
+/// included.
+#[test]
+fn the_predeclared_element_sort_is_read_by_name() {
+    let core = mettail_elab::elaborate_theory_language(PREDECLARED)
+        .unwrap_or_else(|diagnostic| panic!("elaborates: {}", diagnostic.msg))
+        .grammar_core;
+    let table = mettail_lalr::build(&core).expect("a table").table;
+    const NONE: &[Option<&str>] = &[];
+    let cases: &[(&str, &[Option<&str>])] = &[
+        ("use(1)", NONE),
+        ("use(${0})", &[None]),
+        ("use([${0}, 1])", &[None]),
+        ("use((${0}, 1))", &[None]),
+        ("use((1, ${0}))", &[None]),
+        ("use((${0},))", &[None]),
+        ("use(Set(1, ${0}))", &[None]),
+        ("use({${0}: ${1}})", &[None, None]),
+        ("use({| ${0} |})", &[None]),
+        ("use([${0}])", &[Some("Int")]),
+        ("use([${0}])", &[Some("F1r3langTerm")]),
+        ("use([1, \"a\", true, [2, (3,)]])", NONE),
+        ("use([1, 2,])", NONE),
+        ("use((1, 2,))", NONE),
+        ("use({1: 2,})", NONE),
+        ("use([])", NONE),
+        ("use(Set())", NONE),
+        ("use({})", NONE),
+        ("use({||})", NONE),
+        ("use([(1)])", NONE),
+        ("use([{1}])", NONE),
+        ("use([()])", NONE),
+        ("use(())", NONE),
+        ("use([1 ...x])", NONE),
+        ("use([1,,])", NONE),
+        ("use([z])", NONE),
+        ("link(`rho:io:stdout`)", NONE),
+        ("link(${0})", &[None]),
+        ("link(1)", NONE),
+        ("use(`rho:io:stdout`)", NONE),
+    ];
+    let seen: Vec<String> = cases
+        .iter()
+        .map(|(template, holes)| format!("{template} => {}", read(&core, &table, template, holes)))
+        .collect();
+    assert_eq!(
+        seen,
+        [
+            r#"use(1) => Use(F1r3langInt(^free(1)))"#,
+            r#"use(${0}) => Use(^free(h0))"#,
+            r#"use([${0}, 1]) => Use(F1r3langList(^dynamic-list(^free(h0), F1r3langInt(^free(1)))))"#,
+            r#"use((${0}, 1)) => Use(F1r3langTuple(^free(h0), ^dynamic-list(F1r3langInt(^free(1)))))"#,
+            r#"use((1, ${0})) => Use(F1r3langTuple(F1r3langInt(^free(1)), ^dynamic-list(^free(h0))))"#,
+            r#"use((${0},)) => Use(F1r3langTuple(^free(h0), ^dynamic-list))"#,
+            r#"use(Set(1, ${0})) => Use(F1r3langSet(^dynamic-set(F1r3langInt(^free(1)), ^free(h0))))"#,
+            r#"use({${0}: ${1}}) => Use(F1r3langMap(^dynamic-map(^kv(^free(h0), ^free(h1)))))"#,
+            r#"use({| ${0} |}) => Use(F1r3langPathMap(^dynamic-list(^free(h0))))"#,
+            r#"use([${0}]) => Use(F1r3langList(^dynamic-list(F1r3langInt(^free(h0)))))"#,
+            r#"use([${0}]) => Use(F1r3langList(^dynamic-list(^free(h0))))"#,
+            r#"use([1, "a", true, [2, (3,)]]) => Use(F1r3langList(^dynamic-list(F1r3langInt(^free(1)), F1r3langString(^free("a")), F1r3langBool(^free(true)), F1r3langList(^dynamic-list(F1r3langInt(^free(2)), F1r3langTuple(F1r3langInt(^free(3)), ^dynamic-list))))))"#,
+            r#"use([1, 2,]) => Use(F1r3langList(^dynamic-list(F1r3langInt(^free(1)), F1r3langInt(^free(2)))))"#,
+            r#"use((1, 2,)) => Use(F1r3langTuple(F1r3langInt(^free(1)), ^dynamic-list(F1r3langInt(^free(2)))))"#,
+            r#"use({1: 2,}) => Use(F1r3langMap(^dynamic-map(^kv(F1r3langInt(^free(1)), F1r3langInt(^free(2))))))"#,
+            r#"use([]) => Use(F1r3langList(^dynamic-list))"#,
+            r#"use(Set()) => Use(F1r3langSet(^dynamic-set))"#,
+            r#"use({}) => Use(F1r3langMap(^dynamic-map))"#,
+            r#"use({||}) => Use(F1r3langPathMap(^dynamic-list))"#,
+            r#"use([(1)]) => refused: Syntax"#,
+            r#"use([{1}]) => refused: Syntax"#,
+            r#"use([()]) => refused: Syntax"#,
+            r#"use(()) => refused: Syntax"#,
+            r#"use([1 ...x]) => refused: NoToken"#,
+            r#"use([1,,]) => refused: Syntax"#,
+            r#"use([z]) => refused: Syntax"#,
+            r#"link(`rho:io:stdout`) => Link(^free(`rho:io:stdout`))"#,
+            r#"link(${0}) => Link(^free(h0))"#,
+            r#"link(1) => refused: LiteralKind"#,
+            r#"use(`rho:io:stdout`) => Use(F1r3langUri(^free(`rho:io:stdout`)))"#,
+        ]
+    );
 }

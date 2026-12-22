@@ -32,6 +32,13 @@ const COLLECTIONS: &str = r#"Theory Collections() { Types { T; noadmit El; } Exp
     EList . xs:List(El) |- "[" xs.*sep(",") "]" : El;
     ETuple . x:El, xs:List(El) |- "(" x "," xs.*sep(",") ")" : El;
     ESet . xs:Set(El) |- "Set" "(" xs.*sep(",") ")" : El; } }"#;
+/// A map from one sort to another, whose values may be lists.
+const MAP: &str = r#"Theory Maps() { Types { T; noadmit K; noadmit V; } Exports { T; } Terms {
+    Use . m:Map(K, V) |- "use" "{" m.*sep(",") "}" : T;
+    KA . |- "a" : K;
+    KB . |- "b" : K;
+    VOne . |- "one" : V;
+    VList . xs:List(V) |- "[" xs.*sep(",") "]" : V; } }"#;
 const TIE: &str = r#"Theory Tie() { Types { E; } Exports { E; } Terms {
     V   . |- "v" : E;
     Neg . x:E |- "-" x : E nonassoc prefix(40);
@@ -52,7 +59,8 @@ struct Line {
 
 /// The grammar as rules, written here without the builder: a collection
 /// is a helper sort with `H: e | H separator e`, the production with it and
-/// without it, and, where a separator may end it, `W: H | H separator`. The
+/// without it, and, where a separator may end it, `W: H | H separator`. An
+/// element of a map is an entry, a helper sort with `P: key between value`. The
 /// helper sorts are numbered after the grammar's own, in the order they are
 /// first needed, as the builder numbers them, so that a reduction of ours
 /// and of bison's is the same text.
@@ -72,6 +80,7 @@ fn lines(core: &GrammarCoreV1) -> Vec<Line> {
         .unwrap_or(0);
     let mut sequences: BTreeMap<(CategoryId, String), CategoryId> = BTreeMap::new();
     let mut wholes: BTreeMap<CategoryId, CategoryId> = BTreeMap::new();
+    let mut pairs: BTreeMap<(CategoryId, String, CategoryId), CategoryId> = BTreeMap::new();
     let mut helpers = Vec::new();
     let terminal = |text: &str| {
         let token = core
@@ -100,11 +109,36 @@ fn lines(core: &GrammarCoreV1) -> Vec<Line> {
                 },
                 SyntaxItem::Separated { source, separator } => {
                     let SyntaxItem::Collection {
-                        key: None, element, trailing_separator, ..
+                        key,
+                        element,
+                        key_value_separator,
+                        trailing_separator,
+                        ..
                     } = source.as_ref()
                     else {
                         panic!("no Yacc form for {item:?}");
                     };
+                    let entry = match (key, key_value_separator) {
+                        (None, _) => *element,
+                        (Some(key), Some(between)) => *pairs
+                            .entry((*key, between.clone(), *element))
+                            .or_insert_with(|| {
+                                let sort = CategoryId(next);
+                                next += 1;
+                                helpers.push(Line {
+                                    head: sort,
+                                    right: vec![
+                                        Sym::Sort(*key),
+                                        terminal(between),
+                                        Sym::Sort(*element),
+                                    ],
+                                    declared: None,
+                                });
+                                sort
+                            }),
+                        (Some(_), None) => panic!("no Yacc form for {item:?}"),
+                    };
+                    let element = &entry;
                     let mut sort = *sequences
                         .entry((*element, separator.clone()))
                         .or_insert_with(|| {
@@ -610,35 +644,69 @@ fn the_parser_bison_generates_makes_the_same_reductions_as_our_table() {
 /// same reductions, helper rules included, or refuses where ours does.
 #[test]
 fn bison_agrees_on_a_grammar_with_collections() {
+    agree(
+        ["collections", "collections_trailing"],
+        COLLECTIONS,
+        &[
+            ("use( [ ] )", true, true),
+            ("use( [ Nil ] )", true, true),
+            ("use( [ Nil , Nil , Nil ] )", true, true),
+            ("use( ( Nil , ) )", true, true),
+            ("use( ( Nil , Nil ) )", true, true),
+            ("use( ( Nil , Nil , Nil ) )", true, true),
+            ("use( Set ( ) )", true, true),
+            ("use( Set ( Nil , [ Nil , ( Nil , ) ] ) )", true, true),
+            ("use( [ Nil , ] )", false, true),
+            ("use( ( Nil , Nil , ) )", false, true),
+            ("use( Set ( Nil , ) )", false, true),
+            ("use( [ , ] )", false, false),
+            ("use( ( Nil ) )", false, false),
+            ("use( [ Nil Nil ] )", false, false),
+        ],
+    );
+}
+
+/// The same for a map: an entry is a key, the token between, and a value,
+/// and the map is a sequence of entries.
+#[test]
+fn bison_agrees_on_a_grammar_with_a_map() {
+    agree(
+        ["map", "map_trailing"],
+        MAP,
+        &[
+            ("use { }", true, true),
+            ("use { a : one }", true, true),
+            ("use { a : one , b : one }", true, true),
+            ("use { a : [ one , one ] , b : [ ] , a : one }", true, true),
+            ("use { a : one , }", false, true),
+            ("use { a : [ one , ] }", false, true),
+            ("use { a }", false, false),
+            ("use { a : }", false, false),
+            ("use { : one }", false, false),
+            ("use { a : one b : one }", false, false),
+            ("use { a : one , , }", false, false),
+            ("use { , }", false, false),
+            ("use { one : a }", false, false),
+        ],
+    );
+}
+
+/// Each term with whether it is read with no separator at the end, and
+/// with one.
+fn agree(names: [&str; 2], theory: &str, terms: &[(&str, bool, bool)]) {
     let missing = |program: &str| Command::new(program).arg("--version").output().is_err();
     if missing("bison") || missing("cc") {
         println!("SKIPPED: bison or a C compiler is not installed, so the oracle did not run");
         return;
     }
-    let core = core(COLLECTIONS);
+    let core = core(theory);
     let sort = core
         .categories
         .iter()
         .find(|category| category.name == "T")
         .expect("the sort")
         .id;
-    let terms: [(&str, bool, bool); 14] = [
-        ("use( [ ] )", true, true),
-        ("use( [ Nil ] )", true, true),
-        ("use( [ Nil , Nil , Nil ] )", true, true),
-        ("use( ( Nil , ) )", true, true),
-        ("use( ( Nil , Nil ) )", true, true),
-        ("use( ( Nil , Nil , Nil ) )", true, true),
-        ("use( Set ( ) )", true, true),
-        ("use( Set ( Nil , [ Nil , ( Nil , ) ] ) )", true, true),
-        ("use( [ Nil , ] )", false, true),
-        ("use( ( Nil , Nil , ) )", false, true),
-        ("use( Set ( Nil , ) )", false, true),
-        ("use( [ , ] )", false, false),
-        ("use( ( Nil ) )", false, false),
-        ("use( [ Nil Nil ] )", false, false),
-    ];
-    for (name, trailing) in [("collections", false), ("collections_trailing", true)] {
+    for (name, trailing) in [(names[0], false), (names[1], true)] {
         let mut core = core.clone();
         for production in &mut core.productions {
             for item in &mut production.syntax {
@@ -655,7 +723,7 @@ fn bison_agrees_on_a_grammar_with_collections() {
         assert_eq!(theirs, mine, "{name}\n{text}");
         assert_eq!(mine.states, 0, "{name} is admitted");
         let text = yacc_with(&core, true).expect("a Yacc form");
-        for (term, plain, with_trailing) in terms {
+        for &(term, plain, with_trailing) in terms {
             let names: Vec<String> = term
                 .split_whitespace()
                 .map(|word| token_name(&core, word))

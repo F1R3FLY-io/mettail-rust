@@ -18,7 +18,7 @@ use std::sync::OnceLock;
 use mettail_grammar_core::{
     builtin_token_pattern, is_default_ascii_whitespace, BuiltinToken, CategoryId, DynamicTerm,
     DynamicValue, GrammarCoreV1, RuntimeTemplateHole, RuntimeTemplatePiece, SourceSpan, SyntaxItem,
-    TokenId, TokenPattern,
+    TokenId, TokenPattern, ELEMENT_SORT,
 };
 use regex_syntax::hir::{Class, HirKind};
 
@@ -457,89 +457,6 @@ struct Entry {
     text: String,
 }
 
-/// The one reading of a hole with no written sort at an element of a
-/// collection (see `at_element`): the element sort. It holds when exactly one of the sorts the
-/// hole could take is the element sort of some collection of the table, and
-/// each of the others is that sort by a production that is one sort and
-/// nothing else, as a scalar is an element. The element sort is the union,
-/// so whatever fills the hole is one.
-fn element_reading(
-    table: &Table,
-    grammar: &GrammarCoreV1,
-    sorts: &[CategoryId],
-) -> Option<CategoryId> {
-    if sorts.len() < 2 {
-        return None;
-    }
-    let of_grammar = |sort: &CategoryId| {
-        grammar
-            .categories
-            .iter()
-            .any(|category| category.id == *sort)
-    };
-    let mut elements = sorts.iter().copied().filter(|sort| {
-        table.rules.iter().any(|rule| {
-            matches!(rule.kind, RuleKind::Helper(HELPER_FIRST | HELPER_NEXT | HELPER_PAIR))
-                && rule.right.contains(&Symbol::Sort(*sort))
-        })
-    });
-    let element = elements.next().filter(of_grammar)?;
-    if elements.next().is_some() {
-        return None;
-    }
-    let mut reached = vec![element];
-    let mut next = 0;
-    while let Some(from) = reached.get(next).copied() {
-        next += 1;
-        for rule in &table.rules {
-            if let (RuleKind::Production(_), [Symbol::Sort(to)]) =
-                (rule.kind, rule.right.as_slice())
-            {
-                if rule.result == from && !reached.contains(to) {
-                    reached.push(*to);
-                }
-            }
-        }
-    }
-    sorts
-        .iter()
-        .all(|sort| reached.contains(sort))
-        .then_some(element)
-}
-
-/// Whether a term of the element sort read in this state is an element of
-/// a collection: the state after it reduces a sequence or a pair, or takes
-/// a token and then an element that ends a pair, as the key of a map does.
-fn at_element(table: &Table, state: StateId, element: CategoryId) -> bool {
-    let ends = |state: StateId, kinds: &[u32]| {
-        table.actions.get(state.0 as usize).is_some_and(|actions| {
-            actions.values().any(|action| match action {
-                Action::Reduce(rule) => table.rule(*rule).is_some_and(|rule| {
-                    matches!(rule.kind, RuleKind::Helper(kind) if kinds.contains(&kind))
-                        && rule.right.last() == Some(&Symbol::Sort(element))
-                }),
-                _ => false,
-            })
-        })
-    };
-    let Some(after) = table.goto(state, element) else {
-        return false;
-    };
-    if ends(after, &[HELPER_FIRST, HELPER_NEXT, HELPER_PAIR]) {
-        return true;
-    }
-    table.actions.get(after.0 as usize).is_some_and(|actions| {
-        actions
-            .iter()
-            .any(|(lookahead, action)| match (lookahead, action) {
-                (Lookahead::Token(_), Action::Shift(to)) => table
-                    .goto(*to, element)
-                    .is_some_and(|value| ends(value, &[HELPER_PAIR])),
-                _ => false,
-            })
-    })
-}
-
 /// Where a parse stopped.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Stopped {
@@ -748,10 +665,17 @@ impl<'a> Parse<'a> {
                         let known = self.hole_sorts.get(&id).copied();
                         let mut sorts: Vec<CategoryId> = table.holes(state).collect();
                         sorts.sort();
-                        if let Some(element) = element_reading(table, grammar, &sorts) {
-                            if at_element(table, state, element) {
-                                sorts = vec![element];
-                            }
+                        // The reserved element sort holds every other
+                        // sort a hole could take beside it, so a hole
+                        // that could be read at it is read at it.
+                        if let Some(element) = grammar
+                            .categories
+                            .iter()
+                            .find(|category| category.name == ELEMENT_SORT)
+                            .map(|category| category.id)
+                            .filter(|element| sorts.contains(element))
+                        {
+                            sorts = vec![element];
                         }
                         let picked = match self.picked {
                             Some((position, sort)) if position == at => Some(sort),
