@@ -41,10 +41,11 @@ use models::rust::utils::{
 
 use crate::dynamic_admission::canonical_native_leaf_is_ground;
 use crate::rho_net_lower::{
-    assemble_positional_ground_node, ground_marker_tag_par, is_marked_object_label,
-    par_carries_ground_marker, reflect_ground_term_par, reflect_tag, GroundTerm,
-    BOUND_VAR_REFLECT_LABEL, FREE_VAR_REFLECT_LABEL, LAMBDA_REFLECT_LABEL,
-    PEANO_SUCC_REFLECT_LABEL, PEANO_ZERO_REFLECT_LABEL,
+    assemble_map_carrier, assemble_positional_ground_node, assemble_set_carrier,
+    ground_marker_tag_par, is_marked_object_label, par_carries_ground_marker,
+    reflect_ground_term_par, reflect_tag, GroundTerm, AC_MAP_ENTRY_LABEL, BOUND_VAR_REFLECT_LABEL,
+    FREE_VAR_REFLECT_LABEL, LAMBDA_REFLECT_LABEL, PEANO_SUCC_REFLECT_LABEL,
+    PEANO_ZERO_REFLECT_LABEL,
 };
 
 // ── Public types ────────────────────────────────────────────────────────────────────────────
@@ -241,6 +242,10 @@ impl<'a> PatternWalk<'a> {
                 term: &'term GroundTerm,
                 child_count: usize,
             },
+            AssembleCarrier {
+                kind: CollectionType,
+                child_count: usize,
+            },
         }
 
         // One post-order analysis gives every node its first declared hole in
@@ -267,8 +272,19 @@ impl<'a> PatternWalk<'a> {
                         debug_assert_eq!(name, hole);
                         let level = self.assign_level(&name);
                         values.push((new_freevar_par(level, Vec::new()), true));
-                    } else if term.coll_type.is_some() {
-                        return Err(FltReflectError::ArityMismatch { hole: hole.to_string() });
+                    } else if let Some(kind) = term.coll_type.clone() {
+                        // A set or a map with a hole inside is its native carrier with the
+                        // hole's free variable among the elements. A bag is not built here.
+                        let Some(children) = carrier_children(term) else {
+                            return Err(FltReflectError::ArityMismatch { hole: hole.to_string() });
+                        };
+                        tasks.push(PatternTask::AssembleCarrier {
+                            kind,
+                            child_count: children.len(),
+                        });
+                        for child in children.into_iter().rev() {
+                            tasks.push(PatternTask::Visit(child));
+                        }
                     } else {
                         tasks
                             .push(PatternTask::Assemble { term, child_count: term.children.len() });
@@ -290,6 +306,18 @@ impl<'a> PatternWalk<'a> {
                         Vec::with_capacity(child_count + 2),
                     );
                     values.push((node, true));
+                },
+                PatternTask::AssembleCarrier { kind, child_count } => {
+                    let first = values
+                        .len()
+                        .checked_sub(child_count)
+                        .expect("FLT pattern PDA lost a child result");
+                    let children = values.split_off(first).into_iter().map(|(child, _)| child);
+                    let carrier = match kind {
+                        CollectionType::HashMap => assemble_map_carrier(children, true),
+                        _ => assemble_set_carrier(children, true),
+                    };
+                    values.push((carrier, true));
                 },
             }
         }
@@ -476,6 +504,10 @@ fn reflect_construction_node(
             term: &'term GroundTerm,
             child_count: usize,
         },
+        AssembleCarrier {
+            kind: CollectionType,
+            child_count: usize,
+        },
     }
 
     let mut tasks = vec![ConstructionTask::Visit(term)];
@@ -491,11 +523,27 @@ fn reflect_construction_node(
                     let ground = par_carries_ground_marker(fill, fingerprint)
                         || canonical_native_leaf_is_ground(fill, fingerprint);
                     values.push((fill.clone(), ground));
-                } else if term.coll_type.is_some() {
-                    if let Some(hole) = first_fill_hole_in(term, fills) {
-                        return Err(FltReflectError::ArityMismatch { hole });
+                } else if let Some(kind) = term.coll_type.clone() {
+                    match (first_fill_hole_in(term, fills), carrier_children(term)) {
+                        (None, _) => {
+                            values.push((reflect_ground_term_par(term, fingerprint), false));
+                        },
+                        // A set or a map with a hole inside: each element is built with the
+                        // fills, and the carrier is assembled as the ground reflector does, so
+                        // the result is the carrier of the filled term.
+                        (Some(_), Some(children)) => {
+                            tasks.push(ConstructionTask::AssembleCarrier {
+                                kind,
+                                child_count: children.len(),
+                            });
+                            for child in children.into_iter().rev() {
+                                tasks.push(ConstructionTask::Visit(child));
+                            }
+                        },
+                        (Some(hole), None) => {
+                            return Err(FltReflectError::ArityMismatch { hole });
+                        },
                     }
-                    values.push((reflect_ground_term_par(term, fingerprint), false));
                 } else {
                     tasks.push(ConstructionTask::Assemble {
                         term,
@@ -513,6 +561,20 @@ fn reflect_construction_node(
                     .expect("FLT construction PDA lost a child result");
                 let children = values.split_off(first);
                 values.push(assemble_positional_ground_node(term, children, fingerprint));
+            },
+            ConstructionTask::AssembleCarrier { kind, child_count } => {
+                let first = values
+                    .len()
+                    .checked_sub(child_count)
+                    .expect("FLT construction PDA lost a child result");
+                let children = values.split_off(first).into_iter().map(|(child, _)| child);
+                let carrier = match kind {
+                    CollectionType::HashMap => assemble_map_carrier(children, false),
+                    _ => assemble_set_carrier(children, false),
+                };
+                // As in the ground reflector, a carrier has no marker of its own and does
+                // not count as ground for its parent's marker.
+                values.push((carrier, false));
             },
         }
     }
@@ -964,6 +1026,30 @@ fn free_var_name(term: &GroundTerm) -> Result<String, FltReflectError> {
                 .map(|n| n.constructor.clone())
                 .unwrap_or_else(|| FREE_VAR_REFLECT_LABEL.to_string()),
         }),
+    }
+}
+
+/// The terms a set or a map carrier is assembled from, in order: the elements of a set; the key
+/// and the value of each entry of a map. `None` for a bag, whose carrier is not assembled by the
+/// FLT walks, and for a map with a child that is no `^kv(key, value)` entry.
+fn carrier_children(term: &GroundTerm) -> Option<Vec<&GroundTerm>> {
+    match term.coll_type {
+        Some(CollectionType::HashSet) => Some(term.children.iter().collect()),
+        Some(CollectionType::HashMap) => {
+            let mut children = Vec::with_capacity(term.children.len() * 2);
+            for entry in &term.children {
+                let [key, value] = entry.children.as_slice() else {
+                    return None;
+                };
+                if entry.constructor != AC_MAP_ENTRY_LABEL {
+                    return None;
+                }
+                children.push(key);
+                children.push(value);
+            }
+            Some(children)
+        },
+        _ => None,
     }
 }
 

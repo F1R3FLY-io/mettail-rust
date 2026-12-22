@@ -3238,14 +3238,33 @@ fn reflect_ac_collection_par(term: &GroundTerm, language_fingerprint: &str) -> P
 /// `spatial_matcher_pda::ListMachine` over `sorted_pars`), binding `k` element slots + the residual
 /// set to the remainder.
 fn assemble_ac_set_par(children: Vec<(Par, bool)>) -> Par {
-    let mut elements = Vec::with_capacity(children.len());
-    let mut locally_free = Vec::new();
-    for (element, _) in children {
-        locally_free = union(locally_free, element.locally_free.clone());
-        elements.push(element);
-    }
     // A GROUND set: no free vars, no connective, no remainder. `ParSet::new` sorts + dedupes.
-    new_eset_par(elements, locally_free.clone(), false, None, locally_free, false)
+    assemble_set_carrier(children.into_iter().map(|(element, _)| element), false)
+}
+
+/// The native `ESet` carrier over already-reflected elements, with no remainder. `connective_used`
+/// is false for a ground set and true for a pattern whose elements hold a free variable. Shared by
+/// the ground reflector and the FLT pattern and construction walks, so a set with a hole filled is
+/// byte for byte the set of the filled term.
+pub(crate) fn assemble_set_carrier(
+    elements: impl IntoIterator<Item = Par>,
+    connective_used: bool,
+) -> Par {
+    let mut locally_free = Vec::new();
+    let elements: Vec<Par> = elements
+        .into_iter()
+        .inspect(|element| {
+            locally_free = union(std::mem::take(&mut locally_free), element.locally_free.clone());
+        })
+        .collect();
+    new_eset_par(
+        elements,
+        locally_free.clone(),
+        connective_used,
+        None,
+        locally_free,
+        connective_used,
+    )
 }
 
 /// Reflect a `HashMap` AC operand map as a native `EMap` matching CARRIER: each `^kv(key, value)`
@@ -3256,12 +3275,24 @@ fn assemble_ac_set_par(children: Vec<(Par, bool)>) -> Par {
 /// `spatial_matcher_pda::ListMachine` over the key-sorted kv list), binding `k` `(key, value)`
 /// slots + the residual map to the remainder.
 fn assemble_ac_map_par(children: Vec<(Par, bool)>) -> Par {
+    // A GROUND map: no free vars, no connective, no remainder. `ParMap::new` sorts by key + dedupes
+    // on key (so duplicate keys collapse to the last write — the key-uniqueness invariant).
+    assemble_map_carrier(children.into_iter().map(|(par, _)| par), false)
+}
+
+/// The native `EMap` carrier over already-reflected keys and values, alternating, with no
+/// remainder. `connective_used` as for [`assemble_set_carrier`].
+pub(crate) fn assemble_map_carrier(
+    children: impl IntoIterator<Item = Par>,
+    connective_used: bool,
+) -> Par {
+    let children: Vec<Par> = children.into_iter().collect();
     debug_assert_eq!(children.len() % 2, 0);
     let mut kvs = Vec::with_capacity(children.len() / 2);
     let mut locally_free = Vec::new();
     let mut children = children.into_iter();
-    while let Some((key_par, _)) = children.next() {
-        let (value_par, _) = children
+    while let Some(key_par) = children.next() {
+        let value_par = children
             .next()
             .expect("map reflection PDA pairs each key with one value");
         locally_free = union(locally_free, key_par.locally_free.clone());
@@ -3271,9 +3302,7 @@ fn assemble_ac_map_par(children: Vec<(Par, bool)>) -> Par {
             value: Some(value_par),
         });
     }
-    // A GROUND map: no free vars, no connective, no remainder. `ParMap::new` sorts by key + dedupes
-    // on key (so duplicate keys collapse to the last write — the key-uniqueness invariant).
-    new_emap_par(kvs, locally_free.clone(), false, None, locally_free, false)
+    new_emap_par(kvs, locally_free.clone(), connective_used, None, locally_free, connective_used)
 }
 
 /// The AC receiver's collection PATTERN for an operand of `kind` with `k` fixed element slots
