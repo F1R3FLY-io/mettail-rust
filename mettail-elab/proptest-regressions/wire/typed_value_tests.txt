@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 1baefb864c3898e9242f8dd7f2609ee9caacd38d276e22490395f855733d2b77 # shrinks to model = Model { graph: false, field: PathMap(Base("Proc"), Base("Proc")), scope: Some(Arrow(Arrow(Base("Proc"), Multi(Base("Proc"))), Set(Base("Name")))), equations: [TypedEquation { context: [("a", List(Base("Proc"))), ("b", List(Base("Name")))], freshness: [("x", "b"), ("y", "a")] }, TypedEquation { context: [("a", List(Multi(Base("Proc")))), ("b", Multi(List(Base("Proc")))), ("c", List(Base("Name")))], freshness: [("x", "a"), ("y", "a")] }], extrusion: false }

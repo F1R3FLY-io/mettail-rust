@@ -58,15 +58,24 @@ impl ValueType {
         }
     }
 
-    /// Whether this type is a map or a path map from one bare base name to
-    /// another. A key or a value that is itself a collection is not one.
-    pub fn is_keyed_collection(&self) -> bool {
+    /// Whether this type is a map from one bare base name to another. A key
+    /// or a value that is itself a collection is not one.
+    pub fn is_map(&self) -> bool {
         match &self.0 {
             RhoValue::List(fields) => matches!(
                 fields.as_slice(),
-                [RhoValue::String(tag), RhoValue::String(_), RhoValue::String(_)]
-                    if tag == "map" || tag == "pathmap"
+                [RhoValue::String(tag), RhoValue::String(_), RhoValue::String(_)] if tag == "map"
             ),
+            _ => false,
+        }
+    }
+
+    /// Whether this type is a path map.
+    pub fn is_path_map(&self) -> bool {
+        match &self.0 {
+            RhoValue::List(fields) => {
+                matches!(fields.first(), Some(RhoValue::String(tag)) if tag == "pathmap")
+            },
             _ => false,
         }
     }

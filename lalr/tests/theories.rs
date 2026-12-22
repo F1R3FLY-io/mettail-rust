@@ -522,7 +522,7 @@ fn the_six_admitted_theories_build_with_their_recorded_counts() {
     let recorded = [
         ("Monoid", (9, 9, 14, 16, 34)),
         ("Lambda", (13, 14, 21, 26, 58)),
-        ("RegexNullable", (73, 101, 243, 558, 4_688)),
+        ("RegexNullable", (72, 100, 237, 555, 4_673)),
         ("SystemF, App declared left", (17, 20, 37, 72, 238)),
         ("Overloaded", (17, 19, 18, 32, 54)),
         ("Withheld", (9, 9, 12, 16, 32)),

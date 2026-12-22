@@ -4,7 +4,8 @@
 //! mentions, and the element sort's own constructors, are resolved here,
 //! where the image is built, by the rule `mettail-elab` uses where it
 //! builds the grammar core (`predeclare_ground_sorts`): the same names in
-//! the same order. The image is not stored; a node derives it from the
+//! the same order, found by the same walk
+//! (`mettail_elab::canonical::ground_sorts_mentioned`). The image is not stored; a node derives it from the
 //! stored theory. Its digest changes only for a theory that mentions a
 //! ground sort it does not declare.
 
@@ -12,33 +13,9 @@ use crate::generate::Constructor;
 use crate::Sort;
 use mettail_elab::canonical::RhoValue;
 use mettail_grammar_core::{
-    GroundSort, ScalarKind, ELEMENT_SORT, LIST_CONSTRUCTOR, MAP_CONSTRUCTOR, PATH_MAP_CONSTRUCTOR,
+    ScalarKind, ELEMENT_SORT, LIST_CONSTRUCTOR, MAP_CONSTRUCTOR, PATH_MAP_CONSTRUCTOR,
     PROCESS_SORT, SET_CONSTRUCTOR, TUPLE_CONSTRUCTOR,
 };
-use std::collections::BTreeSet;
-
-/// The ground sort names the term declarations mention: in a result sort
-/// or anywhere in a context.
-fn mentioned(value: &RhoValue, sorts: bool, found: &mut BTreeSet<String>) {
-    match value {
-        RhoValue::String(name) if sorts => {
-            if GroundSort::of_name(name).is_some() {
-                found.insert(name.clone());
-            }
-        },
-        RhoValue::List(values) => {
-            for value in values {
-                mentioned(value, sorts, found);
-            }
-        },
-        RhoValue::Map(values) => {
-            for (key, value) in values {
-                mentioned(value, sorts || key == "context" || key == "category", found);
-            }
-        },
-        _ => {},
-    }
-}
 
 /// Add to `sorts` each ground sort the terms mention and the theory does
 /// not declare, and to `constructors` the element sort's own constructors
@@ -51,10 +28,7 @@ pub(crate) fn resolve(
     constructors: &mut Vec<Constructor>,
     terms: Option<&RhoValue>,
 ) {
-    let mut found = BTreeSet::new();
-    if let Some(terms) = terms {
-        mentioned(terms, false, &mut found);
-    }
+    let mut found = mettail_elab::canonical::ground_sorts_mentioned(terms);
     let declared = |sorts: &[String], name: &str| sorts.iter().any(|sort| sort == name);
     let element = found.contains(ELEMENT_SORT) && !declared(sorts, ELEMENT_SORT);
     if element {

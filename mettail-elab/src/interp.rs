@@ -1058,11 +1058,26 @@ impl<'a> Interp<'a> {
         // G2: a projection is meaningful only over a collection sort.
         for item in &r.syntax {
             if let Item::Projection { arg, .. } = item {
+                let path_map = r.context.iter().any(|b| match b {
+                    Binding::Typed { name, ty, .. } => name == arg && ty.is_path_map(),
+                    _ => false,
+                });
+                if path_map {
+                    return Err(Diag::new(
+                        DiagKind::ArgumentUse,
+                        format!(
+                            "term `{}` applies a separator projection to `{arg}`, a path map, \
+                             which has no table form yet",
+                            r.label
+                        ),
+                        r.span,
+                    ));
+                }
                 let is_coll = r.context.iter().any(|b| match b {
                     Binding::Plain { name, sort, .. } => {
                         name == arg && matches!(sort, Sort::Coll { .. })
                     },
-                    Binding::Typed { name, ty, .. } => name == arg && ty.is_keyed_collection(),
+                    Binding::Typed { name, ty, .. } => name == arg && ty.is_map(),
                     _ => false,
                 });
                 if !is_coll {
