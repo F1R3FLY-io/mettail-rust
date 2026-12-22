@@ -273,3 +273,17 @@ fn a_path_map_argument_is_refused_by_name() {
         );
     }
 }
+
+#[test]
+fn a_parameters_name_is_not_a_mention() {
+    let source = theory("", "    N . Int:E, Uri:E |- \"n\" \"(\" Int \",\" Uri \")\" : E;\n");
+    assert_eq!(names(&core(&source)), ["E"]);
+    let source = theory("", "    B . ^Int.b:[E -> E] |- \"b\" Int \".\" b : E;\n");
+    assert_eq!(names(&core(&source)), ["E"]);
+}
+
+#[test]
+fn a_ground_sort_in_a_binders_type_or_a_collection_is_a_mention() {
+    let source = theory("", "    L . xs:List(Int) |- \"[\" xs.*sep(\",\") \"]\" : E;\n");
+    assert_eq!(names(&core(&source)), ["E", "Int"]);
+}
