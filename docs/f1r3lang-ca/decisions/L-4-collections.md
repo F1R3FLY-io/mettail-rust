@@ -543,8 +543,13 @@ in `last`:
 | `last b a a` | the last `a` | `b`, a hole of `F`, the end | the end |
 | `tag a` | the end | `b`, a hole of `F` | the same |
 
-Session S's own theory for `tag a a` has not reached this session; the
-first row is this session's theory of the same shape.
+Session S's own case is pinned too, in
+`the_end_is_not_expected_after_tag_a`: theory `MINUS` of
+`rholang/tests/f1r3lang_hole_forks.rs` on the node
+(`S-1-parser-switch` 224a9e29), body `tag a a`. It stops at byte 6 and
+expects a hole of `Int` and a literal of `Int`; the end of the term is
+no longer listed. The node's text for it, which lists the end, is
+Session S's to change.
 
 ### Can the merging make a hole take a wrong sort?
 
@@ -570,7 +575,7 @@ now was run):
   readings are real. The old rule read the element and dropped `K`. Now:
   a choice of `K`, `F1r3langTerm`.
 
-**Decision made here, to be confirmed.** The by-name rule is narrowed to
+**Decision made here, confirmed by the manager on 21 Dec, 17:15.** The by-name rule is narrowed to
 what its reason covers: a hole that could be read at the element sort is
 not also offered a sort the element sort holds (a scalar with a cast).
 A sort it does not hold, such as a sort of the theory, stays a reading
@@ -606,27 +611,49 @@ scratch test that was not kept:
 No conflict with it. With `App` undeclared the theory is refused with
 five conflicts, with the production and without.
 
-**Not built: the driver dropping the node.** It waits on the field in
-the grammar core that carries the mark, which is Session D's to name.
-The change is in one place, the reduction of a production: a marked
-production gives its one argument's value as its own. Two things for
-Session D to settle with the mark: that a marked production has exactly
-one argument and that its sort is the production's result sort, since
-otherwise dropping the node changes the sort of what is stored.
+**Built** (21 Dec, 17:15), with trunk at `4e9e8055` merged, which holds
+Session D's mark: `classification.grouping` on the production. At the
+reduction of a marked production the driver gives the argument's node as
+the result and builds none of its own. The front end already makes sure
+a marked production has one argument of its own result sort. Pinned in
+`rholang-codegen/tests/lalr_driver_grouping.rs`:
+
+- `(n)`, `((n))` and `n` are the same term; `(n + n) + n` is the term of
+  `n + n + n`; `($)` is the hole.
+- The group still decides the reading: `n + (n + n)` is
+  `Add(N, Add(N, N))`, not `Add(Add(N, N), N)`.
+- The same production with no mark is an ordinary one and leaves its
+  node, `Group(N)`, on a table whose bytes are the same.
+
+The span of what is stored is the argument's, without the parentheses.
+
+## The RegexNullable fixture changed under three tests
+
+Trunk also brought `G-3-regex-sort`: in `lalr/tests/theories/`, the
+RegexNullable theory's sort `Bool` is renamed `Flag` and has no carrier.
+Three tests of `lalr_driver_theories` read that file and failed after
+the merge, with no change of this session's in play. They are moved to
+the fixture as it is: the sort is asked for as `Flag`;
+`doneBool(true)` and `doneBool(false)` are now refused by today's parser
+and by the driver alike, where they were a Boolean literal; and the
+lexer comparison counts 83 "same, today also reads" where it had 81 and
+two "today lacks a literal". The two inherited Boolean faults are still
+pinned, on their own one-line theory.
 
 ## What was run
 
 On this branch, all passing:
 
-- `mettail-lalr`: `bison` 5, `collections` 4, `ground_sorts` 12 (Session
-  D's), `monoid` 4, `theories` 13.
+- `mettail-lalr`: `bison` 5, `collections` 4, `ground_sorts` 14 and
+  `grouping` 9 (Session D's), `monoid` 4, `theories` 13.
 - `mettail-lalr-driver`: `ground_forms` 2, `identifier_classes` 1.
-- `rholang-codegen`: `lalr_driver_expected` 2 (new), `lalr_collections`
-  5, `lalr_collections_size` 3, `lalr_driver_ground` 10,
+- `rholang-codegen`: `lalr_driver_grouping` 2 (new),
+  `lalr_driver_expected` 3, `lalr_collections` 5,
+  `lalr_collections_size` 3, `lalr_driver_ground` 10,
   `lalr_driver_monoid` 4, `lalr_driver_theories` 15 with `charge-trace`
   off and 16 with it on, `bound_variables` 9,
   `theory_text_to_stored_value` 5.
 
-Not run: the whole-workspace check since the merge of
-`G-6-predeclare-2`; any other test of the workspace; anything on the
-node; the STE Check and the reference checker.
+Not run: the whole-workspace check since the merges; any other test of
+the workspace; anything on the node; the STE Check and the reference
+checker.

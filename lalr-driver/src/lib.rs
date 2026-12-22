@@ -963,12 +963,26 @@ impl<'a> Parse<'a> {
                                     "a rule is longer than its production",
                                 ));
                             }
-                            DynamicValue::Term(Box::new(DynamicTerm {
-                                category: rule.result,
-                                constructor: production.constructor,
-                                fields,
-                                span,
-                            }))
+                            if production.classification.grouping {
+                                // A grouping production leaves no node:
+                                // what it read is its one argument.
+                                let mut fields = fields.into_iter();
+                                match (fields.next(), fields.next()) {
+                                    (Some(argument), None) => argument,
+                                    _ => {
+                                        return Err(DriverError::Table(
+                                            "a grouping production has not one argument",
+                                        ))
+                                    },
+                                }
+                            } else {
+                                DynamicValue::Term(Box::new(DynamicTerm {
+                                    category: rule.result,
+                                    constructor: production.constructor,
+                                    fields,
+                                    span,
+                                }))
+                            }
                         },
                         RuleKind::Helper(helper) => {
                             let mut values = popped.into_iter().map(|entry| entry.value);

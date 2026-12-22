@@ -49,6 +49,10 @@ fn lookahead(core: &GrammarCoreV1, lookahead: Lookahead) -> String {
 /// the sort `T`: the constructor at the root and the sort each hole was
 /// read at, or where it stopped.
 fn read(core: &GrammarCoreV1, table: &Table, text: &str) -> String {
+    read_at(core, table, "T", text)
+}
+
+fn read_at(core: &GrammarCoreV1, table: &Table, root: &str, text: &str) -> String {
     let mut pieces = Vec::new();
     let mut holes = Vec::new();
     for (index, part) in text.split('$').enumerate() {
@@ -64,8 +68,8 @@ fn read(core: &GrammarCoreV1, table: &Table, text: &str) -> String {
     let sort = core
         .categories
         .iter()
-        .find(|category| category.name == "T")
-        .expect("the sort T")
+        .find(|category| category.name == root)
+        .expect("the root sort")
         .id;
     let lexer = match Lexer::new(table, core, &pieces, &holes) {
         Ok(lexer) => lexer,
@@ -185,6 +189,42 @@ fn a_hole_is_offered_the_sorts_the_place_takes() {
             "`r a k`: read as R2",
             "`r a 1`: read as R1",
             "`s a 1`: refused at 4, expected `m`, `n`, a hole of M, a hole of N",
+        ]
+    );
+}
+
+/// Session S's case (`rholang/tests/f1r3lang_hole_forks.rs` on the node,
+/// theory `MINUS`): `tag a a` stops at byte 6, after `tag a`, where an
+/// `Int` must follow. The end of the term was listed there and is not
+/// taken: `tag a` is no term.
+const MINUS: &str = r#"Theory Minus() { Types { noadmit Int = i64; A; T; E; S; } Exports { S; } Terms {
+  AOne . |- "a" : A;
+  Num . n:Int |- n : T;
+  Var . |- "e" : T;
+  Lift . t:T |- t : E;
+  Sub . l:E, r:T |- l "-" r : E;
+  Tag . x:A, n:Int |- "tag" x n : S;
+  Wrap . y:E |- "tag" y : S;
+} }"#;
+
+#[test]
+fn the_end_is_not_expected_after_tag_a() {
+    let (core, table) = built(MINUS);
+    let seen: Vec<String> =
+        ["tag a a", "tag a", "tag a 1", "tag e", "tag e e", "tag e - e e", "tag 1 1"]
+            .iter()
+            .map(|text| format!("`{text}`: {}", read_at(&core, &table, "S", text)))
+            .collect();
+    assert_eq!(
+        seen,
+        [
+            "`tag a a`: refused at 6, expected a hole of Int, a literal of Int",
+            "`tag a`: refused at 5, expected a hole of Int, a literal of Int",
+            "`tag a 1`: read as Tag",
+            "`tag e`: read as Wrap",
+            "`tag e e`: refused at 6, expected `-`, the end",
+            "`tag e - e e`: refused at 10, expected `-`, the end",
+            "`tag 1 1`: refused at 6, expected `-`, the end",
         ]
     );
 }

@@ -17,7 +17,7 @@ use mettail_grammar_core::{
 };
 use mettail_lalr::Table;
 use mettail_lalr_driver::{
-    lex, parse_template, DriverError, ScalarKind, LexemeKind, Lexer, Parse, Stopped,
+    lex, parse_template, DriverError, LexemeKind, Lexer, Parse, ScalarKind, Stopped,
 };
 use mettail_prattail::runtime_backend::{
     compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
@@ -557,8 +557,8 @@ fn expected() -> Vec<(&'static str, &'static str, Vec<&'static str>)> {
             "nReturn(yes, nAltRight(no, nNil)) => today 1 ground 1; driver ground; events all; ground all",
             "doneBool(yes) => today 1 ground 1; driver ground; events all; ground all",
             "nullableCore(nullable(.*)) => today 1 ground 1; driver ground; events all; ground all",
-            "doneBool(true) => today 1 ground 1; driver ground; events none; ground none",
-            "doneBool(false) => today 1 ground 1; driver ground; events none; ground none",
+            "doneBool(true) => today refuses; driver refuses Syntax",
+            "doneBool(false) => today refuses; driver refuses Syntax",
             "doneBool(truey) => today refuses; driver refuses Syntax",
             "nEval(${0}, ${1}) => today 1 ground 1; driver ground; events all; ground all",
             "forkYes => today 1 ground 1; driver ground; events all; ground all",
@@ -819,7 +819,7 @@ fn a_choice_is_taken_once_and_only_from_the_sorts_given() {
     let (pattern, scalar, bool) = (
         sort(&regex.core, "Pattern"),
         sort(&regex.core, "Scalar"),
-        sort(&regex.core, "Bool"),
+        sort(&regex.core, "Flag"),
     );
     let pieces = pieces("${0} *");
     let holes = [RuntimeTemplateHole { id: 0, category: None }];
@@ -1013,7 +1013,7 @@ fn the_lexer_against_the_lexer_of_today() {
     let count = |test: &dyn Fn(&str) -> bool| lines.iter().filter(|line| test(line)).count();
     assert_eq!(lines.len(), 109);
     assert_eq!(count(&|line| line.ends_with("=> same")), 22);
-    assert_eq!(count(&|line| line.contains("=> same; today also reads")), 81);
+    assert_eq!(count(&|line| line.contains("=> same; today also reads")), 83);
     assert_eq!(count(&|line| line.contains("=> both refuse")), 2);
     assert_eq!(count(&|line| line.contains("only the driver refuses")), 0);
     let rest: Vec<&str> = lines
@@ -1026,10 +1026,6 @@ fn the_lexer_against_the_lexer_of_today() {
         [
             "\"a\" => only today refuses: Lex { byte: 0 }",
             "\"a\" | \"b\" . => only today refuses: Lex { byte: 0 }",
-            "doneBool(true) => today lacks [literal Bool 9..13]; today also reads [Identifier \
-         0..8, terminal/true 9..13, Identifier 9..13]",
-            "doneBool(false) => today lacks [literal Bool 9..14]; today also reads [Identifier \
-         0..8, terminal/false 9..14, Identifier 9..14]",
         ]
     );
 }
