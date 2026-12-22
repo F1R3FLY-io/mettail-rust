@@ -747,6 +747,9 @@ pub fn render_rule(r: &TermRule) -> String {
     if let Some(power) = r.prefix_binding_power {
         suffix.push_str(&format!(" prefix({power})"));
     }
+    if r.grouping {
+        suffix.push_str(" grouping");
+    }
     format!(
         "{} . {} |- {} : {}{};",
         r.label,

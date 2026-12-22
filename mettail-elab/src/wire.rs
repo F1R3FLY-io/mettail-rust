@@ -691,6 +691,7 @@ fn decode_term_rule(value: RhoValue, path: &str) -> Result<TermRule, DdlValueErr
     let result = expect_string(fields.next().expect("arity checked"), format!("{path}.result"))?;
     let mut associativity = None;
     let mut prefix_binding_power = None;
+    let mut grouping = false;
     if attributed {
         let attributes =
             expect_sequence(fields.next().expect("arity checked"), &format!("{path}.attributes"))?;
@@ -710,10 +711,16 @@ fn decode_term_rule(value: RhoValue, path: &str) -> Result<TermRule, DdlValueErr
                         values.pop().expect("arity checked"),
                         format!("{attribute_path}.name"),
                     )?;
+                    if spelling == "grouping" {
+                        if std::mem::replace(&mut grouping, true) {
+                            return Err(DdlValueError::new(attribute_path, "duplicate grouping"));
+                        }
+                        continue;
+                    }
                     let Some(value) = TermAssociativity::parse(&spelling) else {
                         return Err(DdlValueError::new(
                             attribute_path,
-                            "expected left, right, or nonassoc",
+                            "expected left, right, nonassoc, or grouping",
                         ));
                     };
                     if associativity.replace(value).is_some() {
@@ -763,6 +770,7 @@ fn decode_term_rule(value: RhoValue, path: &str) -> Result<TermRule, DdlValueErr
         result,
         associativity,
         prefix_binding_power,
+        grouping,
         span: SYNTHETIC_SPAN,
     })
 }

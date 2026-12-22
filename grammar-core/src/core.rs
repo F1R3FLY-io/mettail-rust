@@ -1366,6 +1366,11 @@ pub struct ProductionClass {
     pub cross_category: bool,
     pub cast: bool,
     pub generated: bool,
+    /// The production only groups: it has one argument, of its own result
+    /// sort, between tokens, and a term read by it is its argument. It
+    /// leaves no node.
+    #[serde(default)]
+    pub grouping: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

@@ -975,6 +975,15 @@ impl<'a> Interp<'a> {
                     span,
                 ));
             }
+            if p.term(l).is_some_and(|entry| entry.rule.grouping) {
+                return Err(Diag::new(
+                    DiagKind::ArgumentUse,
+                    format!(
+                        "`{block}` mentions `{l}`, a grouping production, which builds no term"
+                    ),
+                    span,
+                ));
+            }
         }
         Ok(())
     }
@@ -1002,6 +1011,30 @@ impl<'a> Interp<'a> {
                 ),
                 r.span,
             ));
+        }
+        if r.grouping {
+            let own_sort = matches!(
+                r.context.as_slice(),
+                [Binding::Plain { sort: Sort::Cat(sort), .. }] if *sort == r.result
+            );
+            let tokens = r
+                .syntax
+                .iter()
+                .filter(|item| matches!(item, Item::Terminal(_)))
+                .count();
+            let between = matches!(r.syntax.first(), Some(Item::Terminal(_)))
+                && matches!(r.syntax.last(), Some(Item::Terminal(_)));
+            if !own_sort || !between || tokens + 1 != r.syntax.len() {
+                return Err(Diag::new(
+                    DiagKind::ArgumentUse,
+                    format!(
+                        "term `{}` is marked grouping; a grouping production takes one argument \
+                         of its own sort `{}` and writes it once, between tokens",
+                        r.label, r.result
+                    ),
+                    r.span,
+                ));
+            }
         }
         for bnd in &r.context {
             let names: Vec<&str> = match bnd {
