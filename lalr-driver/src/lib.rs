@@ -457,6 +457,51 @@ struct Entry {
     text: String,
 }
 
+/// Whether `lookahead`, read with these states on the stack, is taken: the
+/// reductions it sets off end in a shift or in the acceptance of the term.
+/// A state that reduces lists every lookahead the reduction has anywhere in
+/// the grammar, and some of them are refused once the reduction is made;
+/// this follows the reductions to find out. Nothing is built.
+fn survives(table: &Table, states: &[StateId], lookahead: Lookahead) -> bool {
+    let mut states = states.to_vec();
+    loop {
+        let Some(&state) = states.last() else {
+            return false;
+        };
+        match table.action(state, lookahead) {
+            None => return false,
+            Some(Action::Shift(_) | Action::Accept) => return true,
+            Some(Action::Reduce(id)) => {
+                let Some(rule) = table.rule(id) else {
+                    return false;
+                };
+                if states.len() <= rule.right.len() {
+                    return false;
+                }
+                states.truncate(states.len() - rule.right.len());
+                let Some(next) = states
+                    .last()
+                    .and_then(|under| table.goto(*under, rule.result))
+                else {
+                    return false;
+                };
+                states.push(next);
+            },
+        }
+    }
+}
+
+/// What may be read next with these states on the stack, in order.
+fn expected(table: &Table, states: &[StateId]) -> Vec<Lookahead> {
+    let Some(&state) = states.last() else {
+        return Vec::new();
+    };
+    table
+        .expected(state)
+        .filter(|lookahead| survives(table, states, *lookahead))
+        .collect()
+}
+
 /// Where a parse stopped.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Stopped {
@@ -488,6 +533,8 @@ pub struct Parse<'a> {
     literals: Vec<GroundLiteral>,
     variables: BTreeMap<String, moniker::FreeVar<String>>,
     picked: Option<(usize, CategoryId)>,
+    /// The symbol, by its place, that was last found to be taken.
+    taken: Option<(usize, Lookahead)>,
     waiting: Option<Vec<CategoryId>>,
     ended: bool,
     shifts: u64,
@@ -519,6 +566,7 @@ impl<'a> Parse<'a> {
             literals: Vec::new(),
             variables: BTreeMap::new(),
             picked: None,
+            taken: None,
             waiting: None,
             ended: false,
             shifts: 0,
@@ -582,6 +630,8 @@ impl<'a> Parse<'a> {
                 .last()
                 .ok_or(DriverError::Table("the stack is empty"))?
                 .state;
+            let stack = &self.stack;
+            let states = || stack.iter().map(|entry| entry.state).collect::<Vec<_>>();
             let takes = |form: GroundForm| -> Vec<CategoryId> {
                 lexer
                     .grounds()
@@ -632,7 +682,7 @@ impl<'a> Parse<'a> {
                                     [] if admitted.is_empty() => {
                                         return Err(DriverError::Syntax {
                                             at: lexeme.span,
-                                            expected: table.expected(state).collect(),
+                                            expected: expected(table, &states()),
                                         })
                                     },
                                     [] => {
@@ -663,11 +713,17 @@ impl<'a> Parse<'a> {
                     },
                     LexemeKind::Hole { id, sort: None } => {
                         let known = self.hole_sorts.get(&id).copied();
-                        let mut sorts: Vec<CategoryId> = table.holes(state).collect();
+                        let on_stack = states();
+                        let mut sorts: Vec<CategoryId> = table
+                            .holes(state)
+                            .filter(|sort| survives(table, &on_stack, Lookahead::Hole(*sort)))
+                            .collect();
                         sorts.sort();
-                        // The reserved element sort holds every other
-                        // sort a hole could take beside it, so a hole
-                        // that could be read at it is read at it.
+                        // A hole that could be read at the reserved
+                        // element sort is read at it and not at a sort
+                        // the element sort holds: whatever fills the
+                        // hole at such a sort is an element. A sort it
+                        // does not hold stays a reading of its own.
                         if let Some(element) = grammar
                             .categories
                             .iter()
@@ -675,7 +731,13 @@ impl<'a> Parse<'a> {
                             .map(|category| category.id)
                             .filter(|element| sorts.contains(element))
                         {
-                            sorts = vec![element];
+                            sorts.retain(|sort| {
+                                !table.rules.iter().any(|rule| {
+                                    matches!(rule.kind, RuleKind::Production(_))
+                                        && rule.result == element
+                                        && rule.right.as_slice() == [Symbol::Sort(*sort)]
+                                })
+                            });
                         }
                         let picked = match self.picked {
                             Some((position, sort)) if position == at => Some(sort),
@@ -692,7 +754,7 @@ impl<'a> Parse<'a> {
                             None if sorts.is_empty() || known.is_some() || picked.is_some() => {
                                 return Err(DriverError::Syntax {
                                     at: lexeme.span,
-                                    expected: table.expected(state).collect(),
+                                    expected: expected(table, &states()),
                                 })
                             },
                             None => {
@@ -706,11 +768,26 @@ impl<'a> Parse<'a> {
                     },
                 },
             };
+            // A state that reduces lists a lookahead the place may not take.
+            // Find that out before the reduction, so that what is said to
+            // be expected is everything the place takes.
+            if matches!(table.action(state, lookahead), Some(Action::Reduce(_)))
+                && self.taken != Some((at, lookahead))
+            {
+                let on_stack = states();
+                if !survives(table, &on_stack, lookahead) {
+                    return Err(DriverError::Syntax {
+                        at: span,
+                        expected: expected(table, &on_stack),
+                    });
+                }
+                self.taken = Some((at, lookahead));
+            }
             match table.action(state, lookahead) {
                 None => {
                     return Err(DriverError::Syntax {
                         at: span,
-                        expected: table.expected(state).collect(),
+                        expected: expected(table, &states()),
                     })
                 },
                 Some(Action::Accept) => {

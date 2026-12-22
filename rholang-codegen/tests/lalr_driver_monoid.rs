@@ -234,15 +234,7 @@ fn a_syntax_error_names_the_place_and_what_was_expected() {
         driven(&installed, "(1 1)", &[]),
         Err(DriverError::Syntax {
             at: SourceSpan { start: 3, end: 4 },
-            expected: {
-                let mut expected = vec![
-                    Lookahead::Token(ids.star),
-                    Lookahead::Token(ids.close),
-                    Lookahead::End,
-                ];
-                expected.sort();
-                expected
-            },
+            expected: vec![Lookahead::Token(ids.star)],
         })
     );
     assert!(matches!(
