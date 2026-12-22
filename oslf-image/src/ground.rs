@@ -21,8 +21,13 @@ use mettail_grammar_core::{
 /// not declare, and to `constructors` the element sort's own constructors
 /// when the element sort is one of them. Order: the scalars in the order
 /// of `ScalarKind::ALL`, the process sort, the element sort; then one cast
-/// for each scalar with a written form, the list, the tuple, the set, the
-/// map and the path map.
+/// for each scalar, the list, the tuple, the set, the map and the path map.
+///
+/// The image has one cast more than the grammar core. `ByteArray` has no
+/// written form, so the core has no production for it and nothing can
+/// write `F1r3langByteArray`. A byte array is still an element when it
+/// comes through a hole, and the node's reader names it under that cast,
+/// so the image has the cast, and the sort with it, for a pattern to name.
 pub(crate) fn resolve(
     sorts: &mut Vec<String>,
     constructors: &mut Vec<Constructor>,
@@ -33,9 +38,7 @@ pub(crate) fn resolve(
     let element = found.contains(ELEMENT_SORT) && !declared(sorts, ELEMENT_SORT);
     if element {
         for kind in ScalarKind::ALL {
-            if kind.has_written_form() {
-                found.insert(kind.sort_name().to_string());
-            }
+            found.insert(kind.sort_name().to_string());
         }
     }
     let ground = ScalarKind::ALL
@@ -65,9 +68,7 @@ pub(crate) fn resolve(
         });
     };
     for kind in ScalarKind::ALL {
-        if kind.has_written_form() {
-            add(kind.element_constructor(), vec![named(kind.sort_name())]);
-        }
+        add(kind.element_constructor(), vec![named(kind.sort_name())]);
     }
     add(LIST_CONSTRUCTOR.to_string(), vec![of("vec")]);
     add(TUPLE_CONSTRUCTOR.to_string(), vec![named(ELEMENT_SORT), of("vec")]);

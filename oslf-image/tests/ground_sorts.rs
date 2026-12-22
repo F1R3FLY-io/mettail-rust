@@ -83,7 +83,17 @@ fn the_image_resolves_what_the_grammar_core_resolves() {
     for theory in [MENTIONS, ONE_SCALAR, MENTIONS_NONE] {
         let (image, core) = built(theory);
         let sorts: Vec<&str> = core.categories.iter().map(|c| c.name.as_str()).collect();
-        assert_eq!(image.sorts, sorts, "{theory}");
+        // The one difference: the image of a theory with the element sort
+        // has `ByteArray` and its cast, which the grammar core has not,
+        // since a byte array has no written form.
+        let image_sorts: Vec<&str> = image
+            .sorts
+            .iter()
+            .map(String::as_str)
+            .filter(|sort| *sort != "ByteArray" || sorts.contains(sort))
+            .collect();
+        assert_eq!(image_sorts, sorts, "{theory}");
+        assert_eq!(image.sorts.len() - sorts.len(), usize::from(theory == MENTIONS), "{theory}");
         let name = |id| {
             core.categories
                 .iter()
@@ -100,13 +110,19 @@ fn the_image_resolves_what_the_grammar_core_resolves() {
             .signature
             .iter()
             .map(|constructor| (constructor.label.clone(), constructor.result.clone()))
+            .filter(|(label, _)| label != "F1r3langByteArray")
             .collect();
+        assert_eq!(
+            image.signature.len() - signature.len(),
+            usize::from(theory == MENTIONS),
+            "{theory}"
+        );
         assert_eq!(signature, productions, "{theory}");
     }
     let (image, _) = built(MENTIONS);
     assert_eq!(
         image.sorts.join(" "),
-        "T Bool Int String Uri Int32 UInt8 UInt16 UInt32 UInt64 BigInt BigRat FixedPoint Float64 Float32 F1r3langTerm"
+        "T Bool Int String Uri ByteArray Int32 UInt8 UInt16 UInt32 UInt64 BigInt BigRat FixedPoint Float64 Float32 F1r3langTerm"
     );
     assert_eq!(image.tau, ["T"]);
     assert_eq!(
@@ -129,6 +145,7 @@ fn the_image_resolves_what_the_grammar_core_resolves() {
             r#"F1r3langInt(Int): F1r3langTerm"#,
             r#"F1r3langString(String): F1r3langTerm"#,
             r#"F1r3langUri(Uri): F1r3langTerm"#,
+            r#"F1r3langByteArray(ByteArray): F1r3langTerm"#,
             r#"F1r3langInt32(Int32): F1r3langTerm"#,
             r#"F1r3langUInt8(UInt8): F1r3langTerm"#,
             r#"F1r3langUInt16(UInt16): F1r3langTerm"#,
@@ -176,6 +193,15 @@ fn a_pattern_names_the_reserved_constructors() {
         ("(Use (F1r3langList X Y))", "(Use (F1r3langList (^dynamic-list)))"),
         ("(Use (F1r3langInt (F1r3langBool B)))", "(Use (F1r3langList (^dynamic-list)))"),
         ("(Use (F1r3langByteArray B))", "(Use (F1r3langList (^dynamic-list)))"),
+        (
+            "(Use (F1r3langByteArray B))",
+            "(Use (F1r3langByteArray (^scalar/ByteArray \"6162\")))",
+        ),
+        (
+            "(Use (F1r3langByteArray (^scalar/ByteArray \"6162\")))",
+            "(Use (F1r3langByteArray (^scalar/ByteArray \"6162\")))",
+        ),
+        ("(Use (F1r3langZipper Z))", "(Use (F1r3langList (^dynamic-list)))"),
         ("(Use (Z))", "(Use (F1r3langList (^dynamic-list)))"),
     ]
     .iter()
@@ -202,7 +228,10 @@ fn a_pattern_names_the_reserved_constructors() {
             r#"(Use (F1r3langList (^dynamic-set X))) => REFUSED R-SYN-2: `(^dynamic-set ...)` is a set and is used at sort vec(F1r3langTerm)"#,
             r#"(Use (F1r3langList X Y)) => REFUSED R-SYN-2: `F1r3langList` takes 1 arguments and is given 2"#,
             r#"(Use (F1r3langInt (F1r3langBool B))) => REFUSED R-SYN-2: `(F1r3langBool ...)` has sort F1r3langTerm and is used at sort Int"#,
-            r#"(Use (F1r3langByteArray B)) => REFUSED R-SYN-2: `F1r3langByteArray` is not a constructor of theory G"#,
+            r#"(Use (F1r3langByteArray B)) => DoesNotHold"#,
+            r#"(Use (F1r3langByteArray B)) => Holds"#,
+            r#"(Use (F1r3langByteArray (^scalar/ByteArray "6162"))) => Holds"#,
+            r#"(Use (F1r3langZipper Z)) => REFUSED R-SYN-2: `F1r3langZipper` is not a constructor of theory G"#,
             r#"(Use (Z)) => REFUSED R-SYN-2: `(Z ...)` has sort T and is used at sort F1r3langTerm"#,
         ]
     );
